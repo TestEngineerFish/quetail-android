@@ -59,3 +59,12 @@ Compose 坑：组合函数里读 `StateFlow.value` / Store 辅助函数不会订
 ## 提交
 
 验证通过后直接 commit 并 push（远程已建），中文 commit 信息。
+
+## 分支
+
+- 分支名用 `类型/简短描述`，例如 `feat/`、`fix/`、`docs/`、`chore/`。一个分支只做一件事。
+- 从最新的默认分支 `main` 切出。动手前先把本地 `main` 同步到远端最新。
+- 合并一律走 PR，使用 squash 合并。PR 标题写成最终的提交信息。
+- 合并后立即删除远端和本地分支。不留已合并的分支，不留 `backup/` 之类的长期分支。
+- 不 force push 到共享分支。需要改历史时，只在自己的分支上做。
+- 定期用 `git branch --merged` 查看已合并的分支，用 `git fetch --prune` 清理远端已删除的跟踪分支。
