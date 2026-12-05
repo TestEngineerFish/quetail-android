@@ -161,6 +161,16 @@ object UmbraType {
     val button = TextStyle(fontSize = 16.sp, fontWeight = W560)
     val tabLabel = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.Normal)
     val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+    /** 行副行 / 说明注记（quetail-android#5 补档）：iOS 设置行副行 `UmbraFont.sans(12.5, .w400)`（UmbraSettingsKit.swift），行高照仓内现行 17。 */
+    val note = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Normal, lineHeight = 17.sp)
+    /** 行尾值（#5 补档）：iOS 行值 `sans(14.5, .w400)`（UmbraSettingsKit.swift 行件）。 */
+    val rowValue = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.Normal)
+    /** 行尾值的等宽变体（#5 补档）：iOS `mono(13.5)` —— 等宽显大，所以比正文值小一号。 */
+    val rowValueMono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.5.sp)
+    /** 弹层说明正文（#5 补档）：本仓 UmbraSheets 确认弹层正文的事实规格（14/400 行高 21），换账号弹层与它同款。 */
+    val sheetBody = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal, lineHeight = 21.sp)
+    /** 卡内空态标题（#5 补档）：iOS `UmbraCardNoData` `sans(14, .w560)`（UmbraStates.swift，设计系统的件）。 */
+    val emptyTitle = TextStyle(fontSize = 14.sp, fontWeight = W560)
     val weight560 = W560
     val weight650 = W650
 }

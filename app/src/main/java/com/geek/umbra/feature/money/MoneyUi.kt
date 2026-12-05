@@ -51,19 +51,22 @@ fun MoneyRowSeparator(modifier: Modifier = Modifier, tint: Color = UmbraTheme.co
     Box(modifier.fillMaxWidth().height(UmbraDimens.hairline).background(tint))
 }
 
-/** 卡内无数据（iOS UmbraStates.swift:632 UmbraCardNoData）：48 图标块 + 14/560 muted，上下 26。 */
+/** 卡内无数据（iOS UmbraStates.swift:632 UmbraCardNoData）：48 图标块 + 14/560 muted，上下 26。
+ *  字号 2026-12-05 起走 [UmbraType.emptyTitle]（同值入库，#5）；行距 9 = sp3、图标块 48 = iconBlockXL。
+ *  上下 26 与图标块圆角 14 是 iOS 稿值但 UmbraDimens 没有对应档（sp8=28 差 2、radiusInput=12 / radiusCard=18 都不对），
+ *  不靠档以免变视觉，留待设计侧给档再收。 */
 @Composable
 fun MoneyCardNoData(icon: String, title: String) {
     val c = UmbraTheme.colors
     Column(
         Modifier.fillMaxWidth().padding(vertical = 26.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(9.dp),
+        verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp3),
     ) {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(c.track), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(UmbraDimens.iconBlockXL).clip(RoundedCornerShape(14.dp)).background(c.track), contentAlignment = Alignment.Center) {
             UmbraIcon(icon, c.muted, size = 22.dp)
         }
-        Text(title, color = c.muted, style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560), textAlign = TextAlign.Center)
+        Text(title, color = c.muted, style = UmbraType.emptyTitle, textAlign = TextAlign.Center)
     }
 }
 
