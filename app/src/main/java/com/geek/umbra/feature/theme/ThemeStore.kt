@@ -462,7 +462,9 @@ object ThemeStore {
                 }
             }
         }
-        _installed.value = out.sortedBy { it.name }
+        // 互认前缀的同一主题只出一条（#9 ②）：盘上或许还并排着新旧两个目录（还没更新收敛），列表不能长成两张卡。
+        // 这里只合并展示、不动盘上目录 —— 「未更新、清单仍是旧 id」时旧前缀目录照常被列出来。
+        _installed.value = ThemeDirs.mergeByFamily(out, { it.id }, { it.failure == null }).sortedBy { it.name }
     }
 
     private fun licenseWhy(e: ThemeLicense.Entitlement) = when (e.state) {
@@ -471,23 +473,18 @@ object ThemeStore {
         else -> "还没有它的使用授权"
     }
 
-    /** 校验过的包落盘：`<id>/<version>/package.umbraplugin`，同一 id 的旧版本删掉。先写临时文件再改名（原子替换）。 */
+    /** 校验过的包落盘（[ThemeDirs.save]）：`<id>/<version>/package.umbraplugin`，同 id 旧版本删掉，互认的另一前缀目录也删掉（#9 ①）。 */
     private fun save(data: ByteArray, manifest: ThemeManifest) {
-        val idDir = File(root, manifest.id)
-        val vDir = File(idDir, manifest.version)
-        if (!vDir.mkdirs() && !vDir.isDirectory) error("建不了目录")
-        val tmp = File(vDir, "package.umbraplugin.tmp")
-        tmp.writeBytes(data)
-        if (!tmp.renameTo(File(vDir, "package.umbraplugin"))) error("改不了名")
-        idDir.listFiles().orEmpty().filter { it.name != manifest.version }.forEach { it.deleteRecursively() }
+        ThemeDirs.save(root, data, manifest.id, manifest.version)
     }
 
-    /** 卸载一个商城主题（内置的卸不掉）。卸的正是现在用的 → 换回默认。叫法可能是别名：删目录按本机实际目录名（装包时的清单 id，新旧前缀都可能）。 */
+    /** 卸载一个商城主题（内置的卸不掉）。卸的正是现在用的 → 换回默认。叫法可能是别名：互认的新旧前缀目录一起删掉（#9 ③）。 */
     suspend fun uninstall(id: String) {
         if (isBuiltin(id)) return
         val t = _installed.value.firstOrNull { PluginId.same(it.id, id) }
         val name = shownName(id, t?.name ?: id)
-        withContext(Dispatchers.IO) { io.withLock { File(root, t?.id ?: id).deleteRecursively(); scanInstalledLocked() } }
+        // 互认的全部目录都删掉（#9 ③）：只删一条的话，另一前缀目录下次扫描又冒出来。族以外的目录不碰。
+        withContext(Dispatchers.IO) { io.withLock { ThemeDirs.deleteAllAliases(root, t?.id ?: id); scanInstalledLocked() } }
         if (_trial.value?.theme?.id?.let { PluginId.same(it, id) } == true) endTrial(keep = false)
         if (PluginId.same(_applied.value.id, id) || prefs[Prefs.K.themeId]?.let { PluginId.same(it, id) } == true) {
             apply(default)
