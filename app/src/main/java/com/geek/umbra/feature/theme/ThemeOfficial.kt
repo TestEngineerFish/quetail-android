@@ -36,6 +36,9 @@ object PluginId {
 
     /** 两个 id 算不算同一个（前缀别名互认）。 */
     fun same(a: String, b: String): Boolean = a in aliases(b)
+
+    /** 是不是现行规范前缀（`com.quetail.`）—— 扫描合并挑代表时规范前缀优先（#9）。 */
+    fun isCanonical(id: String): Boolean = id.startsWith(NEW)
 }
 
 /**
