@@ -13,11 +13,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.geek.umbra.designsystem.UmbraButton
+import com.geek.umbra.designsystem.UmbraDimens
+import com.geek.umbra.designsystem.UmbraType
 import com.geek.umbra.designsystem.UmbraButtonKind
 import com.geek.umbra.designsystem.UmbraTheme
 import com.geek.umbra.feature.inspiration.InspirationLocal
@@ -67,13 +66,13 @@ object AccountSwitchGate {
             AppGraph.router.present(UmbraSheet("account-switch") { dismiss ->
                 val c = UmbraTheme.colors
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp).navigationBarsPadding(),
+                    Modifier.fillMaxWidth().padding(horizontal = UmbraDimens.sp7, vertical = UmbraDimens.sp6).navigationBarsPadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(AccountSwitchRules.TITLE, color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+                    Text(AccountSwitchRules.TITLE, color = c.text, style = UmbraType.sectionTitle)
                     Text(
                         AccountSwitchRules.body(MoneyLocal.pendingCount, InspirationLocal.pendingCount),
-                        color = c.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp),
+                        color = c.muted, style = UmbraType.sheetBody,
                     )
                     UmbraButton(AccountSwitchRules.CARRY_LABEL, { dismiss(); answer(AccountSwitchChoice.Carry) }, Modifier.fillMaxWidth())
                     UmbraButton(AccountSwitchRules.DROP_LABEL, { dismiss(); answer(AccountSwitchChoice.Drop) }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.DangerOutline)

@@ -34,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,28 +49,30 @@ import com.geek.umbra.designsystem.UmbraSettingRow
 import com.geek.umbra.designsystem.UmbraSpinningIcon
 import com.geek.umbra.designsystem.UmbraSwitch
 import com.geek.umbra.designsystem.UmbraTheme
+import com.geek.umbra.designsystem.UmbraType
 import com.geek.umbra.designsystem.UmbraTone
 
 // MARK: - 整页模板里的几块（iOS UmbraSettingsPage 的 intro / footnote / hero）
 
-/** 页首说明：12.5 muted，左右 16（iOS UmbraSettingsKit.swift:341）。 */
+/** 页首说明：note 档（12.5）muted，左右 16（iOS UmbraSettingsKit.swift:341；字号 2026-12-05 起走 UmbraType.note，#5）。 */
 fun LazyListScope.introItem(text: String?) {
     if (text.isNullOrEmpty()) return
-    item(key = "intro") { MeNote(text, size = 12.5f) }
+    item(key = "intro") { MeNote(text) }
 }
 
-/** 页尾说明：12 muted（iOS UmbraSettingsKit.swift:352）。 */
+/** 页尾说明：与页首同一档（note；原写 12 是 0.5sp 的漂移，#5 收敛）。 */
 fun LazyListScope.footnoteItem(text: String?, key: String = "footnote") {
     if (text.isNullOrEmpty()) return
-    item(key = key) { MeNote(text, size = 12f) }
+    item(key = key) { MeNote(text) }
 }
 
-/** 一段 muted 说明字。行距照 iOS 的 lineSpacing 0.7 换成 Compose 的 lineHeight。 */
+/** 一段 muted 说明字。行距照 iOS 的 lineSpacing 0.7 换成 Compose 的 lineHeight。
+ *  默认字号取 [UmbraType.note]（12.5 —— iOS 行副行同值）；要别的档由调用方显式给（组外特殊用法，不归 token 管）。 */
 @Composable
-fun MeNote(text: String, size: Float = 12.5f, color: Color = UmbraTheme.colors.muted, modifier: Modifier = Modifier) {
+fun MeNote(text: String, size: Float = UmbraType.note.fontSize.value, color: Color = UmbraTheme.colors.muted, modifier: Modifier = Modifier) {
     Text(
         text, color = color, style = TextStyle(fontSize = size.sp, lineHeight = (size * 1.6f).sp),
-        modifier = modifier.padding(horizontal = 4.dp),
+        modifier = modifier.padding(horizontal = UmbraDimens.sp1),
     )
 }
 
@@ -101,14 +102,14 @@ fun LazyListScope.meSection(
             }
             UmbraGroupCard {
                 rows.forEachIndexed { i, r ->
-                    if (i > 0) UmbraRowDivider(Modifier.padding(start = 14.dp))
+                    if (i > 0) UmbraRowDivider(Modifier.padding(start = UmbraDimens.sp5))
                     MeRowView(r)
                 }
             }
             if (footer != null) {
                 Spacer(Modifier.height(6.dp))
                 val c = UmbraTheme.colors
-                Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.Top) {
+                Row(Modifier.padding(horizontal = UmbraDimens.sp1), verticalAlignment = Alignment.Top) {
                     if (footerTone != null) {
                         UmbraIcon(UmbraIconPaths.alertTriangle, if (footerTone == UmbraTone.Danger) c.dangerText else c.warningText, size = 13.dp, modifier = Modifier.padding(top = 2.dp))
                         Spacer(Modifier.width(5.dp))
@@ -116,7 +117,7 @@ fun LazyListScope.meSection(
                     Text(
                         footer,
                         color = when (footerTone) { UmbraTone.Danger -> c.dangerText; UmbraTone.Warning -> c.warningText; else -> c.muted },
-                        style = TextStyle(fontSize = if (footerTone != null) 13.sp else 12.sp, lineHeight = 17.sp),
+                        style = if (footerTone != null) UmbraType.rowSub else UmbraType.note,
                     )
                 }
             }
@@ -137,22 +138,22 @@ fun MeRowView(m: MeRow) {
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH)
             .then(if (click != null) Modifier.clickable(onClick = click) else Modifier)
-            .padding(horizontal = 14.dp, vertical = 11.dp),
+            .padding(horizontal = UmbraDimens.sp5, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(row.label, color = if (row.enabled) (row.tint ?: c.text) else c.faint, style = TextStyle(fontSize = 16.sp, lineHeight = 22.sp))
+            Text(row.label, color = if (row.enabled) (row.tint ?: c.text) else c.faint, style = UmbraType.rowTitle)
             if (m.warn != null || row.sub != null) {
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (m.warn != null) {
                         UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2f)
                         Spacer(Modifier.width(4.dp))
-                        Text(if (row.sub == null) m.warn else "${m.warn} ·", color = c.warningText, style = TextStyle(fontSize = 12.5.sp))
+                        Text(if (row.sub == null) m.warn else "${m.warn} ·", color = c.warningText, style = UmbraType.note)
                         if (row.sub != null) Spacer(Modifier.width(4.dp))
                     }
                     if (row.sub != null) {
-                        Text(row.sub, color = if (row.subWarn) c.warningText else c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp))
+                        Text(row.sub, color = if (row.subWarn) c.warningText else c.muted, style = UmbraType.note)
                     }
                 }
             }
@@ -166,7 +167,7 @@ fun MeRowView(m: MeRow) {
             Spacer(Modifier.width(6.dp))
             Text(
                 row.value, color = row.valueTint ?: c.muted,
-                style = TextStyle(fontSize = if (row.mono) 13.5.sp else 14.5.sp, fontFamily = if (row.mono) FontFamily.Monospace else FontFamily.Default),
+                style = if (row.mono) UmbraType.rowValueMono else UmbraType.rowValue,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End,
                 modifier = Modifier.widthIn(max = 170.dp),
             )
@@ -211,8 +212,8 @@ fun openWebLink(url: String) {
 fun MePlaceholderRow(text: String) {
     val c = UmbraTheme.colors
     UmbraGroupCard {
-        Box(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.rowMinH).padding(horizontal = 14.dp, vertical = 11.dp), contentAlignment = Alignment.CenterStart) {
-            Text(text, color = c.faint, style = TextStyle(fontSize = 16.sp))
+        Box(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.rowMinH).padding(horizontal = UmbraDimens.sp5, vertical = 11.dp), contentAlignment = Alignment.CenterStart) {
+            Text(text, color = c.faint, style = UmbraType.rowTitle)
         }
     }
 }
