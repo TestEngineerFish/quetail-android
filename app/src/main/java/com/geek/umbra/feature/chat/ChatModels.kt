@@ -255,6 +255,9 @@ sealed interface ChatBlock {
         val done: Boolean = false,
         /** 提交后展示的「题 → 答」。别的端答的拿不到答案 → 空（不编）。 */
         val answered: List<Pair<String, String>> = emptyList(),
+        /** 卡来源（ask_user / agent_pick / duty）与是否按方案卡展示岗位模型（P2 S6）。 */
+        val source: String = "ask_user",
+        val showsEngineRoles: Boolean = false,
     ) : ChatBlock {
         fun filled(q: QuestionItem) = QuestionAnswerRules.filled(q.optional, picked[q.id] ?: emptyList(), custom[q.id])
         val allFilled: Boolean get() = questions.all { filled(it) }

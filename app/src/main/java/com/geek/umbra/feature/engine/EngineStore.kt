@@ -1,24 +1,27 @@
 // 引擎设置页共用的状态。对象单例对应 iOS 的进程级 Store；数据全是服务端权威，不落本地。
+// P2 起目录与模型链按岗位分桶（secretary / coding / review），秘书页、岗位页、选择器各取自己那一桶。
 package com.geek.umbra.feature.engine
 
 import com.geek.umbra.net.ApiResult
 import com.geek.umbra.net.HttpResult
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 object EngineStore {
     private val _feature = MutableStateFlow(EngineFeatureState.Unknown)
     val feature: StateFlow<EngineFeatureState> = _feature
-    private val _catalog = MutableStateFlow<EngineCatalog?>(null)
-    val catalog: StateFlow<EngineCatalog?> = _catalog
-    private val _chain = MutableStateFlow<EngineChain?>(null)
-    val chain: StateFlow<EngineChain?> = _chain
+    private val _catalogs = MutableStateFlow<Map<String, EngineCatalog>>(emptyMap())
+    val catalogs: StateFlow<Map<String, EngineCatalog>> = _catalogs
+    private val _chains = MutableStateFlow<Map<String, EngineChain>>(emptyMap())
+    val chains: StateFlow<Map<String, EngineChain>> = _chains
     private val _keys = MutableStateFlow<List<EngineKeyRow>>(emptyList())
     val keys: StateFlow<List<EngineKeyRow>> = _keys
     private val _switches = MutableStateFlow<List<EngineSwitchRow>>(emptyList())
     val switches: StateFlow<List<EngineSwitchRow>> = _switches
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    private val _errors = MutableStateFlow<Map<String, String>>(emptyMap())
+    val errors: StateFlow<Map<String, String>> = _errors
 
     /** 冷启动 / 进设置时问一次。只有接口明确回 feature_disabled + engine_chains_off 才隐藏入口。 */
     suspend fun probeFeature() {
@@ -32,27 +35,38 @@ object EngineStore {
         } else if (err !is HttpResult.Offline) _feature.value = EngineFeatureState.On
     }
 
-    suspend fun loadAll() {
-        val (cat, catErr) = EngineApi.catalog()
+    /** 拉一个岗位的目录与链。keys 是全账户共用，只有秘书页需要时顺带刷新。 */
+    suspend fun loadAll(role: String = "secretary", includeKeys: Boolean = role == "secretary") = coroutineScope {
+        val catJob = async { EngineApi.catalog(role) }
+        val chainJob = async { EngineApi.chain(role) }
+        val keyJob = if (includeKeys) async { EngineApi.keys() } else null
+        val (cat, catErr) = catJob.await()
+        val (ch, chErr) = chainJob.await()
         applyFeatureError(catErr)
-        if (cat != null) _catalog.value = cat
-        val (ch, chErr) = EngineApi.chain()
-        if (ch != null) _chain.value = ch
-        val (ks, keyErr) = EngineApi.keys()
-        if (keyErr == null) _keys.value = ks
-        _error.value = listOfNotNull(catErr, chErr).firstOrNull()?.let { failureText(it) }
+        if (cat != null) _catalogs.value = _catalogs.value + (role to cat)
+        if (ch != null) _chains.value = _chains.value + (role to ch)
+        keyJob?.await()?.let { (ks, keyErr) -> if (keyErr == null) _keys.value = ks }
+        val err = listOfNotNull(catErr, chErr).firstOrNull()
+        _errors.value = if (err != null) _errors.value + (role to failureText(err)) else _errors.value - role
+    }
+
+    /** 秘书主页要显示编码 / 验收两行摘要，三条链一起拉；失败不影响已经拿到的岗位。 */
+    suspend fun loadOverview() {
+        loadAll("secretary", includeKeys = true)
+        loadAll("coding", includeKeys = false)
+        loadAll("review", includeKeys = false)
     }
 
     suspend fun loadSwitches(taskId: String? = null) {
         val (rows, err) = EngineApi.switches(taskId)
-        if (err == null) _switches.value = rows else _error.value = failureText(err)
+        if (err == null) _switches.value = rows else _errors.value = _errors.value + ("switches" to failureText(err))
     }
 
     /** 保存顺序。409 时调用方重拉后再提示；这里不猜服务端版本。 */
-    suspend fun saveChain(keys: List<String>): ApiResult<EngineChain> {
-        val cur = _chain.value ?: return ApiResult.Err(0, "not_loaded", "模型顺序还没拉到")
-        val r = EngineApi.saveChain(keys, cur.version)
-        if (r is ApiResult.Ok) _chain.value = r.value
+    suspend fun saveChain(keys: List<String>, role: String = "secretary"): ApiResult<EngineChain> {
+        val cur = _chains.value[role] ?: return ApiResult.Err(0, "not_loaded", "模型顺序还没拉到")
+        val r = EngineApi.saveChain(keys, cur.version, role)
+        if (r is ApiResult.Ok) _chains.value = _chains.value + (role to r.value)
         return r
     }
 
@@ -76,6 +90,6 @@ object EngineStore {
 
     fun clear() {
         _feature.value = EngineFeatureState.Unknown
-        _catalog.value = null; _chain.value = null; _keys.value = emptyList(); _switches.value = emptyList(); _error.value = null
+        _catalogs.value = emptyMap(); _chains.value = emptyMap(); _keys.value = emptyList(); _switches.value = emptyList(); _errors.value = emptyMap()
     }
 }

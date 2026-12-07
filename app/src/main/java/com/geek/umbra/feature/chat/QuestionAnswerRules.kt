@@ -23,6 +23,17 @@ object QuestionAnswerRules {
         return out
     }
 
+    /**
+     * 这张 ask_user 卡像不像方案卡。服务端现状把澄清卡和方案卡都放在 `source=ask_user` 里，
+     * P2 附录又没给类型字段；端上只能先用保守字面识别（标题或题目明说方案 / 开工），
+     * 同时优先认服务端将来直接带的 `kind=plan`。识别不了就不画岗位模型，宁可少画不乱贴。
+     */
+    fun looksLikePlanCard(kind: String?, title: String, questionTexts: List<String>): Boolean {
+        if (kind == "plan") return true
+        val text = (title + "\n" + questionTexts.joinToString("\n")).lowercase()
+        return text.contains("方案") || text.contains("开工") || text.contains("实施步骤") || text.contains("验收标准")
+    }
+
     /** 这道题算不算答了：可选题永远算；必答题看交出去的答案非空。必须和 values 同源。 */
     fun filled(optional: Boolean, picked: List<String>, custom: String?): Boolean =
         optional || values(picked, custom).isNotEmpty()

@@ -30,7 +30,10 @@ object EngineApi {
         else -> null to r
     }
 
-    suspend fun catalog(role: String = "secretary"): Pair<EngineCatalog?, HttpResult?> = decode(http.raw("GET", "/engines/catalog", mapOf("role" to role)))
+    suspend fun catalog(role: String = "secretary"): Pair<EngineCatalog?, HttpResult?> = when (val r = http.raw("GET", "/engines/catalog", mapOf("role" to role))) {
+        is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString(EngineCatalog.serializer(), EngineRules.normalizeCatalogJson(r.body)) }.getOrNull() to null
+        else -> null to r
+    }
 
     suspend fun chain(role: String = "secretary"): Pair<EngineChain?, HttpResult?> = decode(http.raw("GET", "/engines/chain", mapOf("role" to role)))
 

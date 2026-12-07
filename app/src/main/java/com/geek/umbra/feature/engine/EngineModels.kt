@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 /** 引擎模型。模型名原样显示，不翻译、不改大小写。 */
 @Serializable data class EngineModel(val id: String = "", val label: String = "")
 
-/** 引擎账号：平台额度或用户自己的 key。 */
+/** 引擎账号：平台额度、用户自己的 key，或本机程序所在的设备（P2）。 */
 @Serializable data class EngineAccount(val kind: String = "", val id: String? = null, val label: String? = null, val last4: String? = null)
 
 /** 准入状态。state = passed / unverified / failed。 */
@@ -50,6 +50,7 @@ import kotlinx.serialization.Serializable
     val role: String = "secretary",
     val channels: List<String> = emptyList(),
     val platform: List<EngineSummary> = emptyList(),
+    @SerialName("local_agents") val localAgents: List<EngineSummary> = emptyList(),
     val keys: List<EngineCatalogKey> = emptyList(),
 )
 

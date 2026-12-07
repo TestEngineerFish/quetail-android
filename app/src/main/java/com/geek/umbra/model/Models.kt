@@ -12,6 +12,7 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 
 /** 「整数或字符串都收」的 id（显示器 id、回收站 id 都有这种情况）。统一转成字符串。 */
@@ -80,6 +81,33 @@ data class TaskStep(
     val error: StepError? = null, val result_json: String? = null,
 )
 
+
+/** P2 委派里的一次尝试。`no` 照附录 C；用量是来源各自报的零散字段，端上只在有时展示。 */
+@Serializable
+data class TaskDelegationAttempt(
+    val no: Int = 0,
+    val engine: com.geek.umbra.feature.engine.EngineSummary = com.geek.umbra.feature.engine.EngineSummary(),
+    val status: String = "",
+    @kotlinx.serialization.SerialName("failure_kind") val failureKind: String = "",
+    @kotlinx.serialization.SerialName("started_at_ms") val startedAtMs: Long? = null,
+    @kotlinx.serialization.SerialName("ended_at_ms") val endedAtMs: Long? = null,
+    val usage: JsonObject? = null,
+    val summary: String? = null,
+)
+
+/** P2 任务详情带出的一个岗位委派；实施与验收同一家时 `sameRunner` 为 true。 */
+@Serializable
+data class TaskDelegation(
+    val id: String = "",
+    @kotlinx.serialization.SerialName("step_id") val stepId: String = "",
+    val role: String = "",
+    val status: String = "",
+    @kotlinx.serialization.SerialName("same_runner") val sameRunner: Boolean = false,
+    val attempts: List<TaskDelegationAttempt> = emptyList(),
+    @kotlinx.serialization.SerialName("created_at_ms") val createdAtMs: Long? = null,
+    @kotlinx.serialization.SerialName("ended_at_ms") val endedAtMs: Long? = null,
+)
+
 /** payload 是 JSON 文本或对象，原样留着由任务模块自己解析。 */
 @Serializable
 data class TaskEvent(
@@ -88,7 +116,7 @@ data class TaskEvent(
 )
 
 @Serializable
-data class TaskDetail(val task: TaskItem = TaskItem(), val steps: List<TaskStep> = emptyList(), val events: List<TaskEvent> = emptyList())
+data class TaskDetail(val task: TaskItem = TaskItem(), val steps: List<TaskStep> = emptyList(), val events: List<TaskEvent> = emptyList(), val delegations: List<TaskDelegation> = emptyList())
 
 @Serializable
 data class SkillInfo(val name: String = "", val description: String = "")

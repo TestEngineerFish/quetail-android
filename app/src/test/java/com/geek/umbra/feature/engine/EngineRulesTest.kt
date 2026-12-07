@@ -1,6 +1,8 @@
 package com.geek.umbra.feature.engine
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 import kotlinx.serialization.json.buildJsonObject
@@ -36,6 +38,71 @@ class EngineRulesTest {
         assertEquals("✓ 已通过（12 月 6 日）", EngineRules.admissionCopy("passed", passedAt))
         assertEquals("◷ 未验证", EngineRules.admissionCopy("unverified", null))
         assertEquals("✕ 未通过", EngineRules.admissionCopy("failed", passedAt))
+    }
+
+    @Test fun roleCopyAndChooseCases() {
+        assertEquals("编码", EngineRules.roleTitle("coding"))
+        assertEquals("验收", EngineRules.roleTitle("review"))
+        assertEquals("秘书用的模型", EngineRules.chainGroupTitle("secretary"))
+        assertEquals("秘书派编码活时按这个顺序用；前一个额度用完自动换下一个", EngineRules.chainFooters("coding").first)
+        assertEquals("做完后另找一家只读检查；缺省挑和编码不同的那一家", EngineRules.chainFooters("review").first)
+        val local = EngineSummary(channel = "local_agent", available = true)
+        val unverifiedApi = EngineSummary(channel = "api", available = true, admission = EngineAdmission("unverified"))
+        assertTrue(EngineRules.canChoose(local, "coding"))
+        assertTrue(EngineRules.canChoose(local, "review"))
+        assertFalse(EngineRules.canChoose(unverifiedApi, "secretary"))
+    }
+
+    @Test fun localGroupsCases() {
+        val a1 = EngineSummary(
+            key = "local_agent:cursor/grok-4.7@device:d1", channel = "local_agent",
+            source = EngineSource("cursor", "Cursor"), model = EngineModel("grok-4.7", "Grok 4.7"),
+            account = EngineAccount(kind = "device", id = "d1", label = "这台 Mac"), available = true,
+        )
+        val a2 = a1.copy(key = "local_agent:cursor/sonnet@device:d1", model = EngineModel("sonnet", "Sonnet"))
+        val off = EngineSummary(
+            key = "local_agent:codex/gpt-5@device:d1", channel = "local_agent",
+            source = EngineSource("codex", "Codex"), model = EngineModel("gpt-5", "GPT-5"),
+            account = EngineAccount(kind = "device", id = "d1", label = "这台 Mac"), available = false,
+            unavailableReason = "未登录",
+        )
+        val groups = EngineRules.localGroups(listOf(a1, a2, off))
+        assertEquals(2, groups.size)
+        assertEquals("Cursor", groups[0].title)
+        assertEquals("这台 Mac", groups[0].device)
+        assertEquals(2, groups[0].models.size)
+        assertEquals("Codex", groups[1].title)
+        assertFalse(groups[1].available)
+        assertEquals("未登录", groups[1].reason)
+    }
+
+
+
+    @Test fun roleMatrixAndReadonlyCases() {
+        assertEquals(listOf("local_agent"), EngineRules.catalogChannels("coding", emptyList()))
+        assertEquals(listOf("api", "local_agent"), EngineRules.catalogChannels("review", emptyList()))
+        assertEquals(listOf("api"), EngineRules.catalogChannels("secretary", emptyList()))
+        val local = EngineSummary(
+            key = "local_agent:cursor/grok-4.7@device:d1", channel = "local_agent",
+            source = EngineSource("cursor", "Cursor"), model = EngineModel("grok-4.7", "Grok 4.7"),
+            account = EngineAccount(kind = "device", id = "d1", label = "这台 Mac"), available = true,
+        )
+        assertEquals("Cursor · Grok 4.7（这台 Mac）（只读）", EngineRules.positionalLabel(local, "review"))
+        assertEquals("Cursor · Grok 4.7（只读）", EngineRules.shortPositionalLabel(local, "review"))
+        assertEquals("Cursor · Grok 4.7（这台 Mac）", EngineRules.positionalLabel(local, "coding"))
+    }
+
+    @Test fun normalizeCatalogCases() {
+        val grouped = """{"role":"coding","channels":["local_agent"],"local":[{"runner":"cursor","label":"Cursor","deviceLabel":"这台 Mac","loggedIn":false,"models":[{"channel":"local_agent","model":{"id":"grok","label":"Grok"},"available":true}]}],"platform":[],"keys":[]}"""
+        val normalized = EngineRules.normalizeCatalogJson(grouped)
+        val catalog = com.geek.umbra.net.UmbraJson.decodeFromString(EngineCatalog.serializer(), normalized)
+        assertEquals(1, catalog.localAgents.size)
+        assertFalse(catalog.localAgents[0].available)
+        assertEquals("未登录", catalog.localAgents[0].unavailableReason)
+        assertEquals("Cursor · Grok（这台 Mac）", EngineRules.label(catalog.localAgents[0]))
+        assertEquals("local_agent:cursor/grok@device:这台 Mac", catalog.localAgents[0].key)
+        val flatCamel = grouped.replace("\"local\"", "\"localAgents\"")
+        assertEquals(1, com.geek.umbra.net.UmbraJson.decodeFromString(EngineCatalog.serializer(), EngineRules.normalizeCatalogJson(flatCamel)).localAgents.size)
     }
 
     @Test fun summaryAndMetaCases() {
