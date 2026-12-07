@@ -23,6 +23,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -45,6 +48,10 @@ import com.geek.umbra.designsystem.SelectionCheck
 import com.geek.umbra.designsystem.SelectionCheckbox
 import com.geek.umbra.designsystem.UmbraTheme
 import com.geek.umbra.designsystem.UmbraType
+import com.geek.umbra.feature.engine.EngineChain
+import com.geek.umbra.feature.engine.EngineRules
+import com.geek.umbra.feature.engine.EngineStore
+import com.geek.umbra.navigation.Route
 
 private const val CUSTOM_LABEL = "其它（自己写）"
 
@@ -64,8 +71,44 @@ fun QuestionCard(q: ChatBlock.Question) {
         }
         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp4)) {
             if (q.title.isNotEmpty()) Text(q.title, color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560, lineHeight = 21.75.sp))
+            if (q.showsEngineRoles) EngineRolesReadonlyRows()
             if (q.done) Submitted(q) else Pending(q)
         }
+    }
+}
+
+
+/** S6 只读岗位模型：方案卡上只看当前链，不提供任务级「换一个」（P3 再做）；「去设置」带路到 S2 岗位页。 */
+@Composable
+private fun EngineRolesReadonlyRows() {
+    val c = UmbraTheme.colors
+    val chains by EngineStore.chains.collectAsState()
+    LaunchedEffect(Unit) {
+        EngineStore.loadAll("coding", includeKeys = false)
+        EngineStore.loadAll("review", includeKeys = false)
+    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.card).padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Text("岗位模型", color = c.faint, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
+        EngineRoleLine("编码", chains["coding"])
+        EngineRoleLine("验收", chains["review"])
+    }
+}
+
+/** 一个岗位的只读链摘要：指定显示名 + 备用一行；没配就如实写。 */
+@Composable
+private fun EngineRoleLine(role: String, chain: EngineChain?) {
+    val c = UmbraTheme.colors
+    val wire = if (role == "编码") "coding" else "review"
+    val items = chain?.items.orEmpty()
+    val text = if (items.isEmpty()) "还没指定" else {
+        val backup = items.drop(1).joinToString("、") { e -> EngineRules.shortPositionalLabel(e, wire) }
+        EngineRules.positionalLabel(items.first(), wire) + if (backup.isNotEmpty()) " → 备用 $backup" else ""
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(role, color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.width(38.dp))
+        Text(text, color = c.text, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), maxLines = 3, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
+        Text("去设置", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable { AppGraph.router.jump(Route.EngineRoleChain(wire)) }.padding(vertical = 6.dp))
     }
 }
 

@@ -78,13 +78,13 @@ import java.util.Locale
 private val router get() = AppGraph.router
 
 /** 链上每一项的菜单动作改完直接 PUT；409 表示别人改过，重拉后让用户再点一次。 */
-private fun saveChain(scope: kotlinx.coroutines.CoroutineScope, keys: List<String>, conflictToast: String = "模型顺序刚在别处改过，已刷新，请再试一次") {
+private fun saveChain(scope: kotlinx.coroutines.CoroutineScope, keys: List<String>, role: String, conflictToast: String = "模型顺序刚在别处改过，已刷新，请再试一次") {
     scope.launch {
-        when (val r = EngineStore.saveChain(keys)) {
+        when (val r = EngineStore.saveChain(keys, role)) {
             is ApiResult.Ok -> Unit
             is ApiResult.Err -> {
                 if (r.status == 409 || r.code == "state_conflict") {
-                    EngineStore.loadAll(); router.showToast(conflictToast)
+                    EngineStore.loadAll(role); router.showToast(conflictToast)
                 } else router.showToast(r.detail ?: "没保存上")
             }
         }
@@ -109,8 +109,8 @@ private fun EngineStatePill(e: EngineSummary) {
 }
 
 /** 显示名后加平台额度的倍率；服务端没有 rate 时不画。 */
-private fun chainTitle(e: EngineSummary): String {
-    val base = EngineRules.label(e)
+private fun chainTitle(e: EngineSummary, role: String = "secretary"): String {
+    val base = EngineRules.positionalLabel(e, role)
     return if (e.account.kind == "platform" && e.rate != null) "$base  约 ${formatRate(e.rate)} 倍" else base
 }
 
@@ -119,7 +119,7 @@ private fun formatRate(v: Double): String = if (v % 1.0 == 0.0) v.toInt().toStri
 
 /** 链行内容。行首角色固定「指定 / 备用 N」，显示名不解析 key。 */
 @Composable
-private fun ChainRowContent(index: Int, e: EngineSummary, menuOpen: Boolean, onMenu: () -> Unit, onDismiss: () -> Unit, actions: List<Pair<String, () -> Unit>>) {
+private fun ChainRowContent(index: Int, e: EngineSummary, menuOpen: Boolean, onMenu: () -> Unit, onDismiss: () -> Unit, actions: List<Pair<String, () -> Unit>>, role: String) {
     val c = UmbraTheme.colors
     Box {
         Row(
@@ -128,7 +128,7 @@ private fun ChainRowContent(index: Int, e: EngineSummary, menuOpen: Boolean, onM
         ) {
             Text(if (index == 0) "指定" else "备用 $index", color = c.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.width(52.dp))
             Column(Modifier.weight(1f)) {
-                Text(chainTitle(e), color = c.text, style = TextStyle(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(chainTitle(e, role), color = c.text, style = TextStyle(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!e.available && e.unavailableReason.isNotEmpty()) {
                     Text(e.unavailableReason, color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp), maxLines = 2)
                 }
@@ -144,33 +144,40 @@ private fun ChainRowContent(index: Int, e: EngineSummary, menuOpen: Boolean, onM
     }
 }
 
-/** S2：秘书 › 模型。 */
+/** S2：秘书与岗位的模型顺序页。页形相同；role 决定标题、说明和读写哪条链。 */
 @Composable
-fun EngineChainScreen() {
+fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = role == "secretary") {
     val c = UmbraTheme.colors
-    val chain by EngineStore.chain.collectAsState()
-    val error by EngineStore.error.collectAsState()
+    val chains by EngineStore.chains.collectAsState()
+    val errors by EngineStore.errors.collectAsState()
+    val chain = chains[role]
+    val error = errors[role]
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { EngineStore.loadAll() }
+    LaunchedEffect(role) { if (includeRoleLinks) EngineStore.loadOverview() else EngineStore.loadAll(role, includeKeys = false) }
     val items = chain?.items.orEmpty()
+    fun reload() {
+        scope.launch {
+            if (includeRoleLinks) EngineStore.loadOverview() else EngineStore.loadAll(role, includeKeys = false)
+        }
+    }
     fun replaceKeys(fn: (MutableList<String>) -> Unit) {
-        val keys = items.map { it.key }.toMutableList(); fn(keys); saveChain(scope, keys)
+        val keys = items.map { it.key }.toMutableList(); fn(keys); saveChain(scope, keys, role)
     }
     UmbraScreen(
-        title = "模型", onBack = { router.back() }, refreshing = refreshing,
-        onRefresh = { scope.launch { refreshing = true; EngineStore.loadAll(); refreshing = false } },
+        title = if (role == "secretary") "模型" else EngineRules.roleTitle(role), onBack = { router.back() }, refreshing = refreshing,
+        onRefresh = { scope.launch { refreshing = true; if (includeRoleLinks) EngineStore.loadOverview() else EngineStore.loadAll(role, includeKeys = false); refreshing = false } },
     ) {
-        error?.takeIf { it.isNotEmpty() }?.let { err -> item(key = "err") { UmbraErrorStrip(err, action = "重试" to { scope.launch { EngineStore.loadAll() } }) } }
+        error?.takeIf { it.isNotEmpty() }?.let { err -> item(key = "err") { UmbraErrorStrip(err, action = "重试" to { reload() }) } }
         item(key = "chain") {
             Column {
-                UmbraSectionLabel("秘书用的模型")
+                UmbraSectionLabel(EngineRules.chainGroupTitle(role))
                 Spacer(Modifier.height(6.dp))
                 UmbraGroupCard {
                     if (items.isEmpty()) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("还没有指定模型", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.weight(1f))
-                            Text("选一个", color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable { router.go(Route.EnginePicker(0)) }.padding(8.dp))
+                            Text("选一个", color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable { router.go(Route.EnginePicker(0, role)) }.padding(8.dp))
                         }
                     }
                     items.forEachIndexed { i, e ->
@@ -181,83 +188,126 @@ fun EngineChainScreen() {
                         if (i != 0) acts += "设为指定" to { replaceKeys { k -> val x = k.removeAt(i); k.add(0, x) } }
                         if (i > 0) acts += "上移" to { replaceKeys { k -> val x = k.removeAt(i); k.add(i - 1, x) } }
                         if (i < items.lastIndex) acts += "下移" to { replaceKeys { k -> val x = k.removeAt(i); k.add(i + 1, x) } }
-                        acts += "换一个" to { router.go(Route.EnginePicker(i)) }
+                        acts += "换一个" to { router.go(Route.EnginePicker(i, role)) }
                         acts += "移除" to { replaceKeys { k -> if (i < k.size) k.removeAt(i) } }
                         UmbraRevealSwipeRow(trailing = listOf(UmbraSwipeAction("移除", UmbraIconPaths.trash, c.danger) {
                             replaceKeys { k -> if (i < k.size) k.removeAt(i) }
                         }), resetKey = e.key + items.size) {
                             Box(Modifier.background(c.card).combinedClickable(onClick = {}, onLongClick = { menu = true })) {
-                                ChainRowContent(i, e, menu, { menu = true }, { menu = false }, acts)
+                                ChainRowContent(i, e, menu, { menu = true }, { menu = false }, acts, role)
                             }
                         }
                     }
                     if (items.isNotEmpty() && items.size < 4) {
                         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Row(
-                            Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable(enabled = items.size < 4) { router.go(Route.EnginePicker(items.size)) }.padding(14.dp),
+                            Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable { router.go(Route.EnginePicker(items.size, role)) }.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             UmbraIcon(UmbraIconPaths.plus, c.muted, size = 16.dp); Spacer(Modifier.width(8.dp))
-                            Text("加一个备用", color = if (items.size < 4) c.text else c.faint, style = TextStyle(fontSize = 15.sp))
+                            Text("加一个备用", color = c.text, style = TextStyle(fontSize = 15.sp))
                         }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("前一个额度不够时，按这个顺序自动换下一个，只在聊天里提示一行，不打断。都用不了时任务会暂停，额度恢复后可以接着跑。", color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
-                Text("没加备用、也没选指定时，秘书用${Brand.productName}的默认模型。" + if (items.size >= 4) "最多 3 个备用。" else "", color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
+                val footers = EngineRules.chainFooters(role)
+                Text(footers.first, color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
+                val second = if (role == "secretary") "没加备用、也没选指定时，秘书用${Brand.productName}的默认模型。" + if (items.size >= 4) "最多 3 个备用。" else "" else footers.second
+                if (second.isNotEmpty()) Text(second, color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
             }
         }
-        settingSection("links", null, listOf(
-            UmbraSettingRow("切换记录", chevron = true, action = { router.go(Route.EngineSwitches()) }),
-            UmbraSettingRow("已连接的 key", chevron = true, action = { router.go(Route.EngineKeys) }),
-        ))
+        if (includeRoleLinks) {
+            val coding = chains["coding"]?.items?.firstOrNull()
+            val review = chains["review"]?.items?.firstOrNull()
+            settingSection("roles", null, listOf(
+                UmbraSettingRow("编码", sub = coding?.let { EngineRules.positionalLabel(it, "coding") } ?: "还没指定", chevron = true, action = { router.go(Route.EngineRoleChain("coding")) }),
+                UmbraSettingRow("验收", sub = review?.let { EngineRules.positionalLabel(it, "review") } ?: "还没指定", chevron = true, action = { router.go(Route.EngineRoleChain("review")) }),
+            ))
+            settingSection("links", null, listOf(
+                UmbraSettingRow("切换记录", chevron = true, action = { router.go(Route.EngineSwitches()) }),
+                UmbraSettingRow("已连接的 key", chevron = true, action = { router.go(Route.EngineKeys) }),
+            ))
+        }
     }
 }
 
 /** S1 里四行只读信息。付款、数据发往由服务端结构化字段给出，客户端不编。 */
 @Composable
-private fun EngineInfoRows(e: EngineSummary?) {
+private fun EngineInfoRows(e: EngineSummary?, role: String) {
     val c = UmbraTheme.colors
+    val payer = when {
+        e?.account?.kind == "platform" -> "平台额度"
+        e?.account?.kind == "key" -> "你的 key"
+        e?.account?.kind == "device" -> "你的 ${e.source.label.ifEmpty { e.source.id }} 订阅 · 用量 ${e.source.label.ifEmpty { e.source.id }} 不报，只记次数和时长"
+        else -> "—"
+    }
     UmbraGroupCard {
         listOf(
-            "能担任" to if (e == null) "—" else "秘书",
-            "付款" to when (e?.account?.kind) {
-                "platform" -> "平台额度"
-                "key" -> "你的 key"
-                else -> "—"
-            },
+            "能担任" to (e?.let { EngineRules.capabilityCopy(it.channel) } ?: "—"),
+            "付款" to payer,
             "数据发往" to (e?.dataTo?.ifEmpty { null } ?: "—"),
             "准入" to (e?.let { EngineRules.admissionCopy(it.admission.state, it.admission.checkedAtMs) } ?: "—"),
         ).forEachIndexed { i, (k, v) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) {
                 Text(k, color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.width(78.dp))
-                Text(v, color = c.text, style = TextStyle(fontSize = 14.sp), modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text(v, color = c.text, style = TextStyle(fontSize = 14.sp))
+                    if (i == 0) e?.let { EngineRules.capabilityHint(it.channel, role, Brand.productName) }?.let {
+                        Text(it, color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp))
+                    }
+                }
             }
         }
     }
 }
 
-/** S1：选择模型。P1 只有「长尾雀提供 / 我的 API key」两段。 */
+/** 目录里所有本机程序摘要。P2 附录没写字段名：优先读 `local_agents`，同时宽容地接受误放在 platform/keys 里的 local_agent。 */
+private fun localEnginesOf(catalog: EngineCatalog?): List<EngineSummary> {
+    val all = (catalog?.localAgents.orEmpty() + catalog?.platform.orEmpty() + catalog?.keys.orEmpty().flatMap { it.models }).filter { it.channel == "local_agent" }
+    return all.distinctBy { it.key }
+}
+
+/** S1：选择模型。秘书只有 API 两段；编码 / 验收按服务端 channels 增加「这台电脑上的程序」。 */
 @Composable
-fun EnginePickerScreen(slot: Int) {
+fun EnginePickerScreen(slot: Int, role: String = "secretary") {
     val c = UmbraTheme.colors
-    val catalog by EngineStore.catalog.collectAsState()
-    val chain by EngineStore.chain.collectAsState()
+    val catalogs by EngineStore.catalogs.collectAsState()
+    val chains by EngineStore.chains.collectAsState()
+    val catalog = catalogs[role]
+    val chain = chains[role]
     val scope = rememberCoroutineScope()
-    var channel by remember { mutableIntStateOf(0) }
+    var channelId by remember { mutableStateOf("platform") }
     var selectedKeyId by remember { mutableStateOf<String?>(null) }
+    var selectedGroupId by remember { mutableStateOf<String?>(null) }
     var selectedEngine by remember { mutableStateOf<EngineSummary?>(null) }
     var manualModel by remember { mutableStateOf("") }
     var probing by remember { mutableStateOf(false) }
     var probeError by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { EngineStore.loadAll() }
-    val platform = catalog?.platform.orEmpty()
+    LaunchedEffect(role) { EngineStore.loadAll(role, includeKeys = role == "secretary") }
+    val platform = catalog?.platform.orEmpty().filter { it.channel != "local_agent" }
     val keys = catalog?.keys.orEmpty()
+    val localGroups = EngineRules.localGroups(localEnginesOf(catalog))
+    val channelOptions = remember(catalog, role) {
+        val raw = EngineRules.catalogChannels(role, catalog?.channels.orEmpty())
+        buildList {
+            if ("api" in raw) { add("platform" to "${Brand.productName}提供"); add("key" to "我的 API key") }
+            if ("local_agent" in raw) add("local" to "这台电脑上的程序")
+        }
+    }
+    LaunchedEffect(channelOptions) {
+        if (channelOptions.isNotEmpty() && channelOptions.none { it.first == channelId }) channelId = channelOptions.first().first
+    }
+    val channelIndex = channelOptions.indexOfFirst { it.first == channelId }.coerceAtLeast(0)
     val key = keys.firstOrNull { it.id == selectedKeyId } ?: keys.firstOrNull()
-    val keyModels = key?.models.orEmpty()
-    val shownModels = if (channel == 0) platform else keyModels
-    val manualChosen = if (channel == 1 && key?.manual == true && manualModel.isNotBlank() && key != null) {
+    val group = localGroups.firstOrNull { it.id == selectedGroupId } ?: localGroups.firstOrNull()
+    val keyModels = key?.models.orEmpty().filter { it.channel != "local_agent" }
+    val shownModels = when (channelId) {
+        "platform" -> platform
+        "key" -> keyModels
+        else -> group?.models.orEmpty()
+    }
+    val manualChosen = if (channelId == "key" && key?.manual == true && manualModel.isNotBlank() && key != null) {
         // 手填模型先有本地临时摘要；准入测试通过后服务端回正式 key，再进链。
         EngineSummary(
             key = "api:${key.source}/${manualModel.trim()}@key:${key.id}", channel = "api",
@@ -267,16 +317,16 @@ fun EnginePickerScreen(slot: Int) {
         )
     } else null
     val chosen = manualChosen ?: selectedEngine ?: shownModels.firstOrNull()
-    val canPick = chosen != null && chosen.available && chosen.admission.state == "passed"
+    val canPick = chosen != null && EngineRules.canChoose(chosen, role)
     fun choose() {
         val e = chosen ?: return
         val cur = chain?.items.orEmpty().map { it.key }.toMutableList()
         if (slot < cur.size) cur[slot] = e.key else cur.add(e.key)
         scope.launch {
-            when (val r = EngineStore.saveChain(cur)) {
+            when (val r = EngineStore.saveChain(cur, role)) {
                 is ApiResult.Ok -> router.back()
                 is ApiResult.Err -> {
-                    if (r.status == 409 || r.code == "state_conflict") { EngineStore.loadAll(); router.showToast("模型顺序刚在别处改过，已刷新，请再试一次") }
+                    if (r.status == 409 || r.code == "state_conflict") { EngineStore.loadAll(role); router.showToast("模型顺序刚在别处改过，已刷新，请再试一次") }
                     else router.showToast(r.detail ?: "没保存上")
                 }
             }
@@ -290,7 +340,11 @@ fun EnginePickerScreen(slot: Int) {
             Column {
                 UmbraSectionLabel("调用方式")
                 Spacer(Modifier.height(6.dp))
-                UmbraSegmentedControl(listOf(UmbraSegment("${Brand.productName}提供"), UmbraSegment("我的 API key")), channel, onSelect = { channel = it; selectedEngine = null })
+                if (channelOptions.isNotEmpty()) {
+                    UmbraSegmentedControl(channelOptions.map { UmbraSegment(it.second) }, channelIndex, onSelect = {
+                        channelId = channelOptions[it].first; selectedEngine = null
+                    })
+                }
             }
         }
         item(key = "sources") {
@@ -298,23 +352,41 @@ fun EnginePickerScreen(slot: Int) {
                 UmbraSectionLabel("来源")
                 Spacer(Modifier.height(6.dp))
                 UmbraGroupCard {
-                    if (channel == 0) {
-                        if (platform.isEmpty()) Text("还没有可用模型", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
-                        platform.forEachIndexed { i, e ->
-                            if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
-                            PickerSourceRow(e.source.label.ifEmpty { e.source.id }, if (e.available) null else e.unavailableReason, chosen?.key == e.key, e.available) { selectedEngine = e }
-                        }
-                    } else {
-                        if (keys.isEmpty()) {
-                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("还没有连接 key", color = c.muted, style = TextStyle(fontSize = 14.sp))
-                                Text("去连接一把 key", color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable { router.go(Route.EngineKeyConnect) })
+                    when (channelId) {
+                        "platform" -> {
+                            if (platform.isEmpty()) Text("还没有可用模型", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
+                            platform.forEachIndexed { i, e ->
+                                if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
+                                PickerSourceRow(e.source.label.ifEmpty { e.source.id }, if (e.available) null else e.unavailableReason, chosen?.key == e.key, e.available) { selectedEngine = e }
                             }
                         }
-                        keys.forEachIndexed { i, k ->
-                            if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
-                            PickerSourceRow(k.label.ifEmpty { k.source }, if (k.status == "ok") null else k.statusReason.ifEmpty { "还没测试连接" }, key?.id == k.id, k.status != "invalid") {
-                                selectedKeyId = k.id; selectedEngine = null
+                        "key" -> {
+                            if (keys.isEmpty()) {
+                                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("还没有连接 key", color = c.muted, style = TextStyle(fontSize = 14.sp))
+                                    Text("去连接一把 key", color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable { router.go(Route.EngineKeyConnect) })
+                                }
+                            }
+                            keys.forEachIndexed { i, k ->
+                                if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
+                                PickerSourceRow(k.label.ifEmpty { k.source }, if (k.status == "ok") null else k.statusReason.ifEmpty { "还没测试连接" }, key?.id == k.id, k.status != "invalid") {
+                                    selectedKeyId = k.id; selectedEngine = null
+                                }
+                            }
+                        }
+                        else -> {
+                            if (localGroups.isEmpty()) Text("这台电脑上还没有报可用的程序", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
+                            localGroups.forEachIndexed { i, g ->
+                                if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
+                                PickerSourceRow(
+                                    g.title,
+                                    if (g.available) listOfNotNull(g.device, "已登录").joinToString(" · ") else listOfNotNull(g.device, g.reason.ifEmpty { null }).joinToString(" · ").ifEmpty { "用不了" },
+                                    group?.id == g.id,
+                                    g.available,
+                                    warning = !g.available,
+                                ) {
+                                    selectedGroupId = g.id; selectedEngine = null
+                                }
                             }
                         }
                     }
@@ -339,7 +411,7 @@ fun EnginePickerScreen(slot: Int) {
                             EngineStatePill(e)
                         }
                     }
-                    if (channel == 1 && key?.manual == true) {
+                    if (channelId == "key" && key?.manual == true) {
                         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("手填模型名", color = c.muted, style = TextStyle(fontSize = 13.sp))
@@ -351,7 +423,7 @@ fun EnginePickerScreen(slot: Int) {
         }
         item(key = "probe") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (chosen != null && chosen.admission.state != "passed") {
+                if (role == "secretary" && chosen != null && chosen.admission.state != "passed" && chosen.channel == "api") {
                     UmbraButton(if (probing) "测试中…" else "测试这个模型", {
                         val keyId = chosen.account.id ?: return@UmbraButton
                         probing = true; probeError = null
@@ -371,20 +443,20 @@ fun EnginePickerScreen(slot: Int) {
                 probeError?.let { UmbraErrorStrip(it, tone = UmbraTone.Warning) }
             }
         }
-        item(key = "info") { EngineInfoRows(chosen) }
+        item(key = "info") { EngineInfoRows(chosen, role) }
     }
 }
 
 /** 来源单选行。不可用置灰但保留原因，不隐藏。 */
 @Composable
-private fun PickerSourceRow(title: String, reason: String?, checked: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun PickerSourceRow(title: String, reason: String?, checked: Boolean, enabled: Boolean, warning: Boolean = true, onClick: () -> Unit) {
     val c = UmbraTheme.colors
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(if (checked) "◎" else "○", color = if (checked) c.orangeText else c.faint, style = TextStyle(fontSize = 15.sp))
         Spacer(Modifier.width(8.dp))
         Column {
             Text(title, color = if (enabled) c.text else c.faint, style = TextStyle(fontSize = 15.sp))
-            if (!reason.isNullOrEmpty()) Text(reason, color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp))
+            if (!reason.isNullOrEmpty()) Text(reason, color = if (warning) c.warningText else c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp))
         }
     }
 }

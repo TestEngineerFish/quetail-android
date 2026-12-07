@@ -2,11 +2,25 @@
 // 对照 iOS Networking/EngineRules.swift；不 import android.*，JUnit 直接执行。
 package com.geek.umbra.feature.engine
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
 
 /** 聊天系统行 `meta.engine_switch` 里端上要用的东西。 */
 data class EngineSwitchMeta(val id: String, val reasonKind: String, val fromLabel: String, val toLabel: String)
+
+
+/** 本机程序按「设备 + 程序」分组后的来源行；同组下面挂它报出的模型。 */
+data class EngineLocalGroup(
+    val id: String,
+    val title: String,
+    val device: String?,
+    val available: Boolean,
+    val reason: String,
+    val models: List<EngineSummary>,
+)
 
 object EngineRules {
     /** 模型显示名：固定「来源 · 模型（账号）」。平台账号没有用户可读的账号名时省掉括号。 */
@@ -46,6 +60,150 @@ object EngineRules {
         val head = keep / 2 + keep % 2
         val tail = keep / 2
         return text.take(head) + "…" + text.takeLast(tail)
+    }
+
+
+    /** 服务端目录还没拉到 / 老服务端没给 channels 时的岗位矩阵兜底：编码只能本机，验收 API + 本机，秘书只 API。 */
+    fun fallbackChannels(role: String): List<String> = when (role) {
+        "coding" -> listOf("local_agent")
+        "review" -> listOf("api", "local_agent")
+        else -> listOf("api")
+    }
+
+    /** 目录 channels 的生效值；空数组视为没给，不把选择器画成空的。 */
+    fun catalogChannels(role: String, raw: List<String>): List<String> = raw.takeIf { it.isNotEmpty() } ?: fallbackChannels(role)
+
+    /** 验收岗位的本机程序是只读检查，完整显示名末尾标出；账号括号已经在里面，标记不能再塞回账号里。 */
+    fun positionalLabel(e: EngineSummary, role: String): String {
+        val base = label(e)
+        return if (role == "review" && e.channel == "local_agent" && !base.endsWith("（只读）")) "$base（只读）" else base
+    }
+
+    /** 备用模型的短显示名：省账号括号，但验收本机程序的只读标记不能省。 */
+    fun shortPositionalLabel(e: EngineSummary, role: String): String {
+        val source = e.source.label.ifEmpty { e.source.id }
+        val model = e.model.label.ifEmpty { e.model.id }
+        val base = label(source, model)
+        return if (role == "review" && e.channel == "local_agent" && !base.endsWith("（只读）")) "$base（只读）" else base
+    }
+
+    /**
+     * P2 附录没给本机程序目录字段名。服务端 / 各端并行期可能出现 `local_agents` / `localAgents` /
+     * `local` / `local_agent`，每组也可能直接是引擎摘要或「设备 × 程序 + models」；这里统一折成扁平
+     * `local_agents` 摘要数组再交给 kotlinx 解码。组级未安装 / 未登录 / 不在线会压到组内每个模型上。
+     */
+    fun normalizeCatalogJson(body: String): String {
+        val root = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(body) as? JsonObject }.getOrNull() ?: return body
+        val aliases = listOf("local_agents", "localAgents", "local", "local_agent")
+        val arr = aliases.firstNotNullOfOrNull { root[it] as? JsonArray } ?: return body
+        val flat = buildJsonArray {
+            arr.forEach { item ->
+                val o = item as? JsonObject ?: return@forEach
+                val models = o["models"] as? JsonArray
+                if (o.str("channel") == "local_agent" || models == null) {
+                    add(item)
+                } else {
+                    val reason = o.str("unavailableReason") ?: o.str("reason") ?: when {
+                        (o["installed"] as? JsonPrimitive)?.content == "false" -> "未安装"
+                        (o["logged_in"] as? JsonPrimitive)?.content == "false" -> "未登录"
+                        (o["loggedIn"] as? JsonPrimitive)?.content == "false" -> "未登录"
+                        (o["online"] as? JsonPrimitive)?.content == "false" -> "设备不在线"
+                        else -> ""
+                    }
+                    val groupUnavailable = reason.isNotEmpty()
+                    val deviceObj = o["device"] as? JsonObject
+                    val runner = o.str("runner") ?: ""
+                    val runnerLabel = o.str("label") ?: runner
+                    val deviceId = o.str("deviceId") ?: deviceObj.str("id")
+                    val deviceLabel = o.str("deviceLabel") ?: o.str("deviceName") ?: deviceObj.str("label") ?: deviceObj.str("name")
+                    models.forEach { m ->
+                        val mo = m as? JsonObject ?: return@forEach
+                        add(JsonObject(mo.toMutableMap().apply {
+                            // 分组形状里来源与设备常常只在组上写一次；折成扁平摘要时补回每个模型，
+                            // 后面的显示名拼装仍然只认引擎摘要自己的结构化字段。
+                            val sourceObj = this["source"] as? JsonObject
+                            if (sourceObj?.str("id").isNullOrEmpty() && runner.isNotEmpty()) put("source", buildJsonObject {
+                                put("id", JsonPrimitive(runner)); put("label", JsonPrimitive(runnerLabel.ifEmpty { runner }))
+                            })
+                            val accountObj = this["account"] as? JsonObject
+                            if (accountObj?.str("kind").isNullOrEmpty()) put("account", buildJsonObject {
+                                put("kind", JsonPrimitive("device"))
+                                deviceId?.let { put("id", JsonPrimitive(it)) }
+                                deviceLabel?.let { put("label", JsonPrimitive(it)) }
+                            })
+                            if ((this["key"] as? JsonPrimitive)?.content.isNullOrEmpty()) {
+                                val modelObj = this["model"] as? JsonObject
+                                val modelId = modelObj.str("id")
+                                if (runner.isNotEmpty() && !modelId.isNullOrEmpty()) put("key", JsonPrimitive("local_agent:$runner/$modelId@device:${deviceId ?: deviceLabel ?: "unknown"}"))
+                            }
+                            if (groupUnavailable) {
+                                put("available", JsonPrimitive(false))
+                                if ((this["unavailable_reason"] as? JsonPrimitive)?.content.isNullOrEmpty()) put("unavailable_reason", JsonPrimitive(reason))
+                            }
+                        }))
+                    }
+                }
+            }
+        }
+        return JsonObject(root.toMutableMap().apply { put("local_agents", flat) }).toString()
+    }
+
+    /** 岗位名的界面字面；认不出的岗位原样显示，不编。 */
+    fun roleTitle(role: String): String = when (role) {
+        "secretary" -> "秘书"
+        "coding" -> "编码"
+        "review" -> "验收"
+        "research" -> "调研"
+        else -> role
+    }
+
+    /** S2 组名：秘书那组沿用 P1 字面，岗位页换成「<岗位>用的模型」。 */
+    fun chainGroupTitle(role: String): String = if (role == "secretary") "秘书用的模型" else "${roleTitle(role)}用的模型"
+
+    /** S2 组尾两句。秘书沿用 P1；编码 / 验收按 P2 派活单逐字。 */
+    fun chainFooters(role: String): Pair<String, String> = when (role) {
+        "coding" -> "秘书派编码活时按这个顺序用；前一个额度用完自动换下一个" to ""
+        "review" -> "做完后另找一家只读检查；缺省挑和编码不同的那一家" to ""
+        else -> "前一个额度不够时，按这个顺序自动换下一个，只在聊天里提示一行，不打断。都用不了时任务会暂停，额度恢复后可以接着跑。" to "没加备用、也没选指定时，秘书用默认模型。"
+    }
+
+    /** 这个角色能不能直接选用：准入置灰只卡秘书位置；编码 / 验收看服务端给的可用状态。 */
+    fun canChoose(e: EngineSummary, role: String): Boolean =
+        e.available && (role != "secretary" || e.admission.state == "passed")
+
+    /** S1「能担任」一行。本机程序按设计稿的固定组合；API 按服务端角色矩阵写死的能力边界。 */
+    fun capabilityCopy(channel: String): String = if (channel == "local_agent") {
+        "✓ 编码   ✓ 验收（只读）   ✓ 讨论发言（只读）   ✕ 秘书"
+    } else {
+        "✓ 秘书   ✓ 验收   ✓ 讨论发言   ✕ 编码"
+    }
+
+    /** 当前位置被拒时的解释；设计稿只给了本机程序不能当秘书那一句。 */
+    fun capabilityHint(channel: String, role: String, productName: String): String? =
+        if (channel == "local_agent" && role == "secretary") "秘书要在手机上也能用，并调用${productName}自己的工具，本机程序做不到。" else null
+
+    /** 本机程序目录按「设备 + 程序」分组。一组里只要有一个可用模型就算可用；原因取第一条不可用说明。 */
+    fun localGroups(items: List<EngineSummary>): List<EngineLocalGroup> {
+        val out = LinkedHashMap<String, MutableList<EngineSummary>>()
+        for (e in items.filter { it.channel == "local_agent" }) {
+            val source = e.source.label.ifEmpty { e.source.id }
+            val device = e.account.label ?: ""
+            val id = "${e.account.id ?: ""}|${e.source.id}"
+            out.getOrPut(id) { mutableListOf() }.add(e)
+        }
+        return out.map { (id, models) ->
+            val first = models.first()
+            val source = first.source.label.ifEmpty { first.source.id }
+            val device = first.account.label?.takeIf { it.isNotEmpty() }
+            EngineLocalGroup(
+                id = id,
+                title = source,
+                device = device,
+                available = models.any { it.available },
+                reason = models.firstOrNull { !it.available }?.unavailableReason ?: "",
+                models = models,
+            )
+        }
     }
 
     /** S1「准入」行的固定字面：通过要带检查日期；未验证用时钟符，失败明说未通过。 */

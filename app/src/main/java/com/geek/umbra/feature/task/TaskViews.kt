@@ -74,6 +74,9 @@ import com.geek.umbra.designsystem.UmbraSkeleton
 import com.geek.umbra.designsystem.UmbraSpinningIcon
 import com.geek.umbra.designsystem.UmbraStatus
 import com.geek.umbra.designsystem.UmbraStatusBadge
+import com.geek.umbra.designsystem.UmbraDropdown
+import com.geek.umbra.designsystem.UmbraDropdownItem
+import com.geek.umbra.designsystem.UmbraExtraIcons
 import com.geek.umbra.designsystem.UmbraMenuItem
 import com.geek.umbra.designsystem.UmbraMoreMenu
 import com.geek.umbra.designsystem.UmbraStripAction
@@ -82,8 +85,13 @@ import com.geek.umbra.designsystem.UmbraTheme
 import com.geek.umbra.designsystem.UmbraType
 import com.geek.umbra.designsystem.umbraPhaseTop
 import com.geek.umbra.feature.chat.ChatApi
+import com.geek.umbra.feature.engine.EngineApi
+import com.geek.umbra.feature.engine.EngineRules
+import com.geek.umbra.feature.engine.EngineSwitchRow
 import com.geek.umbra.feature.remote.RemoteLauncher
 import com.geek.umbra.model.StepError
+import com.geek.umbra.model.TaskDelegation
+import com.geek.umbra.model.TaskDelegationAttempt
 import com.geek.umbra.model.TaskDetail
 import com.geek.umbra.model.TaskEvent
 import com.geek.umbra.model.TaskItem
@@ -340,6 +348,7 @@ fun TaskDetailView(id: String) {
     val ui = remember(id) { DetailUiState() }
     val detail = details[id]
     val miss = misses[id]
+    var engineSwitches by remember(id) { mutableStateOf<List<EngineSwitchRow>>(emptyList()) }
     val phase = TaskDetailRules.phase(detail != null, miss)
     val keepPolling = TaskDetailRules.keepPolling(detail?.task?.status, miss)
 
@@ -350,8 +359,14 @@ fun TaskDetailView(id: String) {
             // 先登记「我开着」：只收开着的详情页的回应。
             TasksStore.openTaskDetail(id)
             TasksStore.loadTaskDetail(id)
+            val (rows, err) = EngineApi.switches(id)
+            if (err == null) engineSwitches = rows
         } else if (keepPolling) {
-            withContext(BackgroundWork) { TasksStore.loadTaskDetail(id) }
+            withContext(BackgroundWork) {
+                TasksStore.loadTaskDetail(id)
+                val (rows, err) = EngineApi.switches(id)
+                if (err == null) engineSwitches = rows
+            }
         } else awaitCancellation()
     }
     // 只在这一页**真的不在任何一条栈里了**才清：切 Tab 时整条 NavDisplay 被换掉也会 dispose，但它还在栈里。
@@ -397,7 +412,7 @@ fun TaskDetailView(id: String) {
         bottomBar = if (phase == TaskDetailPhase.Content && detail != null) ({ DetailBottomBar(detail, ui) }) else null,
     ) {
         when (phase) {
-            TaskDetailPhase.Content -> if (detail != null) detailContent(detail, ui)
+            TaskDetailPhase.Content -> if (detail != null) detailContent(detail, ui, engineSwitches)
             TaskDetailPhase.Skeleton -> item("skel") { UmbraSkeleton() }
             TaskDetailPhase.NotFound -> item("nf") {
                 // 话复用列表那一行 / 聊天卡上的那一句；钮写「返回」不写「返回列表」：从聊天卡 / 通知进来时退回去的是聊天。
@@ -451,7 +466,7 @@ private fun suspendInfoOf(d: TaskDetail, ui: DetailUiState): TaskSuspendInfo {
     return if (ui.resumeOutcome.value == TaskResumeOutcome.NotReady) TaskSuspendRules.afterNotReady(info) else info
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: TaskDetail, ui: DetailUiState) {
+private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: TaskDetail, ui: DetailUiState, engineSwitches: List<EngineSwitchRow>) {
     val st = taskStatusOf(d.task.status)
     val unfinished = unfinishedOf(d)
     val stUi = if (unfinished) UmbraStatus.Unfinished else st.ui()
@@ -471,7 +486,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
                         Text(TaskDetailRules.fromChannel(it, uiEnglish(), stringResource(R.string.tasks_fromChannel, "%s")), color = c.faint, style = TextStyle(fontSize = 13.sp))
                     }
                 }
-                TaskSuspendRules.display(d.task.status, suspendInfoOf(d, ui))?.let { TaskSuspendReasonCard(it) }
+                val suspendDisplay = TaskSuspendRules.display(d.task.status, suspendInfoOf(d, ui))
+                if (suspendDisplay != null) TaskSuspendReasonCard(suspendDisplay)
+                else engineExhaustedSwitch(d, engineSwitches)?.let { EngineExhaustedCard(it) }
             }
         }
     }
@@ -537,13 +554,22 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
             }
         }
     }
-    // 事件时间线
-    if (d.events.isNotEmpty()) {
+    // 事件时间线：P2 起委派、尝试与模型切换也进同一张时间线卡，不另开新卡。
+    val timeline = timelineEntries(d, engineSwitches)
+    if (timeline.isNotEmpty()) {
         item("events") {
             DetailSection(Modifier.padding(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    UmbraFieldLabel("事件时间线 · ${d.events.size}")
-                    Column { d.events.forEach { EventRow(it) } }
+                    UmbraFieldLabel("事件时间线 · ${timeline.size}")
+                    Column {
+                        timeline.forEach { row ->
+                            when (row) {
+                                is TaskTimelineEntry.Event -> EventRow(row.event)
+                                is TaskTimelineEntry.Delegation -> DelegationTimelineRow(row.delegation)
+                                is TaskTimelineEntry.Switch -> SwitchTimelineRow(row.row)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -653,6 +679,152 @@ private fun openShotViewer(url: String, name: String) {
             Text(name, color = c.muted, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
             AsyncImage(model = url, imageLoader = UmbraImages.loader, contentDescription = name, contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).clip(RoundedCornerShape(12.dp)))
+        }
+    })
+}
+
+
+/** 事件、委派、切换在时间线里的统一排序项；尝试不单独占排序位，缩进挂在自己的委派下。 */
+private sealed interface TaskTimelineEntry {
+    val atMs: Long
+    data class Event(val event: TaskEvent, override val atMs: Long) : TaskTimelineEntry
+    data class Delegation(val delegation: com.geek.umbra.model.TaskDelegation, override val atMs: Long) : TaskTimelineEntry
+    data class Switch(val row: EngineSwitchRow, override val atMs: Long) : TaskTimelineEntry
+}
+
+/** 时间线按发生先后排。拿不到时间的行放最后，不让一条脏数据把整张详情判死。 */
+private fun timelineEntries(d: TaskDetail, switches: List<EngineSwitchRow>): List<TaskTimelineEntry> {
+    val rows = mutableListOf<TaskTimelineEntry>()
+    d.events.forEach { rows += TaskTimelineEntry.Event(it, TaskTime.parse(it.created_at)?.toEpochMilli() ?: Long.MAX_VALUE) }
+    d.delegations.forEach { rows += TaskTimelineEntry.Delegation(it, it.createdAtMs ?: it.attempts.firstOrNull()?.startedAtMs ?: Long.MAX_VALUE) }
+    // 整条用尽不是「换到下一个」：S3 明说它走秘书气泡 / 挂起说明，时间线不再造一条「换到（都用不了）」。
+    switches.filter { it.to != null && it.reasonKind != "exhausted" }.forEach { rows += TaskTimelineEntry.Switch(it, it.atMs.takeIf { ms -> ms > 0 } ?: Long.MAX_VALUE) }
+    return rows.sortedBy { it.atMs }
+}
+
+/** 因整条模型链用尽而挂起的那一次切换。只有任务还挂着才提示，完成后不再翻旧账。 */
+private fun engineExhaustedSwitch(d: TaskDetail, switches: List<EngineSwitchRow>): EngineSwitchRow? =
+    if (d.task.status == "suspended") switches.lastOrNull { it.reasonKind == "exhausted" } else null
+
+/** 模型链用尽的挂起说明：不是设备离线也不是缺能力，单独按 S5 的字面说，并带路到模型设置。 */
+@Composable
+private fun EngineExhaustedCard(row: EngineSwitchRow) {
+    val c = UmbraTheme.colors
+    val shape = RoundedCornerShape(14.dp)
+    val reset = row.resetsAtMs?.let { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) }
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(c.card).border(1.dp, if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.borderSoft, shape).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+            UmbraIcon(UmbraIconPaths.pauseCircle, c.warningText, size = 16.dp, strokeWidth = 2.2f)
+            Text("已挂起", color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+        }
+        Text("你排的模型都用不了，" + (reset?.let { "最早 $it 恢复" } ?: "恢复时间还没拿到"), color = c.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp))
+        Row(Modifier.clickable { AppGraph.router.go(Route.MeEngines) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("去设置", color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
+            Spacer(Modifier.width(4.dp))
+            UmbraIcon(UmbraIconPaths.chevronRight, c.orangeText, size = 14.dp)
+        }
+    }
+}
+
+/** 委派行：岗位 + 当前引擎 + 状态；行尾菜单只读结果和这一轮尝试记录。 */
+@Composable
+private fun DelegationTimelineRow(d: TaskDelegation) {
+    val c = UmbraTheme.colors
+    val st = taskStatusOf(d.status).ui()
+    var menu by remember(d.id) { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().heightIn(min = 30.dp), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+        Column(Modifier.width(9.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(5.dp))
+            Box(Modifier.size(7.dp).clip(CircleShape).background(st.fg()))
+            Box(Modifier.width(1.dp).weight(1f, fill = true).background(c.border))
+        }
+        Column(Modifier.weight(1f).padding(bottom = 13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(TaskDelegationRules.title(d), color = c.text, style = TextStyle(fontSize = 14.5.sp, lineHeight = 21.sp), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                UmbraStatusBadge(st, compact = true)
+                Box {
+                    Box(Modifier.size(34.dp).clickable { menu = true }, contentAlignment = Alignment.Center) {
+                        UmbraIcon(UmbraExtraIcons.more, c.muted, size = 16.dp)
+                    }
+                    UmbraDropdown(menu, { menu = false }) {
+                        UmbraDropdownItem("查看结果") { menu = false; showDelegationResult(d) }
+                        UmbraDropdownItem("查看这一轮的记录") { menu = false; showDelegationAttempts(d) }
+                    }
+                }
+            }
+            TaskDelegationRules.sameRunnerHint(d)?.let { Text(it, color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp)) }
+            if (TaskDelegationRules.showsAttempts(d)) d.attempts.forEach { AttemptTimelineRow(it) }
+        }
+    }
+}
+
+/** 尝试行：只在重试过时出现，缩进一级；用量拿不到就不写。 */
+@Composable
+private fun AttemptTimelineRow(a: TaskDelegationAttempt) {
+    val c = UmbraTheme.colors
+    val st = taskStatusOf(a.status).ui()
+    val extras = buildList {
+        TaskDelegationRules.durationText(a)?.let { add(it) }
+        TaskDelegationRules.failureLabel(a.failureKind).takeIf { it.isNotEmpty() }?.let { add(it) }
+        TaskDelegationRules.usageText(a.usage)?.let { add(it) }
+    }
+    Row(Modifier.padding(start = 18.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("第 ${a.no} 次", color = c.muted, style = TextStyle(fontSize = 12.5.sp))
+        Spacer(Modifier.width(7.dp))
+        UmbraStatusBadge(st, compact = true)
+        if (extras.isNotEmpty()) {
+            Spacer(Modifier.width(7.dp))
+            Text(extras.joinToString(" · "), color = c.faint, style = TextStyle(fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** 模型切换行：缩进一级、弱一档，字面与聊天系统行同源。 */
+@Composable
+private fun SwitchTimelineRow(r: EngineSwitchRow) {
+    val c = UmbraTheme.colors
+    val to = r.to?.let { EngineRules.label(it) } ?: "（都用不了）"
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        UmbraIcon(UmbraIconPaths.arrowRight, c.faint, size = 13.dp)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            EngineRules.switchCopy(r.reasonKind, EngineRules.label(r.from), to, english = false),
+            color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/** 委派行菜单「查看结果」：没有摘要就如实说，不编结论。 */
+private fun showDelegationResult(d: TaskDelegation) {
+    val text = d.attempts.lastOrNull { !it.summary.isNullOrBlank() }?.summary ?: "这一轮还没有结果摘要。"
+    AppGraph.router.present(UmbraSheet("delegation-result-${d.id}") { dismiss ->
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("${TaskDelegationRules.roleLabel(d.role)}结果", color = UmbraTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+            SelectionContainer { Text(text, color = UmbraTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp)) }
+            UmbraButton("知道了", { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+        }
+    })
+}
+
+/** 委派行菜单「查看这一轮的记录」：把每次尝试的状态、失败类别与用时列全。 */
+private fun showDelegationAttempts(d: TaskDelegation) {
+    AppGraph.router.present(UmbraSheet("delegation-attempts-${d.id}") { dismiss ->
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("${TaskDelegationRules.roleLabel(d.role)}这一轮的记录", color = UmbraTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+            d.attempts.forEach { a ->
+                val bits = buildList {
+                    add("第 ${a.no} 次")
+                    add(taskStatusOf(a.status).ui().label)
+                    TaskDelegationRules.failureLabel(a.failureKind).takeIf { it.isNotEmpty() }?.let { add(it) }
+                    TaskDelegationRules.durationText(a)?.let { add(it) }
+                }
+                Text(bits.joinToString(" · "), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp))
+            }
+            if (d.attempts.isEmpty()) Text("还没有派出过。", color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 14.sp))
+            UmbraButton("知道了", { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
         }
     })
 }

@@ -1642,7 +1642,10 @@ object ChatStore {
                 when (ChatCardResend.merge(local)) {
                     ChatCardResend.Merge.Append -> if (items.isNotEmpty()) {
                         val title = msg.str("title") ?: ""
-                        s.blocks += ChatBlock.Question(cardId = cardId, title = title, questions = items)
+                        val source = msg.str("source") ?: "ask_user"
+                        // 契约还没给方案卡类型：kind/plan 任一明说都认；都没有时退回保守字面识别。
+                        val plan = QuestionAnswerRules.looksLikePlanCard(msg.str("kind") ?: source, title, items.map { it.text })
+                        s.blocks += ChatBlock.Question(cardId = cardId, title = title, questions = items, source = source, showsEngineRoles = plan && source != "agent_pick" && source != "duty")
                         setPreview(conv, title.ifEmpty { "有几个问题要确认" }, ChatTimeRules.nowIso())
                         reflect(conv)
                     }

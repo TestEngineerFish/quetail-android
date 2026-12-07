@@ -29,4 +29,12 @@ class QuestionAnswerRulesTest {
         assertEquals("可选题：永远算", true, R.filled(true, listOf(other), ""))
         assertEquals("什么都没有：不算", false, R.filled(false, emptyList(), null))
     }
+
+    @Test fun planCardDetection() {
+        assertEquals(true, R.looksLikePlanCard("plan", "确认一下", emptyList()))
+        assertEquals(true, R.looksLikePlanCard(null, "实施方案确认", emptyList()))
+        assertEquals(true, R.looksLikePlanCard(null, "确认一下", listOf("按这个方案开工吗？")))
+        assertEquals(false, R.looksLikePlanCard(null, "关于这个小程序，我需要先确认几件事", listOf("做在哪个平台？")))
+    }
+
 }

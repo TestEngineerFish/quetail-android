@@ -49,8 +49,10 @@ sealed interface Route {
     data object MeDutyRules : Route
     /** 秘书模型顺序（秘书赋能 P1 S2）。 */
     data object MeEngines : Route
-    /** 选一个模型放入链上的 slot；slot == 当前长度表示追加备用。 */
-    data class EnginePicker(val slot: Int) : Route
+    /** 编码 / 验收岗位的模型顺序页（P2；与秘书同一个页形）。 */
+    data class EngineRoleChain(val role: String) : Route
+    /** 选一个模型放入链上的 slot；slot == 当前长度表示追加备用。role 决定这次给哪个岗位选。 */
+    data class EnginePicker(val slot: Int, val role: String = "secretary") : Route
     /** 秘书模型的 key 管理（S2b）。 */
     data object EngineKeys : Route
     /** 连接一把 key；独立路由是因为表单页要被「正在编辑」拦住。 */
@@ -116,7 +118,7 @@ val Route.area: RouteArea
         Route.VaultHome, Route.VaultCreate, Route.VaultKey, Route.VaultRecover, is Route.VaultRecord,
         is Route.VaultEdit, Route.VaultGen, Route.VaultCheck, Route.VaultGroups, Route.VaultProfiles,
         Route.VaultImport, Route.VaultSettings, Route.VaultPwd, Route.VaultAutofill -> RouteArea.Vault
-        Route.MeHome, Route.MeEngines, is Route.EnginePicker, Route.EngineKeys, Route.EngineKeyConnect,
+        Route.MeHome, Route.MeEngines, is Route.EngineRoleChain, is Route.EnginePicker, Route.EngineKeys, Route.EngineKeyConnect,
         is Route.EngineSwitches, Route.MePhrases, is Route.MePhraseEdit, Route.MeDevices, is Route.DeviceDetail,
         Route.MeCaps, Route.MeMemory, is Route.MeMemoryItem, is Route.MeMemoryEdit, Route.KbList,
         is Route.KbDocs, Route.MeDuty, is Route.MeDutyEdit, Route.MeDutyLog, is Route.MeDutyFlow,
@@ -136,7 +138,7 @@ val Route.needsLogin: Boolean
         Route.KbList, is Route.KbDocs, Route.MeDevices, is Route.DeviceDetail, Route.MeCaps,
         Route.MeMemory, is Route.MeMemoryItem, is Route.MeMemoryEdit, Route.MeDuty, is Route.MeDutyEdit,
         Route.MeDutyLog, is Route.MeDutyFlow, is Route.MeDutyFlowRun, Route.MeDutyFlows, Route.MeDutyFollows,
-        Route.MeDutyRules, Route.MeEngines, is Route.EnginePicker, Route.EngineKeys, Route.EngineKeyConnect,
+        Route.MeDutyRules, Route.MeEngines, is Route.EngineRoleChain, is Route.EnginePicker, Route.EngineKeys, Route.EngineKeyConnect,
         is Route.EngineSwitches, Route.SetPassword, Route.SetSessions,
         Route.SetDeactivate, Route.SetShop, Route.SetShopHistory, is Route.SetShopTheme, Route.SetStorage -> true
         Route.RemList, is Route.RemDetail, is Route.RemEdit, Route.MoneyHome, Route.MoneyList,
@@ -173,7 +175,7 @@ val Route.isEditor: Boolean
         Route.ChatContacts, is Route.ChatThread, Route.RemList, is Route.RemDetail, Route.ToolHome,
         Route.ToolWidgets, Route.TaskList, is Route.TaskDetail, Route.InspList, is Route.InspDetail,
         Route.MoneyHome, Route.MoneyList, Route.MoneyCats, is Route.MoneyCat, Route.MoneySettings,
-        Route.MoneyRecur, Route.MeHome, Route.MeEngines, is Route.EnginePicker, Route.EngineKeys, is Route.EngineSwitches,
+        Route.MoneyRecur, Route.MeHome, Route.MeEngines, is Route.EngineRoleChain, is Route.EnginePicker, Route.EngineKeys, is Route.EngineSwitches,
         Route.MePhrases, Route.MeDevices, is Route.DeviceDetail, Route.MeCaps,
         Route.MeMemory, is Route.MeMemoryItem, Route.KbList, is Route.KbDocs, Route.MeDuty, Route.MeDutyLog,
         is Route.MeDutyFlow, is Route.MeDutyFlowRun, Route.MeDutyFlows, Route.MeDutyFollows, Route.MeDutyRules,
