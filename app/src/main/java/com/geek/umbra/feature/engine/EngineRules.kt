@@ -48,6 +48,18 @@ object EngineRules {
         return text.take(head) + "…" + text.takeLast(tail)
     }
 
+    /** S1「准入」行的固定字面：通过要带检查日期；未验证用时钟符，失败明说未通过。 */
+    fun admissionCopy(state: String, checkedAtMs: Long?): String = when (state) {
+        "passed" -> {
+            val day = checkedAtMs?.let {
+                java.text.SimpleDateFormat("M 月 d 日", java.util.Locale.getDefault()).format(java.util.Date(it))
+            }
+            if (day == null) "✓ 已通过" else "✓ 已通过（$day）"
+        }
+        "failed" -> "✕ 未通过"
+        else -> "◷ 未验证"
+    }
+
     /** 服务端切换原因归到 S3 的三句话里；新类别先按暂时连不上说，不让系统行消失。 */
     fun switchCopy(reasonKind: String, from: String, to: String, english: Boolean): String = when (reasonKind) {
         "quota", "window" -> if (english) "$from ran out of quota. Switched to $to, as you ordered." else "${from}额度用完，已按你排的顺序换到$to"

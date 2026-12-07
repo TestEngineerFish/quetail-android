@@ -227,11 +227,7 @@ private fun EngineInfoRows(e: EngineSummary?) {
                 else -> "—"
             },
             "数据发往" to (e?.dataTo?.ifEmpty { null } ?: "—"),
-            "准入" to when (e?.admission?.state) {
-                "passed" -> "✓ 已通过"
-                "failed" -> "没通过"
-                else -> "未验证"
-            },
+            "准入" to (e?.let { EngineRules.admissionCopy(it.admission.state, it.admission.checkedAtMs) } ?: "—"),
         ).forEachIndexed { i, (k, v) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) {

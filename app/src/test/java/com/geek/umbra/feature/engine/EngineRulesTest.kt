@@ -31,6 +31,13 @@ class EngineRulesTest {
         assertEquals("回到指定", EngineRules.reasonLabel("returned"))
     }
 
+    @Test fun admissionCopyCases() {
+        val passedAt = java.util.Calendar.getInstance().apply { set(2025, 11, 6, 12, 0, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
+        assertEquals("✓ 已通过（12 月 6 日）", EngineRules.admissionCopy("passed", passedAt))
+        assertEquals("◷ 未验证", EngineRules.admissionCopy("unverified", null))
+        assertEquals("✕ 未通过", EngineRules.admissionCopy("failed", passedAt))
+    }
+
     @Test fun summaryAndMetaCases() {
         val from = EngineSummary(
             key = "api:deepseek/deepseek-v4-pro@key:k_1", channel = "api",
