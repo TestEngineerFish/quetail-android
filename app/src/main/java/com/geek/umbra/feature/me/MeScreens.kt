@@ -51,6 +51,8 @@ import com.geek.umbra.designsystem.UmbraScreen
 import com.geek.umbra.designsystem.UmbraSettingRow
 import com.geek.umbra.designsystem.UmbraTheme
 import com.geek.umbra.designsystem.settingSection
+import com.geek.umbra.feature.engine.EngineFeatureState
+import com.geek.umbra.feature.engine.EngineStore
 import com.geek.umbra.feature.task.TaskTime
 import com.geek.umbra.model.KnownDevice
 import com.geek.umbra.navigation.Route
@@ -78,9 +80,10 @@ fun MeHomeScreen() {
     val verdict by AppGraph.http.authVerdict.collectAsState()
     val revoked by AppGraph.auth.revoked.collectAsState()
     val devices by DevicesStore.devices.collectAsState()
+    val engineFeature by EngineStore.feature.collectAsState()
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { DevicesStore.load() }
+    LaunchedEffect(Unit) { DevicesStore.load(); EngineStore.probeFeature() }
 
     // 「我」首页那一行显示谁登着。**问不出来时留空，不写「未登录」**：启动那一瞬间写死一句会闪一下假话（MeViews.swift:95）。
     val accountValue: String? = when (val s = login) {
@@ -116,6 +119,13 @@ fun MeHomeScreen() {
             UmbraSettingRow(AppGraph.context.getString(R.string.kb_title), tile = UmbraTile(UmbraExtraIcons.book, c.c5), chevron = true, action = { router.go(Route.KbList) }),
             UmbraSettingRow(AppGraph.context.getString(R.string.duty_title), tile = UmbraTile(UmbraExtraIcons.duty, c.c1), chevron = true, action = { router.go(Route.MeDuty) }),
         ))
+        // 秘书赋能 P1：只有服务端明确回 feature_disabled(engine_chains_off) 才整行隐藏；
+        // 离线 / 还没问完不隐藏，进去后页面会如实显示拉取失败。
+        if (engineFeature != EngineFeatureState.ChainsOff) {
+            settingSection("secretary", "秘书", listOf(
+                UmbraSettingRow("模型", tile = UmbraTile(UmbraExtraIcons.cpu, c.c4), chevron = true, action = { router.go(Route.MeEngines) }),
+            ))
+        }
         settingSection("set", "设置", listOf(
             UmbraSettingRow(
                 "连接", tile = UmbraTile(UmbraIconPaths.link, c.c2), value = conn.text, valueIcon = conn.icon, valueIconSpins = conn.spins,

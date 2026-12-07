@@ -14,6 +14,7 @@ import com.geek.umbra.feature.account.AccountModule
 import com.geek.umbra.feature.memory.MemoryModule
 import com.geek.umbra.feature.knowledge.KnowledgeModule
 import com.geek.umbra.feature.duty.DutyModule
+import com.geek.umbra.feature.engine.EngineModule
 import com.geek.umbra.feature.vault.VaultModule
 
 /** 各功能模块的守卫登记集中在这一处调用，模块自己的 Store 在各自包里（object 单例，用到才建）。 */
@@ -35,6 +36,7 @@ object FeatureGraph {
         DutyModule.register(guard)
         VaultModule.register(guard)
         RemoteModule.register(guard)
+        EngineModule.register(guard)
         PresenceModule.register(guard)
         com.geek.umbra.feature.widget.WidgetModule.register(guard)
     }

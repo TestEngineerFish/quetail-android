@@ -644,7 +644,7 @@ object ChatStore {
             }
             "device" -> ChatBlock.Device(text = content, ts = ts, serverId = id)
             // 取消收尾那条系统行是真消息（进库、能删、能找回），重进时照样画成居中一行
-            "system" -> ChatBlock.Note(text = content, serverId = id, toolsRun = tools(meta), dutyNotice = meta?.obj("duty_notice"))
+            "system" -> ChatBlock.Note(text = content, serverId = id, toolsRun = tools(meta), dutyNotice = meta?.obj("duty_notice"), engineSwitch = com.geek.umbra.feature.engine.EngineRules.switchMeta(meta)?.takeIf { it.reasonKind != "returned" })
             else -> {
                 // 看门狗提醒：按钮只看 meta.actions，单值 action（resume_task）不认；任务现在的状态对不上就当已收掉。
                 val dog = TaskWatchdogRules.parse(meta)?.let { w ->
@@ -1724,7 +1724,7 @@ object ChatStore {
         when {
             role == "system" || msg.str("kind") == "system" -> {
                 if (mid != null && s.blocks.any { it is ChatBlock.Note && it.serverId == mid }) return
-                s.blocks += ChatBlock.Note(text = text, serverId = mid, toolsRun = tools(meta), dutyNotice = meta?.obj("duty_notice"))
+                s.blocks += ChatBlock.Note(text = text, serverId = mid, toolsRun = tools(meta), dutyNotice = meta?.obj("duty_notice"), engineSwitch = com.geek.umbra.feature.engine.EngineRules.switchMeta(meta)?.takeIf { it.reasonKind != "returned" })
             }
             role == "user" -> {
                 if (mid != null && s.blocks.any { it is ChatBlock.User && it.serverId == mid }) return

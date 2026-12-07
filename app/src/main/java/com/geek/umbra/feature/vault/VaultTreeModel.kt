@@ -10,6 +10,7 @@
 // ⚠️⚠️ 以后升 fmt 4 时，必须把 fmt 3 的键（nodes / links / atts）留成兼容键（方案 §三之二第 5 条），fmt 3 的客户端才「还能看」。
 package com.geek.umbra.feature.vault
 
+import com.geek.umbra.app.Brand
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -228,8 +229,8 @@ object Fmt3 {
     const val NOTICE_ID = "fmt3-upgrade-notice"
 
     // 设计侧 296 §三第 1 条定稿；与 PC fmt3.ts（e578d9f）逐字一致 —— 这条记录写进数据里，三端必须一样，也没法跟着语言走，只写中文。
-    const val NOTICE_TITLE = "先升级长尾雀：保险箱已换新格式"
-    const val NOTICE_BODY = "保险箱已在别的设备上升级成新格式。这台的长尾雀版本太旧，还能看升级前的内容，但在这里的改动同步不上去。升级到最新版以后会自动合并，这台上的改动不会丢。"
+    val NOTICE_TITLE = "先升级${Brand.productName}：保险箱已换新格式"
+    val NOTICE_BODY = "保险箱已在别的设备上升级成新格式。这台的${Brand.productName}版本太旧，还能看升级前的内容，但在这里的改动同步不上去。升级到最新版以后会自动合并，这台上的改动不会丢。"
 
     /** 给旧版看的那条 fmt 2 记录：旧三端都认 `fmt: 2` 的画布记录，必填键一个不缺（PC `noticeItem()`）。 */
     fun noticeItem(): JsonObject = JsonObject(linkedMapOf(

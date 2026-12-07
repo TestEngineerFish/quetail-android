@@ -47,6 +47,16 @@ sealed interface Route {
     data object MeDutyFlows : Route
     data object MeDutyFollows : Route
     data object MeDutyRules : Route
+    /** 秘书模型顺序（秘书赋能 P1 S2）。 */
+    data object MeEngines : Route
+    /** 选一个模型放入链上的 slot；slot == 当前长度表示追加备用。 */
+    data class EnginePicker(val slot: Int) : Route
+    /** 秘书模型的 key 管理（S2b）。 */
+    data object EngineKeys : Route
+    /** 连接一把 key；独立路由是因为表单页要被「正在编辑」拦住。 */
+    data object EngineKeyConnect : Route
+    /** 切换记录（S4）；focus 是聊天系统行带过来的记录 id。 */
+    data class EngineSwitches(val focus: String? = null) : Route
     data object SetAccount : Route
     data object SetShop : Route
     data object SetShopHistory : Route
@@ -106,7 +116,8 @@ val Route.area: RouteArea
         Route.VaultHome, Route.VaultCreate, Route.VaultKey, Route.VaultRecover, is Route.VaultRecord,
         is Route.VaultEdit, Route.VaultGen, Route.VaultCheck, Route.VaultGroups, Route.VaultProfiles,
         Route.VaultImport, Route.VaultSettings, Route.VaultPwd, Route.VaultAutofill -> RouteArea.Vault
-        Route.MeHome, Route.MePhrases, is Route.MePhraseEdit, Route.MeDevices, is Route.DeviceDetail,
+        Route.MeHome, Route.MeEngines, is Route.EnginePicker, Route.EngineKeys, Route.EngineKeyConnect,
+        is Route.EngineSwitches, Route.MePhrases, is Route.MePhraseEdit, Route.MeDevices, is Route.DeviceDetail,
         Route.MeCaps, Route.MeMemory, is Route.MeMemoryItem, is Route.MeMemoryEdit, Route.KbList,
         is Route.KbDocs, Route.MeDuty, is Route.MeDutyEdit, Route.MeDutyLog, is Route.MeDutyFlow,
         is Route.MeDutyFlowRun, Route.MeDutyFlows, Route.MeDutyFollows, Route.MeDutyRules,
@@ -125,7 +136,8 @@ val Route.needsLogin: Boolean
         Route.KbList, is Route.KbDocs, Route.MeDevices, is Route.DeviceDetail, Route.MeCaps,
         Route.MeMemory, is Route.MeMemoryItem, is Route.MeMemoryEdit, Route.MeDuty, is Route.MeDutyEdit,
         Route.MeDutyLog, is Route.MeDutyFlow, is Route.MeDutyFlowRun, Route.MeDutyFlows, Route.MeDutyFollows,
-        Route.MeDutyRules, Route.SetPassword, Route.SetSessions,
+        Route.MeDutyRules, Route.MeEngines, is Route.EnginePicker, Route.EngineKeys, Route.EngineKeyConnect,
+        is Route.EngineSwitches, Route.SetPassword, Route.SetSessions,
         Route.SetDeactivate, Route.SetShop, Route.SetShopHistory, is Route.SetShopTheme, Route.SetStorage -> true
         Route.RemList, is Route.RemDetail, is Route.RemEdit, Route.MoneyHome, Route.MoneyList,
         is Route.MoneyAdd, Route.MoneyCats, is Route.MoneyCat, Route.MoneySettings, Route.MoneyRecur,
@@ -156,12 +168,13 @@ val Route.isVaultSubtree: Boolean
 val Route.isEditor: Boolean
     get() = when (this) {
         is Route.RemEdit, is Route.InspEdit, is Route.MoneyAdd, is Route.MoneyRecurEdit, is Route.MePhraseEdit,
-        is Route.VaultEdit, Route.VaultRecover, is Route.MeMemoryEdit, is Route.MeDutyEdit, Route.SetAccount,
+        is Route.VaultEdit, Route.VaultRecover, is Route.MeMemoryEdit, is Route.MeDutyEdit, Route.EngineKeyConnect, Route.SetAccount,
         Route.SetPassword, Route.SetConn -> true
         Route.ChatContacts, is Route.ChatThread, Route.RemList, is Route.RemDetail, Route.ToolHome,
         Route.ToolWidgets, Route.TaskList, is Route.TaskDetail, Route.InspList, is Route.InspDetail,
         Route.MoneyHome, Route.MoneyList, Route.MoneyCats, is Route.MoneyCat, Route.MoneySettings,
-        Route.MoneyRecur, Route.MeHome, Route.MePhrases, Route.MeDevices, is Route.DeviceDetail, Route.MeCaps,
+        Route.MoneyRecur, Route.MeHome, Route.MeEngines, is Route.EnginePicker, Route.EngineKeys, is Route.EngineSwitches,
+        Route.MePhrases, Route.MeDevices, is Route.DeviceDetail, Route.MeCaps,
         Route.MeMemory, is Route.MeMemoryItem, Route.KbList, is Route.KbDocs, Route.MeDuty, Route.MeDutyLog,
         is Route.MeDutyFlow, is Route.MeDutyFlowRun, Route.MeDutyFlows, Route.MeDutyFollows, Route.MeDutyRules,
         Route.SetSessions, Route.SetDeactivate, Route.SetShop,

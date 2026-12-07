@@ -19,7 +19,7 @@ class SwipeIconsTest {
         "trash" to "trash", "ban" to "ban", "play" to "play", "briefcase" to "briefcase", "wallet" to "wallet",
         "copy" to "copy", "refreshCw" to "refresh-cw", "undo" to "undo", "edit" to "edit", "shapes" to "shapes",
         "alarmClock" to "alarm-clock", "minusCircle" to "circle-minus", // 批次 285：clock 是状态「待执行」不上钮；移除不是删除，不用 trash
-        "check" to "check", "x" to "x", "stopCircle" to "stop-circle", "moon" to "moon",
+        "check" to "check", "x" to "x", "stopCircle" to "stop-circle", "stopSquare" to "stop-square", "moon" to "moon",
         "bellOff" to "bell-off", "bellRing" to "bell-ring", // 批次 286 §四：执勤关注「静音 / 单独提醒」跟着当前状态换
     )
 

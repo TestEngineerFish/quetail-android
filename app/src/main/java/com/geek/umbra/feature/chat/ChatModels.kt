@@ -260,13 +260,15 @@ sealed interface ChatBlock {
         val allFilled: Boolean get() = questions.all { filled(it) }
     }
 
-    /** 居中的一行系统说明。不接长按菜单（它不是消息）。dutyNotice 是 meta.duty_notice 原样。 */
+    /** 居中的一行系统说明。不接长按菜单（它不是消息）。dutyNotice 是 meta.duty_notice 原样；engineSwitch 是秘书换模型 meta。 */
     data class Note(
         override val id: String = newBlockId(),
         val text: String,
         override val serverId: Long? = null,
         val toolsRun: List<ChatToolRun> = emptyList(),
         val dutyNotice: JsonObject? = null,
+        /** meta.engine_switch 解析出来的切换提示；非空时不再用服务端 content 当字面。 */
+        val engineSwitch: com.geek.umbra.feature.engine.EngineSwitchMeta? = null,
     ) : ChatBlock
 
     /** 一轮没能完成的错误卡。kind 决定卡上的钮；topup 是已过 topupLink 的充值地址。 */
