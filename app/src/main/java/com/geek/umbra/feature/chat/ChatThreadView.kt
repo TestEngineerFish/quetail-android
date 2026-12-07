@@ -752,12 +752,28 @@ private fun BlockRow(
         )
         // 系统提示行不接长按菜单：它不是消息
         is ChatBlock.Note -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                b.text, color = c.faint, style = TextStyle(fontSize = 12.sp), textAlign = TextAlign.Center,
+            val sw = b.engineSwitch
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(c.chip)
                     .then(if (flash) Modifier.border(2.dp, c.orangeSoft, RoundedCornerShape(50)) else Modifier)
                     .padding(horizontal = UmbraDimens.sp4, vertical = 6.dp),
-            )
+            ) {
+                Text(
+                    sw?.let { com.geek.umbra.feature.engine.EngineRules.switchCopy(it.reasonKind, it.fromLabel, it.toLabel, UmbraDateText.english) } ?: b.text,
+                    color = c.faint, style = TextStyle(fontSize = 11.5.sp), textAlign = TextAlign.Center,
+                )
+                if (sw != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        if (UmbraDateText.english) "Switch log" else "切换记录", color = c.muted,
+                        style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold),
+                        modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(role = Role.Button) {
+                            AppGraph.router.go(com.geek.umbra.navigation.Route.EngineSwitches(sw.id))
+                        }.padding(horizontal = 4.dp, vertical = 14.dp),
+                    )
+                }
+            }
             KeptToolsRow(b.toolsRun)
             b.dutyNotice?.let { DutyNoticeAction(it) }
         }
