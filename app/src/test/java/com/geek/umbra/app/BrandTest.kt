@@ -88,12 +88,20 @@ class BrandTest {
         assertTrue("产品名和中文之间有空格：${resHits + ktHits}", resHits.isEmpty() && ktHits.isEmpty())
     }
 
-    /** 产品名不在别处写死：手写的资源与 Kotlin 一律引用（brand_name / Brand.productName），生成文件除外。 */
+    /** 产品名不在别处写死：手写的资源与 Kotlin 字面量一律引用（brand_name / Brand.productName），生成文件除外。注释不是界面文案，不算。 */
     @Test fun productNameOnlyInBrand() {
         val generated = setOf("brand.xml", "strings_ios.xml", "Brand.kt")
+        val literal = Regex("\"(?:[^\"\\\\]++|\\\\.)*+\"")
         val hits = (file("src/main/res").walk() + file("src/main/java").walk())
             .filter { it.isFile && it.extension in setOf("xml", "kt") && it.name !in generated }
-            .filter { f -> f.readText().let { Brand.productName in it || Brand.productNameEn in it } }
+            .filter { f ->
+                if (f.extension == "kt") {
+                    // 只扫字符串字面量：注释里提到协议头 / 迁移说明不会上界面，第一版扫全文把它们误报成写死文案。
+                    f.readLines().any { line -> literal.findAll(line.substringBefore("//")).any { Brand.productName in it.value || Brand.productNameEn in it.value } }
+                } else {
+                    f.readText().let { Brand.productName in it || Brand.productNameEn in it }
+                }
+            }
             .map { it.name }.toList()
         assertTrue("这些文件里写死了产品名，改成引用：$hits", hits.isEmpty())
     }

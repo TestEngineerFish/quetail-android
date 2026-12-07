@@ -3,6 +3,8 @@
 // InitiatorRules.swift、URLRules.swift、Ledger.swift。改这里先改用例。
 package com.geek.umbra.net
 
+import com.geek.umbra.app.Brand
+
 import java.net.URI
 
 /** URL 相关。 */
@@ -108,7 +110,7 @@ object SessionRevokeRules {
     const val SESSION_HEADER = "X-Umbra-Session"
     const val ERROR_HEADER = "X-Umbra-Error"
     /** 新标识的错误码响应头（切 quetail 过渡期）：服务端新旧头都可能回，读的时候先新后旧（[errorCode]）。 */
-    const val ERROR_HEADER_NEW = "X-Quetail-Error"
+    const val ERROR_HEADER_NEW = "X-" + Brand.productNameEn + "-Error"
     const val CODE = "session_invalid"
     const val CLOSE_CODE = 4001
 
