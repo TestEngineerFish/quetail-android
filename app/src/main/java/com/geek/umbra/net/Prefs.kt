@@ -89,7 +89,10 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
      * setter 留着给将来的「连接」页用：去首尾空白和末尾 `/`。
      */
     var serverUrl: String
-        get() = this[K.serverUrl]?.takeIf { it.isNotBlank() } ?: DEFAULT_SERVER
+        // 预览注入：这条预览分支在模拟器里验收，界面上服务器地址写死改不了 —— debug 包没落过显式地址时指到
+        // 模拟器的宿主机回环 mock（10.0.2.2:8787）。正式合并前随其余预览注入一起拆掉（BotStore/EngineStore/ChatStore 头部同一处说明）。
+        get() = this[K.serverUrl]?.takeIf { it.isNotBlank() }
+            ?: if (com.geek.umbra.BuildConfig.DEBUG) "http://127.0.0.1:8787" else DEFAULT_SERVER
         set(v) = set(K.serverUrl, v.trim().trimEnd('/'))
 
     val clientId: String get() = this[K.clientId] ?: "android-unknown"

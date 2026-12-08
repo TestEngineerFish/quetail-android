@@ -37,6 +37,7 @@ fun RouteScreen(r: Route) {
         is Route.BotEdit -> com.geek.umbra.feature.bot.BotEditScreen(r.id)
         Route.BotChain -> com.geek.umbra.feature.bot.BotChainScreen()
         Route.BotWorkspacePicker -> com.geek.umbra.feature.bot.BotWorkspacePickerScreen()
+        Route.BotDeviceScope -> com.geek.umbra.feature.bot.BotDeviceScopeScreen()
         Route.MePhrases -> com.geek.umbra.feature.phrases.PhrasesScreen()
         is Route.MePhraseEdit -> com.geek.umbra.feature.phrases.PhraseEditScreen(r.id)
         Route.MeDevices -> com.geek.umbra.feature.me.DevicesScreen()

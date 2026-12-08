@@ -1,29 +1,51 @@
-// 秘书赋能 P3 Bot 会话的接口模型。字段名照派活单附录 A；只 import kotlinx.serialization。
+// Bot 重整的接口模型（2026-12-08 派活单附录）：去掉 kind 与两个默认岗位开关；
+// availability 三档只报异常；device_scope 缺省 all；chain 混排三种来源，本机程序项带工作区。
 package com.geek.umbra.feature.bot
 
 import com.geek.umbra.feature.engine.EngineSummary
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
-/** Bot 的三个旗子：默认编码 / 默认验收 / 服务端迁移出来的内置岗位。 */
+/** `availability`：ok=首选能用（界面什么都不显示）；fallback=在用备用；unavailable=一个都用不了。 */
 @Serializable
-data class BotFlags(
-    @SerialName("default_coding") val defaultCoding: Boolean = false,
-    @SerialName("default_review") val defaultReview: Boolean = false,
-    @SerialName("builtin_role") val builtinRole: String? = null,
+data class BotAvailability(
+    val state: String = "ok",
+    val using: EngineSummary? = null,
+    val reason: String = "",
 )
 
-/** 一个 Bot。`workspace` 是工作区 id；本机型必填。 */
+/** device_scope 的读写：服务端给 "all" 或设备 id 数组；端上 null 就是 all（缺省不限设备）。 */
+object DeviceScopeSerializer : KSerializer<List<String>?> {
+    override val descriptor: SerialDescriptor = JsonElement.serializer().descriptor
+    override fun deserialize(decoder: Decoder): List<String>? {
+        val el = decoder.decodeSerializableValue(JsonElement.serializer())
+        if (el is JsonArray) return el.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+        return null // "all" 与缺省一样：不限设备
+    }
+    override fun serialize(encoder: Encoder, value: List<String>?) {
+        if (value == null) encoder.encodeSerializableValue(JsonElement.serializer(), JsonPrimitive("all"))
+        else encoder.encodeSerializableValue(JsonElement.serializer(), JsonArray(value.map { JsonPrimitive(it) }))
+    }
+}
+
+/** 一个 Bot。kind / flags.default_coding / default_review 在重整里退场（服务端接受旧字段但忽略）。 */
 @Serializable
 data class Bot(
     val id: String = "",
     val name: String = "",
     @SerialName("role_desc") val roleDesc: String = "",
-    val kind: String = "chat",
     val chain: List<EngineSummary> = emptyList(),
-    val workspace: String? = null,
-    val flags: BotFlags = BotFlags(),
-    val online: Boolean = true,
+    val availability: BotAvailability? = null,
+    @Serializable(with = DeviceScopeSerializer::class)
+    @SerialName("device_scope") val deviceScope: List<String>? = null,
     @SerialName("last_message_at_ms") val lastMessageAtMs: Long? = null,
     val unread: Boolean = false,
 )

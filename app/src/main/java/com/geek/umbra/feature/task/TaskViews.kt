@@ -606,6 +606,9 @@ private fun StepRow(s: TaskStep) {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("${s.seq}. ${s.title ?: "未命名步骤"}", color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp))
+                s.assignee?.takeIf { it.name.isNotEmpty() }?.let {
+                    Text("交给：${it.name}", color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp))
+                }
                 // 这一步的人话说明（detail），按行内 Markdown 渲染：执行轮写的结论天然带 **粗体** / [链接](url)。
                 val note = s.detail
                 if (!note.isNullOrEmpty() && s.error == null) {

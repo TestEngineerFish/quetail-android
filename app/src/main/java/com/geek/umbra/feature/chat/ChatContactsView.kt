@@ -228,22 +228,31 @@ private fun BotContactRow(bot: com.geek.umbra.feature.bot.Bot, preview: ConvPrev
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).background(c.chip), contentAlignment = Alignment.Center) {
-            UmbraIcon(UmbraIconPaths.robot, if (bot.online) c.muted else c.faint, size = 22.dp)
+            UmbraIcon(UmbraIconPaths.robot, c.muted, size = 22.dp)
         }
         Spacer(Modifier.width(UmbraDimens.sp4))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(bot.name, color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = UmbraType.weight560), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(8.dp))
-                Text(if (bot.kind == "local") "本机型" else "对话型", color = c.faint, style = TextStyle(fontSize = 11.sp))
                 Spacer(Modifier.weight(1f))
                 Text(ChatTimeRules.label(preview?.at), color = c.faint, style = TextStyle(fontSize = 12.sp))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    preview?.text?.takeIf { it.isNotEmpty() }?.replace("\n", " ") ?: com.geek.umbra.feature.bot.BotRules.currentModelLabel(bot),
-                    color = c.muted, style = UmbraType.rowSub, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                )
+                val line = com.geek.umbra.feature.bot.BotRules.listSecondLine(bot)
+                val lineText = preview?.text?.takeIf { it.isNotEmpty() }?.replace("\n", " ")
+                    ?: if (line.tone == com.geek.umbra.feature.bot.BotLineTone.Normal) line.text else line.text
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    if (line.tone == com.geek.umbra.feature.bot.BotLineTone.Warning && preview?.text.isNullOrEmpty()) {
+                        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 13.dp)
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    Text(
+                        lineText,
+                        color = if (line.tone == com.geek.umbra.feature.bot.BotLineTone.Warning && preview?.text.isNullOrEmpty()) c.warningText else c.muted,
+                        style = UmbraType.rowSub, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (unread || bot.unread) Box(Modifier.size(8.dp).clip(CircleShape).background(c.orange))
             }
         }

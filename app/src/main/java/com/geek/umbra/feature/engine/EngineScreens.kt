@@ -320,6 +320,13 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
         val e = chosen ?: return
         if (botDraft) {
             // Bot 的链还不是服务端资源：先写进跨页草稿，回 Bot 表单点「保存」才 PATCH /bots。
+            // 本机程序还要先挑那台设备上的工作目录（Bot 重整：工作目录从 Bot 级挪到 chain 项上）。
+            if (e.channel == "local_agent") {
+                com.geek.umbra.feature.bot.BotDraft.pendingLocal = e
+                com.geek.umbra.feature.bot.BotDraft.pendingSlot = slot
+                router.go(Route.BotWorkspacePicker)
+                return
+            }
             if (slot < com.geek.umbra.feature.bot.BotDraft.chain.size) com.geek.umbra.feature.bot.BotDraft.chain[slot] = e
             else com.geek.umbra.feature.bot.BotDraft.chain.add(e)
             router.back()

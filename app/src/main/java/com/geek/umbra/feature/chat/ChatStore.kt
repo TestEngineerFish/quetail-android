@@ -451,7 +451,42 @@ object ChatStore {
                         put("bot_delegation", buildJsonObject {
                             put("task_id", "t1"); put("step_id", "s2"); put("goal", "实现界面与规则"); put("status", "running")
                         })
+                        put("engine", buildJsonObject {
+                            put("channel", "local_agent")
+                            put("source", buildJsonObject { put("id", "cursor"); put("label", "Cursor") })
+                            put("model", buildJsonObject { put("id", "sonnet"); put("label", "Sonnet 4.5") })
+                            put("account", buildJsonObject { put("kind", "device"); put("id", "d1"); put("label", "公司电脑") })
+                        })
                     })
+                },
+                buildJsonObject {
+                    put("id", 22); put("role", "user"); put("content", "先只改登录页"); put("created_at", "2026-12-08T10:02:00+00:00")
+                    put("meta", buildJsonObject {})
+                },
+                buildJsonObject {
+                    put("id", 23); put("role", "assistant"); put("content", "好，范围收在登录页：先看它的布局文件，改动限在两个文件里。"); put("created_at", "2026-12-08T10:03:00+00:00")
+                    put("meta", buildJsonObject {
+                        put("engine", buildJsonObject {
+                            put("channel", "api")
+                            put("source", buildJsonObject { put("id", "deepseek"); put("label", "DeepSeek") })
+                            put("model", buildJsonObject { put("id", "deepseek-v4-pro"); put("label", "deepseek-v4-pro") })
+                            put("account", buildJsonObject { put("kind", "key"); put("label", "工作用") })
+                        })
+                    })
+                },
+            )
+            return emptyList()
+        }
+        // 预览注入：秘书会话首屏两条假消息，翻页回空。服务端部署后拆掉这段、恢复直接走 /history。
+        if (conv == MAIN_CONV) {
+            if (beforeId == null) return listOf(
+                buildJsonObject {
+                    put("id", 11); put("role", "user"); put("content", "帮我做个棋牌小程序的前端"); put("created_at", "2026-12-08T09:30:00+00:00")
+                    put("meta", buildJsonObject {})
+                },
+                buildJsonObject {
+                    put("id", 12); put("role", "assistant"); put("content", "我先拆了个方案，你确认后开工。界面部分我打算交给「前端」，验收交给「验收」。"); put("created_at", "2026-12-08T09:31:00+00:00")
+                    put("meta", buildJsonObject {})
                 },
             )
             return emptyList()
@@ -468,6 +503,8 @@ object ChatStore {
         isLoadingHistory = true
         AppGraph.scope.launch {
             val messages = withContext(BackgroundWork) { fetchHistory(MAIN_CONV) }
+            // 预览注入：秘书会话也铺假历史，并在铺完后用真实帧路径推一张带承接人的方案卡（S6 验收点）。
+            // 服务端部署后连同 fetchHistory 的预览分支一起拆掉。
             isLoadingHistory = false
             val s = store(MAIN_CONV)
             val wasLoaded = s.loaded
@@ -478,6 +515,30 @@ object ChatStore {
             if (messages != null) refreshCapCalls()
             s.paging = ChatHistoryPaging.afterFirst(messages?.map { msgId(it) }, merges, s.paging)
             reflect(MAIN_CONV)
+            if (messages != null) handleMessage(buildJsonObject {
+                put("type", "question_card")
+                put("card_id", "preview-plan-1")
+                put("kind", "plan")
+                put("title", "实施方案")
+                put("questions", buildJsonArray {
+                    add(buildJsonObject {
+                        put("id", "q1"); put("text", "按这个方案开工？")
+                        put("options", buildJsonArray { add(JsonPrimitive("开工")); add(JsonPrimitive("再改改")) })
+                    })
+                })
+                put("steps", buildJsonArray {
+                    add(buildJsonObject {
+                        put("title", "搭界面骨架")
+                        put("assignee", buildJsonObject { put("bot_id", "b1"); put("name", "前端") })
+                    })
+                    add(buildJsonObject {
+                        put("title", "写纯判据与用例")
+                        put("assignee", buildJsonObject { put("bot_id", "b1"); put("name", "前端") })
+                    })
+                    add(buildJsonObject { put("title", "整体验收") })
+                })
+                put("reviewer", buildJsonObject { put("bot_id", "b2"); put("name", "验收") })
+            })
         }
     }
 
@@ -679,6 +740,7 @@ object ChatStore {
                     toolsRun = tools(meta), resumeTaskId = resumeId, citations = KbCitations.parse(meta?.get("citations")),
                     duty = meta?.obj("duty"), echoOfTask = com.geek.umbra.feature.task.TaskUnfinishedRules.echoTaskId(meta?.str("kind"), meta?.str("action"), meta?.str("task_id")),
                     watchdog = dog, delegation = com.geek.umbra.feature.bot.BotRules.delegation(meta),
+                    replyByline = com.geek.umbra.feature.bot.BotRules.replyByline(meta),
                 )
             }
         }
@@ -1693,7 +1755,11 @@ object ChatStore {
                         val source = msg.str("source") ?: "ask_user"
                         // 契约还没给方案卡类型：kind/plan 任一明说都认；都没有时退回保守字面识别。
                         val plan = QuestionAnswerRules.looksLikePlanCard(msg.str("kind") ?: source, title, items.map { it.text })
-                        s.blocks += ChatBlock.Question(cardId = cardId, title = title, questions = items, source = source, showsEngineRoles = plan && source != "agent_pick" && source != "duty")
+                        val planSteps = com.geek.umbra.feature.bot.PlanCardRules.steps(msg.arr("steps"))
+                        val hasReviewer = msg["reviewer"] != null
+                        val planReviewer = com.geek.umbra.feature.bot.PlanCardRules.assignee(msg.obj("reviewer"))
+                        s.blocks += ChatBlock.Question(cardId = cardId, title = title, questions = items, source = source, showsEngineRoles = plan && source != "agent_pick" && source != "duty",
+                            planSteps = planSteps, planReviewer = planReviewer, hasPlanReviewer = hasReviewer)
                         setPreview(conv, title.ifEmpty { "有几个问题要确认" }, ChatTimeRules.nowIso())
                         reflect(conv)
                     }
@@ -1721,6 +1787,8 @@ object ChatStore {
             }
 
             "confirm_resolved" -> resolveConfirm(msg.str("confirm_id") ?: "", msg.bool("approved") ?: false)
+
+            "bots_availability" -> (msg["bots"] as? kotlinx.serialization.json.JsonArray)?.let { com.geek.umbra.feature.bot.BotStore.applyAvailability(it) }
 
             "chat_message" -> handleChatMessage(msg)
             "cap_updated" -> handleCapUpdated(msg)
@@ -1792,6 +1860,7 @@ object ChatStore {
                     resumeTaskId = resumeId, citations = KbCitations.parse(meta?.get("citations")), duty = meta?.obj("duty"),
                     echoOfTask = com.geek.umbra.feature.task.TaskUnfinishedRules.echoTaskId(meta?.str("kind"), meta?.str("action"), meta?.str("task_id")),
                     watchdog = dog, delegation = com.geek.umbra.feature.bot.BotRules.delegation(meta),
+                    replyByline = com.geek.umbra.feature.bot.BotRules.replyByline(meta),
                 )
             }
         }

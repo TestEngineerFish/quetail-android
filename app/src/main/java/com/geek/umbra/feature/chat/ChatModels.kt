@@ -196,6 +196,8 @@ sealed interface ChatBlock {
         val watchdog: com.geek.umbra.feature.task.TaskWatchdog? = null,
         /** 「秘书派来的活」（meta.bot_delegation，P3）：点开跳任务详情。 */
         val delegation: com.geek.umbra.feature.bot.BotDelegation? = null,
+        /** 这轮实际用的模型小字「由 X 回复」（meta.engine，Bot 重整）；与上一条相同时界面不重复写。 */
+        val replyByline: String? = null,
     ) : ChatBlock
 
     /** 设备会话里设备说的一条。 */
@@ -257,9 +259,14 @@ sealed interface ChatBlock {
         val done: Boolean = false,
         /** 提交后展示的「题 → 答」。别的端答的拿不到答案 → 空（不编）。 */
         val answered: List<Pair<String, String>> = emptyList(),
-        /** 卡来源（ask_user / agent_pick / duty）与是否按方案卡展示岗位模型（P2 S6）。 */
+        /** 卡来源（ask_user / agent_pick / duty）与是否按方案卡展示（P2 S6）。 */
         val source: String = "ask_user",
         val showsEngineRoles: Boolean = false,
+        /** 方案卡每步的承接人（Bot 重整 S6：`steps[].assignee`）；空数组 = 老服务端没给。 */
+        val planSteps: List<com.geek.umbra.feature.bot.PlanStep> = emptyList(),
+        /** 方案卡验收人；null = 秘书自己验。hasReviewer 区分「字段没给」和「给了 null」。 */
+        val planReviewer: com.geek.umbra.feature.bot.PlanAssignee? = null,
+        val hasPlanReviewer: Boolean = false,
     ) : ChatBlock {
         fun filled(q: QuestionItem) = QuestionAnswerRules.filled(q.optional, picked[q.id] ?: emptyList(), custom[q.id])
         val allFilled: Boolean get() = questions.all { filled(it) }

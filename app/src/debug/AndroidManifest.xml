@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 预览注入：截图验收走本机 mock（http://127.0.0.1:8787），Android 默认拦 cleartext。
+     debug 源集的清单覆盖只影响 debug 包；release 合并不到这一段。正式合并前随其余预览注入一起拆。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>

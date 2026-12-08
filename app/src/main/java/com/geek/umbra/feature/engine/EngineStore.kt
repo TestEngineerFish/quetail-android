@@ -45,6 +45,16 @@ object EngineStore {
             account = EngineAccount(kind = "key", id = "k1", label = "工作用", last4 = "a1b2"), payer = "user_key", dataTo = "DeepSeek",
         )
         _chains.value = _chains.value + (role to EngineChain(role = role, version = 1, items = listOf(previewEngine)))
+        _catalogs.value = _catalogs.value + (role to EngineCatalog(
+            role = role, channels = listOf("api", "local_agent"),
+            platform = listOf(previewEngine.copy(key = "api:platform/qwen4-max@platform", account = EngineAccount(kind = "platform", label = null), payer = "platform", model = EngineModel("qwen4-max", "qwen4-max"), source = EngineSource("platform", com.geek.umbra.app.Brand.productName), admission = EngineAdmission("passed", 1765000000000))),
+            keys = listOf(EngineCatalogKey(id = "k1", source = "deepseek", label = "工作用", last4 = "a1b2", status = "ok", models = listOf(previewEngine))),
+            localAgents = listOf(
+                previewEngine.copy(key = "local_agent:cursor/sonnet@device:d1", channel = "local_agent", source = EngineSource("cursor", "Cursor"), model = EngineModel("sonnet", "Sonnet 4.5"), account = EngineAccount(kind = "device", id = "d1", label = "公司电脑"), payer = "user_subscription", dataTo = "Cursor 及其模型提供方"),
+                previewEngine.copy(key = "local_agent:cursor/gpt5@device:d1", channel = "local_agent", source = EngineSource("cursor", "Cursor"), model = EngineModel("gpt5", "GPT-5"), account = EngineAccount(kind = "device", id = "d1", label = "公司电脑"), payer = "user_subscription", dataTo = "Cursor 及其模型提供方"),
+                previewEngine.copy(key = "local_agent:cursor/sonnet@device:d2", channel = "local_agent", source = EngineSource("cursor", "Cursor"), model = EngineModel("sonnet", "Sonnet 4.5"), account = EngineAccount(kind = "device", id = "d2", label = "家里电脑"), payer = "user_subscription", dataTo = "Cursor 及其模型提供方", available = false, unavailableReason = "不在线"),
+            ),
+        ))
         _errors.value = _errors.value - role
         return@coroutineScope
         val catJob = async { EngineApi.catalog(role) }
