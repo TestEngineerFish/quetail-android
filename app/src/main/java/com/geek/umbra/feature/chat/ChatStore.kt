@@ -438,7 +438,23 @@ object ChatStore {
     private suspend fun fetchHistory(conv: String, beforeId: Long? = null): List<JsonObject>? {
         // Bot 会话是独立端点（P3 附录）：不进 /history，避免服务端把 Bot 记录和秘书记录混在一张表里。
         com.geek.umbra.feature.bot.BotRules.botId(conv)?.let { bid ->
-            return com.geek.umbra.feature.bot.BotApi.messages(bid, beforeId, ChatHistoryPaging.PAGE_SIZE)
+            // 预览注入：服务端 /bots/{id}/messages 尚未部署，首屏先回两条预览消息（含一张「秘书派来的活」委派卡），
+            // 让 Bot 会话页不连服务端也能验收；翻页回空。服务端上线后恢复 BotApi.messages(bid, beforeId, ...) 的调用。
+            if (beforeId == null) return listOf(
+                buildJsonObject {
+                    put("id", 20); put("role", "user"); put("content", "帮我看看棋牌小程序的前端界面"); put("created_at", "2026-12-08T10:00:00+00:00")
+                    put("meta", buildJsonObject {})
+                },
+                buildJsonObject {
+                    put("id", 21); put("role", "assistant"); put("content", "我会先看 React 组件边界，再给你一个最小改动方案。"); put("created_at", "2026-12-08T10:01:00+00:00")
+                    put("meta", buildJsonObject {
+                        put("bot_delegation", buildJsonObject {
+                            put("task_id", "t1"); put("step_id", "s2"); put("goal", "实现界面与规则"); put("status", "running")
+                        })
+                    })
+                },
+            )
+            return emptyList()
         }
         return AppGraph.http.get<List<JsonObject>>(
             "/history",
