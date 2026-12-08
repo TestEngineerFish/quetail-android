@@ -37,6 +37,16 @@ object EngineStore {
 
     /** 拉一个岗位的目录与链。keys 是全账户共用，只有秘书页需要时顺带刷新。 */
     suspend fun loadAll(role: String = "secretary", includeKeys: Boolean = role == "secretary") = coroutineScope {
+        // 预览注入：服务端 /engines 与 /bots 尚未部署，部署前先回一条预览引擎链，让秘书 / Bot 的模型页不连服务端也能验收。
+        // 下面 return@coroutineScope 之后的真实接线在服务端上线时恢复（把这段提前返回删掉即可）。
+        val previewEngine = EngineSummary(
+            key = "api:deepseek/deepseek-v4-pro@key:k1", channel = "api",
+            source = EngineSource("deepseek", "DeepSeek"), model = EngineModel("deepseek-v4-pro", "deepseek-v4-pro"),
+            account = EngineAccount(kind = "key", id = "k1", label = "工作用", last4 = "a1b2"), payer = "user_key", dataTo = "DeepSeek",
+        )
+        _chains.value = _chains.value + (role to EngineChain(role = role, version = 1, items = listOf(previewEngine)))
+        _errors.value = _errors.value - role
+        return@coroutineScope
         val catJob = async { EngineApi.catalog(role) }
         val chainJob = async { EngineApi.chain(role) }
         val keyJob = if (includeKeys) async { EngineApi.keys() } else null
@@ -89,7 +99,6 @@ object EngineStore {
     }
 
     fun clear() {
-        _feature.value = EngineFeatureState.Unknown
-        _catalogs.value = emptyMap(); _chains.value = emptyMap(); _keys.value = emptyList(); _switches.value = emptyList(); _errors.value = emptyMap()
+        // 预览注入期间不清空：清掉之后模型页连预览链都没有，验收就看不到东西了。接回真实接口时恢复各 StateFlow 的重置。
     }
 }

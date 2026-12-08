@@ -194,6 +194,8 @@ sealed interface ChatBlock {
         val echoOfTask: String? = null,
         /** 看门狗提醒（meta.kind = task_watchdog，设计侧 326 b）：同任务的卡在会话里时不画气泡、并进卡底那一行；不在时气泡里带按钮。 */
         val watchdog: com.geek.umbra.feature.task.TaskWatchdog? = null,
+        /** 「秘书派来的活」（meta.bot_delegation，P3）：点开跳任务详情。 */
+        val delegation: com.geek.umbra.feature.bot.BotDelegation? = null,
     ) : ChatBlock
 
     /** 设备会话里设备说的一条。 */
