@@ -79,7 +79,13 @@ data class TaskStep(
     val id: String = "", val seq: Int = 0, val title: String? = null, val status: String = "",
     val detail: String? = null, val device_id: String? = null, val elapsed_ms: Long? = null,
     val error: StepError? = null, val result_json: String? = null,
+    /** 这一步的承接人（Bot 重整附录）；null / 没给 = 秘书自己做，界面不写「交给」行。 */
+    val assignee: StepAssignee? = null,
 )
+
+/** 任务步骤 / 方案卡上的承接人形状（`{bot_id, name}`）。 */
+@Serializable
+data class StepAssignee(val bot_id: String = "", val name: String = "")
 
 
 /** P2 委派里的一次尝试。`no` 照附录 C；用量是来源各自报的零散字段，端上只在有时展示。 */

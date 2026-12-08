@@ -71,44 +71,31 @@ fun QuestionCard(q: ChatBlock.Question) {
         }
         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp4)) {
             if (q.title.isNotEmpty()) Text(q.title, color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560, lineHeight = 21.75.sp))
-            if (q.showsEngineRoles) EngineRolesReadonlyRows()
+            if (q.showsEngineRoles) PlanAssigneeRows(q)
             if (q.done) Submitted(q) else Pending(q)
         }
     }
 }
 
 
-/** S6 只读岗位模型：方案卡上只看当前链，不提供任务级「换一个」（P3 再做）；「去设置」带路到 S2 岗位页。 */
+/** S6 方案卡承接人（Bot 重整，替代 P2 的只读岗位行）：每步下一行「交给：X」，卡底「验收：Y」或「验收：秘书」。
+ * 不在卡上改承接人 —— 要改在聊天里说，秘书重出方案卡。老服务端没给 steps/reviewer 时什么都不画。 */
 @Composable
-private fun EngineRolesReadonlyRows() {
+private fun PlanAssigneeRows(q: ChatBlock.Question) {
     val c = UmbraTheme.colors
-    val chains by EngineStore.chains.collectAsState()
-    LaunchedEffect(Unit) {
-        EngineStore.loadAll("coding", includeKeys = false)
-        EngineStore.loadAll("review", includeKeys = false)
-    }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.card).padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Text("岗位模型", color = c.faint, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
-        EngineRoleLine("编码", chains["coding"])
-        EngineRoleLine("验收", chains["review"])
-    }
-}
-
-/** 一个岗位的只读链摘要：指定显示名 + 备用一行；没配就如实写。 */
-@Composable
-private fun EngineRoleLine(role: String, chain: EngineChain?) {
-    val c = UmbraTheme.colors
-    val wire = if (role == "编码") "coding" else "review"
-    val items = chain?.items.orEmpty()
-    val text = if (items.isEmpty()) "还没指定" else {
-        val backup = items.drop(1).joinToString("、") { e -> EngineRules.shortPositionalLabel(e, wire) }
-        EngineRules.positionalLabel(items.first(), wire) + if (backup.isNotEmpty()) " → 备用 $backup" else ""
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(role, color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.width(38.dp))
-        Text(text, color = c.text, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), maxLines = 3, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(8.dp))
-        Text("去设置", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable { AppGraph.router.jump(Route.EngineRoleChain(wire)) }.padding(vertical = 6.dp))
+    if (q.planSteps.isEmpty() && !q.hasPlanReviewer) return
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.card).padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        q.planSteps.forEachIndexed { i, step ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${i + 1}. " + step.title.ifEmpty { "一步" }, color = c.text, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), modifier = Modifier.weight(1f), maxLines = 2)
+            }
+            step.assignee?.let {
+                Text("交给：${it.name.ifEmpty { "Bot" }}", color = c.muted, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(start = 14.dp))
+            }
+        }
+        if (q.hasPlanReviewer) {
+            Text(com.geek.umbra.feature.bot.PlanCardRules.reviewerLine(q.planReviewer), color = c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
+        }
     }
 }
 

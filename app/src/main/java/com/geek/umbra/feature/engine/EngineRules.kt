@@ -67,6 +67,8 @@ object EngineRules {
     fun fallbackChannels(role: String): List<String> = when (role) {
         "coding" -> listOf("local_agent")
         "review" -> listOf("api", "local_agent")
+        // Bot 重整：Bot 的模型顺序三种来源混排，秘书位置的「只有 API」限制不适用
+        "bot" -> listOf("api", "local_agent")
         else -> listOf("api")
     }
 

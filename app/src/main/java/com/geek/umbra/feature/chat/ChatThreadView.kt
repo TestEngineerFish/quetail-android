@@ -510,11 +510,15 @@ fun ChatThreadPage(conv: String) {
             },
         ) {
             Column(Modifier.fillMaxSize().imePadding()) {
-                bot?.let { com.geek.umbra.feature.bot.BotRules.offlineBanner(it) }?.let { text ->
+                bot?.let { com.geek.umbra.feature.bot.BotRules.unavailableBanner(it) }?.let { text ->
                     Row(Modifier.fillMaxWidth().background(c.warningSoft).padding(horizontal = UmbraDimens.pagePadX, vertical = UmbraDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
                         UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f)
                         Spacer(Modifier.width(8.dp))
-                        Text(text, color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+                        Text(text, color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560), modifier = Modifier.weight(1f))
+                        Text("去设置", color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable {
+                            com.geek.umbra.feature.bot.BotDraft.start(bot)
+                            router.go(Route.BotEdit(bot.id))
+                        }.padding(horizontal = 6.dp, vertical = 2.dp))
                     }
                 }
                 if (device != null && !device.online) {
@@ -552,6 +556,7 @@ fun ChatThreadPage(conv: String) {
                             Box(Modifier.fillMaxWidth(), contentAlignment = align) {
                                 BlockRow(
                                     b, conv, isAssistant, title, contentW, flashBlockId == b.id,
+                                    prevByline = shown.asSequence().take(idx).lastOrNull { it is ChatBlock.Assistant }?.let { (it as ChatBlock.Assistant).replyByline },
                                     myMenu = ::myMenu, botMenu = ::botMenu, cardMenu = ::cardMenu, imageMenu = ::imageMenu,
                                     onJump = { jumpTo = it }, onOpenImage = ::openImage, onDropImages = ::dropImages,
                                     onViewSingle = { url, name -> viewer = ViewerGroup(listOf(url to name), 0) },
@@ -677,6 +682,7 @@ private fun SenderHeader(icon: String, name: String, tint: Color) {
 @Composable
 private fun BlockRow(
     b: ChatBlock, conv: String, isAssistant: Boolean, title: String, contentW: Dp, flash: Boolean,
+    prevByline: String? = null,
     myMenu: (ChatBlock.User) -> List<ChatMenuItem>,
     botMenu: (String, Long?, String) -> List<ChatMenuItem>,
     cardMenu: (String) -> List<ChatMenuItem>,
@@ -728,6 +734,9 @@ private fun BlockRow(
                         }
                     }
                     if (duty != null) com.geek.umbra.feature.duty.DutyCardFooter(duty)
+                    b.replyByline?.let { byline ->
+                        if (byline != prevByline) Text(byline, color = c.faint, style = TextStyle(fontSize = 11.sp), modifier = Modifier.padding(top = 2.dp))
+                    }
                 }
                 // 停在半截的那条：气泡下一行小字（不在正文里加「（已中断）」）
                 if (b.interrupted && b.text.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {

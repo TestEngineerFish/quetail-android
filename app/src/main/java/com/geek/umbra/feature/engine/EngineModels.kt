@@ -14,6 +14,9 @@ import kotlinx.serialization.Serializable
 /** 引擎账号：平台额度、用户自己的 key，或本机程序所在的设备（P2）。 */
 @Serializable data class EngineAccount(val kind: String = "", val id: String? = null, val label: String? = null, val last4: String? = null)
 
+/** chain 里本机程序那一项挂的工作区（程序 × 设备 × 那台设备上的目录）；API 项没有。 */
+@Serializable data class ChainItemWorkspace(val id: String = "", val name: String = "", val dir: String? = null)
+
 /** 准入状态。state = passed / unverified / failed。 */
 @Serializable data class EngineAdmission(val state: String = "unverified", @SerialName("checked_at_ms") val checkedAtMs: Long? = null)
 
@@ -31,6 +34,7 @@ import kotlinx.serialization.Serializable
     val available: Boolean = true,
     @SerialName("unavailable_reason") val unavailableReason: String = "",
     @SerialName("cooling_until_ms") val coolingUntilMs: Long? = null,
+    val workspace: ChainItemWorkspace? = null,
 )
 
 /** 目录里一把 key 与它的模型。 */
