@@ -435,11 +435,16 @@ object ChatStore {
 
     // MARK: - 历史
 
-    private suspend fun fetchHistory(conv: String, beforeId: Long? = null): List<JsonObject>? =
-        AppGraph.http.get<List<JsonObject>>(
+    private suspend fun fetchHistory(conv: String, beforeId: Long? = null): List<JsonObject>? {
+        // Bot 会话是独立端点（P3 附录）：不进 /history，避免服务端把 Bot 记录和秘书记录混在一张表里。
+        com.geek.umbra.feature.bot.BotRules.botId(conv)?.let { bid ->
+            return com.geek.umbra.feature.bot.BotApi.messages(bid, beforeId, ChatHistoryPaging.PAGE_SIZE)
+        }
+        return AppGraph.http.get<List<JsonObject>>(
             "/history",
             mapOf("limit" to ChatHistoryPaging.PAGE_SIZE, "conversation" to conv, "before_id" to beforeId),
         )
+    }
 
     /** 主会话首屏历史。没拉到（null）时 loaded 不置：下一次还按首次加载去合并。 */
     fun loadHistory() {
@@ -657,7 +662,7 @@ object ChatStore {
                     text = content, ts = ts, serverId = id, interrupted = meta?.bool("interrupted") ?: false,
                     toolsRun = tools(meta), resumeTaskId = resumeId, citations = KbCitations.parse(meta?.get("citations")),
                     duty = meta?.obj("duty"), echoOfTask = com.geek.umbra.feature.task.TaskUnfinishedRules.echoTaskId(meta?.str("kind"), meta?.str("action"), meta?.str("task_id")),
-                    watchdog = dog,
+                    watchdog = dog, delegation = com.geek.umbra.feature.bot.BotRules.delegation(meta),
                 )
             }
         }
@@ -751,6 +756,33 @@ object ChatStore {
         // 上一轮还在转的占位先收尾：assistantIdx 马上要被这一轮覆盖
         sealPlaceholder(s)
         s.blocks += ChatBlock.User(text = text, ts = now, quote = q)
+        val botId = com.geek.umbra.feature.bot.BotRules.botId(conv)
+        if (botId != null) {
+            // Bot 消息走 HTTP（POST /bots/{id}/messages），回复仍经 /ws/chat 流回。
+            sealPlaceholder(s)
+            s.blocks += ChatBlock.Assistant(thinking = true, streaming = true, traceOpen = true, ts = now)
+            s.assistantIdx = s.blocks.lastIndex
+            setPreview(conv, text, now); reflect(conv)
+            pendingConv = conv; armReplyTimeout()
+            val localUserId = s.blocks.firstOrNull { it is ChatBlock.User && it.ts == now && it.serverId == null }?.id
+            AppGraph.scope.launch {
+                when (val r = com.geek.umbra.feature.bot.BotApi.postMessage(botId, text)) {
+                    is ApiResult.Ok -> r.value.long("id")?.let { mid ->
+                        val idx = s.blocks.indexOfFirst { it.id == localUserId }
+                        if (idx >= 0) (s.blocks[idx] as? ChatBlock.User)?.let { s.blocks[idx] = it.copy(serverId = mid) }
+                    }
+                    is ApiResult.Err -> {
+                        stopReplyTimeout()
+                        val idx = s.blocks.indexOfFirst { it.id == localUserId }
+                        if (idx >= 0) (s.blocks[idx] as? ChatBlock.User)?.let { s.blocks[idx] = it.copy(failure = if (r.offline) SendFailure.Offline else SendFailure.Rejected) }
+                        sealPlaceholder(s)
+                        s.blocks += ChatBlock.Error(text = r.detail ?: if (r.offline) str(R.string.chat_notConnected) else str(R.string.chat_status_error))
+                        reflect(conv)
+                    }
+                }
+            }
+            return
+        }
         // 发不出去（离线）就地收尾：标失败、不画占位（原来三个点转满 120 秒才冒「超时」，而消息压根没出门）
         if (!AppGraph.socket.send(messageFrame(text, conv, q))) {
             val last = s.blocks.last() as ChatBlock.User
@@ -1743,7 +1775,7 @@ object ChatStore {
                     text = text, ts = ts, serverId = mid, interrupted = meta?.bool("interrupted") ?: false, toolsRun = tools(meta),
                     resumeTaskId = resumeId, citations = KbCitations.parse(meta?.get("citations")), duty = meta?.obj("duty"),
                     echoOfTask = com.geek.umbra.feature.task.TaskUnfinishedRules.echoTaskId(meta?.str("kind"), meta?.str("action"), meta?.str("task_id")),
-                    watchdog = dog,
+                    watchdog = dog, delegation = com.geek.umbra.feature.bot.BotRules.delegation(meta),
                 )
             }
         }

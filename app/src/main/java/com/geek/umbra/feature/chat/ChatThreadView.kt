@@ -140,6 +140,7 @@ fun ChatThreadPage(conv: String) {
     val activeConv by ChatStore.activeConv.collectAsState()
     val history by ChatStore.historyRow.collectAsState()
     val devices by ChatStore.devices.collectAsState()
+    val botRows by com.geek.umbra.feature.bot.BotStore.bots.collectAsState()
     val draft by ChatStore.draft.collectAsState()
     val quote by ChatStore.quote.collectAsState()
     val chip by ChatStore.chipAction.collectAsState()
@@ -150,10 +151,12 @@ fun ChatThreadPage(conv: String) {
     val locate by ChatFocus.locate.collectAsState()
 
     val isAssistant = conv == ChatStore.MAIN_CONV
+    val bot = botRows.orEmpty().firstOrNull { it.id == com.geek.umbra.feature.bot.BotRules.botId(conv) }
+    val isBot = bot != null
     val device = devices.firstOrNull { it.conversation == conv }
-    val title = ChatStore.convLabel(conv)
-    // 设备会话默认只读：开关在「我 › 设备与能力 › 设备详情」里（allowDeviceSend）
-    val inputEnabled = isAssistant || (prefs[Prefs.K.allowDeviceSend] ?: false)
+    val title = bot?.name ?: ChatStore.convLabel(conv)
+    // Bot 会话一定可以输入（本机型的「设备不在线」由条幅和发送失败说明，不锁输入框）；设备会话默认只读。
+    val inputEnabled = isAssistant || isBot || (prefs[Prefs.K.allowDeviceSend] ?: false)
     // 当前页的块：切会话那一瞬 activeConv 还是旧的，别把别的会话的块画到这一页上
     val shown = if (activeConv == conv) blocks else emptyList()
 
@@ -173,7 +176,7 @@ fun ChatThreadPage(conv: String) {
     val speechOk = remember { HoldRecorder.available(ctx) }
     val notConnected = stringResource(R.string.chat_notConnected)
 
-    val slashOn = chip == null && !slashDismissed && draft.startsWith("/") && !voiceMode && inputEnabled
+    val slashOn = chip == null && !slashDismissed && draft.startsWith("/") && !voiceMode && inputEnabled && !isBot
 
     // MARK: 权限与选图
     fun hasMic() = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -242,6 +245,7 @@ fun ChatThreadPage(conv: String) {
         scope.launch { delay(350); runCatching { inputFocus.requestFocus() } }
     }
     LaunchedEffect(conv) {
+        if (isBot) com.geek.umbra.feature.bot.BotStore.load()
         if (ChatStore.activeConv.value != conv) ChatStore.switchConversation(conv)
         takeComposerFocus()
     }
@@ -469,11 +473,14 @@ fun ChatThreadPage(conv: String) {
             titleContent = {
                 // 标题带 26 头像：秘书=橙色圆 + 机器人，设备=圆角方块 + 显示器
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(26.dp).clip(RoundedCornerShape(if (isAssistant) 13.dp else 8.dp)).background(if (isAssistant) c.orange else c.chip), contentAlignment = Alignment.Center) {
-                        UmbraIcon(if (isAssistant) UmbraIconPaths.robot else UmbraIconPaths.monitor, if (isAssistant) c.onAccent else c.muted, size = 14.dp)
+                    Box(Modifier.size(26.dp).clip(RoundedCornerShape(if (isAssistant || isBot) 13.dp else 8.dp)).background(if (isAssistant) c.orange else c.chip), contentAlignment = Alignment.Center) {
+                        UmbraIcon(if (isAssistant || isBot) UmbraIconPaths.robot else UmbraIconPaths.monitor, if (isAssistant) c.onAccent else c.muted, size = 14.dp)
                     }
                     Spacer(Modifier.width(7.dp))
-                    Text(title, color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Column {
+                        Text(title, color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (bot != null) Text(com.geek.umbra.feature.bot.BotRules.currentModelLabel(bot), color = c.faint, style = TextStyle(fontSize = 10.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             },
             actions = {
@@ -491,6 +498,11 @@ fun ChatThreadPage(conv: String) {
                             ) { ChatStore.clearActiveHistory(); router.showToast("聊天历史已清空") })
                         },
                     ))
+                } else if (bot != null) {
+                    UmbraTopBarText("设置", {
+                        com.geek.umbra.feature.bot.BotDraft.start(bot)
+                        router.go(Route.BotEdit(bot.id))
+                    })
                 } else if (device != null) {
                     UmbraTopBarText("设备详情", { router.go(Route.DeviceDetail(device.device_id)) })
                     RemoteDeviceMenu(device)
@@ -498,6 +510,13 @@ fun ChatThreadPage(conv: String) {
             },
         ) {
             Column(Modifier.fillMaxSize().imePadding()) {
+                bot?.let { com.geek.umbra.feature.bot.BotRules.offlineBanner(it) }?.let { text ->
+                    Row(Modifier.fillMaxWidth().background(c.warningSoft).padding(horizontal = UmbraDimens.pagePadX, vertical = UmbraDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
+                        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f)
+                        Spacer(Modifier.width(8.dp))
+                        Text(text, color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+                    }
+                }
                 if (device != null && !device.online) {
                     // 设备离线横幅：warning-soft 底 + warning 字 + 三角图标 —— 状态不只靠颜色
                     Row(Modifier.fillMaxWidth().background(c.warningSoft).padding(horizontal = UmbraDimens.pagePadX, vertical = UmbraDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
@@ -696,6 +715,18 @@ private fun BlockRow(
                     if (dog != null) WatchdogMiniCard(dog, dog.taskName ?: com.geek.umbra.feature.task.TasksStore.items.value.firstOrNull { it.id == dog.taskId }?.title)
                     else if (b.text.isNotEmpty() || b.streaming) AiBubble(b, contentW, flash, if (b.text.isNotEmpty()) botMenu(b.text, b.serverId, "assistant") else emptyList())
                     b.vision?.let { VisionFootnote(it, conv, b.id) }
+                    b.delegation?.let { d ->
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.chip)
+                                .clickable { AppGraph.router.go(Route.TaskDetail(d.taskId)) }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                        ) {
+                            Text("秘书派来的活", color = c.muted, style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold))
+                            Spacer(Modifier.height(3.dp))
+                            Text(d.goal.ifEmpty { "查看任务" }, color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(d.status, color = c.faint, style = TextStyle(fontSize = 11.5.sp))
+                        }
+                    }
                     if (duty != null) com.geek.umbra.feature.duty.DutyCardFooter(duty)
                 }
                 // 停在半截的那条：气泡下一行小字（不在正文里加「（已中断）」）

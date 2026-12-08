@@ -150,11 +150,12 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
     val c = UmbraTheme.colors
     val chains by EngineStore.chains.collectAsState()
     val errors by EngineStore.errors.collectAsState()
+    val bots by com.geek.umbra.feature.bot.BotStore.bots.collectAsState()
     val chain = chains[role]
     val error = errors[role]
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(role) { if (includeRoleLinks) EngineStore.loadOverview() else EngineStore.loadAll(role, includeKeys = false) }
+    LaunchedEffect(role) { if (includeRoleLinks) { EngineStore.loadOverview(); com.geek.umbra.feature.bot.BotStore.load() } else EngineStore.loadAll(role, includeKeys = false) }
     val items = chain?.items.orEmpty()
     fun reload() {
         scope.launch {
@@ -217,14 +218,11 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
             }
         }
         if (includeRoleLinks) {
-            val coding = chains["coding"]?.items?.firstOrNull()
-            val review = chains["review"]?.items?.firstOrNull()
+            // P3：岗位链迁移成内置 Bot，S12 不再直接出「编码 / 验收」两条链；切换只留聊天系统行与任务时间线。
             settingSection("roles", null, listOf(
-                UmbraSettingRow("编码", sub = coding?.let { EngineRules.positionalLabel(it, "coding") } ?: "还没指定", chevron = true, action = { router.go(Route.EngineRoleChain("coding")) }),
-                UmbraSettingRow("验收", sub = review?.let { EngineRules.positionalLabel(it, "review") } ?: "还没指定", chevron = true, action = { router.go(Route.EngineRoleChain("review")) }),
+                UmbraSettingRow("Bot 管理", sub = bots.orEmpty().size.let { if (it > 0) "$it 个 Bot" else "还没有 Bot" }, chevron = true, action = { router.go(Route.BotList) }),
             ))
             settingSection("links", null, listOf(
-                UmbraSettingRow("切换记录", chevron = true, action = { router.go(Route.EngineSwitches()) }),
                 UmbraSettingRow("已连接的 key", chevron = true, action = { router.go(Route.EngineKeys) }),
             ))
         }
@@ -270,7 +268,7 @@ private fun localEnginesOf(catalog: EngineCatalog?): List<EngineSummary> {
 
 /** S1：选择模型。秘书只有 API 两段；编码 / 验收按服务端 channels 增加「这台电脑上的程序」。 */
 @Composable
-fun EnginePickerScreen(slot: Int, role: String = "secretary") {
+fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean = false) {
     val c = UmbraTheme.colors
     val catalogs by EngineStore.catalogs.collectAsState()
     val chains by EngineStore.chains.collectAsState()
@@ -320,6 +318,13 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary") {
     val canPick = chosen != null && EngineRules.canChoose(chosen, role)
     fun choose() {
         val e = chosen ?: return
+        if (botDraft) {
+            // Bot 的链还不是服务端资源：先写进跨页草稿，回 Bot 表单点「保存」才 PATCH /bots。
+            if (slot < com.geek.umbra.feature.bot.BotDraft.chain.size) com.geek.umbra.feature.bot.BotDraft.chain[slot] = e
+            else com.geek.umbra.feature.bot.BotDraft.chain.add(e)
+            router.back()
+            return
+        }
         val cur = chain?.items.orEmpty().map { it.key }.toMutableList()
         if (slot < cur.size) cur[slot] = e.key else cur.add(e.key)
         scope.launch {

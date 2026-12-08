@@ -62,17 +62,24 @@ import java.net.URI
 fun ChatContactsPage() {
     val c = UmbraTheme.colors
     val devices by ChatStore.devices.collectAsState()
+    val bots by com.geek.umbra.feature.bot.BotStore.bots.collectAsState()
     val previews by ChatStore.previews.collectAsState()
     val unread by ChatStore.unread.collectAsState()
     val ws by AppGraph.socket.state.collectAsState()
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { DevicesStore.load() }
+    LaunchedEffect(Unit) { DevicesStore.load(); com.geek.umbra.feature.bot.BotStore.load() }
 
     UmbraScreen(
         title = "聊天",
         refreshing = refreshing,
-        onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); refreshing = false } },
+        onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); com.geek.umbra.feature.bot.BotStore.load(); refreshing = false } },
+        actions = {
+            UmbraIcon(UmbraIconPaths.plus, c.muted, size = 20.dp, modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).clickable {
+                com.geek.umbra.feature.bot.BotDraft.start(null)
+                AppGraph.router.go(Route.BotEdit(null))
+            })
+        },
     ) {
         item(key = "head") {
             // 分区标题行：左「联系人」，右侧是连接状态 —— 状态不占一整行
@@ -88,6 +95,20 @@ fun ChatContactsPage() {
                 contacts.forEachIndexed { i, conv ->
                     if (i > 0) UmbraRowDivider()
                     ContactRow(conv, devices.firstOrNull { it.conversation == conv }, previews[conv], conv in unread)
+                }
+            }
+        }
+        val botList = bots.orEmpty()
+        if (botList.isNotEmpty()) {
+            item(key = "bots-head") {
+                Text("Bot", color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em), modifier = Modifier.padding(horizontal = 4.dp))
+            }
+            item(key = "bots") {
+                UmbraGroupCard {
+                    botList.forEachIndexed { i, bot ->
+                        if (i > 0) UmbraRowDivider()
+                        BotContactRow(bot, previews[com.geek.umbra.feature.bot.BotRules.conversation(bot.id)], com.geek.umbra.feature.bot.BotRules.conversation(bot.id) in unread)
+                    }
                 }
             }
         }
@@ -193,6 +214,40 @@ private fun ContactRow(conv: String, dev: com.geek.umbra.model.KnownDevice?, pre
         )
     }
     UmbraRevealSwipeRow(trailing = listOf(remove), resetKey = dev.device_id) { row() }
+}
+
+@Composable
+private fun BotContactRow(bot: com.geek.umbra.feature.bot.Bot, preview: ConvPreview?, unread: Boolean) {
+    val c = UmbraTheme.colors
+    val conv = com.geek.umbra.feature.bot.BotRules.conversation(bot.id)
+    Row(
+        Modifier.fillMaxWidth().background(c.card)
+            .clickable { ChatStore.switchConversation(conv); AppGraph.router.go(Route.ChatThread(conv)) }
+            .defaultMinSize(minHeight = UmbraDimens.rowMinH)
+            .padding(horizontal = 13.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).background(c.chip), contentAlignment = Alignment.Center) {
+            UmbraIcon(UmbraIconPaths.robot, if (bot.online) c.muted else c.faint, size = 22.dp)
+        }
+        Spacer(Modifier.width(UmbraDimens.sp4))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(bot.name, color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = UmbraType.weight560), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Spacer(Modifier.width(8.dp))
+                Text(if (bot.kind == "local") "本机型" else "对话型", color = c.faint, style = TextStyle(fontSize = 11.sp))
+                Spacer(Modifier.weight(1f))
+                Text(ChatTimeRules.label(preview?.at), color = c.faint, style = TextStyle(fontSize = 12.sp))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    preview?.text?.takeIf { it.isNotEmpty() }?.replace("\n", " ") ?: com.geek.umbra.feature.bot.BotRules.currentModelLabel(bot),
+                    color = c.muted, style = UmbraType.rowSub, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                if (unread || bot.unread) Box(Modifier.size(8.dp).clip(CircleShape).background(c.orange))
+            }
+        }
+    }
 }
 
 @Composable
