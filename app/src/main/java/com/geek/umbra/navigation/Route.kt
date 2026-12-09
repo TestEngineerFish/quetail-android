@@ -64,11 +64,10 @@ sealed interface Route {
     /** 新建 / 编辑 Bot；编辑内容先放在 BotDraft，链和工作目录两个子页共用。 */
     data class BotEdit(val id: String? = null) : Route
     /** 当前 Bot 草稿的模型顺序页。 */
-    data object BotChain : Route
     /** 当前 Bot 草稿里本机程序那一项的工作目录选择页。 */
     data object BotWorkspacePicker : Route
     /** 当前 Bot 草稿的「能用的电脑」范围选择页。 */
-    data object BotDeviceScope : Route
+    data object BotDevicePicker : Route
     data object SetAccount : Route
     data object SetShop : Route
     data object SetShopHistory : Route
@@ -129,7 +128,7 @@ val Route.area: RouteArea
         is Route.VaultEdit, Route.VaultGen, Route.VaultCheck, Route.VaultGroups, Route.VaultProfiles,
         Route.VaultImport, Route.VaultSettings, Route.VaultPwd, Route.VaultAutofill -> RouteArea.Vault
         Route.MeHome, Route.MeEngines, is Route.EngineRoleChain, is Route.EnginePicker, Route.EngineKeys, Route.EngineKeyConnect,
-        is Route.EngineSwitches, Route.BotList, is Route.BotEdit, Route.BotChain, Route.BotWorkspacePicker, Route.BotDeviceScope, Route.MePhrases, is Route.MePhraseEdit, Route.MeDevices, is Route.DeviceDetail,
+        is Route.EngineSwitches, Route.BotList, is Route.BotEdit, Route.BotWorkspacePicker, Route.BotDevicePicker, Route.MePhrases, is Route.MePhraseEdit, Route.MeDevices, is Route.DeviceDetail,
         Route.MeCaps, Route.MeMemory, is Route.MeMemoryItem, is Route.MeMemoryEdit, Route.KbList,
         is Route.KbDocs, Route.MeDuty, is Route.MeDutyEdit, Route.MeDutyLog, is Route.MeDutyFlow,
         is Route.MeDutyFlowRun, Route.MeDutyFlows, Route.MeDutyFollows, Route.MeDutyRules,
@@ -149,7 +148,7 @@ val Route.needsLogin: Boolean
         Route.MeMemory, is Route.MeMemoryItem, is Route.MeMemoryEdit, Route.MeDuty, is Route.MeDutyEdit,
         Route.MeDutyLog, is Route.MeDutyFlow, is Route.MeDutyFlowRun, Route.MeDutyFlows, Route.MeDutyFollows,
         Route.MeDutyRules, Route.MeEngines, is Route.EngineRoleChain, is Route.EnginePicker, Route.EngineKeys, Route.EngineKeyConnect,
-        is Route.EngineSwitches, Route.BotList, is Route.BotEdit, Route.BotChain, Route.BotWorkspacePicker, Route.BotDeviceScope, Route.SetPassword, Route.SetSessions,
+        is Route.EngineSwitches, Route.BotList, is Route.BotEdit, Route.BotWorkspacePicker, Route.BotDevicePicker, Route.SetPassword, Route.SetSessions,
         Route.SetDeactivate, Route.SetShop, Route.SetShopHistory, is Route.SetShopTheme, Route.SetStorage -> true
         Route.RemList, is Route.RemDetail, is Route.RemEdit, Route.MoneyHome, Route.MoneyList,
         is Route.MoneyAdd, Route.MoneyCats, is Route.MoneyCat, Route.MoneySettings, Route.MoneyRecur,
@@ -185,7 +184,7 @@ val Route.isEditor: Boolean
         Route.ChatContacts, is Route.ChatThread, Route.RemList, is Route.RemDetail, Route.ToolHome,
         Route.ToolWidgets, Route.TaskList, is Route.TaskDetail, Route.InspList, is Route.InspDetail,
         Route.MoneyHome, Route.MoneyList, Route.MoneyCats, is Route.MoneyCat, Route.MoneySettings,
-        Route.MoneyRecur, Route.MeHome, Route.MeEngines, is Route.EngineRoleChain, is Route.EnginePicker, Route.EngineKeys, is Route.EngineSwitches, Route.BotList, Route.BotChain, Route.BotWorkspacePicker, Route.BotDeviceScope,
+        Route.MoneyRecur, Route.MeHome, Route.MeEngines, is Route.EngineRoleChain, is Route.EnginePicker, Route.EngineKeys, is Route.EngineSwitches, Route.BotList, Route.BotWorkspacePicker, Route.BotDevicePicker,
         Route.MePhrases, Route.MeDevices, is Route.DeviceDetail, Route.MeCaps,
         Route.MeMemory, is Route.MeMemoryItem, Route.KbList, is Route.KbDocs, Route.MeDuty, Route.MeDutyLog,
         is Route.MeDutyFlow, is Route.MeDutyFlowRun, Route.MeDutyFlows, Route.MeDutyFollows, Route.MeDutyRules,

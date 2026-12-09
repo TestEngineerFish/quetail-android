@@ -1,56 +1,43 @@
-// Bot 重整的接口模型（2026-12-08 派活单附录）：去掉 kind 与两个默认岗位开关；
-// availability 三档只报异常；device_scope 缺省 all；chain 混排三种来源，本机程序项带工作区。
+// 本机 Bot 的接口模型（2026-12-08 派活单附录）：Bot = 一台电脑 + 一个工作目录 + 模型顺序。
+// device/workspace 是 Bot 级字段（device 建后不可改）；状态就是「那台电脑在线 / 离线」，离线消息排队。
+// Bot 重整版的 availability / device_scope 退场（服务端再回一版兼容，端上靠 ignoreUnknownKeys 自然忽略）。
 package com.geek.umbra.feature.bot
 
 import com.geek.umbra.feature.engine.EngineSummary
-import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 
-/** `availability`：ok=首选能用（界面什么都不显示）；fallback=在用备用；unavailable=一个都用不了。 */
+/** Bot 钉死的那台电脑。`online` 随 `bots_state` 推送帧刷新；离线时消息排队（queued_count）。 */
 @Serializable
-data class BotAvailability(
-    val state: String = "ok",
-    val using: EngineSummary? = null,
-    val reason: String = "",
+data class BotDevice(
+    val id: String = "",
+    val name: String = "",
+    val online: Boolean = false,
 )
 
-/** device_scope 的读写：服务端给 "all" 或设备 id 数组；端上 null 就是 all（缺省不限设备）。 */
-object DeviceScopeSerializer : KSerializer<List<String>?> {
-    override val descriptor: SerialDescriptor = JsonElement.serializer().descriptor
-    override fun deserialize(decoder: Decoder): List<String>? {
-        val el = decoder.decodeSerializableValue(JsonElement.serializer())
-        if (el is JsonArray) return el.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-        return null // "all" 与缺省一样：不限设备
-    }
-    override fun serialize(encoder: Encoder, value: List<String>?) {
-        if (value == null) encoder.encodeSerializableValue(JsonElement.serializer(), JsonPrimitive("all"))
-        else encoder.encodeSerializableValue(JsonElement.serializer(), JsonArray(value.map { JsonPrimitive(it) }))
-    }
-}
+/** Bot 级工作目录（那台电脑上的一个工作区）。null = 迁移过来还没重新选的（设置里提示「需要重新选工作目录」）。 */
+@Serializable
+data class BotWorkspaceRef(
+    val id: String = "",
+    val name: String = "",
+    val dir: String? = null,
+)
 
-/** 一个 Bot。kind / flags.default_coding / default_review 在重整里退场（服务端接受旧字段但忽略）。 */
+/** 一个本机 Bot。 */
 @Serializable
 data class Bot(
     val id: String = "",
     val name: String = "",
     @SerialName("role_desc") val roleDesc: String = "",
     val chain: List<EngineSummary> = emptyList(),
-    val availability: BotAvailability? = null,
-    @Serializable(with = DeviceScopeSerializer::class)
-    @SerialName("device_scope") val deviceScope: List<String>? = null,
+    val device: BotDevice? = null,
+    val workspace: BotWorkspaceRef? = null,
+    @SerialName("queued_count") val queuedCount: Int = 0,
     @SerialName("last_message_at_ms") val lastMessageAtMs: Long? = null,
     val unread: Boolean = false,
 )
 
-/** `/workspaces` 里端上选择工作目录要用的字段。其余统计字段不解也不缺。 */
+/** `/workspaces` 里端上选择工作目录要用的字段。 */
 @Serializable
 data class BotWorkspace(
     val id: String = "",
