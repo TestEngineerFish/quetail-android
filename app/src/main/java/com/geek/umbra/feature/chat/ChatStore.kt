@@ -440,6 +440,28 @@ object ChatStore {
         com.geek.umbra.feature.bot.BotRules.botId(conv)?.let { bid ->
             // 预览注入：服务端 /bots/{id}/messages 尚未部署，首屏先回两条预览消息（含一张「秘书派来的活」委派卡），
             // 让 Bot 会话页不连服务端也能验收；翻页回空。服务端上线后恢复 BotApi.messages(bid, beforeId, ...) 的调用。
+            // 离线演示：验收（b2）钉的家里电脑不在线，最后一条用户消息排队等上线
+            if (bid == "b2" && beforeId == null) return listOf(
+                buildJsonObject {
+                    put("id", 20); put("role", "user"); put("content", "上一轮界面的验收做完了吗"); put("created_at", "2026-12-08T10:00:00+00:00")
+                    put("meta", buildJsonObject {})
+                },
+                buildJsonObject {
+                    put("id", 21); put("role", "assistant"); put("content", "界面结构看了一遍，还差两处对齐没核。等我把对比列出来。"); put("created_at", "2026-12-08T10:01:00+00:00")
+                    put("meta", buildJsonObject {
+                        put("engine", buildJsonObject {
+                            put("channel", "api")
+                            put("source", buildJsonObject { put("id", "deepseek"); put("label", "DeepSeek") })
+                            put("model", buildJsonObject { put("id", "deepseek-v4-pro"); put("label", "deepseek-v4-pro") })
+                            put("account", buildJsonObject { put("kind", "key"); put("label", "工作用") })
+                        })
+                    })
+                },
+                buildJsonObject {
+                    put("id", 22); put("role", "user"); put("content", "列出来直接发我"); put("created_at", "2026-12-08T10:05:00+00:00")
+                    put("meta", buildJsonObject { put("queue_state", "queued") })
+                },
+            )
             if (beforeId == null) return listOf(
                 buildJsonObject {
                     put("id", 20); put("role", "user"); put("content", "帮我看看棋牌小程序的前端界面"); put("created_at", "2026-12-08T10:00:00+00:00")
@@ -722,7 +744,7 @@ object ChatStore {
             "user" -> {
                 if ((m.str("kind") ?: "text") == "image") {
                     if (atts.isEmpty()) null else ChatBlock.Image(atts = atts, ts = ts, serverId = id, state = ImageState.Sent)
-                } else ChatBlock.User(text = content, ts = ts, serverId = id, quote = ChatQuote.of(meta?.get("quote")), atts = atts)
+                } else ChatBlock.User(text = content, ts = ts, serverId = id, quote = ChatQuote.of(meta?.get("quote")), atts = atts, queueState = com.geek.umbra.feature.bot.BotRules.queueState(meta))
             }
             "device" -> ChatBlock.Device(text = content, ts = ts, serverId = id)
             // 取消收尾那条系统行是真消息（进库、能删、能找回），重进时照样画成居中一行
@@ -1788,7 +1810,7 @@ object ChatStore {
 
             "confirm_resolved" -> resolveConfirm(msg.str("confirm_id") ?: "", msg.bool("approved") ?: false)
 
-            "bots_availability" -> (msg["bots"] as? kotlinx.serialization.json.JsonArray)?.let { com.geek.umbra.feature.bot.BotStore.applyAvailability(it) }
+            "bots_state", "bots_availability" -> com.geek.umbra.feature.bot.BotStore.applyBotsState(msg)
 
             "chat_message" -> handleChatMessage(msg)
             "cap_updated" -> handleCapUpdated(msg)
@@ -1848,7 +1870,7 @@ object ChatStore {
             role == "user" -> {
                 if (mid != null && s.blocks.any { it is ChatBlock.User && it.serverId == mid }) return
                 val atts = msg.arr("atts").mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
-                s.blocks += ChatBlock.User(text = text, ts = ts, serverId = mid, quote = ChatQuote.of(meta?.get("quote")), atts = atts)
+                s.blocks += ChatBlock.User(text = text, ts = ts, serverId = mid, quote = ChatQuote.of(meta?.get("quote")), atts = atts, queueState = com.geek.umbra.feature.bot.BotRules.queueState(meta))
             }
             role == "assistant" -> {
                 if (mid != null && s.blocks.any { it is ChatBlock.Assistant && it.serverId == mid }) return

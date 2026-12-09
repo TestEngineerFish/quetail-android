@@ -1,97 +1,135 @@
+// 本机 Bot 纯判据的用例：会话名、创建门控、在线/离线列表行、离线条幅、排队小字、委派卡、方案卡承接人。
 package com.geek.umbra.feature.bot
 
-import com.geek.umbra.feature.engine.ChainItemWorkspace
-import com.geek.umbra.feature.engine.EngineAccount
-import com.geek.umbra.feature.engine.EngineModel
-import com.geek.umbra.feature.engine.EngineSource
-import com.geek.umbra.feature.engine.EngineSummary
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Bot 重整纯判据用例：混排显示名、availability 三档行文案、meta.engine 回复小字、表单必填。 */
 class BotRulesTest {
-    private fun api() = EngineSummary(
-        channel = "api", source = EngineSource("deepseek", "DeepSeek"), model = EngineModel("deepseek-v4-pro", "deepseek-v4-pro"),
-        account = EngineAccount(kind = "key", label = "工作用"),
-    )
-    private fun local(ws: ChainItemWorkspace? = null, online: Boolean = true) = EngineSummary(
-        channel = "local_agent", source = EngineSource("cursor", "Cursor"), model = EngineModel("sonnet", "Sonnet 4.5"),
-        account = EngineAccount(kind = "device", id = "d1", label = "公司电脑"),
-        available = online, unavailableReason = if (online) "" else "公司电脑不在线",
-        workspace = ws ?: ChainItemWorkspace("w1", "主仓", "~/Works/main"),
-    )
+    private fun bot(device: BotDevice?, queued: Int = 0) = Bot(id = "b1", name = "前端", device = device, queuedCount = queued)
+    private val online = bot(BotDevice("d1", "公司电脑", online = true))
+    private val offline = bot(BotDevice("d2", "家里电脑", online = false))
 
-    @Test fun conversationCases() {
-        assertEquals("bot:bt_1", BotRules.conversation("bt_1"))
-        assertEquals("bt_1", BotRules.botId("bot:bt_1"))
-        assertNull(BotRules.botId("assistant"))
+    @Test fun conversationRoundTrip() {
+        assertEquals("bot:b1", BotRules.conversation("b1"))
+        assertEquals("b1", BotRules.botId("bot:b1"))
+        assertNull(BotRules.botId("secretary"))
+        assertNull(BotRules.botId("bot:"))
     }
 
-    @Test fun validationCases() {
-        assertNull(BotRules.validationError("前端"))
-        assertEquals("先给 Bot 起个名字", BotRules.validationError("  "))
+    @Test fun missingPiecesAll() {
+        assertEquals(listOf("起个名字", "选一台电脑", "选工作目录", "至少一个模型"),
+            BotRules.missingPieces("", null, null, 0))
     }
 
-    @Test fun chainItemLabelCases() {
-        // 本机程序那一项：程序 · 模型（设备名）· 工作目录名（派活单「三」S10 逐字）
-        assertEquals("Cursor · Sonnet 4.5（公司电脑）· 主仓", BotRules.chainItemLabel(local()))
-        // API 模型照旧：来源 · 模型（账号）
-        assertEquals("DeepSeek · deepseek-v4-pro（工作用）", BotRules.chainItemLabel(api()))
-        // 本机程序没挂工作目录时如实省掉尾段，不编
-        assertEquals("Cursor · Sonnet 4.5（公司电脑）", BotRules.chainItemLabel(local(ws = ChainItemWorkspace("w1", "", null))))
+    @Test fun missingPiecesPartial() {
+        assertEquals(listOf("选工作目录", "至少一个模型"), BotRules.missingPieces("前端", "d1", null, 0))
+        assertTrue(BotRules.missingPieces("前端", "d1", "w1", 1).isEmpty())
     }
 
-    @Test fun currentModelLabelCases() {
-        val bot = Bot(id = "b1", name = "前端", chain = listOf(api()))
-        assertEquals("DeepSeek · deepseek-v4-pro（工作用）", BotRules.currentModelLabel(bot))
-        assertEquals("还没指定", BotRules.currentModelLabel(bot.copy(chain = emptyList())))
-        // availability.using 优先于首选：现在用备用时页头跟实际走
-        val fb = bot.copy(availability = BotAvailability(state = "fallback", using = local(), reason = "公司电脑不在线"))
-        assertEquals("Cursor · Sonnet 4.5（公司电脑）", BotRules.currentModelLabel(fb))
+    @Test fun canCreateGate() {
+        assertFalse(BotRules.canCreate("", "d1", "w1", 1))
+        assertFalse(BotRules.canCreate("前端", null, "w1", 1))
+        assertFalse(BotRules.canCreate("前端", "d1", null, 1))
+        assertFalse(BotRules.canCreate("前端", "d1", "w1", 0))
+        assertTrue(BotRules.canCreate("前端", "d1", "w1", 1))
     }
 
-    @Test fun listSecondLineCases() {
-        val bot = Bot(id = "b1", name = "前端", roleDesc = "负责 React 界面", chain = listOf(api()))
-        // ok 或还没拿到 availability：第二行是岗位描述
-        assertEquals("负责 React 界面", BotRules.listSecondLine(bot).text)
-        val fb = bot.copy(availability = BotAvailability(state = "fallback", using = local(), reason = ""))
-        assertEquals("现在用备用：Cursor · Sonnet 4.5（公司电脑）", BotRules.listSecondLine(fb).text)
-        assertEquals(BotLineTone.Muted, BotRules.listSecondLine(fb).tone)
-        val off = bot.copy(availability = BotAvailability(state = "unavailable", using = null, reason = "公司电脑不在线"))
-        assertEquals("暂时用不了：公司电脑不在线", BotRules.listSecondLine(off).text)
-        assertEquals(BotLineTone.Warning, BotRules.listSecondLine(off).tone)
-        // 岗位描述为空时退回模型名，不留空行
-        assertEquals(BotRules.currentModelLabel(bot), BotRules.listSecondLine(bot.copy(roleDesc = "")).text)
+    @Test fun missingLineJoins() {
+        assertEquals("还差：起个名字、选工作目录", BotRules.missingLine(listOf("起个名字", "选工作目录")))
+        assertEquals("", BotRules.missingLine(emptyList()))
     }
 
-    @Test fun unavailableBannerCases() {
-        val bot = Bot(id = "b1", name = "前端", chain = listOf(api()))
-        assertNull(BotRules.unavailableBanner(bot))
-        val off = bot.copy(availability = BotAvailability(state = "unavailable", using = null, reason = "key 失效"))
-        assertEquals("暂时用不了：key 失效", BotRules.unavailableBanner(off))
-        // fallback 不出条幅：还能用，只是不是首选
-        val fb = bot.copy(availability = BotAvailability(state = "fallback", using = local(), reason = "公司电脑不在线"))
-        assertNull(BotRules.unavailableBanner(fb))
+    @Test fun statusLineOnline() {
+        assertEquals("在线", BotRules.statusLine(online))
+        assertTrue(BotRules.online(online))
     }
 
-    @Test fun replyBylineCases() {
+    @Test fun statusLineOfflinePlain() {
+        assertEquals("离线", BotRules.statusLine(offline))
+        assertFalse(BotRules.online(offline))
+    }
+
+    @Test fun statusLineOfflineQueued() {
+        assertEquals("离线 · 有 2 条在排队", BotRules.statusLine(bot(BotDevice("d2", "家里电脑", false), queued = 2)))
+    }
+
+    @Test fun statusLineNoDeviceIsOffline() {
+        // device 没给当离线：不知道就是不在线，不能乐观写「在线」
+        assertEquals("离线", BotRules.statusLine(bot(null)))
+    }
+
+    @Test fun offlineBannerOnlyWhenOffline() {
+        assertNull(BotRules.offlineBanner(online))
+        assertEquals("家里电脑离线。消息会先排队，上线后按顺序处理。", BotRules.offlineBanner(offline))
+    }
+
+    @Test fun headerSubtitleIsDeviceName() {
+        assertEquals("公司电脑", BotRules.headerSubtitle(online))
+        assertEquals("", BotRules.headerSubtitle(bot(null)))
+    }
+
+    @Test fun queuedNoteNamesDevice() {
+        assertEquals("等家里电脑上线", BotRules.queuedNote(offline))
+    }
+
+    @Test fun queueStateParsing() {
+        val meta = buildJsonObject { put("queue_state", "queued") }
+        assertEquals("queued", BotRules.queueState(meta))
+        assertEquals("processing", BotRules.queueState(buildJsonObject { put("queue_state", "processing") }))
+        assertNull(BotRules.queueState(buildJsonObject { put("queue_state", "done") }))
+        assertNull(BotRules.queueState(JsonObject(emptyMap())))
+        assertNull(BotRules.queueState(null))
+    }
+
+    @Test fun delegationParsing() {
         val meta = buildJsonObject {
-            put("engine", buildJsonObject {
-                put("channel", "api")
-                put("source", buildJsonObject { put("id", "deepseek"); put("label", "DeepSeek") })
-                put("model", buildJsonObject { put("id", "deepseek-v4-pro"); put("label", "deepseek-v4-pro") })
-                put("account", buildJsonObject { put("kind", "key"); put("label", "工作用") })
+            put("bot_delegation", buildJsonObject {
+                put("task_id", "t1"); put("step_id", "s1"); put("goal", "搭页面骨架"); put("status", "running")
             })
         }
-        assertEquals("由 DeepSeek · deepseek-v4-pro（工作用） 回复", BotRules.replyByline(meta))
-        assertNull(BotRules.replyByline(null))
-        assertNull(BotRules.replyByline(buildJsonObject { }))
+        val d = BotRules.delegation(meta)!!
+        assertEquals("t1", d.taskId); assertEquals("s1", d.stepId); assertEquals("搭页面骨架", d.goal); assertEquals("running", d.status)
     }
 
-    @Test fun deviceScopeCases() {
-        assertEquals(null, Bot(id = "b1").deviceScope)
+    @Test fun delegationMissingTaskIdIsNull() {
+        val meta = buildJsonObject { put("bot_delegation", buildJsonObject { put("goal", "x") }) }
+        assertNull(BotRules.delegation(meta))
+        assertNull(BotRules.delegation(null))
+    }
+
+    @Test fun delegationStatusDefaultsPending() {
+        val meta = buildJsonObject { put("bot_delegation", buildJsonObject { put("task_id", "t1") }) }
+        assertEquals("pending", BotRules.delegation(meta)!!.status)
+    }
+
+    @Test fun planAssigneeParsing() {
+        val o = buildJsonObject { put("bot_id", "b1"); put("name", "前端") }
+        val a = PlanCardRules.assignee(o)!!
+        assertEquals("b1", a.botId); assertEquals("前端", a.name)
+        assertNull(PlanCardRules.assignee(buildJsonObject { put("name", "前端") }))
+        assertNull(PlanCardRules.assignee(null))
+    }
+
+    @Test fun planReviewerLine() {
+        assertEquals("验收：验收", PlanCardRules.reviewerLine(PlanAssignee("b2", "验收")))
+        assertEquals("验收：秘书", PlanCardRules.reviewerLine(null))
+    }
+
+    @Test fun planStepsParse() {
+        val arr = listOf(
+            buildJsonObject { put("title", "搭骨架"); put("assignee", buildJsonObject { put("bot_id", "b1"); put("name", "前端") }) },
+            buildJsonObject { put("title", "补测试") },
+        )
+        val steps = PlanCardRules.steps(arr)
+        assertEquals(2, steps.size)
+        assertEquals("前端", steps[0].assignee?.name)
+        assertNull(steps[1].assignee)
     }
 }

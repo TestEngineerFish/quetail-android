@@ -285,7 +285,9 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
     LaunchedEffect(role) { EngineStore.loadAll(role, includeKeys = role == "secretary") }
     val platform = catalog?.platform.orEmpty().filter { it.channel != "local_agent" }
     val keys = catalog?.keys.orEmpty()
-    val localGroups = EngineRules.localGroups(localEnginesOf(catalog))
+    val localGroups = EngineRules.localGroups(localEnginesOf(catalog).let { l ->
+        if (!botDraft) l else com.geek.umbra.feature.bot.BotDraft.deviceId.let { did -> if (did == null) emptyList() else l.filter { it.account.id == did } }
+    })
     val channelOptions = remember(catalog, role) {
         val raw = EngineRules.catalogChannels(role, catalog?.channels.orEmpty())
         buildList {
@@ -319,14 +321,8 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
     fun choose() {
         val e = chosen ?: return
         if (botDraft) {
-            // Bot 的链还不是服务端资源：先写进跨页草稿，回 Bot 表单点「保存」才 PATCH /bots。
-            // 本机程序还要先挑那台设备上的工作目录（Bot 重整：工作目录从 Bot 级挪到 chain 项上）。
-            if (e.channel == "local_agent") {
-                com.geek.umbra.feature.bot.BotDraft.pendingLocal = e
-                com.geek.umbra.feature.bot.BotDraft.pendingSlot = slot
-                router.go(Route.BotWorkspacePicker)
-                return
-            }
+            // Bot 的链还不是服务端资源：先写进跨页草稿，回 Bot 表单点「创建 / 保存」才 POST/PATCH /bots。
+            // 本机 Bot：工作目录是 Bot 级字段，本机程序直接进链，不再逐项挑目录。
             if (slot < com.geek.umbra.feature.bot.BotDraft.chain.size) com.geek.umbra.feature.bot.BotDraft.chain[slot] = e
             else com.geek.umbra.feature.bot.BotDraft.chain.add(e)
             router.back()
@@ -383,6 +379,14 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
                                 if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                                 PickerSourceRow(k.label.ifEmpty { k.source }, if (k.status == "ok") null else k.statusReason.ifEmpty { "还没测试连接" }, key?.id == k.id, k.status != "invalid") {
                                     selectedKeyId = k.id; selectedEngine = null
+                                }
+                            }
+                            // S1 修正：key 卡片后固定「＋ 连接一把 key」，不用先退出去找设置
+                            if (keys.isNotEmpty()) {
+                                Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
+                                Row(Modifier.fillMaxWidth().clickable { router.go(Route.EngineKeyConnect) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    UmbraIcon(UmbraIconPaths.plus, c.muted, size = 15.dp); Spacer(Modifier.width(8.dp))
+                                    Text("连接一把 key", color = c.text, style = TextStyle(fontSize = 14.5.sp))
                                 }
                             }
                         }

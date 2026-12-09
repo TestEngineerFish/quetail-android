@@ -1,4 +1,4 @@
-// Bot 重整的纯判据：会话名、表单必填、混排显示名、availability 三档行文案、meta.engine 回复小字。不 import android.*。
+// 本机 Bot 的纯判据：会话名、创建门控、在线 / 离线列表行、离线条幅、排队小字。不 import android.*。
 package com.geek.umbra.feature.bot
 
 import com.geek.umbra.feature.engine.EngineRules
@@ -15,7 +15,7 @@ data class PlanAssignee(val botId: String, val name: String)
 /** 方案卡的一步：标题 + 承接人（没有承接人 = null，界面不写「交给」行）。 */
 data class PlanStep(val title: String, val assignee: PlanAssignee?)
 
-/** 方案卡承接人解析（Bot 重整附录）：payload 的 steps/reviewer。形状不对一律当没给，界面退回旧样子。 */
+/** 方案卡承接人解析：payload 的 steps/reviewer。形状不对一律当没给，界面退回旧样子。 */
 object PlanCardRules {
     fun assignee(o: JsonObject?): PlanAssignee? {
         o ?: return null
@@ -35,10 +35,6 @@ object PlanCardRules {
     fun reviewerLine(reviewer: PlanAssignee?): String = "验收：" + (reviewer?.name?.takeIf { it.isNotEmpty() } ?: "秘书")
 }
 
-/** 列表第二行的语气：岗位描述 / 备用提示都是 muted，用不了才琥珀。 */
-enum class BotLineTone { Normal, Muted, Warning }
-data class BotLine(val text: String, val tone: BotLineTone)
-
 object BotRules {
     /** Bot 独立会话名；服务端与 WS 都用它。 */
     fun conversation(id: String): String = "bot:$id"
@@ -46,45 +42,71 @@ object BotRules {
     /** 从会话名反解 Bot id；不是 Bot 会话回 null。 */
     fun botId(conv: String): String? = conv.takeIf { it.startsWith("bot:") }?.removePrefix("bot:")?.takeIf { it.isNotEmpty() }
 
-    /** 表单校验；重整后只剩名称必填（工作目录挪进了本机程序那一项，不再是 Bot 级字段）。 */
-    fun validationError(name: String): String? = if (name.isBlank()) "先给 Bot 起个名字" else null
-
-    /** 链上那一项的完整显示：本机程序「{程序} · {模型}（{设备名}）· {工作目录名}」（S10 逐字），API 照旧。 */
-    fun chainItemLabel(e: EngineSummary): String {
-        val base = EngineRules.label(e)
-        if (e.channel != "local_agent") return base
-        val ws = e.workspace?.name?.takeIf { it.isNotEmpty() } ?: return base
-        return "$base· $ws"
+    /**
+     * 创建门控（S14）：名称、电脑、工作目录、至少一个模型，缺哪个说哪个。
+     * 返回的清单给创建钮左侧的 RowHint；空清单 = 「创建」可点。
+     */
+    fun missingPieces(name: String, deviceId: String?, workspaceId: String?, chainSize: Int): List<String> {
+        val out = mutableListOf<String>()
+        if (name.isBlank()) out += "起个名字"
+        if (deviceId.isNullOrEmpty()) out += "选一台电脑"
+        if (workspaceId.isNullOrEmpty()) out += "选工作目录"
+        if (chainSize == 0) out += "至少一个模型"
+        return out
     }
 
-    /** 页头小字的当前模型：availability.using 优先（现在用备用时跟实际走），否则首选；没配链如实写。 */
-    fun currentModelLabel(bot: Bot): String =
-        bot.availability?.using?.let { EngineRules.label(it) }
-            ?: bot.chain.firstOrNull()?.let { EngineRules.label(it) } ?: "还没指定"
+    fun canCreate(name: String, deviceId: String?, workspaceId: String?, chainSize: Int): Boolean =
+        missingPieces(name, deviceId, workspaceId, chainSize).isEmpty()
 
-    /** S9 列表第二行：平时岗位描述；fallback「现在用备用：X」；unavailable 琥珀「暂时用不了：原因」。 */
-    fun listSecondLine(bot: Bot): BotLine {
-        val av = bot.availability
-        if (av?.state == "unavailable") return BotLine("暂时用不了" + if (av.reason.isNotEmpty()) "：${av.reason}" else "", BotLineTone.Warning)
-        if (av?.state == "fallback" && av.using != null) return BotLine("现在用备用：${EngineRules.label(av.using)}", BotLineTone.Muted)
-        val plain = bot.roleDesc.ifEmpty { currentModelLabel(bot) }
-        return BotLine(plain, BotLineTone.Normal)
+    /** RowHint 一行字面：「还差：起个名字、选工作目录」。 */
+    fun missingLine(missing: List<String>): String = if (missing.isEmpty()) "" else "还差：" + missing.joinToString("、")
+
+    /** S15 列表第二行：在线 / 离线（离线后接「· 有 N 条在排队」）。device 没给当离线——不知道就是不在线。 */
+    fun statusLine(bot: Bot): String {
+        val online = bot.device?.online == true
+        if (online) return "在线"
+        val q = bot.queuedCount
+        return if (q > 0) "离线 · 有 $q 条在排队" else "离线"
     }
 
-    /** S11 输入框上方的琥珀条幅：只有「一个都用不了」才出；还能用备用时不打扰。 */
-    fun unavailableBanner(bot: Bot): String? {
-        val av = bot.availability ?: return null
-        if (av.state != "unavailable") return null
-        return "暂时用不了" + if (av.reason.isNotEmpty()) "：${av.reason}" else ""
+    /** 状态点用在线与否；与 statusLine 同源，不另起一套判断。 */
+    fun online(bot: Bot): Boolean = bot.device?.online == true
+
+    /** 页头小字（S15）：电脑名。 */
+    fun headerSubtitle(bot: Bot): String = bot.device?.name?.takeIf { it.isNotEmpty() } ?: ""
+
+    /** S15 会话页离线条幅（中性，不是错误）：只有离线才出。 */
+    fun offlineBanner(bot: Bot): String? {
+        val d = bot.device ?: return null
+        if (d.online) return null
+        return "${d.name}离线。消息会先排队，上线后按顺序处理。"
     }
 
-    /** 每条 Bot 回复下方的小字「由 {显示名} 回复」（meta.engine）；形状不对回 null，界面不写空行。 */
+    /** 离线发出的消息气泡下小字（`meta.queue_state = queued` 时）：clock +「等{电脑}上线」。 */
+    fun queuedNote(bot: Bot): String = "等${bot.device?.name ?: "电脑"}上线"
+
+    /** 「由 X 回复」小字：解析 `meta.engine`（模型 · 来源（账号））。形状不齐就不写，不编。 */
     fun replyByline(meta: JsonObject?): String? {
         val o = meta?.get("engine") as? JsonObject ?: return null
-        val e = EngineRules.parseSummary(o)
-        if (e.model.id.isEmpty() && e.model.label.isEmpty()) return null
-        return "由 ${EngineRules.label(e)} 回复"
+        fun lbl(key: String): String = ((o[key] as? JsonObject)?.get("label") as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+        val model = lbl("model")
+        if (model.isEmpty()) return null
+        val src = lbl("source")
+        val acc = lbl("account")
+        val base = if (src.isEmpty() || src == model) model else "$src · $model"
+        return "由 " + (if (acc.isEmpty()) base else "$base（$acc）") + " 回复"
     }
+
+    /**  queued/processing 解析：完成后服务端去掉字段，这里只认两个字面。 */
+    fun queueState(meta: JsonObject?): String? =
+        (meta?.get("queue_state") as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it == "queued" || it == "processing" }
+
+    /** 链上那一项的显示名：工作目录已挪回 Bot 级，行上就是引擎显示名。 */
+    fun chainItemLabel(e: EngineSummary): String = EngineRules.label(e)
+
+    /** 页头的当前模型：首选；没配链如实写。 */
+    fun currentModelLabel(bot: Bot): String =
+        bot.chain.firstOrNull()?.let { EngineRules.label(it) } ?: "还没指定"
 
     /** 解析 `meta.bot_delegation`；形状不对回 null，界面不画空卡。 */
     fun delegation(meta: JsonObject?): BotDelegation? {

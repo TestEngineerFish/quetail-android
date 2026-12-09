@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
+import com.geek.umbra.designsystem.UmbraDropdown
+import com.geek.umbra.designsystem.UmbraDropdownItem
 import com.geek.umbra.designsystem.UmbraGroupCard
 import com.geek.umbra.designsystem.UmbraIcon
 import com.geek.umbra.designsystem.UmbraIconPaths
@@ -146,6 +148,20 @@ private fun serverHost(raw: String): String {
     return if (u.port > 0) "$h:${u.port}" else h
 }
 
+/** S16 行尾「⋯」菜单：打开 → 设置 →（分隔线）→ 删除。秘书行没有删除。 */
+@Composable
+private fun ConvRowMenu(items: List<Pair<String, () -> Unit>>, danger: Pair<String, () -> Unit>? = null) {
+    val c = UmbraTheme.colors
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Box {
+        Text("⋯", color = c.muted, style = TextStyle(fontSize = 18.sp), modifier = Modifier.clickable { open = true }.padding(start = 6.dp, end = 2.dp, top = 2.dp, bottom = 2.dp))
+        UmbraDropdown(expanded = open, onDismiss = { open = false }) {
+            items.forEach { (label, act) -> UmbraDropdownItem(label) { open = false; act() } }
+            danger?.let { (label, act) -> UmbraDropdownItem(label, danger = true) { open = false; act() } }
+        }
+    }
+}
+
 @Composable
 private fun ContactRow(conv: String, dev: com.geek.umbra.model.KnownDevice?, preview: ConvPreview?, unread: Boolean) {
     val c = UmbraTheme.colors
@@ -197,6 +213,15 @@ private fun ContactRow(conv: String, dev: com.geek.umbra.model.KnownDevice?, pre
                     }
                 }
             }
+            // S16：每行行尾「⋯」。秘书：打开 / 设置；设备：打开 / 设备详情（移除仍走左滑，两处都过确认）
+            ConvRowMenu(buildList {
+                add("打开" to {
+                    ChatStore.switchConversation(conv)
+                    AppGraph.router.go(Route.ChatThread(conv))
+                })
+                if (isSecretary) add("设置" to { AppGraph.router.go(Route.MeEngines) })
+                else if (dev != null) add("设置" to { AppGraph.router.go(Route.DeviceDetail(dev.device_id)) })
+            })
         }
     }
     if (dev == null) { row(); return }
@@ -239,22 +264,31 @@ private fun BotContactRow(bot: com.geek.umbra.feature.bot.Bot, preview: ConvPrev
                 Text(ChatTimeRules.label(preview?.at), color = c.faint, style = TextStyle(fontSize = 12.sp))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val line = com.geek.umbra.feature.bot.BotRules.listSecondLine(bot)
-                val lineText = preview?.text?.takeIf { it.isNotEmpty() }?.replace("\n", " ")
-                    ?: if (line.tone == com.geek.umbra.feature.bot.BotLineTone.Normal) line.text else line.text
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    if (line.tone == com.geek.umbra.feature.bot.BotLineTone.Warning && preview?.text.isNullOrEmpty()) {
-                        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 13.dp)
-                        Spacer(Modifier.width(4.dp))
-                    }
-                    Text(
-                        lineText,
-                        color = if (line.tone == com.geek.umbra.feature.bot.BotLineTone.Warning && preview?.text.isNullOrEmpty()) c.warningText else c.muted,
-                        style = UmbraType.rowSub, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                // S15：第二行左侧状态点 + 在线 / 离线（离线后接排队数）；预览小字让位给状态——状态比预览更要紧
+                com.geek.umbra.feature.bot.BotStatusLine(bot)
+                Spacer(Modifier.weight(1f))
                 if (unread || bot.unread) Box(Modifier.size(8.dp).clip(CircleShape).background(c.orange))
             }
+            ConvRowMenu(listOf(
+                "打开" to {
+                    ChatStore.switchConversation(conv)
+                    AppGraph.router.go(Route.ChatThread(conv))
+                },
+                "设置" to {
+                    com.geek.umbra.feature.bot.BotDraft.start(bot)
+                    AppGraph.router.go(Route.BotEdit(bot.id))
+                },
+            ), danger = "删除" to {
+                AppGraph.router.confirm(com.geek.umbra.navigation.UmbraAlert(
+                    title = "删除「${bot.name}」？",
+                    message = "会删掉这个 Bot 和它的会话记录，不能撤销。",
+                    confirmLabel = "删除", cancelLabel = "取消", destructive = true,
+                ) {
+                    kotlinx.coroutines.GlobalScope.launch {
+                        com.geek.umbra.feature.bot.BotStore.delete(bot.id)
+                    }
+                })
+            })
         }
     }
 }

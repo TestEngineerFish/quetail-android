@@ -138,6 +138,8 @@ sealed interface ChatBlock {
         val quote: ChatQuote? = null,
         val atts: List<String> = emptyList(),
         val failure: SendFailure? = null,
+        /** 离线排队：`meta.queue_state`（queued / processing），完成后服务端去掉字段。 */
+        val queueState: String? = null,
     ) : ChatBlock {
         val failed: Boolean get() = failure != null
     }

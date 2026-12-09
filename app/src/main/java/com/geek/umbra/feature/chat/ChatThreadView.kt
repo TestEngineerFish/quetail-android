@@ -479,13 +479,18 @@ fun ChatThreadPage(conv: String) {
                     Spacer(Modifier.width(7.dp))
                     Column {
                         Text(title, color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (bot != null) Text(com.geek.umbra.feature.bot.BotRules.currentModelLabel(bot), color = c.faint, style = TextStyle(fontSize = 10.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (bot != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                            com.geek.umbra.feature.bot.StatusDot(com.geek.umbra.feature.bot.BotRules.online(bot), Modifier.size(6.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(com.geek.umbra.feature.bot.BotRules.headerSubtitle(bot), color = c.faint, style = TextStyle(fontSize = 10.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                 }
             },
             actions = {
                 if (isAssistant) {
                     UmbraMoreMenu(listOf(
+                        UmbraMenuItem("设置") { router.go(Route.MeEngines) },
                         // 离线时 /new 出不去，本地历史也就不该清
                         UmbraMenuItem("新会话") { router.showToast(if (ChatStore.newSession()) "已开始新会话" else notConnected) },
                         UmbraMenuItem("复制聊天") { ChatFiles.copyText(transcript()); router.showToast("已复制") },
@@ -499,10 +504,12 @@ fun ChatThreadPage(conv: String) {
                         },
                     ))
                 } else if (bot != null) {
-                    UmbraTopBarText("设置", {
-                        com.geek.umbra.feature.bot.BotDraft.start(bot)
-                        router.go(Route.BotEdit(bot.id))
-                    })
+                    UmbraMoreMenu(listOf(
+                        UmbraMenuItem("设置") {
+                            com.geek.umbra.feature.bot.BotDraft.start(bot)
+                            router.go(Route.BotEdit(bot.id))
+                        },
+                    ))
                 } else if (device != null) {
                     UmbraTopBarText("设备详情", { router.go(Route.DeviceDetail(device.device_id)) })
                     RemoteDeviceMenu(device)
@@ -510,15 +517,12 @@ fun ChatThreadPage(conv: String) {
             },
         ) {
             Column(Modifier.fillMaxSize().imePadding()) {
-                bot?.let { com.geek.umbra.feature.bot.BotRules.unavailableBanner(it) }?.let { text ->
-                    Row(Modifier.fillMaxWidth().background(c.warningSoft).padding(horizontal = UmbraDimens.pagePadX, vertical = UmbraDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
-                        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f)
+                bot?.let { com.geek.umbra.feature.bot.BotRules.offlineBanner(it) }?.let { text ->
+                    // S15：离线是中性提示不是错误——chip 底 + muted 字 + 时钟，不用琥珀
+                    Row(Modifier.fillMaxWidth().background(c.chip).padding(horizontal = UmbraDimens.pagePadX, vertical = UmbraDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
+                        UmbraIcon(UmbraIconPaths.clock, c.muted, size = 15.dp, strokeWidth = 2f)
                         Spacer(Modifier.width(8.dp))
-                        Text(text, color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560), modifier = Modifier.weight(1f))
-                        Text("去设置", color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable {
-                            com.geek.umbra.feature.bot.BotDraft.start(bot)
-                            router.go(Route.BotEdit(bot.id))
-                        }.padding(horizontal = 6.dp, vertical = 2.dp))
+                        Text(text, color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560), modifier = Modifier.weight(1f))
                     }
                 }
                 if (device != null && !device.online) {
@@ -556,6 +560,7 @@ fun ChatThreadPage(conv: String) {
                             Box(Modifier.fillMaxWidth(), contentAlignment = align) {
                                 BlockRow(
                                     b, conv, isAssistant, title, contentW, flashBlockId == b.id,
+                                    queuedNote = bot?.let { com.geek.umbra.feature.bot.BotRules.queuedNote(it) },
                                     prevByline = shown.asSequence().take(idx).lastOrNull { it is ChatBlock.Assistant }?.let { (it as ChatBlock.Assistant).replyByline },
                                     myMenu = ::myMenu, botMenu = ::botMenu, cardMenu = ::cardMenu, imageMenu = ::imageMenu,
                                     onJump = { jumpTo = it }, onOpenImage = ::openImage, onDropImages = ::dropImages,
@@ -683,6 +688,7 @@ private fun SenderHeader(icon: String, name: String, tint: Color) {
 private fun BlockRow(
     b: ChatBlock, conv: String, isAssistant: Boolean, title: String, contentW: Dp, flash: Boolean,
     prevByline: String? = null,
+    queuedNote: String? = null,
     myMenu: (ChatBlock.User) -> List<ChatMenuItem>,
     botMenu: (String, Long?, String) -> List<ChatMenuItem>,
     cardMenu: (String) -> List<ChatMenuItem>,
@@ -698,10 +704,10 @@ private fun BlockRow(
     val notConnected = stringResource(R.string.chat_notConnected)
     fun offlineToast(sent: Boolean) { if (!sent) AppGraph.router.showToast(notConnected) }
     when (b) {
-        is ChatBlock.User -> UserBubble(b, contentW, flash, myMenu(b), onJump, isAssistant, title)
+        is ChatBlock.User -> UserBubble(b, contentW, flash, myMenu(b), onJump, isAssistant, title, queuedNote = if (b.queueState == "queued") queuedNote else null)
         is ChatBlock.Assistant -> Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             // 设备会话里左侧会同时出现秘书和设备两方的话，秘书这边也要标明身份
-            if (!isAssistant && (b.text.isNotEmpty() || b.streaming)) SenderHeader(UmbraIconPaths.robot, "秘书", c.orange)
+            if (!isAssistant && com.geek.umbra.feature.bot.BotRules.botId(conv) == null && (b.text.isNotEmpty() || b.streaming)) SenderHeader(UmbraIconPaths.robot, "秘书", c.orange)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (b.trace.isNotEmpty()) TraceCard(b)
                 val duty = b.duty
@@ -835,7 +841,7 @@ private fun FailedAction(title: String, weight: FontWeight, tint: Color, act: ()
 
 /** 我方气泡：宽度随内容，对侧留白 56；引用块进气泡顶部；发失败压到 .72，下面一行原因 + 动作。 */
 @Composable
-private fun UserBubble(u: ChatBlock.User, contentW: Dp, flash: Boolean, menu: List<ChatMenuItem>, onJump: (Long) -> Unit, isAssistant: Boolean, title: String) {
+private fun UserBubble(u: ChatBlock.User, contentW: Dp, flash: Boolean, menu: List<ChatMenuItem>, onJump: (Long) -> Unit, isAssistant: Boolean, title: String, queuedNote: String? = null) {
     val c = UmbraTheme.colors
     val ctx = LocalContext.current
     val shape = bubbleShape(true)
@@ -845,6 +851,11 @@ private fun UserBubble(u: ChatBlock.User, contentW: Dp, flash: Boolean, menu: Li
                 u.quote?.let { q -> QuotedBlock(q, isAssistant, title, onJump) }
                 Text(u.text, color = c.text, style = TextStyle(fontSize = 15.5.sp, lineHeight = 23.25.sp))
             }
+        }
+        if (queuedNote != null && !u.failed) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp, end = 2.dp)) {
+            UmbraIcon(UmbraIconPaths.clock, c.faint, size = 12.dp, strokeWidth = 2f)
+            Spacer(Modifier.width(4.dp))
+            Text(queuedNote, color = c.faint, style = TextStyle(fontSize = 11.5.sp))
         }
         if (u.failed) Row(Modifier.defaultMinSize(minHeight = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
             // 原因照实分档，动作跟着分档：没连上给「重新发送 + 检查服务端」，服务端拒了只给重新发送
