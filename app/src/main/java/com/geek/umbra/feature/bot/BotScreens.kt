@@ -164,14 +164,14 @@ fun BotListScreen() {
     }
 }
 
-/** 删除 Bot 的二次确认（删记录不能撤销）。 */
-private fun confirmDeleteBot(bot: Bot) {
+/** 删除 Bot 的二次确认（删记录不能撤销）；聊天列表与 Bot 管理共用这一份，避免两处口径漂移。 */
+internal fun confirmDeleteBot(bot: Bot) {
     router.confirm(UmbraAlert(
         title = "删除「${bot.name}」？",
         message = "会删掉这个 Bot 和它的会话记录，不能撤销。",
         confirmLabel = "删除", cancelLabel = "取消", destructive = true,
     ) {
-        kotlinx.coroutines.GlobalScope.launch {
+        AppGraph.scope.launch {
             router.showToast(if (BotStore.delete(bot.id)) "已删除" else "没删掉")
         }
     })
