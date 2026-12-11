@@ -126,7 +126,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 private val STOP_D = 32.dp
 
 /** 「这台手机没有系统语音识别服务」—— 国行无 GMS 机型的说明（Android 独有）。 */
-private const val NO_SPEECH = "这台手机没有系统语音识别服务"
+private val NO_SPEECH: String get() = uiStr(R.string.chat_no_speech)
 
 @Composable
 fun ChatThreadPage(conv: String) {
@@ -182,7 +182,7 @@ fun ChatThreadPage(conv: String) {
     // MARK: 权限与选图
     fun hasMic() = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) router.showToast("麦克风或语音识别不可用，去系统设置里开一下")
+        if (!granted) router.showToast(uiStr(R.string.chat_mic_unavailable))
     }
 
     fun takeImages(datas: List<ByteArray>) {
@@ -208,7 +208,7 @@ fun ChatThreadPage(conv: String) {
         val act = afterStorageGrant
         afterStorageGrant = null
         // iOS 那句指向「设置 › Umbra › 照片」，Android 的入口不同，这里换成 Android 的路径说法
-        if (granted) act?.invoke() else router.showToast("没有存储写入权限，去「设置 › 应用 › ${Brand.productName} › 权限」里开一下")
+        if (granted) act?.invoke() else router.showToast(uiStr(R.string.chat_storage_perm, Brand.productName))
     }
 
     // 「+」：相册 / 拍照 / 文件三个入口
@@ -282,8 +282,8 @@ fun ChatThreadPage(conv: String) {
             is HoldRecorder.Result.Send -> { ChatStore.setDraft(r.text); if (!sendPending()) voiceMode = false }
             is HoldRecorder.Result.ToText -> { ChatStore.setDraft(r.text); voiceMode = false }
             HoldRecorder.Result.Cancel -> Unit
-            HoldRecorder.Result.TooShort -> router.showToast("说话时间太短，没听清")
-            HoldRecorder.Result.Unavailable -> router.showToast("麦克风或语音识别不可用，去系统设置里开一下")
+            HoldRecorder.Result.TooShort -> router.showToast(uiStr(R.string.chat_voice_short))
+            HoldRecorder.Result.Unavailable -> router.showToast(uiStr(R.string.chat_mic_unavailable))
         }
     }
     LaunchedEffect(rec) { rec.onAutoFinish = { finishRecording(it) } }
@@ -453,13 +453,13 @@ fun ChatThreadPage(conv: String) {
     }
     fun transcript(): String = shown.mapNotNull { b ->
         when (b) {
-            is ChatBlock.User -> "我：${b.text}"
-            is ChatBlock.Assistant -> if (b.text.isEmpty()) null else "秘书：${b.text}"
+            is ChatBlock.User -> uiStr(R.string.chat_a11y_me, b.text)
+            is ChatBlock.Assistant -> if (b.text.isEmpty()) null else uiStr(R.string.chat_a11y_bot, b.text)
             is ChatBlock.Image -> "${ctx.getString(R.string.chat_quoteMe)}：${ctx.getString(R.string.chat_quoteImage, b.count)}"
             is ChatBlock.Device -> "$title：${b.text}"
             is ChatBlock.Note -> b.text
-            is ChatBlock.Cap -> "秘书：" + CapCardRules.subject(b.card)
-            is ChatBlock.CapNotice -> "秘书：${b.notice.title}。${b.notice.body}"
+            is ChatBlock.Cap -> uiStr(R.string.chat_a11y_bot2) + CapCardRules.subject(b.card)
+            is ChatBlock.CapNotice -> uiStr(R.string.chat_a11y_notice, b.notice.title, b.notice.body)
             else -> null
         }
     }.joinToString("\n\n")
@@ -493,15 +493,15 @@ fun ChatThreadPage(conv: String) {
                     UmbraMoreMenu(listOf(
                         UmbraMenuItem(uiStr(R.string.me_settings)) { router.go(Route.MeEngines) },
                         // 离线时 /new 出不去，本地历史也就不该清
-                        UmbraMenuItem(uiStr(R.string.s_db44360c)) { router.showToast(if (ChatStore.newSession()) "已开始新会话" else notConnected) },
+                        UmbraMenuItem(uiStr(R.string.s_db44360c)) { router.showToast(if (ChatStore.newSession()) uiStr(R.string.chat_new_conv) else notConnected) },
                         UmbraMenuItem(uiStr(R.string.s_11a96e40)) { ChatFiles.copyText(transcript()); router.showToast(uiStr(R.string.chat_copied)) },
                         UmbraMenuItem(uiStr(R.string.chat_clear_title), danger = true) {
                             router.confirm(UmbraAlert(
-                                title = "确认清空与秘书的聊天历史？",
+                                title = uiStr(R.string.chat_clear_title2),
                                 // 这一端的回收站没有聊天那一类：句子带上路（说清在哪儿找），设计侧 227 §一1
-                                message = "清空后移入回收站，保留 30 天，可在电脑端找回（设备会话不受影响）。",
+                                message = uiStr(R.string.chat_clear_body2),
                                 confirmLabel = uiStr(R.string.presence_clearOk), destructive = true,
-                            ) { ChatStore.clearActiveHistory(); router.showToast("聊天历史已清空") })
+                            ) { ChatStore.clearActiveHistory(); router.showToast(uiStr(R.string.chat_cleared)) })
                         },
                     ))
                 } else if (bot != null) {
@@ -648,9 +648,9 @@ private fun EmptyState(isAssistant: Boolean, title: String, onChip: (String) -> 
     Column(Modifier.fillMaxWidth().padding(vertical = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 250.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val head = when {
-                !isAssistant -> "直接吩咐「$title」做事"
+                !isAssistant -> uiStr(R.string.chat_ask_directly, title)
                 en -> "What do you want to do?"
-                else -> "${Brand.nickname}在枝头等你"
+                else -> uiStr(R.string.chat_waiting, Brand.nickname)
             }
             val sub = when {
                 !isAssistant -> uiStr(R.string.s_4f7e6d8f)
@@ -734,9 +734,9 @@ private fun BlockRow(
                                 .clickable { AppGraph.router.go(Route.TaskDetail(d.taskId)) }
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                         ) {
-                            Text("秘书派来的活", color = c.muted, style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold))
+                            Text(uiStr(R.string.chat_from_secretary), color = c.muted, style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold))
                             Spacer(Modifier.height(3.dp))
-                            Text(d.goal.ifEmpty { "查看任务" }, color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(d.goal.ifEmpty { uiStr(R.string.chat_view_task) }, color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(d.status, color = c.faint, style = TextStyle(fontSize = 11.5.sp))
                         }
                     }
@@ -774,7 +774,7 @@ private fun BlockRow(
                     // 钮跟着成因走：401 / 会话失效重发必然再失败 → 重新登录；存储满 → 去清理；其余重新发送
                     when (b.failKind) {
                         UploadError.Unauthorized, UploadError.SessionInvalid -> FailedAction(uiStr(R.string.auth_sessionRevoked_ok), FontWeight.SemiBold, c.danger) { AppGraph.router.jump(Route.MeHome) }
-                        is UploadError.StorageFull -> FailedAction("去清理", FontWeight.SemiBold, c.danger) { AppGraph.router.go(Route.SetStorage) }
+                        is UploadError.StorageFull -> FailedAction(uiStr(R.string.chat_go_clean), FontWeight.SemiBold, c.danger) { AppGraph.router.go(Route.SetStorage) }
                         else -> FailedAction(stringResource(R.string.chat_menu_resend), FontWeight.SemiBold, c.danger) { ChatStore.retryImages(b.id) }
                     }
                 }
@@ -813,7 +813,7 @@ private fun BlockRow(
                 if (sw != null) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (UmbraDateText.english) "Switch log" else "切换记录", color = c.muted,
+                        if (UmbraDateText.english) "Switch log" else uiStr(R.string.chat_switch_record), color = c.muted,
                         style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(role = Role.Button) {
                             AppGraph.router.go(com.geek.umbra.navigation.Route.EngineSwitches(sw.id))
@@ -1079,7 +1079,7 @@ private fun QuoteBar(q: ChatQuote, quoteWho: (String) -> String) {
 private fun InputField(isAssistant: Boolean, title: String, draft: String, chip: SlashAction?, focus: FocusRequester, onFocusChanged: (Boolean) -> Unit) {
     val c = UmbraTheme.colors
     val shape = RoundedCornerShape(18.dp)
-    val placeholder = chip?.params ?: if (isAssistant) "说点什么，敲 / 用快捷动作" else "对「$title」说点什么，敲 / 用快捷动作"
+    val placeholder = chip?.params ?: if (isAssistant) uiStr(R.string.chat_input_hint) else uiStr(R.string.chat_input_hint_title, title)
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 36.dp).clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape)
             .padding(start = UmbraDimens.sp4, end = 6.dp, top = 5.dp, bottom = 5.dp),

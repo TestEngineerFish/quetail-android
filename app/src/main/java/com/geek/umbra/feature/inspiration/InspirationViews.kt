@@ -86,14 +86,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** 排序（iOS UmbraInspSort）。 */
-enum class InspSort(val label: String) { Recent("最近记录"), Updated("最近更新"), Tag("标签分组") }
+enum class InspSort(val label: String) { Recent(uiStr(R.string.insp_recent)), Updated(uiStr(R.string.insp_updated)), Tag(uiStr(R.string.insp_bytag)) }
 
 /** 状态 → （中文, 底色, 字色）。open 也给一份，详情页要显示「待办」徽标。字色走 *Text 那支。 */
 @Composable
 private fun statusChrome(s: String): Triple<String, Color, Color> {
     val c = UmbraTheme.colors
     return when (s) {
-        "done" -> Triple("已实现", c.successSoft, c.success)
+        "done" -> Triple(uiStr(R.string.insp_done), c.successSoft, c.success)
         "archived" -> Triple(uiStr(R.string.insp_archive), c.chip, c.faint)
         else -> Triple(uiStr(R.string.insp_statusOpen), c.warningSoft, c.warningText)
     }
@@ -101,11 +101,11 @@ private fun statusChrome(s: String): Triple<String, Color, Color> {
 
 /** 来源渠道 → 中文。认不出来的照原样显示 —— 服务端以后加了新渠道，原样显示至少还能看出是什么。 */
 private fun sourceLabel(raw: String?): String = when (raw) {
-    "chat", "assistant" -> "聊天"
-    "ios", "mobile", "android" -> "手机端"
-    "pc", "desktop" -> "电脑端"
-    "hotkey" -> "快捷键"
-    null, "" -> "未知来源"
+    "chat", "assistant" -> uiStr(R.string.insp_src_chat)
+    "ios", "mobile", "android" -> uiStr(R.string.insp_src_mobile)
+    "pc", "desktop" -> uiStr(R.string.insp_src_pc)
+    "hotkey" -> uiStr(R.string.insp_src_hotkey)
+    null, "" -> uiStr(R.string.insp_src_unknown)
     else -> raw
 }
 
@@ -197,11 +197,11 @@ fun InspListView() {
     ) {
         when (phase) {
             UmbraScreenPhase.Skeleton -> item("skel") { UmbraSkeleton() }
-            is UmbraScreenPhase.Failed -> item("fail") { UmbraPhaseFailedCard(phase.offline, retry, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), "拿不到灵感列表") }
+            is UmbraScreenPhase.Failed -> item("fail") { UmbraPhaseFailedCard(phase.offline, retry, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), uiStr(R.string.insp_load_fail)) }
             is UmbraScreenPhase.Content -> {
                 item("status") {
                     UmbraFilterChips(Modifier.alpha(dim)) {
-                        listOf("" to "全部", "open" to uiStr(R.string.insp_statusOpen), "done" to "已实现", "archived" to uiStr(R.string.insp_archive)).forEach { (k, label) ->
+                        listOf("" to uiStr(R.string.insp_all), "open" to uiStr(R.string.insp_statusOpen), "done" to uiStr(R.string.insp_done), "archived" to uiStr(R.string.insp_archive)).forEach { (k, label) ->
                             UmbraTagPill(label, status == k, { status = k }, count = if (k.isEmpty()) list.size else list.count { it.status == k })
                         }
                     }
@@ -219,23 +219,23 @@ fun InspListView() {
                         }
                     }
                 }
-                item("search") { CollapsingSearch("搜索灵感", query, { query = it }, Modifier.alpha(dim), trailingNote = sort.label) }
+                item("search") { CollapsingSearch(uiStr(R.string.insp_search), query, { query = it }, Modifier.alpha(dim), trailingNote = sort.label) }
                 if (rows.isEmpty()) {
                     item("empty") {
                         // 空态说「怎么开始」，无结果说「改什么条件」（states.emptyVsNoResult）。
                         if (isFiltered) {
                             UmbraEmptyState(
                                 UmbraIconPaths.filter,
-                                if (searchQ.isEmpty()) "这个筛选下没有灵感" else "没有匹配「$searchQ」的灵感",
-                                hint = "灵感是有的，只是不符合当前的状态、标签或关键词。",
+                                if (searchQ.isEmpty()) uiStr(R.string.insp_filter_empty) else uiStr(R.string.insp_no_match, searchQ),
+                                hint = uiStr(R.string.insp_filter_hint),
                                 action = uiStr(R.string.vaulth_clear_filter),
                                 // 三个条件一起清 —— 只清一个的话人点完还是空屏，会以为按钮坏了。
                                 onAction = { query = ""; tag = null; status = "" },
                             )
                         } else {
                             UmbraEmptyState(
-                                UmbraIconPaths.bulb, "还没有灵感",
-                                hint = "在任意端发一条「记个灵感：…」，秘书会自动补标题和标签；也可以点右上角手动添加。",
+                                UmbraIconPaths.bulb, uiStr(R.string.insp_none_yet),
+                                hint = uiStr(R.string.insp_empty_hint),
                                 action = uiStr(R.string.s_2f70579a), onAction = { router.go(Route.InspEdit(null)) },
                             )
                         }
@@ -270,8 +270,8 @@ private fun InspCard(i: Inspiration) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     // 后台正在补标题 / 标签时给一个轻提示，免得用户以为标签功能坏了。
-                    if (i.organizeState == "pending") SoftChip("整理中")
-                    if (i.researchInFlight) SoftChip("调研中")
+                    if (i.organizeState == "pending") SoftChip(uiStr(R.string.insp_organizing))
+                    if (i.researchInFlight) SoftChip(uiStr(R.string.insp_researching))
                     i.tags.forEach { t ->
                         Text(t, color = c.muted, style = TextStyle(fontSize = 11.5.sp),
                             modifier = Modifier.clip(RoundedCornerShape(50)).background(c.chip).padding(horizontal = 8.dp, vertical = 2.dp))
@@ -352,7 +352,7 @@ fun InspDetailView(id: String) {
         val i = item
         val snap = dSnap
         if (i == null || snap == null) { router.showToast(InspWriteRules.saveGone); return }
-        if (dRaw.isBlank()) { router.showToast("内容不能是空的"); return }
+        if (dRaw.isBlank()) { router.showToast(uiStr(R.string.insp_content_required)); return }
         val patch = InspWriteRules.editPatch(snap, dRaw, dTitle, dTags)
         if (patch.isEmpty) { editing = false; router.showToast(InspWriteRules.unchanged); return }
         val out = InspWriteRules.afterUpdate(InspirationStore.update(i.id, patch))
@@ -417,7 +417,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: 
     }
     item("raw") {
         val c = UmbraTheme.colors
-        DetailSection("原文") {
+        DetailSection(uiStr(R.string.insp_original)) {
             SelectionContainer {
                 Text(i.raw, color = c.text, style = TextStyle(fontSize = 15.5.sp, lineHeight = 25.5.sp),
                     modifier = Modifier.fillMaxWidth().clip(CardShape).background(c.card).border(1.dp, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), CardShape).padding(13.dp))
@@ -428,7 +428,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: 
     if (i.summary.isEmpty() && i.organizeState == "pending") {
         item("org") {
             val c = UmbraTheme.colors
-            DetailSection("秘书整理") {
+            DetailSection(uiStr(R.string.insp_ai_organize)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     CircularProgressIndicator(Modifier.size(16.dp), color = c.orange, strokeWidth = 2.dp)
                     Text(uiStr(R.string.s_2f09bc87), color = c.muted, style = TextStyle(fontSize = 14.sp))
@@ -438,7 +438,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: 
     } else if (i.summary.isNotEmpty()) {
         item("org") {
             val c = UmbraTheme.colors
-            DetailSection("秘书整理") {
+            DetailSection(uiStr(R.string.insp_ai_organize)) {
                 SelectionContainer {
                     Text(i.summary, color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 24.75.sp),
                         modifier = Modifier.fillMaxWidth().clip(CardShape).background(c.orangeSoft).padding(13.dp))
@@ -446,7 +446,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: 
             }
         }
     }
-    item("research") { DetailSection("秘书调研") { ResearchSection(i) } }
+    item("research") { DetailSection(uiStr(R.string.insp_ai_research)) { ResearchSection(i) } }
     item("tags") {
         val c = UmbraTheme.colors
         DetailSection(uiStr(R.string.s_ae0a7afe)) {
@@ -489,19 +489,19 @@ private fun ResearchSection(i: Inspiration) {
             // 服务端产出的是 Markdown（要点 + 链接）。
             SelectionContainer { SimpleMarkdown(i.researchText, 15f) }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(i.research_at?.let { "查于 " + TaskTime.relative(it) } ?: "", color = c.faint, style = TextStyle(fontSize = 11.5.sp), modifier = Modifier.weight(1f))
+                Text(i.research_at?.let { uiStr(R.string.insp_researched_at) + TaskTime.relative(it) } ?: "", color = c.faint, style = TextStyle(fontSize = 11.5.sp), modifier = Modifier.weight(1f))
                 Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { research(i) }.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-                    Text("重新查一次", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+                    Text(uiStr(R.string.insp_reresearch), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
                 }
             }
         }
         i.researchState == "failed" -> Column(boxed, verticalArrangement = Arrangement.spacedBy(9.dp)) {
             // 失败原因是服务端写进 research 字段的 —— 原样显示，别翻译成「出错了」这种等于没说的话。
-            Text(i.researchText.ifEmpty { "调研没能完成。" }, color = c.muted, style = TextStyle(fontSize = 14.sp))
+            Text(i.researchText.ifEmpty { uiStr(R.string.insp_research_fail) }, color = c.muted, style = TextStyle(fontSize = 14.sp))
             UmbraButton(uiStr(R.string.share_conv_tryAgain), { research(i) }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 40.dp)
         }
         else -> Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("让秘书上网摸个底：已经有什么现成的、坑在哪、值不值得做。几条要点加参考链接，不写长报告。", color = c.muted, style = TextStyle(fontSize = 13.5.sp, lineHeight = 20.sp))
+            Text(uiStr(R.string.insp_research_hint), color = c.muted, style = TextStyle(fontSize = 13.5.sp, lineHeight = 20.sp))
             UmbraButton(uiStr(R.string.intent_insp_research), { research(i) }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 40.dp)
         }
     }
@@ -521,11 +521,11 @@ private fun InspDetailBottomBar(i: Inspiration) {
     Column(Modifier.fillMaxWidth().background(c.bg)) {
         Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(c.borderSoft))
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            UmbraButton("让${Brand.productName}去做这件事", {
+            UmbraButton(uiStr(R.string.insp_let_do, Brand.productName), {
                 // 跳到与秘书的会话，挂「创建任务」芯片 + 填灵感原文 + 亮来源横幅。**不自动发送** —— 发之前让用户能改一句。
                 ChatApi.startDraft(
                     i.raw.ifEmpty { i.title },
-                    chip = "创建任务",
+                    chip = uiStr(R.string.insp_create_task),
                     banner = i.title.ifEmpty { i.raw.take(18) },
                 )
             }, Modifier.fillMaxWidth())
@@ -577,7 +577,7 @@ fun InspEditView(id: String?) {
     fun save() {
         if (committed) return
         val body = raw.trim()
-        if (body.isEmpty()) { router.showToast("内容还是空的，写点什么才能存"); return }
+        if (body.isEmpty()) { router.showToast(uiStr(R.string.insp_empty_save)); return }
         val name = title.trim()
         val out = when (val mode = InspWriteRules.editMode(id, if (existing == null) null else snap)) {
             InspWriteRules.EditMode.Gone -> { router.showToast(InspWriteRules.saveGone); return }
@@ -627,7 +627,7 @@ private fun InspForm(
     val c = UmbraTheme.colors
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Field(uiStr(R.string.intent_insp_content)) { Input(raw, onRaw, uiStr(R.string.s_280bef78), multiline = true) }
-        Field("标题") { Input(title, onTitle, "留空由秘书补") }
+        Field(uiStr(R.string.insp_field_title)) { Input(title, onTitle, uiStr(R.string.insp_title_hint)) }
         Field(uiStr(R.string.s_ae0a7afe)) {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 if (allTags.isNotEmpty()) {
@@ -645,7 +645,7 @@ private fun InspForm(
                         }
                     }
                 }
-                Input(tagsText, onTags, "逗号分隔，可留空")
+                Input(tagsText, onTags, uiStr(R.string.insp_tags_hint))
             }
         }
         // **默认关**：每条都自动查会烧 token，还会把灵感列表变成一堆没人读的半成品报告。

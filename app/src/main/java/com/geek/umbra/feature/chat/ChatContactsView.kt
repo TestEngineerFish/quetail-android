@@ -131,7 +131,7 @@ private fun ConnChip(ws: SocketState) {
         SocketState.Online -> uiStr(R.string.s_65fe35c4)
         SocketState.Connecting -> uiStr(R.string.remote_path_connecting)
         SocketState.Offline -> uiStr(R.string.me_conn_disconnected)
-        SocketState.Unauthorized -> "登录失效 · 去「我 › 连接」"
+        SocketState.Unauthorized -> uiStr(R.string.chatc_expired)
     }
     val server = remember { serverHost(AppGraph.http.server) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
@@ -231,12 +231,12 @@ private fun ContactRow(conv: String, dev: com.geek.umbra.model.KnownDevice?, pre
     val remove = UmbraSwipeAction(uiStr(R.string.s_2f752c00), UmbraIconPaths.minusCircle, c.danger, c.onDanger) {
         AppGraph.router.confirm(
             UmbraAlert(
-                title = "从联系人移除「${ChatStore.convLabel(conv)}」？",
-                message = "只是从列表里拿掉，设备重新连上会再次出现。",
+                title = uiStr(R.string.chatc_remove_title, ChatStore.convLabel(conv)),
+                message = uiStr(R.string.chatc_remove_body),
                 confirmLabel = uiStr(R.string.s_2f752c00), destructive = true,
             ) {
                 DevicesStore.forget(dev.device_id)
-                AppGraph.router.showToast("已移除")
+                AppGraph.router.showToast(uiStr(R.string.chatc_removed))
             },
         )
     }

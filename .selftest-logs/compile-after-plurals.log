@@ -1,0 +1,56 @@
+Calculating task graph as no cached configuration is available for tasks: :app:compileDebugKotlin :app:testDebugUnitTest --tests com.geek.umbra.app.LocaleCopyTest
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugNavigationResources
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:generateDebugRFile
+
+> Task :app:mergeDebugResources
+/Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/res/values-en/strings_ios.xml: Multiple substitutions specified in non-positional format of string resource string/duty_tier_saveWeek. Did you mean to add the formatted="false" attribute?
+
+> Task :app:processDebugResources
+> Task :app:compileDebugKotlin
+w: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/java/com/geek/umbra/feature/autofill/UmbraAutofillService.kt:96:53 Redundant call of conversion method.
+w: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/java/com/geek/umbra/feature/autofill/UmbraAutofillService.kt:122:26 'constructor(p0: RemoteViews): Dataset.Builder' is deprecated. Deprecated in Java.
+w: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/java/com/geek/umbra/feature/autofill/UmbraAutofillService.kt:125:35 'fun setValue(p0: AutofillId, p1: AutofillValue?): Dataset.Builder' is deprecated. Deprecated in Java.
+w: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/java/com/geek/umbra/feature/autofill/UmbraAutofillService.kt:144:30 'constructor(p0: RemoteViews): Dataset.Builder' is deprecated. Deprecated in Java.
+w: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/java/com/geek/umbra/feature/autofill/UmbraAutofillService.kt:146:64 'fun setValue(p0: AutofillId, p1: AutofillValue?): Dataset.Builder' is deprecated. Deprecated in Java.
+w: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/java/com/geek/umbra/feature/autofill/UmbraAutofillService.kt:147:63 'fun setValue(p0: AutofillId, p1: AutofillValue?): Dataset.Builder' is deprecated. Deprecated in Java.
+w: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/java/com/geek/umbra/feature/me/MeScreens.kt:429:17 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/java/com/geek/umbra/feature/task/TaskViews.kt:622:82 Unnecessary safe call on a non-null receiver of type 'StepError'.
+w: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/app/src/main/java/com/geek/umbra/feature/task/TaskViews.kt:623:56 Unnecessary safe call on a non-null receiver of type 'StepError'.
+
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest
+
+[Incubating] Problems report is available at: file:///Users/sam/devin-work/quetail-android-locale-mix-26-2026-12-12/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 37s
+26 actionable tasks: 13 executed, 13 up-to-date
+Configuration cache entry stored.

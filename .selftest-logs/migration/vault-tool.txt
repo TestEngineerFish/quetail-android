@@ -1,0 +1,155 @@
+===== app/src/main/java/com/geek/umbra/feature/vault/VaultToolViews.kt
+84	密码生成器	UmbraScreen(title = "密码生成器", onBack = { AppGraph.router.back() }) {
+94	强度 ${PasswordStrength.label(st.level)}	Text("强度 ${PasswordStrength.label(st.level)}", color = strengthTextColor(st.level), style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weigh
+96	换一个	Text("换一个", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560),
+104	长度	UmbraFieldLabel("长度", Modifier.weight(1f))
+112	包含大写字母	UmbraSettingRow("包含大写字母", toggle = opts.upper, onToggle = { opts = opts.copy(upper = it); regen() }),
+113	包含数字	UmbraSettingRow("包含数字", toggle = opts.digit, onToggle = { opts = opts.copy(digit = it); regen() }),
+114	包含符号	UmbraSettingRow("包含符号", toggle = opts.symbol, onToggle = { opts = opts.copy(symbol = it); regen() }),
+115	避免易混字符 l 1 I O 0	UmbraSettingRow("避免易混字符 l 1 I O 0", toggle = opts.noAmbiguous, onToggle = { opts = opts.copy(noAmbiguous = it); regen() }),
+117	生成的密码不会自动保存。复制之后回到记录里粘进密码字段，再存一次。	item("note") { VaultNote("生成的密码不会自动保存。复制之后回到记录里粘进密码字段，再存一次。") }
+119	复制这个密码	UmbraButton("复制这个密码", { VaultClipboard.copySensitive(value); AppGraph.router.showToast("已复制 · 60 秒后自动清除") }, Modifier.fillMaxWidth(), height = 52.dp)
+119	已复制 · 60 秒后自动清除	UmbraButton("复制这个密码", { VaultClipboard.copySensitive(value); AppGraph.router.showToast("已复制 · 60 秒后自动清除") }, Modifier.fillMaxWidth(), height = 52.dp)
+131	安全体检	UmbraScreen(title = "安全体检", onBack = { AppGraph.router.back() }) {
+138	没有发现问题	Text(if (audit.total == 0) "没有发现问题" else "${audit.total} 项需要处理", color = c.text, style = UmbraType.rowTitle)
+138	${audit.total} 项需要处理	Text(if (audit.total == 0) "没有发现问题" else "${audit.total} 项需要处理", color = c.text, style = UmbraType.rowTitle)
+139	共 ${st.items.size} 条记录 · 只在本机计算，不上传	Text("共 ${st.items.size} 条记录 · 只在本机计算，不上传", color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
+145	还没有记录，体检没什么可看的。	VaultNote(if (st.items.isEmpty()) "还没有记录，体检没什么可看的。" else "重复密码、弱密码、没开两步验证、长期未更新 —— 四项都没问题。", size = 13f)
+145	重复密码、弱密码、没开两步验证、长期未更新 —— 四项都没问题。	VaultNote(if (st.items.isEmpty()) "还没有记录，体检没什么可看的。" else "重复密码、弱密码、没开两步验证、长期未更新 —— 四项都没问题。", size = 13f)
+158	${g.findings.size} 条	Text("${g.findings.size} 条", color = c.faint, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace))
+176	体检只看密码本身的强度、重复与更新时间，不会去任何网站校验，也不查泄漏库 —— 那要把密码发出去。	item("tail") { VaultNote("体检只看密码本身的强度、重复与更新时间，不会去任何网站校验，也不查泄漏库 —— 那要把密码发出去。") }
+186	分组	UmbraScreen(title = "分组", onBack = { AppGraph.router.back() }, refreshing = st.loading, onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } }
+187	分组是记录的分类（登录、密钥、证件…）。手机上可以把记录移到别的分组里，新建、改名、删除分组要去电脑上做 —— 那会改到快照结构，风险不该由手机端承担。	item("intro") { Intro("分组是记录的分类（登录、密钥、证件…）。手机上可以把记录移到别的分组里，新建、改名、删除分组要去电脑上做 —— 那会改到快照结构，风险不该由手机端承担。") }
+188	共 ${st.types.size} 个	settingSection("types", "共 ${st.types.size} 个",
+189	（还没有分组）	if (st.types.isEmpty()) listOf(UmbraSettingRow("（还没有分组）", tint = faint))
+190	${st.items.count { it.typeId == t.id }} 条	else st.types.map { t -> UmbraSettingRow(t.name, value = "${st.items.count { it.typeId == t.id }} 条") },
+191	在记录列表长按一条记录，选「移动到分组」就能换组。	footer = "在记录列表长按一条记录，选「移动到分组」就能换组。")
+198	身份库	UmbraScreen(title = "身份库", onBack = { AppGraph.router.back() }, refreshing = st.loading, onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } 
+199	身份库之间数据隔离，同一时刻只有一个是当前库。手机上可以切换，新建、改名、删除要去电脑上做。	item("intro") { Intro("身份库之间数据隔离，同一时刻只有一个是当前库。手机上可以切换，新建、改名、删除要去电脑上做。") }
+200	共 ${st.vaults.size} 个	settingSection("vaults", "共 ${st.vaults.size} 个", st.vaults.map { v ->
+202	当前库	UmbraSettingRow(v.name, sub = if (cur) "当前库" else null, value = if (cur) "使用中" else "切到这个", chevron = !cur) {
+202	使用中	UmbraSettingRow(v.name, sub = if (cur) "当前库" else null, value = if (cur) "使用中" else "切到这个", chevron = !cur) {
+202	切到这个	UmbraSettingRow(v.name, sub = if (cur) "当前库" else null, value = if (cur) "使用中" else "切到这个", chevron = !cur) {
+203	已切到身份库「${v.name}」	if (!cur) { VaultStore.switchVault(v.id); AppGraph.router.showToast("已切到身份库「${v.name}」") }
+205	切换后列表、搜索、体检都只看当前库。	}, footer = "切换后列表、搜索、体检都只看当前库。")
+213	导入	UmbraScreen(title = "导入", onBack = { AppGraph.router.back() }) {
+214	从浏览器导出的密码 CSV 是明文。手机上不做导入 —— 明文文件在手机里过一遍，风险远大于省下的那点事。	item("intro") { Intro("从浏览器导出的密码 CSV 是明文。手机上不做导入 —— 明文文件在手机里过一遍，风险远大于省下的那点事。") }
+215	在电脑上怎么做	settingSection("how", "在电脑上怎么做", listOf(
+216	1. 从 Chrome / Safari 导出密码 CSV	UmbraSettingRow("1. 从 Chrome / Safari 导出密码 CSV"),
+217	2. 在电脑端保险箱里选「从浏览器导入」	UmbraSettingRow("2. 在电脑端保险箱里选「从浏览器导入」"),
+218	3. 导入完成后删掉那个 CSV 文件	UmbraSettingRow("3. 导入完成后删掉那个 CSV 文件"),
+219	4. 手机上下拉一次就同步过来了	UmbraSettingRow("4. 手机上下拉一次就同步过来了"),
+221	导出明文备份同理，只在电脑端可用。	item("foot") { VaultNote("导出明文备份同理，只在电脑端可用。") }
+227	修改主密码	UmbraScreen(title = "修改主密码", onBack = { AppGraph.router.back() }) {
+228	改主密码要重新派生密钥、把整份数据重新加密、换掉校验值，再一次性推上去。中途任何一步出错，数据就再也打不开了 —— 这个风险不该由手机端承担，所以只在电脑上做。	item("intro") { Intro("改主密码要重新派生密钥、把整份数据重新加密、换掉校验值，再一次性推上去。中途任何一步出错，数据就再也打不开了 —— 这个风险不该由手机端承担，所以只在电脑上做。") }
+229	在电脑上怎么做	settingSection("how", "在电脑上怎么做", listOf(
+230	1. 打开电脑端的「保险箱 › 设置」	UmbraSettingRow("1. 打开电脑端的「保险箱 › 设置」"),
+231	2. 选「修改主密码」，输旧密码与新密码	UmbraSettingRow("2. 选「修改主密码」，输旧密码与新密码"),
+232	3. 等它重新加密并同步完成	UmbraSettingRow("3. 等它重新加密并同步完成"),
+233	改完之后手机这边会解锁失败，用新主密码重新解锁一次就行（Secret Key 不变）。	), footer = "改完之后手机这边会解锁失败，用新主密码重新解锁一次就行（Secret Key 不变）。")
+251	创建保险箱	UmbraScreen(title = "创建保险箱", onBack = { router.back() }) {
+256	建好了。这是你的 Secret Key —— 和主密码一起才能解开数据，换设备、重装应用都要它，丢了服务端帮不上忙。现在抄到安全的地方。	VaultNote("建好了。这是你的 Secret Key —— 和主密码一起才能解开数据，换设备、重装应用都要它，丢了服务端帮不上忙。现在抄到安全的地方。", size = 12.5f)
+258	我已经抄好了，进保险箱	UmbraButton("我已经抄好了，进保险箱", { router.back() }, Modifier.fillMaxWidth(), height = 52.dp)
+264	设一个主密码。它不保存、不上传，忘了无法找回；主密码和 Secret Key 一起才能解开数据。建好的库先存在这台手机上，登录${Brand.productName}账号后自动同步到云端。	VaultNote("设一个主密码。它不保存、不上传，忘了无法找回；主密码和 Secret Key 一起才能解开数据。建好的库先存在这台手机上，登录${Brand.productName}账号后自动同步到云端。", size = 12.5f)
+265	主密码（至少 6 位）	UmbraFieldLabel("主密码（至少 6 位）")
+266	主密码	VaultInput(password, { password = it }, placeholder = "主密码", password = true)
+267	再输一遍	UmbraFieldLabel("再输一遍")
+268	再输一遍	VaultInput(confirm, { confirm = it }, placeholder = "再输一遍", password = true, error = confirm.isNotEmpty() && confirm != password)
+270	创建中…	UmbraButton(if (busy) "创建中…" else "创建保险箱", {
+270	创建保险箱	UmbraButton(if (busy) "创建中…" else "创建保险箱", {
+277	这台手机上已经有保险箱了	if (key == null) { fail = if (VaultStore.s.recordExists) "这台手机上已经有保险箱了" else "没建成，再试一次"; return@launch }
+277	没建成，再试一次	if (key == null) { fail = if (VaultStore.s.recordExists) "这台手机上已经有保险箱了" else "没建成，再试一次"; return@launch }
+299	遮起来	UmbraButton(if (revealed) "遮起来" else "显示", onToggle, kind = UmbraButtonKind.Secondary, height = 40.dp)
+299	显示	UmbraButton(if (revealed) "遮起来" else "显示", onToggle, kind = UmbraButtonKind.Secondary, height = 40.dp)
+300	复制	UmbraButton("复制", { VaultClipboard.copySensitive(sk); AppGraph.router.showToast("已复制 Secret Key · 60 秒后自动清除") }, kind = UmbraButtonKind.Secondary, hei
+300	已复制 Secret Key · 60 秒后自动清除	UmbraButton("复制", { VaultClipboard.copySensitive(sk); AppGraph.router.showToast("已复制 Secret Key · 60 秒后自动清除") }, kind = UmbraButtonKind.Secondary, hei
+323	用 Secret Key 恢复	UmbraScreen(title = "用 Secret Key 恢复", onBack = { router.back() }) {
+326	换了新设备时用。Secret Key 在电脑端的 Emergency Kit 里，和主密码一起才能解开数据 —— 两者缺一不可，服务端两样都没有。	VaultNote("换了新设备时用。Secret Key 在电脑端的 Emergency Kit 里，和主密码一起才能解开数据 —— 两者缺一不可，服务端两样都没有。", size = 12.5f)
+331	格式应该像 A3-7KQP-XM4T-9WZR B8-2LNV-6HDC-5FYJ（两段，各 4 组）。	if (key.isNotEmpty() && !looksValid) Text("格式应该像 A3-7KQP-XM4T-9WZR B8-2LNV-6HDC-5FYJ（两段，各 4 组）。", color = c.dangerText, style = TextStyle(fontSize = 1
+332	从剪贴板粘贴	Text("从剪贴板粘贴", color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560),
+339	主密码	UmbraFieldLabel("主密码")
+340	原来的主密码	VaultInput(password, { password = it }, placeholder = "原来的主密码", password = true, mono = true)
+343	恢复中…	UmbraButton(if (st.loading) "恢复中…" else "在这台设备上恢复", {
+343	在这台设备上恢复	UmbraButton(if (st.loading) "恢复中…" else "在这台设备上恢复", {
+350	已在这台设备上恢复保险箱	router.showToast("已在这台设备上恢复保险箱")
+354	恢复成功后 Secret Key 会存进这台设备的安全硬件，以后只要主密码。	VaultNote("恢复成功后 Secret Key 会存进这台设备的安全硬件，以后只要主密码。")
+369	Secret Key 和主密码一起才能解开数据。换设备、重装应用都要用它 —— 丢了就再也进不去，服务端帮不上忙。	item("intro") { VaultNote("Secret Key 和主密码一起才能解开数据。换设备、重装应用都要用它 —— 丢了就再也进不去，服务端帮不上忙。", size = 12.5f) }
+372	显示 8 秒后会自动遮起来。别把它和主密码存在同一个地方 —— 那等于把两把钥匙拴在一起。	item("note") { VaultNote("显示 8 秒后会自动遮起来。别把它和主密码存在同一个地方 —— 那等于把两把钥匙拴在一起。") }
+377	这台设备上还没有 Secret Key	UmbraSectionLabel("这台设备上还没有 Secret Key")
+378	解锁过一次之后它才会存进这台设备。去保险箱首页用主密码 + Secret Key 解锁一次就有了。	Text("解锁过一次之后它才会存进这台设备。去保险箱首页用主密码 + Secret Key 解锁一次就有了。", color = UmbraTheme.colors.text, style = UmbraType.body)
+403	自动锁定	add(UmbraSettingRow("自动锁定", value = "${se.autoLockMinutes} 分钟", chevron = true) {
+403	${se.autoLockMinutes} 分钟	add(UmbraSettingRow("自动锁定", value = "${se.autoLockMinutes} 分钟", chevron = true) {
+407	$m 分钟	UmbraChoiceItem("$m 分钟", checked = se.autoLockMinutes == m) { VaultSession.setAutoLockMinutes(m) }
+412	切到后台立即遮盖	add(UmbraSettingRow("切到后台立即遮盖", sub = "App 切走时遮住内容，也不许截屏", toggle = se.maskEnabled, onToggle = { VaultSession.setMaskEnabled(it) }))
+412	App 切走时遮住内容，也不许截屏	add(UmbraSettingRow("切到后台立即遮盖", sub = "App 切走时遮住内容，也不许截屏", toggle = se.maskEnabled, onToggle = { VaultSession.setMaskEnabled(it) }))
+417	用${name}解锁	"用${name}解锁",
+418	仍需主密码作为最终凭证	sub = "仍需主密码作为最终凭证",
+422	已关闭，存的主密码也一并清掉了	on -> { VaultSession.disableBiometry(); router.showToast("已关闭，存的主密码也一并清掉了") }
+424	先解锁保险箱，再开这个开关	!st.unlocked -> router.showToast("先解锁保险箱，再开这个开关")
+431	用${name}解锁	add(UmbraSettingRow("用${name}解锁", sub = "这台手机还没录入指纹或面部", value = "去系统设置", tint = c.faint, chevron = true) {
+431	这台手机还没录入指纹或面部	add(UmbraSettingRow("用${name}解锁", sub = "这台手机还没录入指纹或面部", value = "去系统设置", tint = c.faint, chevron = true) {
+431	去系统设置	add(UmbraSettingRow("用${name}解锁", sub = "这台手机还没录入指纹或面部", value = "去系统设置", tint = c.faint, chevron = true) {
+435	忘掉已存的主密码	if (se.hasBiometricCredential) add(UmbraSettingRow("忘掉已存的主密码", tint = c.danger) {
+436	已清掉，下次要用主密码解锁	VaultSession.forgetPassword(); router.showToast("已清掉，下次要用主密码解锁")
+438	立即上锁	add(UmbraSettingRow("立即上锁", tint = c.orange) {
+443	已重新上锁	router.showToast("已重新上锁")
+448	保险箱设置	title = "保险箱设置", onBack = { router.back() }, refreshing = refreshing,
+458	锁定	settingSection("lock", "锁定", lockRows, footer = VaultLockNote.SETTINGS_FOOTER)
+459	整理	settingSection("org", "整理", listOf(
+460	分组	UmbraSettingRow("分组", value = "${st.types.size} 个", chevron = true) { router.go(Route.VaultGroups) },
+460	${st.types.size} 个	UmbraSettingRow("分组", value = "${st.types.size} 个", chevron = true) { router.go(Route.VaultGroups) },
+461	身份库	UmbraSettingRow("身份库", value = "${st.vaults.size} 个", chevron = true) { router.go(Route.VaultProfiles) },
+461	${st.vaults.size} 个	UmbraSettingRow("身份库", value = "${st.vaults.size} 个", chevron = true) { router.go(Route.VaultProfiles) },
+462	回收站	UmbraSettingRow("回收站", value = if (trashN > 0) "$trashN 项" else "没有", chevron = true) { router.go(Route.VaultTrash) },
+462	$trashN 项	UmbraSettingRow("回收站", value = if (trashN > 0) "$trashN 项" else "没有", chevron = true) { router.go(Route.VaultTrash) },
+462	没有	UmbraSettingRow("回收站", value = if (trashN > 0) "$trashN 项" else "没有", chevron = true) { router.go(Route.VaultTrash) },
+464	主密码与恢复	settingSection("pwd", "主密码与恢复", listOf(
+465	修改主密码	UmbraSettingRow("修改主密码", sub = "要在电脑上做", chevron = true) { router.go(Route.VaultPwd) },
+465	要在电脑上做	UmbraSettingRow("修改主密码", sub = "要在电脑上做", chevron = true) { router.go(Route.VaultPwd) },
+466	查看 Secret Key	UmbraSettingRow("查看 Secret Key", chevron = true) { router.go(Route.VaultKey) },
+467	主密码不保存、不上传，忘记无法找回。	), footer = "主密码不保存、不上传，忘记无法找回。")
+468	导入导出	settingSection("io", "导入导出", listOf(
+469	从浏览器导入	UmbraSettingRow("从浏览器导入", sub = "Chrome / Safari 的密码 CSV", chevron = true) { router.go(Route.VaultImport) },
+469	Chrome / Safari 的密码 CSV	UmbraSettingRow("从浏览器导入", sub = "Chrome / Safari 的密码 CSV", chevron = true) { router.go(Route.VaultImport) },
+470	导出的是明文，只在电脑上做。	), footer = "导出的是明文，只在电脑上做。")
+471	系统填充	settingSection("fill", "系统填充", listOf(
+472	密码自动填充	UmbraSettingRow("密码自动填充", sub = "在别的 App 和浏览器里填保险箱的账号密码", chevron = true) { router.go(Route.VaultAutofill) },
+472	在别的 App 和浏览器里填保险箱的账号密码	UmbraSettingRow("密码自动填充", sub = "在别的 App 和浏览器里填保险箱的账号密码", chevron = true) { router.go(Route.VaultAutofill) },
+473	真的填充由系统在别的 App 里唤起；这里说明怎么打开它。	), footer = "真的填充由系统在别的 App 里唤起；这里说明怎么打开它。")
+474	同步与本机数据	settingSection("sync", "同步与本机数据", listOf(
+475	同步中…	UmbraSettingRow(if (st.loading) "同步中…" else "立即同步", value = if (st.pendingPush) "有改动待推" else null, tint = c.orange) {
+475	立即同步	UmbraSettingRow(if (st.loading) "同步中…" else "立即同步", value = if (st.pendingPush) "有改动待推" else null, tint = c.orange) {
+475	有改动待推	UmbraSettingRow(if (st.loading) "同步中…" else "立即同步", value = if (st.pendingPush) "有改动待推" else null, tint = c.orange) {
+479	没推上去，原因写在保险箱首页	router.showToast(if (now.syncProblem.isNotEmpty()) "没推上去，原因写在保险箱首页" else if (now.pendingPush) "还是没推上去，等联网" else "已同步")
+479	还是没推上去，等联网	router.showToast(if (now.syncProblem.isNotEmpty()) "没推上去，原因写在保险箱首页" else if (now.pendingPush) "还是没推上去，等联网" else "已同步")
+479	已同步	router.showToast(if (now.syncProblem.isNotEmpty()) "没推上去，原因写在保险箱首页" else if (now.pendingPush) "还是没推上去，等联网" else "已同步")
+482	忘掉这台设备上的本地数据	UmbraSettingRow("忘掉这台设备上的本地数据", sub = "清掉密文缓存与 Secret Key，下次要重新输一遍", tint = c.danger) {
+482	清掉密文缓存与 Secret Key，下次要重新输一遍	UmbraSettingRow("忘掉这台设备上的本地数据", sub = "清掉密文缓存与 Secret Key，下次要重新输一遍", tint = c.danger) {
+484	忘掉本机数据？	title = "忘掉本机数据？",
+485	清掉本机的密文缓存和 Secret Key。云端的数据不受影响，但这台设备之后要重新输主密码和 Secret Key，而且断网时打不开保险箱。	message = "清掉本机的密文缓存和 Secret Key。云端的数据不受影响，但这台设备之后要重新输主密码和 Secret Key，而且断网时打不开保险箱。",
+486	忘掉	confirmLabel = "忘掉", destructive = true,
+491	已清掉本机数据	router.showToast("已清掉本机数据")
+494	当前离线，用的是本机那份密文缓存。缓存是加密的，没有主密码谁也读不懂。	), footer = if (st.offline) "当前离线，用的是本机那份密文缓存。缓存是加密的，没有主密码谁也读不懂。"
+495	服务端只存密文，解不开也读不懂。本机也留一份同样的密文，断网时照样能开。	else "服务端只存密文，解不开也读不懂。本机也留一份同样的密文，断网时照样能开。")
+512	先验一次主密码	Text("先验一次主密码", color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+513	确认之后会立刻验一次 $name，两关都过才把主密码存进这台设备的安全硬件。	Text("确认之后会立刻验一次 $name，两关都过才把主密码存进这台设备的安全硬件。", color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
+514	主密码	VaultInput(pwd, { pwd = it }, placeholder = "主密码", password = true, mono = true, center = true, height = 48.dp, onCard = false, error = err.isNotEmpty
+517	取消	UmbraButton("取消", dismiss, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 44.dp)
+518	验证中…	UmbraButton(if (busy) "验证中…" else "继续", {
+518	继续	UmbraButton(if (busy) "验证中…" else "继续", {
+523	$name 解锁已开启	if (e != null) err = e else { dismiss(); AppGraph.router.showToast("$name 解锁已开启") }
+549	自动填充	UmbraScreen(title = "自动填充", onBack = { AppGraph.router.back() }) {
+558	启用状态查询中…	Text(when (enabled) { null -> "启用状态查询中…"; true -> "系统里已选${Brand.productName}作为自动填充服务"; false -> "还没在系统里选${Brand.productName}" },
+558	系统里已选${Brand.productName}作为自动填充服务	Text(when (enabled) { null -> "启用状态查询中…"; true -> "系统里已选${Brand.productName}作为自动填充服务"; false -> "还没在系统里选${Brand.productName}" },
+558	还没在系统里选${Brand.productName}	Text(when (enabled) { null -> "启用状态查询中…"; true -> "系统里已选${Brand.productName}作为自动填充服务"; false -> "还没在系统里选${Brand.productName}" },
+564	去系统设置看看	UmbraButton(if (enabled == true) "去系统设置看看" else "去系统设置启用", {
+564	去系统设置启用	UmbraButton(if (enabled == true) "去系统设置看看" else "去系统设置启用", {
+570	它怎么工作	settingSection("how", "它怎么工作", listOf(
+571	1. 在别的 App 或浏览器里点账号 / 密码框	UmbraSettingRow("1. 在别的 App 或浏览器里点账号 / 密码框", sub = "输入框下方会出现${Brand.productName}的建议"),
+571	输入框下方会出现${Brand.productName}的建议	UmbraSettingRow("1. 在别的 App 或浏览器里点账号 / 密码框", sub = "输入框下方会出现${Brand.productName}的建议"),
+572	2. 同一网站 / 同一 App 的账号排在最前	UmbraSettingRow("2. 同一网站 / 同一 App 的账号排在最前", sub = "按域名标签边界比，不按子串（防钓鱼）"),
+572	按域名标签边界比，不按子串（防钓鱼）	UmbraSettingRow("2. 同一网站 / 同一 App 的账号排在最前", sub = "按域名标签边界比，不按子串（防钓鱼）"),
+573	3. 保险箱锁着时先解锁	UmbraSettingRow("3. 保险箱锁着时先解锁", sub = "主密码或已开启的生物识别；解开后直接填进去"),
+573	主密码或已开启的生物识别；解开后直接填进去	UmbraSettingRow("3. 保险箱锁着时先解锁", sub = "主密码或已开启的生物识别；解开后直接填进去"),
+574	填充只读这台手机上的保险箱，不联网取密码；没登录${Brand.productName}账号也能填。	), footer = "填充只读这台手机上的保险箱，不联网取密码；没登录${Brand.productName}账号也能填。", footerTone = null)
+575	Android 没有 iOS 那种「预先登记账号、键盘上直接建议」的系统身份库，每次由${Brand.productName}当场按网站 / App 匹配。	item("tail") { VaultNote("Android 没有 iOS 那种「预先登记账号、键盘上直接建议」的系统身份库，每次由${Brand.productName}当场按网站 / App 匹配。") }

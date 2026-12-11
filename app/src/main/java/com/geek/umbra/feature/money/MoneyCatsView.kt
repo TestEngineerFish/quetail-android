@@ -108,14 +108,14 @@ import kotlin.math.roundToInt
  * 「这个月 N 笔」那个限定不能去掉：手机上只有本月数据，报总数会是编的。iOS: MoneyCatsView.swift:26
  */
 private object DisableCatCopy {
-    fun title(name: String) = "停用「$name」？"
+    fun title(name: String) = uiStr(R.string.mc_disable_q, name)
 
-    fun body(used: Int) = "以后记账选不到它。已经记在它下面的账照旧（这个月 $used 笔），统计也不变。" +
-        "随时能在分类管理里启用。"
+    fun body(used: Int) = uiStr(R.string.mc_disable_body, used) +
+        uiStr(R.string.mc_enable_anytime)
 }
 
 /** 写操作失败的统一吐司：不甩锅给用户，只说下一步。iOS: MoneyCatsView.swift:370 */
-private const val SAVE_FAIL = "没存上，检查网络后再试"
+private val SAVE_FAIL: String get() = uiStr(R.string.mc_save_fail)
 
 // MARK: - 分类管理（money.cats）
 
@@ -173,53 +173,53 @@ fun MoneyCatsView() {
                 message = DisableCatCopy.body(usedThisMonth(cat.slug)),
                 confirmLabel = uiStr(R.string.s_d989e551),
                 destructive = true,
-            ) { run("已停用「${cat.name}」，随时能在分类管理里启用") { MoneyStore.updateCat(cat.slug, enabled = false) } },
+            ) { run(uiStr(R.string.mc_disabled, cat.name)) { MoneyStore.updateCat(cat.slug, enabled = false) } },
         )
     }
 
     fun startRename(cat: MoneyCatDTO) {
         UmbraPrompt.present(
-            key = "money-cat-rename", title = "重命名「${cat.name}」", message = uiStr(R.string.s_60ae3872),
+            key = "money-cat-rename", title = uiStr(R.string.mc_rename, cat.name), message = uiStr(R.string.s_60ae3872),
             placeholder = uiStr(R.string.s_c10bbf5d), initial = cat.name, confirmLabel = uiStr(R.string.common_save), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
             val name = text.trim()
             if (name.isEmpty() || name == cat.name) return@present
-            run("已改名为「$name」") { MoneyStore.updateCat(cat.slug, name = name) }
+            run(uiStr(R.string.mc_renamed, name)) { MoneyStore.updateCat(cat.slug, name = name) }
         }
     }
 
     /** 「换图标」（批次 006 稿）：八格网格，当前项橙描边；选中即换。列表页左滑和 money.cat 右上菜单共用这一张。 */
     fun askIcon(cat: MoneyCatDTO) {
-        moneyPresentIcons(cat.icon ?: "") { p -> run("已换成「${p.label}」") { MoneyStore.updateCat(cat.slug, icon = p.k) } }
+        moneyPresentIcons(cat.icon ?: "") { p -> run(uiStr(R.string.mc_swapped, p.label)) { MoneyStore.updateCat(cat.slug, icon = p.k) } }
     }
 
     /** 新增分类的第二步：起名字。重名先在本地拦（**跨方向查** —— 两个「宠物」会让流水列表没法读）；服务端还有一道。 */
     fun askName(dir: String) {
         UmbraPrompt.present(
-            key = "money-cat-add-name", title = "新增${if (dir == "income") uiStr(R.string.s_aaaf7ca1) else uiStr(R.string.s_eb515982)}分类",
+            key = "money-cat-add-name", title = uiStr(R.string.mc_new_cat, if (dir == "income") uiStr(R.string.s_aaaf7ca1) else uiStr(R.string.s_eb515982)),
             // 批次 006 拍板：新建**不加图标步**，这句副文案要把「没丢东西，只是挪了地方」说出来。
             message = uiStr(R.string.s_875d2f0d),
-            placeholder = "分类名，例如「宠物」", initial = "", confirmLabel = "创建分类", cancelLabel = uiStr(R.string.common_cancel),
+            placeholder = uiStr(R.string.mc_name_ph), initial = "", confirmLabel = uiStr(R.string.mc_create), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
             val name = text.trim()
-            if (name.isEmpty()) { AppGraph.router.showToast("分类得有个名字"); return@present }
+            if (name.isEmpty()) { AppGraph.router.showToast(uiStr(R.string.mc_name_required)); return@present }
             if (MoneyStore.cats.value.any { it.name == name }) {
-                AppGraph.router.showToast("已经有一个叫「$name」的分类了")
+                AppGraph.router.showToast(uiStr(R.string.mc_dup, name))
                 return@present
             }
-            run("已加上分类「$name」") { MoneyStore.createCat(name, dir) != null }
+            run(uiStr(R.string.mc_added, name)) { MoneyStore.createCat(name, dir) != null }
         }
     }
 
     /** 稿的两步：先选边，再起名。 */
     fun askAdd() {
         UmbraChoice.present(
-            title = "新增分类",
+            title = uiStr(R.string.mc_new),
             items = listOf(
-                UmbraChoiceItem("支出分类") { askName("expense") },
-                UmbraChoiceItem("收入分类") { askName("income") },
+                UmbraChoiceItem(uiStr(R.string.mc_expense)) { askName("expense") },
+                UmbraChoiceItem(uiStr(R.string.mc_income)) { askName("income") },
             ),
-            subtitle = "先选记在哪一边。",
+            subtitle = uiStr(R.string.mc_pick_side),
             key = "money-cat-add",
         )
     }
@@ -235,7 +235,7 @@ fun MoneyCatsView() {
         val hidden = all.filter { it.direction == dir && !it.enabled }.map { it.slug }
         MoneyStore.launch {
             val ok = MoneyStore.reorderCats(dir, next + hidden)
-            if (!ok) AppGraph.router.showToast("顺序没存上，检查网络后再试")
+            if (!ok) AppGraph.router.showToast(uiStr(R.string.mc_order_fail))
         }
     }
 
@@ -250,7 +250,7 @@ fun MoneyCatsView() {
         onRefresh = { scope.launch { refreshing = true; MoneyStore.refresh(); refreshing = false } },
         topContent = umbraPhaseTop(phase, live = true) { MoneyStore.launch { MoneyStore.retry() } },
     ) {
-        umbraScreenPhase(phase, { MoneyStore.launch { MoneyStore.retry() } }, "拿不到分类") {
+        umbraScreenPhase(phase, { MoneyStore.launch { MoneyStore.retry() } }, uiStr(R.string.mc_load_fail)) {
             for ((title, dir) in listOf(uiStr(R.string.s_eb515982) to "expense", uiStr(R.string.s_aaaf7ca1) to "income")) {
                 item(key = "sec-$dir") {
                     CatSection(
@@ -258,7 +258,7 @@ fun MoneyCatsView() {
                         rows = cats.filter { it.direction == dir && it.enabled },
                         meta = { cat ->
                             val subs = cat.subList.size
-                            (if (subs > 0) "$subs 个子类" else "没有子类") + " · 这个月 ${usedThisMonth(cat.slug)} 笔"
+                            (if (subs > 0) uiStr(R.string.mc_subs, subs) else uiStr(R.string.mc_no_subs)) + uiStr(R.string.mc_month_count, usedThisMonth(cat.slug))
                         },
                         openRow = openRow,
                         onDisable = ::confirmDisable,
@@ -296,7 +296,7 @@ fun MoneyCatsView() {
                             hidden.forEachIndexed { i, cat ->
                                 if (i > 0) UmbraRowDivider()
                                 DisabledRow(cat) {
-                                    run("已启用「${cat.name}」") {
+                                    run(uiStr(R.string.mc_enabled, cat.name)) {
                                         // 启用有**第三种结果**：成了，但它原来的槽已经被别人拿走，服务端给它重新分了一个
                                         // （回 slot_taken_by）。那时要挂提示行 ——「字段不出现 = 没发生」。
                                         val r = MoneyStore.patchCat(cat.slug, enabled = true) ?: return@run false
@@ -447,7 +447,7 @@ private fun CatRow(cat: MoneyCatDTO, meta: String, dragging: Boolean, handle: Mo
         UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 15.dp, strokeWidth = 2.2f)
         // 拖动把手（Android 补的，见文件头）：热区 44，长按起拖。
         Box(handle.size(UmbraDimens.tapMin), contentAlignment = Alignment.Center) {
-            UmbraIcon(UmbraExtraIcons.grip, c.faint, size = 18.dp, contentDescription = "拖动排序")
+            UmbraIcon(UmbraExtraIcons.grip, c.faint, size = 18.dp, contentDescription = uiStr(R.string.mc_drag))
         }
     }
 }
@@ -464,12 +464,12 @@ private fun SlotHintCard(name: String, takerName: String, onSwap: () -> Unit, on
             UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, modifier = Modifier.padding(top = 1.dp))
             Spacer(Modifier.width(9.dp))
             Text(
-                "「$name」原来的颜色已经给了「$takerName」，可以在这里换槽。",
+                uiStr(R.string.mc_color_taken, name, takerName),
                 color = c.warningText, style = TextStyle(fontSize = 13.sp, lineHeight = (13 * 1.6).sp),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            UmbraButton("换槽", onSwap, Modifier.width(84.dp), kind = UmbraButtonKind.Secondary, height = 36.dp)
+            UmbraButton(uiStr(R.string.mc_swap_slot), onSwap, Modifier.width(84.dp), kind = UmbraButtonKind.Secondary, height = 36.dp)
             UmbraButton(uiStr(R.string.kb_reject_ok), onDismiss, Modifier.width(84.dp), kind = UmbraButtonKind.Secondary, height = 36.dp)
         }
     }
@@ -490,7 +490,7 @@ private fun DisabledRow(cat: MoneyCatDTO, onEnable: () -> Unit) {
         }
         Spacer(Modifier.width(11.dp))
         Text(cat.name, color = c.muted, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
-        UmbraButton("启用", onEnable, Modifier.width(72.dp), kind = UmbraButtonKind.Secondary, height = 32.dp)
+        UmbraButton(uiStr(R.string.mc_enable), onEnable, Modifier.width(72.dp), kind = UmbraButtonKind.Secondary, height = 32.dp)
     }
 }
 
@@ -576,26 +576,26 @@ fun MoneyCatDetailView(slug: String) {
 
     fun askAddSub() {
         UmbraPrompt.present(
-            key = "money-sub-add", title = uiStr(R.string.s_3a5fb928), message = "加在「${cat?.name ?: ""}」下面。",
+            key = "money-sub-add", title = uiStr(R.string.s_3a5fb928), message = uiStr(R.string.mc_add_sub_body, cat?.name ?: ""),
             placeholder = uiStr(R.string.s_f7d1e1bd), initial = "", confirmLabel = uiStr(R.string.duty_pr_yes_add), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
             val label = text.trim()
-            if (label.isEmpty()) { AppGraph.router.showToast("子类得有个名字"); return@present }
-            if (label in subs) { AppGraph.router.showToast("「$label」已经在这个分类里了"); return@present }
-            run("已加上「$label」") { MoneyStore.addSub(slug, label) }
+            if (label.isEmpty()) { AppGraph.router.showToast(uiStr(R.string.mc_sub_required)); return@present }
+            if (label in subs) { AppGraph.router.showToast(uiStr(R.string.mc_sub_dup, label)); return@present }
+            run(uiStr(R.string.mc_sub_added, label)) { MoneyStore.addSub(slug, label) }
         }
     }
 
     fun askRenameSub(old: String) {
         UmbraPrompt.present(
-            key = "money-sub-rename", title = uiStr(R.string.s_691cbaa6), message = "只影响以后记账，已经记下的账目还写着「$old」。",
+            key = "money-sub-rename", title = uiStr(R.string.s_691cbaa6), message = uiStr(R.string.mc_sub_rename_hint, old),
             placeholder = uiStr(R.string.s_c548306a), initial = old, confirmLabel = uiStr(R.string.s_4d913176), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
             val new = text.trim()
-            if (new.isEmpty()) { AppGraph.router.showToast("名字不能空着"); return@present }
+            if (new.isEmpty()) { AppGraph.router.showToast(uiStr(R.string.mc_sub_empty)); return@present }
             if (new == old) return@present
-            if (new in subs) { AppGraph.router.showToast("「$new」已经在这个分类里了"); return@present }
-            run("已改成「$new」") { MoneyStore.renameSub(slug, old, new) }
+            if (new in subs) { AppGraph.router.showToast(uiStr(R.string.mc_sub_dup2, new)); return@present }
+            run(uiStr(R.string.mc_sub_renamed, new)) { MoneyStore.renameSub(slug, old, new) }
         }
     }
 
@@ -603,11 +603,11 @@ fun MoneyCatDetailView(slug: String) {
         val n = used[s] ?: 0
         AppGraph.router.confirm(
             UmbraAlert(
-                title = "删掉子类「$s」？",
-                message = if (n > 0) "有 $n 笔账记在这个子类上，它们不会变，只是以后记账选不到了。" else "以后记账就选不到它了。",
+                title = uiStr(R.string.mc_sub_del_q, s),
+                message = if (n > 0) uiStr(R.string.mc_sub_del_body, n) else uiStr(R.string.mc_sub_del_body2),
                 confirmLabel = uiStr(R.string.chat_menu_delete),
                 destructive = true,
-            ) { run("已删掉「$s」") { MoneyStore.deleteSub(slug, s) } },
+            ) { run(uiStr(R.string.mc_sub_deleted, s)) { MoneyStore.deleteSub(slug, s) } },
         )
     }
 
@@ -620,7 +620,7 @@ fun MoneyCatDetailView(slug: String) {
         ) { text ->
             val name = text.trim()
             if (name.isEmpty() || name == me.name) return@present
-            run("已改名为「$name」") { MoneyStore.updateCat(slug, name = name) }
+            run(uiStr(R.string.mc_renamed, name)) { MoneyStore.updateCat(slug, name = name) }
         }
     }
 
@@ -636,7 +636,7 @@ fun MoneyCatDetailView(slug: String) {
             swapPick = null
             // 被踢成中性灰的那个，用名字说。slot_taken_by 是 slug —— 找不到名字（并发删了）就退回不说，别编一个。
             val loser = r.slot_taken_by?.let { l -> MoneyStore.cats.value.firstOrNull { it.slug == l }?.name }
-            AppGraph.router.showToast(if (loser != null) "换好了，「$loser」改用中性灰" else "换好了")
+            AppGraph.router.showToast(if (loser != null) uiStr(R.string.mc_swap_done, loser) else uiStr(R.string.mc_swap_done2))
         }
     }
 
@@ -647,19 +647,19 @@ fun MoneyCatDetailView(slug: String) {
     fun confirmMerge(me: MoneyCatDTO, into: MoneyCatDTO) {
         val u = MoneyStore.catUsage.value[me.slug]
         val text = if (u != null) {
-            "「${me.name}」名下 ${u.entries} 笔账会改挂到「${into.name}」，${u.subs} 个子类一起带过去，同名的会合并。合并不能撤销。"
+            uiStr(R.string.mc_merge_body, me.name, u.entries, into.name, u.subs)
         } else {
-            "「${me.name}」名下的账会改挂到「${into.name}」，子类一起带过去，同名的会合并。合并不能撤销。"
+            uiStr(R.string.mc_merge_body2, me.name, into.name)
         }
         AppGraph.router.confirm(
-            UmbraAlert(title = "把「${me.name}」并进「${into.name}」？", message = text, confirmLabel = "合并", destructive = true) {
+            UmbraAlert(title = uiStr(R.string.mc_merge_q, me.name, into.name), message = text, confirmLabel = uiStr(R.string.mc_merge), destructive = true) {
                 if (busy) return@UmbraAlert
                 busy = true
                 MoneyStore.launch {
                     when (val r = MoneyStore.mergeCat(me.slug, into.slug)) {
                         is MoneyResult.Ok -> {
                             busy = false
-                            AppGraph.router.showToast("已把「${me.name}」并进「${into.name}」，${r.value.entries} 笔账改挂")
+                            AppGraph.router.showToast(uiStr(R.string.mc_merged, me.name, into.name, r.value.entries))
                             // 这个分类已经不存在了，不能继续停在它自己的页面上。⚠️ 只退**这一页**：
                             // 合并要等一个来回，人可能已经自己返回或推了别的页。
                             AppGraph.router.back(ifShowing = Route.MoneyCat(slug))
@@ -667,7 +667,7 @@ fun MoneyCatDetailView(slug: String) {
                         is MoneyResult.Failed -> {
                             busy = false
                             // 服务端那句拒绝照原样吐 —— 在端上再编一份只会和服务端漂开。
-                            AppGraph.router.showToast(r.detail.ifEmpty { "没合并成，检查网络后再试" })
+                            AppGraph.router.showToast(r.detail.ifEmpty { uiStr(R.string.mc_merge_fail) })
                         }
                     }
                 }
@@ -682,13 +682,13 @@ fun MoneyCatDetailView(slug: String) {
     fun askMergeTarget(me: MoneyCatDTO) {
         val targets = MoneyStore.cats.value.filter { it.direction == me.direction && it.enabled && it.slug != me.slug }
         if (targets.isEmpty()) {
-            AppGraph.router.showToast("这个方向下没有别的在用分类可以并进去")
+            AppGraph.router.showToast(uiStr(R.string.mc_merge_none))
             return
         }
         UmbraChoice.present(
-            title = "把「${me.name}」并进哪个分类？",
+            title = uiStr(R.string.mc_merge_pick, me.name),
             items = targets.map { t -> UmbraChoiceItem(t.name, note = if (t.locked) uiStr(R.string.s_fbd40653) else null) { confirmMerge(me, t) } },
-            subtitle = "旧账会改挂过去，合并不能撤销。",
+            subtitle = uiStr(R.string.mc_merge_hint),
             key = "money-cat-merge",
         )
     }
@@ -697,8 +697,8 @@ fun MoneyCatDetailView(slug: String) {
     fun confirmDeleteCat(me: MoneyCatDTO) {
         AppGraph.router.confirm(
             UmbraAlert(
-                title = "删掉分类「${me.name}」？",
-                message = "它名下没有账、没有子类、也没有周期规则，删掉之后彻底消失。",
+                title = uiStr(R.string.mc_del_q, me.name),
+                message = uiStr(R.string.mc_del_body),
                 confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true,
             ) {
                 if (busy) return@UmbraAlert
@@ -707,7 +707,7 @@ fun MoneyCatDetailView(slug: String) {
                     val why = MoneyStore.deleteCat(me.slug)
                     busy = false
                     if (why != null) { AppGraph.router.showToast(why); return@launch }
-                    AppGraph.router.showToast("已删掉「${me.name}」")
+                    AppGraph.router.showToast(uiStr(R.string.mc_deleted, me.name))
                     AppGraph.router.back(ifShowing = Route.MoneyCat(slug))
                 }
             },
@@ -719,7 +719,7 @@ fun MoneyCatDetailView(slug: String) {
         val n = MoneyStore.entries.value.count { it.cat == me.slug }
         AppGraph.router.confirm(
             UmbraAlert(title = DisableCatCopy.title(me.name), message = DisableCatCopy.body(n), confirmLabel = uiStr(R.string.s_d989e551), destructive = true) {
-                run("已停用「${me.name}」") {
+                run(uiStr(R.string.mc_disabled2, me.name)) {
                     val ok = MoneyStore.updateCat(me.slug, enabled = false)
                     // 稿 mCatDisable(back:true)：停用的分类不该继续停在它自己的编辑页上。
                     if (ok) AppGraph.router.back(ifShowing = Route.MoneyCat(slug))
@@ -732,21 +732,21 @@ fun MoneyCatDetailView(slug: String) {
     fun openMenu() {
         val me = MoneyStore.cats.value.firstOrNull { it.slug == slug } ?: return
         val items = mutableListOf(
-            UmbraChoiceItem(uiStr(R.string.s_4eb75736), note = "不影响历史数据") { askRenameCat(me) },
-            UmbraChoiceItem(uiStr(R.string.s_31fdc4af), note = "只换样子，历史不变") {
-                moneyPresentIcons(me.icon ?: "") { p -> run("已换成「${p.label}」") { MoneyStore.updateCat(slug, icon = p.k) } }
+            UmbraChoiceItem(uiStr(R.string.s_4eb75736), note = uiStr(R.string.mc_no_hist)) { askRenameCat(me) },
+            UmbraChoiceItem(uiStr(R.string.s_31fdc4af), note = uiStr(R.string.mc_swap_hint)) {
+                moneyPresentIcons(me.icon ?: "") { p -> run(uiStr(R.string.mc_swapped, p.label)) { MoneyStore.updateCat(slug, icon = p.k) } }
             },
             // 换槽（批次 020 §二）：面板就地展开在这一页上，不再开一层。
-            UmbraChoiceItem("改色槽", note = "换过来原来那个会变中性灰") { swapPick = me.slot; swapping = true },
+            UmbraChoiceItem(uiStr(R.string.mc_color_slot), note = uiStr(R.string.mc_color_swap_hint)) { swapPick = me.slot; swapping = true },
         )
         if (!me.locked) {
-            items += UmbraChoiceItem("停用这个分类", note = "选择器里不再出现，历史不变", destructive = true) { confirmDisableCat(me) }
+            items += UmbraChoiceItem(uiStr(R.string.mc_disable), note = uiStr(R.string.mc_disable_hint), destructive = true) { confirmDisableCat(me) }
             // 批次 020 §四：这一格是**二选一**。没账没子类没规则的才给「删除」，否则给「合并到…」。
             // **拿不到用量时按「有账」处理**：最坏是把「删除」藏起来，反过来会给出一颗按下去必然报错的删除钮。
             if (MoneyStore.catUsage.value[slug]?.isEmpty == true) {
-                items += UmbraChoiceItem("删除这个分类", note = "没有账、没有子类，删掉就没了", destructive = true) { confirmDeleteCat(me) }
+                items += UmbraChoiceItem(uiStr(R.string.mc_delete), note = uiStr(R.string.mc_delete_hint), destructive = true) { confirmDeleteCat(me) }
             } else {
-                items += UmbraChoiceItem("合并到…", note = "旧账改挂过去，不能撤销", destructive = true) { askMergeTarget(me) }
+                items += UmbraChoiceItem(uiStr(R.string.mc_merge_to), note = uiStr(R.string.mc_merge_warn), destructive = true) { askMergeTarget(me) }
             }
         }
         UmbraChoice.present(title = me.name, items = items, key = "money-cat-menu")
@@ -810,7 +810,7 @@ fun MoneyCatDetailView(slug: String) {
                                     Text(s, color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
                                     Spacer(Modifier.width(10.dp))
                                     val n = used[s] ?: 0
-                                    Text(if (n > 0) "$n 笔在用" else "还没用过", color = c.faint, style = TextStyle(fontSize = 12.sp))
+                                    Text(if (n > 0) uiStr(R.string.mc_in_use, n) else uiStr(R.string.mc_unused), color = c.faint, style = TextStyle(fontSize = 12.sp))
                                 }
                             }
                         }
@@ -821,7 +821,7 @@ fun MoneyCatDetailView(slug: String) {
         item(key = "foot") {
             // 页脚照稿的意思，「N 笔账」带「这个月」限定（手机上只有本月数据，同分类管理）。
             Text(
-                "左滑一行可以改名或删除。「${cat?.name ?: ""}」名下这个月有 $footN 笔账，改名、删子类、停用分类都不会动它们。",
+                uiStr(R.string.mc_foot, cat?.name ?: "", footN),
                 color = c.faint, style = TextStyle(fontSize = 12.sp, lineHeight = (12 * 1.65).sp),
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
@@ -847,7 +847,7 @@ private fun SwapPanel(
 ) {
     val c = UmbraTheme.colors
     Column {
-        UmbraSectionLabel("给「${cat.name}」换槽")
+        UmbraSectionLabel(uiStr(R.string.mc_slot_for, cat.name))
         Spacer(Modifier.height(6.dp))
         Column(Modifier.moneyCard().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -866,14 +866,14 @@ private fun SwapPanel(
                     UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, modifier = Modifier.padding(top = 1.dp))
                     Spacer(Modifier.width(9.dp))
                     Text(
-                        "这个槽现在是「${taken.name}」的。换过来之后「${taken.name}」会变成中性灰 —— 一个槽同时只能属于一个分类。",
+                        uiStr(R.string.mc_slot_body, taken.name, taken.name),
                         color = c.warningText, style = TextStyle(fontSize = 12.5.sp, lineHeight = (12.5 * 1.65).sp),
                     )
                 }
             }
             // 选中性槽时不能说「换成这个颜色」—— 中性灰不是一种颜色，那句话是假的。
             UmbraButton(
-                if (pick == neutralSlot) "改用中性灰" else "换成这个颜色", onCommit, Modifier.fillMaxWidth(),
+                if (pick == neutralSlot) uiStr(R.string.mc_neutral) else uiStr(R.string.mc_use_color), onCommit, Modifier.fillMaxWidth(),
                 enabled = pick != cat.slot, height = 44.dp,
             )
         }
@@ -898,7 +898,7 @@ private fun SlotCell(n: Int, cat: MoneyCatDTO, pick: Int, neutralSlot: Int, owne
     val other = if (holder?.slug == cat.slug) null else holder
     val mine = other == null && cat.slot == n
     val on = pick == n
-    val label = other?.name ?: if (mine) uiStr(R.string.duty_ctx_now) else if (n == neutralSlot) "中性灰" else "空"
+    val label = other?.name ?: if (mine) uiStr(R.string.duty_ctx_now) else if (n == neutralSlot) uiStr(R.string.mc_neutral_name) else uiStr(R.string.mc_blank)
     val shape = RoundedCornerShape(UmbraDimens.radiusControl)
     // 色块类控件（346，同 PC / iOS）：分类色点保持本色，选中只加橙边 + 橙字，不出勾
     Column(
@@ -945,12 +945,12 @@ fun MoneyAccountsView() {
     val phase = remember(storePhase, catsLoaded, cats, offline) { MoneyStore.catsScreenPhase(offline) }
 
     UmbraScreen(title = uiStr(R.string.s_88c729a6), onBack = { AppGraph.router.back() }, topContent = umbraPhaseTop(phase, live = true) { MoneyStore.launch { MoneyStore.reload() } }) {
-        umbraScreenPhase(phase, { MoneyStore.launch { MoneyStore.reload() } }, "拿不到科目") {
+        umbraScreenPhase(phase, { MoneyStore.launch { MoneyStore.reload() } }, uiStr(R.string.mc_biz_load_fail)) {
             item(key = "note") {
                 // ⒞ 那句代价放在表**上面**，不是挂在某个禁用控件上。⚠️ 不写方位词（positionWordsDontMove）。
                 Text(
-                    "经营账本的科目是固定的一套，跟着年度 B 表走 —— 不能新建、改名或停用。" +
-                        "每个科目带一个扣除档位，申报时按它算。",
+                    uiStr(R.string.mc_biz_hint) +
+                        uiStr(R.string.mc_biz_hint2),
                     color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = (12 * 1.65).sp),
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
@@ -1005,7 +1005,7 @@ internal fun moneyPresentIcons(current: String, onPick: (MoneyCatArt.Pick) -> Un
         ) {
             Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(uiStr(R.string.s_31fdc4af), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
-                Text("只换样子，名字和已记的账不动。", color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
+                Text(uiStr(R.string.mc_biz_swap_hint), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
             }
             MoneyCatArt.pickList.chunked(4).forEach { line ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

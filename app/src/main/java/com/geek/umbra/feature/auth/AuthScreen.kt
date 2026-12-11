@@ -149,22 +149,22 @@ fun AuthScreen(gate: Gate) {
                 if (gate == Gate.SessionInvalid && fail == null) {
                     UmbraErrorCard(
                         uiStr(R.string.s_c434db74),
-                        body = "可能是在别的设备上改了密码，或者这次登录已经太久了。这台设备上什么都没坏，「我 › 连接」里也没有要改的东西。重新登录一次就好。",
+                        body = uiStr(R.string.auth_expired),
                         tone = UmbraTone.Warning,
                     )
                 }
                 fail?.let { FailCard(it, lockLeft) }
                 when {
                     oidc -> {
-                        Text("用${Brand.productName}账号登录", color = c.text, style = UmbraType.sectionTitle)
+                        Text(uiStr(R.string.auth_signin_title, Brand.productName), color = c.text, style = UmbraType.sectionTitle)
                         Text(
-                            if (waitingOidc) "等登录页那边登录…  登录页没有自动打开的话，再按一次。"
-                            else "会打开系统的登录页，在那里登录；没有账号的话在那一页注册。登录完成后自动回到这里。",
+                            if (waitingOidc) uiStr(R.string.auth_waiting)
+                            else uiStr(R.string.auth_flow_hint),
                             color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp),
                         )
-                        UmbraButton("打开登录页登录", {
+                        UmbraButton(uiStr(R.string.auth_open_login), {
                             val url = config?.let { auth.beginOidc(it) }
-                            if (url == null) fail = AuthFailure.Rejected("服务端给的登录地址没通过校验")
+                            if (url == null) fail = AuthFailure.Rejected(uiStr(R.string.auth_bad_url))
                             else {
                                 waitingOidc = true
                                 CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse(url))
@@ -172,23 +172,23 @@ fun AuthScreen(gate: Gate) {
                         }, Modifier.fillMaxWidth())
                     }
                     view == AuthView.VerifySent || view == AuthView.VerifyNotSent -> {
-                        Text(if (view == AuthView.VerifySent) "去邮箱点那条确认链接" else "账号建好了，但验证信没发出去", color = c.text, style = UmbraType.sectionTitle)
+                        Text(if (view == AuthView.VerifySent) uiStr(R.string.auth_check_mail) else uiStr(R.string.auth_verify_fail), color = c.text, style = UmbraType.sectionTitle)
                         Text(
-                            if (view == AuthView.VerifySent) "验证信已经发出去了，24 小时内有效。点开之后还要在网页上按一次「确认」—— 那一下必须是你按的。没验证也能先登录，只是以后忘了密码找不回来。"
-                            else "别去邮箱等 —— 那封信不会到。账号本身是好的，现在就能登录；验证这件事可以在「我 › 账号」里再点一次「重发验证信」。",
+                            if (view == AuthView.VerifySent) uiStr(R.string.auth_verify_sent)
+                            else uiStr(R.string.auth_verify_never),
                             color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp),
                         )
-                        UmbraButton("回登录", { view = AuthView.Login; fail = null }, Modifier.fillMaxWidth())
+                        UmbraButton(uiStr(R.string.auth_back_login), { view = AuthView.Login; fail = null }, Modifier.fillMaxWidth())
                     }
                     view == AuthView.ResetSent -> {
-                        Text("如果这个邮箱有账号，重置信已经发出去了", color = c.text, style = UmbraType.sectionTitle)
-                        Text("点信里那条链接，在浏览器里设新密码 —— 客户端这边不用再做什么。改完之后所有设备都会退出，包括这台。", color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
-                        UmbraButton("回登录", { view = AuthView.Login; fail = null }, Modifier.fillMaxWidth())
+                        Text(uiStr(R.string.auth_reset_sent), color = c.text, style = UmbraType.sectionTitle)
+                        Text(uiStr(R.string.auth_reset_hint), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
+                        UmbraButton(uiStr(R.string.auth_back_login), { view = AuthView.Login; fail = null }, Modifier.fillMaxWidth())
                     }
                     else -> {
                         val title = when (view) {
-                            AuthView.Register -> if (firstAccount) "注册第一个账号" else "注册"
-                            AuthView.Forgot -> "忘了密码"
+                            AuthView.Register -> if (firstAccount) uiStr(R.string.auth_first) else uiStr(R.string.auth_register)
+                            AuthView.Forgot -> uiStr(R.string.auth_forgot)
                             else -> uiStr(R.string.account_signin_section)
                         }
                         Text(title, color = c.text, style = UmbraType.sectionTitle)
@@ -212,18 +212,18 @@ fun AuthScreen(gate: Gate) {
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             )
                             if (view == AuthView.Register) {
-                                Text("至少 $MIN_PASSWORD 位。它只管登录，和保险箱的主密码是两回事。", color = c.muted, style = UmbraType.meta)
+                                Text(uiStr(R.string.auth_pw_hint, MIN_PASSWORD), color = c.muted, style = UmbraType.meta)
                             }
                         }
                         if (view == AuthView.Register) {
                             UmbraFieldLabel(uiStr(R.string.s_c10bbf5d))
                             UmbraTextField(name, { name = it })
-                            Text("可以留空，留空就显示邮箱。", color = c.muted, style = UmbraType.meta)
+                            Text(uiStr(R.string.auth_name_hint), color = c.muted, style = UmbraType.meta)
                             if (!firstAccount) {
-                                UmbraFieldLabel("邀请码")
+                                UmbraFieldLabel(uiStr(R.string.auth_invite))
                                 UmbraTextField(invite, { invite = it }, error = fail is AuthFailure.BadInvite, mono = true)
                                 Text(
-                                    if (fail is AuthFailure.BadInvite) "这个邀请码不对或已经用过了。" else "大小写、连字符、空格都不算数。一码一号，用过就废了。",
+                                    if (fail is AuthFailure.BadInvite) uiStr(R.string.auth_invite_bad) else uiStr(R.string.auth_invite_hint),
                                     color = if (fail is AuthFailure.BadInvite) c.dangerText else c.muted, style = UmbraType.meta,
                                 )
                             }
@@ -236,15 +236,15 @@ fun AuthScreen(gate: Gate) {
                             else -> true
                         } && lockLeft == 0
                         UmbraButton(
-                            when (view) { AuthView.Register -> "注册"; AuthView.Forgot -> "发重置信"; else -> if (busy) "登录中…" else uiStr(R.string.account_signin_section) },
+                            when (view) { AuthView.Register -> uiStr(R.string.auth_register); AuthView.Forgot -> uiStr(R.string.auth_send_reset); else -> if (busy) uiStr(R.string.auth_signing_in) else uiStr(R.string.account_signin_section) },
                             { submit() }, Modifier.fillMaxWidth(), enabled = ready && !busy,
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                             if (view == AuthView.Login) {
-                                UmbraStripAction("注册新账号", c.orangeText, { view = AuthView.Register; fail = null })
+                                UmbraStripAction(uiStr(R.string.auth_new_account), c.orangeText, { view = AuthView.Register; fail = null })
                                 Text("·", color = c.faint)
-                                UmbraStripAction("忘了密码", c.orangeText, { view = AuthView.Forgot; fail = null })
-                            } else UmbraStripAction("回登录", c.orangeText, { view = AuthView.Login; fail = null })
+                                UmbraStripAction(uiStr(R.string.auth_forgot), c.orangeText, { view = AuthView.Forgot; fail = null })
+                            } else UmbraStripAction(uiStr(R.string.auth_back_login), c.orangeText, { view = AuthView.Login; fail = null })
                         }
                     }
                 }
@@ -257,7 +257,7 @@ fun AuthScreen(gate: Gate) {
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { auth.useStandalone(); AppGraph.router.tab = com.geek.umbra.navigation.Tab.standaloneHome }.padding(horizontal = 12.dp, vertical = 12.dp),
                 )
                 Text(
-                    "提醒、保险箱、常用语这些本机功能不用登录；聊天、任务要登录${Brand.productName}账号，到时在「我 › 账号」里登。",
+                    uiStr(R.string.auth_local_hint, Brand.productName),
                     color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), textAlign = TextAlign.Center,
                 )
             }
@@ -281,18 +281,18 @@ private fun Wordmark() {
 @Composable
 private fun FailCard(f: AuthFailure, lockLeft: Int) {
     when (f) {
-        AuthFailure.Offline -> UmbraErrorCard("连不上这台服务器", body = "地址写错、服务没跑、网络不通都会这样。这一档和密码不对是两回事。")
-        AuthFailure.BadCredentials -> UmbraErrorCard("登不进去：邮箱或密码不对", body = "不分开说是哪一个错，因为那等于告诉别人这个邮箱存不存在。连续错太多次会先锁一段时间。")
+        AuthFailure.Offline -> UmbraErrorCard(uiStr(R.string.auth_server_down), body = uiStr(R.string.auth_server_down_hint))
+        AuthFailure.BadCredentials -> UmbraErrorCard(uiStr(R.string.auth_bad_creds), body = uiStr(R.string.auth_bad_creds_hint))
         is AuthFailure.Locked -> UmbraErrorCard(
-            "连续错太多次，先锁住了",
-            body = if (lockLeft > 0) "连续错太多次，$lockLeft 秒后自动解开。密码没有被改动，等一会儿再来就行。" else "连续错太多次，先锁住了。密码没有被改动，等一会儿再来就行。",
+            uiStr(R.string.auth_locked),
+            body = if (lockLeft > 0) uiStr(R.string.auth_locked_secs, lockLeft) else uiStr(R.string.auth_locked_hint),
             tone = UmbraTone.Warning,
         )
         AuthFailure.BadInvite -> Unit // 画在邀请码那一栏下面
-        AuthFailure.NoMailer -> UmbraErrorCard("这台服务器没配发信", body = "重置密码这条路不通。这是这台服务器的事实，不是你这个账号的问题 —— 要么找部署它的人配上发信，要么用还记得的密码登录。", tone = UmbraTone.Warning)
-        AuthFailure.NoAccountApi -> UmbraErrorCard("这台服务器没有账号功能", body = "不是密码不对，也不是网络问题 —— 重试多少次都一样。要找部署它的人把账号这块装上。", tone = UmbraTone.Warning)
-        is AuthFailure.Rejected -> UmbraErrorCard("这一步没通过", body = f.detail)
-        is AuthFailure.Other -> UmbraErrorCard("这一步没通过", body = f.detail ?: "HTTP ${f.status}")
+        AuthFailure.NoMailer -> UmbraErrorCard(uiStr(R.string.auth_no_mail), body = uiStr(R.string.auth_no_mail_hint), tone = UmbraTone.Warning)
+        AuthFailure.NoAccountApi -> UmbraErrorCard(uiStr(R.string.auth_no_accounts), body = uiStr(R.string.auth_no_accounts_hint), tone = UmbraTone.Warning)
+        is AuthFailure.Rejected -> UmbraErrorCard(uiStr(R.string.auth_step_fail), body = f.detail)
+        is AuthFailure.Other -> UmbraErrorCard(uiStr(R.string.auth_step_fail), body = f.detail ?: "HTTP ${f.status}")
     }
 }
 
@@ -306,7 +306,7 @@ private fun Reachability() {
         val t0 = System.currentTimeMillis()
         val r = AppGraph.http.raw("GET", "/health", authed = false)
         ok = r is HttpResult.Ok
-        text = if (ok) "服务器可达 · 延迟 ${System.currentTimeMillis() - t0}ms" else "连不上 · ${AppGraph.prefs.serverUrl}"
+        text = if (ok) uiStr(R.string.auth_reachable, System.currentTimeMillis() - t0) else uiStr(R.string.auth_unreachable, AppGraph.prefs.serverUrl)
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(if (ok) c.success else c.faint))

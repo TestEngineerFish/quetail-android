@@ -1,0 +1,134 @@
+===== app/src/main/java/com/geek/umbra/feature/vault/VaultHomeViews.kt
+114	还没开启${VaultSession.biometryName}解锁，先用主密码进一次	router.showToast("还没开启${VaultSession.biometryName}解锁，先用主密码进一次"); return
+121	已解锁	router.showToast("已解锁")
+139	${VaultSession.biometryName}已在保险箱设置里关掉	if (!VaultSession.s.faceIDEnabled) { router.showToast("${VaultSession.biometryName}已在保险箱设置里关掉"); return }
+140	这台手机还没录入指纹或面部	if (!VaultSession.biometryAvailable) { router.showToast("这台手机还没录入指纹或面部"); return }
+158	保险箱	UmbraScreen(title = "保险箱", onBack = { router.back() }) {
+185	收藏	if (cat.isEmpty() && favs.isNotEmpty()) add(Triple("fav", "收藏", favs))
+188	记录	if (rest.isNotEmpty()) add(Triple("_all", "记录", rest))
+192	未分组	rows.filter { !it.isCanvas && it.typeId !in known }.takeIf { it.isNotEmpty() }?.let { add(Triple("_orphan", "未分组", it)) }
+193	记录	rows.filter { it.isCanvas }.takeIf { it.isNotEmpty() }?.let { add(Triple("_canvas", "记录", it)) }
+196	未分组	fun typeName(id: String) = st.types.firstOrNull { it.id == id }?.name ?: "未分组"
+201	保险箱	title = "保险箱",
+206	新建	UmbraTopBarIcon(UmbraIconPaths.plus, "新建", { router.go(Route.VaultEdit(null)) }, tint = c.orange)
+207	更多	UmbraTopBarIcon(UmbraExtraIcons.more, "更多", { presentMoreSheet(audit) }, tint = c.orange)
+219	搜名称、账号或网址	item("search") { UmbraSearchField(query, { query = it }, placeholder = "搜名称、账号或网址") }
+222	全部	UmbraTagPill("全部", cat == "", { cat = "" }, count = st.items.size)
+223	收藏	UmbraTagPill("收藏", cat == "fav", { cat = "fav" }, count = st.items.count { it.favorite == true })
+231	没有匹配「$qt」的记录	val title = if (qt.isNotEmpty()) "没有匹配「$qt」的记录" else if (st.items.isEmpty()) "还没有记录" else "这个分组下还没有记录"
+231	还没有记录	val title = if (qt.isNotEmpty()) "没有匹配「$qt」的记录" else if (st.items.isEmpty()) "还没有记录" else "这个分组下还没有记录"
+231	这个分组下还没有记录	val title = if (qt.isNotEmpty()) "没有匹配「$qt」的记录" else if (st.items.isEmpty()) "还没有记录" else "这个分组下还没有记录"
+232	加一条登录信息，工作流也能直接取用。	val hint = if (qt.isEmpty()) "加一条登录信息，工作流也能直接取用。" else "密码与密文内容不参与搜索，可以试试名称、账号或网址。"
+232	密码与密文内容不参与搜索，可以试试名称、账号或网址。	val hint = if (qt.isEmpty()) "加一条登录信息，工作流也能直接取用。" else "密码与密文内容不参与搜索，可以试试名称、账号或网址。"
+233	清掉筛选	if (isFiltered) UmbraEmptyState(UmbraIconPaths.filter, title, hint = hint, action = "清掉筛选", onAction = { query = ""; cat = "" })
+234	存一条新的	else UmbraEmptyState(UmbraIconPaths.lockKeyhole, title, hint = hint, action = "存一条新的", onAction = { router.go(Route.VaultEdit(null)) })
+241	${items.size} 条	Text("${items.size} 条", color = c.faint, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace))
+277	识别中…	FaceState.Scanning -> "识别中…"
+278	${name}没通过	FaceState.Failed -> "${name}没通过"
+283	按系统提示验证	FaceState.Scanning -> "按系统提示验证"
+284	系统没能识别，可能是没对准或超过了等待时间。点一下识别图标再试一次，或者输入主密码。	FaceState.Failed -> "系统没能识别，可能是没对准或超过了等待时间。点一下识别图标再试一次，或者输入主密码。"
+287	$name 已关闭，输入主密码解锁。主密码不保存、不上传，忘记无法找回。	!se.faceIDEnabled -> "$name 已关闭，输入主密码解锁。主密码不保存、不上传，忘记无法找回。"
+288	进来时会自动识别 $name。也可以输入主密码，主密码存在这台设备的安全硬件里，不上传，忘记无法找回。	se.hasBiometricCredential -> "进来时会自动识别 $name。也可以输入主密码，主密码存在这台设备的安全硬件里，不上传，忘记无法找回。"
+289	用主密码解锁。主密码不保存、不上传，忘记无法找回。	else -> "用主密码解锁。主密码不保存、不上传，忘记无法找回。"
+296	主密码	VaultInput(password, onPassword, Modifier.focusRequester(pwFocus), placeholder = "主密码", password = true, mono = true, center = true,
+300	Secret Key（电脑端 Emergency Kit）	VaultInput(secretKey, onSecretKey, placeholder = "Secret Key（电脑端 Emergency Kit）", mono = true, fontSize = 14f, allCaps = true)
+309	解锁保险箱	UmbraButton("解锁保险箱", onSoftUnlock, Modifier.fillMaxWidth(), height = 52.dp)
+310	改用主密码（会完全上锁）	UmbraButton("改用主密码（会完全上锁）", { VaultStore.lock(); VaultSession.markManualLock() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+312	解锁中…	UmbraButton(if (st.loading) "解锁中…" else "解锁保险箱", onSubmit, Modifier.fillMaxWidth(), enabled = !st.loading, height = 52.dp)
+312	解锁保险箱	UmbraButton(if (st.loading) "解锁中…" else "解锁保险箱", onSubmit, Modifier.fillMaxWidth(), enabled = !st.loading, height = 52.dp)
+315	识别中…	val label = when (se.faceState) { FaceState.Scanning -> "识别中…"; FaceState.Failed -> "再识别一次"; FaceState.Idle -> "${name}解锁" }
+315	再识别一次	val label = when (se.faceState) { FaceState.Scanning -> "识别中…"; FaceState.Failed -> "再识别一次"; FaceState.Idle -> "${name}解锁" }
+315	${name}解锁	val label = when (se.faceState) { FaceState.Scanning -> "识别中…"; FaceState.Failed -> "再识别一次"; FaceState.Idle -> "${name}解锁" }
+322	换了新设备？输入 Secret Key	VaultLinkText("换了新设备？输入 Secret Key") { router.go(Route.VaultRecover) }
+323	还没有保险箱？在这台手机上建一个	VaultLinkText("还没有保险箱？在这台手机上建一个") { router.go(Route.VaultCreate) }
+347	保险箱已上锁	contentDescription = if (!usable) "保险箱已上锁" else if (failed) "再识别一次" else "用${name}解锁",
+347	再识别一次	contentDescription = if (!usable) "保险箱已上锁" else if (failed) "再识别一次" else "用${name}解锁",
+347	用${name}解锁	contentDescription = if (!usable) "保险箱已上锁" else if (failed) "再识别一次" else "用${name}解锁",
+367	再试一次	UmbraButton("再试一次", onRetry, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 40.dp)
+368	用主密码解锁	UmbraButton("用主密码解锁", onPassword, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 40.dp)
+374	登录	private fun isLoginProblem(why: String) = why.contains("登录")
+378	令牌	isLoginProblem(why) || listOf("令牌", "服务器", "连不上", "地址", "同步接口").any { why.contains(it) }
+378	服务器	isLoginProblem(why) || listOf("令牌", "服务器", "连不上", "地址", "同步接口").any { why.contains(it) }
+378	连不上	isLoginProblem(why) || listOf("令牌", "服务器", "连不上", "地址", "同步接口").any { why.contains(it) }
+378	地址	isLoginProblem(why) || listOf("令牌", "服务器", "连不上", "地址", "同步接口").any { why.contains(it) }
+378	同步接口	isLoginProblem(why) || listOf("令牌", "服务器", "连不上", "地址", "同步接口").any { why.contains(it) }
+389	没能解锁	Text("没能解锁", color = c.dangerText, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560))
+392	已经错了 $wrongCount 次。忘记主密码只能用 Secret Key 恢复，${Brand.productName}这边没有备份。	if (wrongCount >= 3 && !isConnectionProblem(why)) "已经错了 $wrongCount 次。忘记主密码只能用 Secret Key 恢复，${Brand.productName}这边没有备份。" else why,
+399	重新输入	UmbraButton("重新输入", onClear, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 40.dp)
+402	去填连接	UmbraButton("去填连接", { router.go(Route.SetConn) }, Modifier.weight(1f), height = 40.dp)
+403	重新输入	UmbraButton("重新输入", onClear, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 40.dp)
+406	重新输入	UmbraButton("重新输入", onClear, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 40.dp)
+407	用 Secret Key 恢复	UmbraButton("用 Secret Key 恢复", { router.go(Route.VaultRecover) }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 40.dp)
+425	用 $name 解锁保险箱？	title = "用 $name 解锁保险箱？",
+426	打开后，这里和别的 App 的密码自动填充都可以用${name}解锁，没通过再输主密码。主密码存在这台设备的安全硬件里，不上传、不进备份。	message = "打开后，这里和别的 App 的密码自动填充都可以用${name}解锁，没通过再输主密码。主密码存在这台设备的安全硬件里，不上传、不进备份。",
+427	打开	confirmLabel = "打开", cancelLabel = "暂不",
+427	暂不	confirmLabel = "打开", cancelLabel = "暂不",
+428	以后也可以打开	onCancel = { UmbraNotice.present("以后也可以打开", "保险箱「⋯」→「保险箱设置」→「用 $name 解锁」。") },
+428	保险箱「⋯」→「保险箱设置」→「用 $name 解锁」。	onCancel = { UmbraNotice.present("以后也可以打开", "保险箱「⋯」→「保险箱设置」→「用 $name 解锁」。") },
+431	$name 解锁已开启	VaultSession.enableBiometry(act, password) { err -> router.showToast(err ?: "$name 解锁已开启") }
+451	不再提示	Text("不再提示", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+455	关闭	UmbraIcon(UmbraIconPaths.x, c.faint, size = 15.dp, strokeWidth = 2f, contentDescription = "关闭")
+469	有改动还没同步上去	if (st.syncProblem.isNotEmpty()) "有改动还没同步上去" else if (st.pendingPush) "离线 · 有改动还没同步上去" else "离线 · 看的是本机缓存",
+469	离线 · 有改动还没同步上去	if (st.syncProblem.isNotEmpty()) "有改动还没同步上去" else if (st.pendingPush) "离线 · 有改动还没同步上去" else "离线 · 看的是本机缓存",
+469	离线 · 看的是本机缓存	if (st.syncProblem.isNotEmpty()) "有改动还没同步上去" else if (st.pendingPush) "离线 · 有改动还没同步上去" else "离线 · 看的是本机缓存",
+473	改动已经存在这台手机上了，连上网会自动补推。	if (st.syncProblem.isNotEmpty()) st.syncProblem else if (st.pendingPush) "改动已经存在这台手机上了，连上网会自动补推。" else "别的设备上的新改动要等联网后才看得到。",
+473	别的设备上的新改动要等联网后才看得到。	if (st.syncProblem.isNotEmpty()) st.syncProblem else if (st.pendingPush) "改动已经存在这台手机上了，连上网会自动补推。" else "别的设备上的新改动要等联网后才看得到。",
+478	重试	VaultSyncRules.RetryAction.SyncNow -> UmbraStripAction("重试", c.warningText, { AppGraph.scope.launch { VaultStore.syncNow() } })
+479	锁定并重新解锁	VaultSyncRules.RetryAction.Relock -> UmbraStripAction("锁定并重新解锁", c.warningText, { confirmRelock() })
+491	锁定并用新主密码解锁？	title = "锁定并用新主密码解锁？",
+492	这台手机上还有没推上去的改动，是用旧主密码加密的，换成新主密码之后带不过去，会以云端那份为准。要先把它们抄下来，就先别锁。	message = "这台手机上还有没推上去的改动，是用旧主密码加密的，换成新主密码之后带不过去，会以云端那份为准。要先把它们抄下来，就先别锁。",
+493	锁定	confirmLabel = "锁定", destructive = true,
+507	库	Text((cur?.name ?: "库").take(1), color = c.orangeText, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+511	默认库	Text(cur?.name ?: "默认库", color = c.text, style = UmbraType.rowTitle)
+512	当前身份库 · ${t.nodes.count { it.live }} 个节点	Text(st.tree?.let { t -> "当前身份库 · ${t.nodes.count { it.live }} 个节点" } ?: "当前身份库 · ${st.items.size} 条记录", color = c.faint, style = TextStyle(fontSize =
+512	当前身份库 · ${st.items.size} 条记录	Text(st.tree?.let { t -> "当前身份库 · ${t.nodes.count { it.live }} 个节点" } ?: "当前身份库 · ${st.items.size} 条记录", color = c.faint, style = TextStyle(fontSize =
+514	切换	Text("切换", color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+521	管理身份库	} + UmbraChoiceItem("管理身份库") { AppGraph.router.go(Route.VaultProfiles) }
+522	身份库	UmbraChoice.present(title = "身份库", items = items, subtitle = "身份库之间数据隔离，同一时刻只有一个是当前库。")
+522	身份库之间数据隔离，同一时刻只有一个是当前库。	UmbraChoice.present(title = "身份库", items = items, subtitle = "身份库之间数据隔离，同一时刻只有一个是当前库。")
+535	安全体检	Text("安全体检", color = c.muted, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+537	没有发现问题	Text(if (audit.total == 0) "没有发现问题" else "${audit.total} 项需要处理", color = if (audit.total == 0) c.faint else c.warningText,
+537	${audit.total} 项需要处理	Text(if (audit.total == 0) "没有发现问题" else "${audit.total} 项需要处理", color = if (audit.total == 0) c.faint else c.warningText,
+549	删除「${it.title}」？	title = "删除「${it.title}」？",
+550	会移入回收站保留 30 天，之后彻底删除。附件与图片一并移入。所有设备上都会一起进回收站。	message = "会移入回收站保留 30 天，之后彻底删除。附件与图片一并移入。所有设备上都会一起进回收站。",
+551	移入回收站	confirmLabel = "移入回收站", destructive = true,
+554	已移入回收站 · 保留 30 天	AppGraph.router.showToast("已移入回收站 · 保留 30 天")
+570	复制密码	if (pwd != null) add(UmbraSwipeAction("复制密码", UmbraIconPaths.copy, c.orange, c.onAccent) {
+571	已复制密码 · 60 秒后自动清除	VaultClipboard.copySensitive(pwd); router.showToast("已复制密码 · 60 秒后自动清除")
+573	删除	add(UmbraSwipeAction("删除", UmbraIconPaths.trash, c.danger, c.onDanger) { confirmDelete(it) })
+594	${it.nodes.size} 个节点	?: if (it.isCanvas) "${it.nodes.size} 个节点" else typeName
+613	复制账号$who	if (acc.user.isNotEmpty()) items += UmbraChoiceItem("复制账号$who") {
+614	已复制账号 · 60 秒后自动清除	VaultClipboard.copySensitive(acc.user); AppGraph.router.showToast("已复制账号 · 60 秒后自动清除")
+616	复制密码$who	if (acc.pwd.isNotEmpty()) items += UmbraChoiceItem("复制密码$who") {
+617	已复制密码 · 60 秒后自动清除	VaultClipboard.copySensitive(acc.pwd); AppGraph.router.showToast("已复制密码 · 60 秒后自动清除")
+620	取消收藏	items += UmbraChoiceItem(if (it.favorite == true) "取消收藏" else "加入收藏") { AppGraph.scope.launch { VaultStore.toggleFav(it.id) } }
+620	加入收藏	items += UmbraChoiceItem(if (it.favorite == true) "取消收藏" else "加入收藏") { AppGraph.scope.launch { VaultStore.toggleFav(it.id) } }
+621	移动到分组	if (showsGroups && !it.isCanvas) items += UmbraChoiceItem("移动到分组") { movePicker(it) }
+622	删除	items += UmbraChoiceItem("删除", destructive = true) { confirmDelete(it) }
+628	移动到分组	title = "移动到分组",
+632	已移到「${t.name}」	AppGraph.router.showToast("已移到「${t.name}」")
+643	默认库	val vaultName = st.vaults.firstOrNull { it.id == st.curVaultId }?.name ?: "默认库"
+644	${VaultSession.biometryName}已开启	val bio = if (se.faceIDEnabled && se.hasBiometricCredential) "${VaultSession.biometryName}已开启" else "只用主密码"
+644	只用主密码	val bio = if (se.faceIDEnabled && se.hasBiometricCredential) "${VaultSession.biometryName}已开启" else "只用主密码"
+647	安全体检	if (st.tree == null) items += UmbraChoiceItem("安全体检", if (audit.total == 0) "没有发现问题" else "${audit.total} 项需要处理") { r.go(Route.VaultCheck) }
+647	没有发现问题	if (st.tree == null) items += UmbraChoiceItem("安全体检", if (audit.total == 0) "没有发现问题" else "${audit.total} 项需要处理") { r.go(Route.VaultCheck) }
+647	${audit.total} 项需要处理	if (st.tree == null) items += UmbraChoiceItem("安全体检", if (audit.total == 0) "没有发现问题" else "${audit.total} 项需要处理") { r.go(Route.VaultCheck) }
+648	密码生成器	items += UmbraChoiceItem("密码生成器", "本机随机，不联网") { r.go(Route.VaultGen) }
+648	本机随机，不联网	items += UmbraChoiceItem("密码生成器", "本机随机，不联网") { r.go(Route.VaultGen) }
+650	分组	if (st.types.isNotEmpty()) items += UmbraChoiceItem("分组", "${st.types.size} 个") { r.go(Route.VaultGroups) }
+650	${st.types.size} 个	if (st.types.isNotEmpty()) items += UmbraChoiceItem("分组", "${st.types.size} 个") { r.go(Route.VaultGroups) }
+652	身份库	UmbraChoiceItem("身份库", "当前：$vaultName · 共 ${st.vaults.size} 个") { r.go(Route.VaultProfiles) },
+652	当前：$vaultName · 共 ${st.vaults.size} 个	UmbraChoiceItem("身份库", "当前：$vaultName · 共 ${st.vaults.size} 个") { r.go(Route.VaultProfiles) },
+653	回收站	UmbraChoiceItem("回收站", if (st.trashCount > 0) "${st.trashCount} 项" else "保留 30 天") { r.go(Route.VaultTrash) },
+653	${st.trashCount} 项	UmbraChoiceItem("回收站", if (st.trashCount > 0) "${st.trashCount} 项" else "保留 30 天") { r.go(Route.VaultTrash) },
+653	保留 30 天	UmbraChoiceItem("回收站", if (st.trashCount > 0) "${st.trashCount} 项" else "保留 30 天") { r.go(Route.VaultTrash) },
+654	从别处导入	UmbraChoiceItem("从别处导入", "这一版在电脑上") { r.go(Route.VaultImport) },
+654	这一版在电脑上	UmbraChoiceItem("从别处导入", "这一版在电脑上") { r.go(Route.VaultImport) },
+655	保险箱设置	UmbraChoiceItem("保险箱设置", "${se.autoLockMinutes} 分钟自动锁定 · $bio") { r.go(Route.VaultSettings) },
+655	${se.autoLockMinutes} 分钟自动锁定 · $bio	UmbraChoiceItem("保险箱设置", "${se.autoLockMinutes} 分钟自动锁定 · $bio") { r.go(Route.VaultSettings) },
+656	立即上锁	UmbraChoiceItem("立即上锁", "${se.autoLockMinutes} 分钟后也会自动锁") {
+656	${se.autoLockMinutes} 分钟后也会自动锁	UmbraChoiceItem("立即上锁", "${se.autoLockMinutes} 分钟后也会自动锁") {
+657	已重新上锁	VaultStore.lock(); VaultSession.markManualLock(); r.showToast("已重新上锁")
+660	保险箱	UmbraChoice.present(title = "保险箱", items = items, subtitle = (st.tree?.let { t -> "${t.nodes.count { it.live }} 个节点" } ?: "${st.items.size} 条记录") + " 
+660	${t.nodes.count { it.live }} 个节点	UmbraChoice.present(title = "保险箱", items = items, subtitle = (st.tree?.let { t -> "${t.nodes.count { it.live }} 个节点" } ?: "${st.items.size} 条记录") + " 
+660	${st.items.size} 条记录	UmbraChoice.present(title = "保险箱", items = items, subtitle = (st.tree?.let { t -> "${t.nodes.count { it.live }} 个节点" } ?: "${st.items.size} 条记录") + " 

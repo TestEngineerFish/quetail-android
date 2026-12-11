@@ -124,7 +124,7 @@ fun BotListScreen() {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { BotStore.load() }
     UmbraScreen(
-        title = "Bot 管理", onBack = { router.back() }, refreshing = refreshing,
+        title = uiStr(R.string.bot_title), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; BotStore.load(); refreshing = false } },
         actions = { com.geek.umbra.designsystem.UmbraTopBarText(uiStr(R.string.common_new), { BotDraft.start(null); router.go(Route.BotEdit(null)) }, strong = true) },
     ) {
@@ -132,7 +132,7 @@ fun BotListScreen() {
             Column {
                 UmbraGroupCard {
                     val rows = bots.orEmpty()
-                    if (rows.isEmpty()) Text("还没有 Bot。点右上「新建」做一个。", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
+                    if (rows.isEmpty()) Text(uiStr(R.string.bot_empty), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     rows.forEachIndexed { i, bot ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Row(
@@ -151,8 +151,8 @@ fun BotListScreen() {
                             }
                             // S16：列表每行行尾「⋯」菜单：打开 → 设置 → 删除
                             RowMenu(listOf(
-                                "打开" to { router.go(Route.ChatThread(BotRules.conversation(bot.id))) },
-                                "设置" to { BotDraft.start(bot); router.go(Route.BotEdit(bot.id)) },
+                                uiStr(R.string.bot_open) to { router.go(Route.ChatThread(BotRules.conversation(bot.id))) },
+                                uiStr(R.string.bot_settings) to { BotDraft.start(bot); router.go(Route.BotEdit(bot.id)) },
                             ), danger = uiStr(R.string.chat_menu_delete) to {
                                 confirmDeleteBot(bot)
                             })
@@ -160,7 +160,7 @@ fun BotListScreen() {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("Bot 钉在一台电脑的一个工作目录上干活，有自己的模型顺序。秘书按岗位描述决定什么活交给它。", color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
+                Text(uiStr(R.string.bot_intro), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
             }
         }
     }
@@ -169,12 +169,12 @@ fun BotListScreen() {
 /** 删除 Bot 的二次确认（删记录不能撤销）；聊天列表与 Bot 管理共用这一份，避免两处口径漂移。 */
 internal fun confirmDeleteBot(bot: Bot) {
     router.confirm(UmbraAlert(
-        title = "删除「${bot.name}」？",
-        message = "会删掉这个 Bot 和它的会话记录，不能撤销。",
+        title = uiStr(R.string.bot_delete_q, bot.name),
+        message = uiStr(R.string.bot_delete_body),
         confirmLabel = uiStr(R.string.chat_menu_delete), cancelLabel = uiStr(R.string.common_cancel), destructive = true,
     ) {
         AppGraph.scope.launch {
-            router.showToast(if (BotStore.delete(bot.id)) uiStr(R.string.duty_edit_deleted) else "没删掉")
+            router.showToast(if (BotStore.delete(bot.id)) uiStr(R.string.duty_edit_deleted) else uiStr(R.string.bot_delete_fail))
         }
     })
 }
@@ -214,33 +214,33 @@ fun BotEditScreen(id: String?) {
                     saving = false
                     BotDraft.resetIfLeaving()
                     router.back()
-                    router.showToast(if (id == null) "Bot 建好了" else uiStr(R.string.duty_edit_saved))
+                    router.showToast(if (id == null) uiStr(R.string.bot_created) else uiStr(R.string.duty_edit_saved))
                 }
-                is ApiResult.Err -> { saving = false; error = r.detail ?: if (r.offline) "连不上服务端" else "没保存上" }
+                is ApiResult.Err -> { saving = false; error = r.detail ?: if (r.offline) uiStr(R.string.bot_net_fail) else uiStr(R.string.bot_save_fail) }
             }
         }
     }
     UmbraScreen(
-        title = if (id == null) "新建 Bot" else "Bot 设置", onBack = { BotDraft.resetIfLeaving(); router.back() },
+        title = if (id == null) uiStr(R.string.bot_new) else uiStr(R.string.bot_settings_title), onBack = { BotDraft.resetIfLeaving(); router.back() },
     ) {
         error?.let { item(key = "err") { UmbraErrorStrip(it, tone = UmbraTone.Warning) } }
         // ── 基本 ──
         item(key = "base") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column {
-                    UmbraSectionLabel("基本")
+                    UmbraSectionLabel(uiStr(R.string.bot_basic))
                     Spacer(Modifier.height(6.dp))
                     UmbraGroupCard {
                         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                             Text(uiStr(R.string.reminder_place_name), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
                             Spacer(Modifier.height(4.dp))
-                            UmbraTextField(BotDraft.name, { BotDraft.name = it }, placeholder = "比如：前端")
+                            UmbraTextField(BotDraft.name, { BotDraft.name = it }, placeholder = uiStr(R.string.bot_name_eg))
                         }
                         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                            Text("岗位描述", color = c.muted, style = TextStyle(fontSize = 12.5.sp))
+                            Text(uiStr(R.string.bot_job), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
                             Spacer(Modifier.height(4.dp))
-                            UmbraTextField(BotDraft.roleDesc, { BotDraft.roleDesc = it }, placeholder = "负责什么、擅长什么、不做什么。秘书按这段话决定什么活交给它", singleLine = false, minHeight = 76.dp)
+                            UmbraTextField(BotDraft.roleDesc, { BotDraft.roleDesc = it }, placeholder = uiStr(R.string.bot_job_hint), singleLine = false, minHeight = 76.dp)
                         }
                     }
                 }
@@ -249,18 +249,18 @@ fun BotEditScreen(id: String?) {
         // ── 在哪干活 ──
         item(key = "where") {
             Column {
-                UmbraSectionLabel("在哪干活")
+                UmbraSectionLabel(uiStr(R.string.bot_where))
                 Spacer(Modifier.height(6.dp))
                 UmbraGroupCard {
                     // 电脑：新建可选（只列在线的）；建后不可改——PATCH 不收 device_id
                     if (id == null) {
                         UmbraSettingRowView(UmbraSettingRow(
-                            "电脑", sub = BotDraft.deviceName.ifEmpty { "选一台在线的电脑" }, chevron = true,
+                            uiStr(R.string.bot_device), sub = BotDraft.deviceName.ifEmpty { uiStr(R.string.bot_pick_device) }, chevron = true,
                             action = { DevicesStore.load(); router.go(Route.BotDevicePicker) },
                         ))
                     } else {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("电脑", color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+                            Text(uiStr(R.string.bot_device), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
                             Text(BotDraft.deviceName, color = c.muted, style = TextStyle(fontSize = 14.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -268,8 +268,8 @@ fun BotEditScreen(id: String?) {
                     // 工作目录：手机上只读——「只能在那台电脑上改」；新建时从它已有的工作区里选一个
                     if (id == null) {
                         UmbraSettingRowView(UmbraSettingRow(
-                            "工作目录",
-                            sub = BotDraft.workspaceName.ifEmpty { if (BotDraft.deviceId == null) "先选电脑" else "从它已有的工作区里选" },
+                            uiStr(R.string.bot_workdir),
+                            sub = BotDraft.workspaceName.ifEmpty { if (BotDraft.deviceId == null) uiStr(R.string.bot_pick_first) else uiStr(R.string.bot_pick_ws) },
                             chevron = BotDraft.deviceId != null,
                             enabled = BotDraft.deviceId != null,
                             action = { BotStore; router.go(Route.BotWorkspacePicker) },
@@ -277,27 +277,27 @@ fun BotEditScreen(id: String?) {
                     } else {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("工作目录", color = c.text, style = TextStyle(fontSize = 15.sp))
-                                Text(BotDraft.workspaceName.ifEmpty { "需要重新选工作目录" }, color = if (BotDraft.workspaceName.isEmpty()) c.warningText else c.muted, style = TextStyle(fontSize = 12.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(uiStr(R.string.bot_workdir), color = c.text, style = TextStyle(fontSize = 15.sp))
+                                Text(BotDraft.workspaceName.ifEmpty { uiStr(R.string.bot_repick) }, color = if (BotDraft.workspaceName.isEmpty()) c.warningText else c.muted, style = TextStyle(fontSize = 12.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Text("在${BotDraft.deviceName}上才能改", color = c.faint, style = TextStyle(fontSize = 12.sp))
+                            Text(uiStr(R.string.bot_edit_on_device, BotDraft.deviceName), color = c.faint, style = TextStyle(fontSize = 12.sp))
                         }
                     }
                 }
-                if (id == null) Text("Bot 钉在这台电脑的这个工作目录里干活；电脑建后不可改。", color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(top = 5.dp, start = 4.dp, end = 4.dp))
+                if (id == null) Text(uiStr(R.string.bot_pin_hint), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(top = 5.dp, start = 4.dp, end = 4.dp))
             }
         }
         // ── 用哪些模型 ──
         item(key = "models") {
             Column {
-                UmbraSectionLabel("用哪些模型")
+                UmbraSectionLabel(uiStr(R.string.bot_models))
                 Spacer(Modifier.height(6.dp))
                 UmbraGroupCard {
-                    if (BotDraft.chain.isEmpty()) Text("还没有模型。至少加一个，第一个就是指定。", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
+                    if (BotDraft.chain.isEmpty()) Text(uiStr(R.string.bot_no_models), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     BotDraft.chain.forEachIndexed { i, e ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (i == 0) "指定" else "备用 $i", color = c.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.width(52.dp))
+                            Text(if (i == 0) uiStr(R.string.bot_primary) else uiStr(R.string.bot_backup, i), color = c.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.width(52.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(BotRules.chainItemLabel(e), color = c.text, style = TextStyle(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (!e.available && e.unavailableReason.isNotEmpty()) {
@@ -310,25 +310,25 @@ fun BotEditScreen(id: String?) {
                             }
                             // S14 行尾「⋯」：设为指定 / 上移 / 下移 / 换一个 / 移除
                             RowMenu(buildList {
-                                if (i > 0) add("设为指定" to { val it2 = BotDraft.chain.removeAt(i); BotDraft.chain.add(0, it2) })
-                                if (i > 0) add("上移" to { val it2 = BotDraft.chain.removeAt(i); BotDraft.chain.add(i - 1, it2) })
-                                if (i < BotDraft.chain.size - 1) add("下移" to { val it2 = BotDraft.chain.removeAt(i); BotDraft.chain.add(i + 1, it2) })
-                                add("换一个" to { router.go(Route.EnginePicker(i, "bot", true)) })
-                            }, danger = "移除" to { BotDraft.chain.removeAt(i) })
+                                if (i > 0) add(uiStr(R.string.bot_set_primary) to { val it2 = BotDraft.chain.removeAt(i); BotDraft.chain.add(0, it2) })
+                                if (i > 0) add(uiStr(R.string.bot_up) to { val it2 = BotDraft.chain.removeAt(i); BotDraft.chain.add(i - 1, it2) })
+                                if (i < BotDraft.chain.size - 1) add(uiStr(R.string.bot_down) to { val it2 = BotDraft.chain.removeAt(i); BotDraft.chain.add(i + 1, it2) })
+                                add(uiStr(R.string.bot_swap) to { router.go(Route.EnginePicker(i, "bot", true)) })
+                            }, danger = uiStr(R.string.bot_remove) to { BotDraft.chain.removeAt(i) })
                         }
                     }
                     if (BotDraft.chain.size < 4) {
                         if (BotDraft.chain.isNotEmpty()) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Row(Modifier.fillMaxWidth().clickable(enabled = BotDraft.deviceId != null) {
-                            if (BotDraft.deviceId == null) router.showToast("先在「在哪干活」里选一台电脑")
+                            if (BotDraft.deviceId == null) router.showToast(uiStr(R.string.bot_pick_device_first))
                             else router.go(Route.EnginePicker(BotDraft.chain.size, "bot", true))
                         }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             UmbraIcon(UmbraIconPaths.plus, if (BotDraft.deviceId != null) c.muted else c.faint, size = 16.dp); Spacer(Modifier.width(8.dp))
-                            Text("加一个模型", color = if (BotDraft.deviceId != null) c.text else c.faint, style = TextStyle(fontSize = 15.sp))
+                            Text(uiStr(R.string.bot_add_model), color = if (BotDraft.deviceId != null) c.text else c.faint, style = TextStyle(fontSize = 15.sp))
                         }
                     }
                 }
-                Text("第一个是指定，其余是备用。本机程序只列这台电脑上的；API 模型随账号走。", color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(top = 5.dp, start = 4.dp, end = 4.dp))
+                Text(uiStr(R.string.bot_models_hint), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(top = 5.dp, start = 4.dp, end = 4.dp))
             }
         }
         // ── 底部：RowHint + 创建 / 保存 ──
@@ -337,12 +337,12 @@ fun BotEditScreen(id: String?) {
                 if (missing.isNotEmpty()) {
                     Text(BotRules.missingLine(missing), color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.padding(bottom = 6.dp, start = 4.dp))
                 }
-                UmbraButton(if (saving) uiStr(R.string.reminder_btn_saving) else if (id == null) "创建" else uiStr(R.string.common_save), { save() }, enabled = canSave)
+                UmbraButton(if (saving) uiStr(R.string.reminder_btn_saving) else if (id == null) uiStr(R.string.bot_create) else uiStr(R.string.common_save), { save() }, enabled = canSave)
                 if (id != null) {
                     Spacer(Modifier.height(14.dp))
-                    UmbraSectionLabel("危险操作")
+                    UmbraSectionLabel(uiStr(R.string.bot_danger))
                     Spacer(Modifier.height(6.dp))
-                    UmbraButton("删除 Bot", {
+                    UmbraButton(uiStr(R.string.bot_delete), {
                         existing?.let { confirmDeleteBot(it) }
                     }, kind = UmbraButtonKind.Secondary)
                 }
@@ -358,11 +358,11 @@ fun BotDevicePickerScreen() {
     val c = UmbraTheme.colors
     val devices by DevicesStore.devices.collectAsState()
     LaunchedEffect(Unit) { DevicesStore.load(background = true) }
-    UmbraScreen(title = "选择电脑", onBack = { router.back() }) {
+    UmbraScreen(title = uiStr(R.string.bot_pick_title), onBack = { router.back() }) {
         item(key = "devices") {
             Column {
                 UmbraGroupCard {
-                    if (devices.isEmpty()) Text("还没有在线的电脑。先在一台电脑上登录并让它在线。", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
+                    if (devices.isEmpty()) Text(uiStr(R.string.bot_no_online), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     devices.forEachIndexed { i, d ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Row(Modifier.fillMaxWidth().clickable(enabled = d.online) {
@@ -376,14 +376,14 @@ fun BotDevicePickerScreen() {
                             Spacer(Modifier.width(8.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(d.device_name, color = if (d.online) c.text else c.faint, style = TextStyle(fontSize = 15.sp))
-                                if (!d.online) Text("不在线，等它上线才能建", color = c.muted, style = TextStyle(fontSize = 12.sp))
+                                if (!d.online) Text(uiStr(R.string.bot_offline), color = c.muted, style = TextStyle(fontSize = 12.sp))
                             }
                             if (BotDraft.deviceId == d.device_id) UmbraIcon(UmbraIconPaths.check, c.orangeText, size = 17.dp)
                         }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("Bot 建好后电脑不可改；要换电脑只能另建一个 Bot。", color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
+                Text(uiStr(R.string.bot_pin_fixed), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
             }
         }
     }
@@ -396,13 +396,13 @@ fun BotWorkspacePickerScreen() {
     val rows by BotStore.workspaces.collectAsState()
     val deviceId = BotDraft.deviceId
     LaunchedEffect(Unit) { BotStore.loadWorkspaces() }
-    UmbraScreen(title = "工作目录", onBack = { router.back() }) {
+    UmbraScreen(title = uiStr(R.string.bot_workdir), onBack = { router.back() }) {
         item(key = "list") {
             Column {
                 UmbraGroupCard {
                     val mine = rows.filter { deviceId == null || it.deviceId == deviceId }
-                    if (deviceId == null) Text("先回上一页选一台电脑。", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
-                    else if (mine.isEmpty()) Text("这台电脑还没有工作区。先在电脑上建一个工作区。", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
+                    if (deviceId == null) Text(uiStr(R.string.bot_back_pick), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
+                    else if (mine.isEmpty()) Text(uiStr(R.string.bot_no_ws), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     mine.forEachIndexed { i, ws ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Row(Modifier.fillMaxWidth().clickable {
@@ -420,7 +420,7 @@ fun BotWorkspacePickerScreen() {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("新建工作区、选任意文件夹要在电脑上做；手机上只能从已有的工作区里选。", color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
+                Text(uiStr(R.string.bot_ws_hint), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
             }
         }
     }
