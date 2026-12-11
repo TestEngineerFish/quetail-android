@@ -131,6 +131,9 @@ private val todoOrder = listOf("已过期", "今天", "明天", "本周", "更�
 /** 完成段两组：「已完成」是这件事做完了，「已结束重复」是这套重复结束了（两端同序，PC GROUP_ORDER；330 五.3 改字）。 */
 private val doneOrder = listOf("已完成", "已结束重复")
 
+/** 提醒页大量文案在 swipe 行模型、确认框和协程回调里生成；统一走按 App 内语言配置过的 context。 */
+private fun str(id: Int, vararg args: Any): String = AppGraph.context.getString(id, *args)
+
 // MARK: - 列表
 
 /**
@@ -167,13 +170,13 @@ fun RemListScreen() {
         if (leavingId == r.id) { leavingId = null; return } // 正在收合时又点一次 = 反悔
         if (r.done) {
             store.setDone(r.id, false)
-            router.showToast("已标回待办")
+            router.showToast(str(R.string.reminder_back_to_todo_done))
             return
         }
         if (leavingId != null) {
             // 另一行还在收合：这一行不排队动画，直接完成（同样只完成这一次）。
             val (before, after) = store.complete(r.id) ?: return
-            router.showToast(completeToast(before, after), "撤销") { store.undoComplete(before) }
+            router.showToast(completeToast(before, after), str(R.string.common_undo)) { store.undoComplete(before) }
             return
         }
         leavingId = r.id
@@ -183,7 +186,7 @@ fun RemListScreen() {
             leavingId = null
             // 重复提醒只完成这一次（推到下一次）；撤销退回点之前那一版（11-12 统一方案，吐司字照 330 稿 A / B）。
             val (before, after) = store.complete(r.id) ?: return@launch
-            router.showToast(completeToast(before, after), "撤销") { store.undoComplete(before) }
+            router.showToast(completeToast(before, after), str(R.string.common_undo)) { store.undoComplete(before) }
         }
     }
 
@@ -195,8 +198,8 @@ fun RemListScreen() {
     val groups = (if (seg == 0) todoOrder else doneOrder).mapNotNull { name -> pool.filter { it.group == name }.takeIf { it.isNotEmpty() }?.let { name to it } }
 
     UmbraScreen(
-        title = "提醒",
-        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, "新建", { router.go(Route.RemEdit(null)) }, tint = UmbraTheme.colors.orange) },
+        title = str(R.string.reminder_title),
+        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, str(R.string.common_new), { router.go(Route.RemEdit(null)) }, tint = UmbraTheme.colors.orange) },
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; store.reloadAsync(); refreshing = false } },
         // 提醒有本地缓存：离线条说「下面是上次同步到的内容」（不是 live 那句）。
@@ -205,30 +208,30 @@ fun RemListScreen() {
         when (phase) {
             UmbraScreenPhase.Skeleton -> { item("skeleton") { UmbraSkeleton() }; return@UmbraScreen }
             is UmbraScreenPhase.Failed -> {
-                item("failed") { UmbraPhaseFailedCard(phase.offline, { store.reload() }, title = "同步不上提醒") }
+                item("failed") { UmbraPhaseFailedCard(phase.offline, { store.reload() }, title = str(R.string.reminder_sync_failed_title)) }
                 return@UmbraScreen
             }
             is UmbraScreenPhase.Content -> Unit
         }
         item("seg") {
             UmbraSegmentedControl(
-                listOf(UmbraSegment("待办", items.count { !it.done }), UmbraSegment("已完成", items.count { it.done })), seg, { seg = it },
+                listOf(UmbraSegment(str(R.string.reminder_todo_segment), items.count { !it.done }), UmbraSegment(str(R.string.reminder_done_segment), items.count { it.done })), seg, { seg = it },
             )
         }
         if (store.syncStuck) item("syncBanner") { SyncBanner(offline) }
         if (refusedTombs.isNotEmpty()) item("refusedTombs") { RefusedTombsBanner(refusedTombs) }
         if (notifyOk == false && items.isNotEmpty()) item("perm") {
             WarnBanner(
-                UmbraIconPaths.alertTriangle, "没有通知权限，到点不会响", "去系统设置 › 通知 › ${Brand.productName}打开就行。",
-                listOf("去开启" to { requestNotify() }),
+                UmbraIconPaths.alertTriangle, str(R.string.reminder_notify_permission_title), str(R.string.reminder_notify_permission_body, Brand.productName),
+                listOf(str(R.string.reminder_notify_permission_action) to { requestNotify() }),
             )
         }
         // Android 独有：Android 12+ 精确闹钟要用户授权（14+ 默认拒）。没授权时退非精确闹钟，可能晚几分钟。
         if (!exactOk && items.any { !it.done }) item("exact") {
             val ctx = LocalContext.current
             WarnBanner(
-                UmbraIconPaths.clock, "没开「闹钟和提醒」，到点可能晚几分钟才响", "系统默认不让 App 准点叫你，去设置里允许${Brand.productName}就能准时。",
-                listOf("去授权" to {
+                UmbraIconPaths.clock, str(R.string.reminder_exact_alarm_title), str(R.string.reminder_exact_alarm_body, Brand.productName),
+                listOf(str(R.string.reminder_exact_alarm_action) to {
                     if (Build.VERSION.SDK_INT >= 31) runCatching {
                         ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")))
                     }
@@ -239,9 +242,9 @@ fun RemListScreen() {
             item("empty") {
                 UmbraEmptyState(
                     UmbraIconPaths.bell,
-                    if (seg == 0) "还没有提醒" else "还没有完成过的提醒",
-                    hint = if (seg == 0) "点右上角加一条。到点会用系统通知叫你，这一版提醒存在这台手机上，还没有跟服务端同步。" else "完成过的提醒会收在这里。",
-                    action = if (seg == 0) "加一条提醒" else null,
+                    if (seg == 0) str(R.string.reminder_empty_todo) else str(R.string.reminder_empty_done),
+                    hint = if (seg == 0) str(R.string.reminder_empty_todo_hint) else str(R.string.reminder_empty_done_hint),
+                    action = if (seg == 0) str(R.string.reminder_empty_add) else null,
                     onAction = { router.go(Route.RemEdit(null)) },
                 )
             }
@@ -253,9 +256,9 @@ fun RemListScreen() {
                         // 组头「已过期  3 条」：这个数是这一组的行数，不是角标（三个数口径不同，别合并）。
                         Row(Modifier.padding(start = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             val ink = if (name == "已过期") c.dangerText else c.muted
-                            Text(name, color = ink, style = UmbraType.fieldLabel.copy(fontWeight = FontWeight.SemiBold))
+                            Text(reminderGroupLabel(name), color = ink, style = UmbraType.fieldLabel.copy(fontWeight = FontWeight.SemiBold))
                             Spacer(Modifier.width(8.dp))
-                            Text("${rows.size} 条", color = ink, style = UmbraType.fieldLabel.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"))
+                            Text(AppGraph.context.resources.getQuantityString(R.plurals.reminder_group_count, rows.size, rows.size), color = ink, style = UmbraType.fieldLabel.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"))
                         }
                         UmbraGroupCard {
                             rows.forEachIndexed { i, r ->
@@ -284,25 +287,25 @@ private fun ReminderRow(r: Reminder, leaving: Boolean, onToggle: () -> Unit) {
         val delTitle = stringResource(R.string.reminder_deleteTitle, r.text)
         val delBody = stringResource(R.string.trash_deleteBody)
         val delOk = stringResource(R.string.trash_deleteConfirm)
-        add(UmbraSwipeAction("删除", UmbraIconPaths.trash, c.danger) {
+        add(UmbraSwipeAction(str(R.string.trash_deleteConfirm), UmbraIconPaths.trash, c.danger) {
             router.confirm(UmbraAlert(
                 title = delTitle, message = delBody,
                 confirmLabel = delOk, destructive = true,
-            ) { store.delete(r.id); router.showToast("已移入回收站 · 保留 30 天") })
+            ) { store.delete(r.id); router.showToast(str(R.string.reminder_moved_to_trash)) })
         })
         // 结束重复（330 五.3 稿 C）：左滑第二颗，不弹确认，吐司带撤销。单次的、已完成的没有。
-        if (r.repeats && !r.done) add(UmbraSwipeAction("结束重复", UmbraIconPaths.stopSquare, c.muted) {
+        if (r.repeats && !r.done) add(UmbraSwipeAction(str(R.string.reminder_end_repeat), UmbraIconPaths.stopSquare, c.muted) {
             val before = store.endRepeat(r.id) ?: return@UmbraSwipeAction
-            router.showToast("已结束重复 · ${r.text}", "撤销") { store.undoComplete(before) }
+            router.showToast(str(R.string.reminder_end_repeat_toast, r.text), str(R.string.common_undo)) { store.undoComplete(before) }
         })
-        if (r.canSnoozeNow) add(UmbraSwipeAction("再等 10 分钟", UmbraExtraIcons.alarmClock, c.warning) {
-            store.snooze(r.id); router.showToast("好，10 分钟后再叫你")
+        if (r.canSnoozeNow) add(UmbraSwipeAction(str(R.string.reminder_snooze_10), UmbraExtraIcons.alarmClock, c.warning) {
+            store.snooze(r.id); router.showToast(str(R.string.reminder_snooze_10_toast))
         })
     }
     val checked = r.done || leaving
     // 结束了的重复：只看「done + 这套到头了」，和分组同一个判据（Reminder.group）。
     val ended = r.done && r.repeatEnded
-    val leading = listOf(UmbraSwipeAction(if (checked) "取消完成" else if (r.repeats) "完成这一次" else "完成", if (checked) UmbraIconPaths.x else UmbraIconPaths.check, c.success, onClick = onToggle))
+    val leading = listOf(UmbraSwipeAction(if (checked) str(R.string.reminder_cancel_complete) else if (r.repeats) str(R.string.reminder_complete_once) else str(R.string.reminder_complete), if (checked) UmbraIconPaths.x else UmbraIconPaths.check, c.success, onClick = onToggle))
     UmbraRevealSwipeRow(leading = leading, trailing = trailing, resetKey = r) {
         Row(
             Modifier.fillMaxWidth().background(c.card).clickable { router.go(Route.RemDetail(r.id)) }
@@ -314,7 +317,7 @@ private fun ReminderRow(r: Reminder, leaving: Boolean, onToggle: () -> Unit) {
                 Modifier.size(24.dp).clip(CircleShape).background(if (checked) c.success else Color.Transparent)
                     .border(1.8.dp, if (checked) c.success else c.border, CircleShape)
                     .clickable(role = Role.Checkbox, onClick = onToggle)
-                    .semantics { contentDescription = if (r.done) "标记为未完成" else "标记为完成" },
+                    .semantics { contentDescription = if (r.done) str(R.string.reminder_mark_undone) else str(R.string.reminder_mark_done) },
                 contentAlignment = Alignment.Center,
             ) { if (checked) UmbraIcon(UmbraIconPaths.check, Color.White, size = 13.dp, strokeWidth = 3.4f) }
             Spacer(Modifier.width(UmbraDimens.sp4))
@@ -336,8 +339,8 @@ private fun ReminderRow(r: Reminder, leaving: Boolean, onToggle: () -> Unit) {
                             Text(ReminderPlace.row(place, reminderEnglish), color = c.muted, style = TextStyle(fontSize = 13.sp))
                         }
                     } else Text(r.timeLabel, color = if (r.overdue) c.dangerText else c.muted, style = TextStyle(fontSize = 13.sp))
-                    if (r.overdue) Chip("已过期", c.dangerText, c.dangerSoft)
-                    if (r.pushRejection != null) Chip("服务端不收这条", c.warningText, c.warningSoft, UmbraIconPaths.alertTriangle)
+                    if (r.overdue) Chip(str(R.string.reminder_overdue), c.dangerText, c.dangerSoft)
+                    if (r.pushRejection != null) Chip(str(R.string.reminder_server_rejected), c.warningText, c.warningSoft, UmbraIconPaths.alertTriangle)
                     // 结束了的重复（点了「结束重复」或自己设的结束日到了）：组名已经说了，行上不另加胶囊；
                     // 重复胶囊照旧带结束日，换 chip 底 muted 字表示不再响，箭头跟着变灰（332 五.1 / 五.2）。
                     if (r.repeatRule != "不重复") Chip(
@@ -393,9 +396,9 @@ private fun SyncBanner(offline: Boolean) {
     val u = items.let { ReminderStore.unsynced }
     val n = u?.first ?: 0
     val hours = maxOf(1L, (System.currentTimeMillis() - (u?.second ?: System.currentTimeMillis())) / 3_600_000)
-    val why = if (offline) "这台设备现在没有网络。" else "已经 $hours 小时没能传上去。"
-    WarnBanner(UmbraIconPaths.shareUp, "有 $n 条提醒还没传到别的设备", why + "它们在这台设备上到点照样会响。", listOf("重试同步" to {
-        AppGraph.router.showToast("在重试 —— 传上去了这条提示就会自己消失")
+    val why = if (offline) str(R.string.reminder_sync_offline_now) else str(R.string.reminder_sync_hours_stuck, hours)
+    WarnBanner(UmbraIconPaths.shareUp, str(R.string.reminder_sync_pending_title, n), why + str(R.string.reminder_sync_pending_tail), listOf(str(R.string.reminder_retry_sync) to {
+        AppGraph.router.showToast(str(R.string.reminder_retrying_toast))
         ReminderStore.syncNow()
     }))
 }
@@ -405,11 +408,11 @@ private fun SyncBanner(offline: Boolean) {
 private fun RefusedTombsBanner(refused: Map<String, ReminderPushRejection>) {
     val router = AppGraph.router
     WarnBanner(
-        UmbraIconPaths.alertTriangle, "有 ${refused.size} 条删除服务端不收",
-        "这几条在这台设备上已经删了，别的设备上还在，也不会再自动重试。" + ReminderRejectCopy.said(refused.values.firstOrNull()),
+        UmbraIconPaths.alertTriangle, str(R.string.reminder_delete_rejected_title, refused.size),
+        str(R.string.reminder_delete_rejected_body) + ReminderRejectCopy.said(refused.values.firstOrNull()),
         listOf(
-            "再试一次" to { router.showToast("在重试 —— 传上去了这条提示就会自己消失"); ReminderStore.retryRefusedTombs() },
-            "放弃改动" to { router.showToast("已放弃本机改动，那几条会从服务端拉回来"); ReminderStore.discardRefusedTombs() },
+            str(R.string.reminder_try_again) to { router.showToast(str(R.string.reminder_retrying_toast)); ReminderStore.retryRefusedTombs() },
+            str(R.string.reminder_discard_changes) to { router.showToast(str(R.string.reminder_discard_tombs_toast)); ReminderStore.discardRefusedTombs() },
         ),
     )
 }
@@ -452,7 +455,7 @@ fun RemDetailScreen(id: String) {
         if (saving) return
         val b = base ?: item ?: d0
         var d = d0.copy(text = d0.text.trim())
-        if (d.text.isEmpty()) { router.showToast("提醒内容不能是空的"); return }
+        if (d.text.isEmpty()) { router.showToast(str(R.string.reminder_text_required)); return }
         d.repeatEndProblem?.let { router.showToast(it); return }
         d = d.copy(note = d.note.trim())
         saving = true
@@ -495,7 +498,7 @@ fun RemDetailScreen(id: String) {
                 val saved = ReminderDraftMerge.merge(b, e, store.item(id))
                 store.save(saved)
                 draft = saved; base = saved
-                if (failed.isEmpty()) router.showToast("这张传上了")
+                if (failed.isEmpty()) router.showToast(str(R.string.reminder_image_uploaded))
             } finally { saving = false }
         }
     }
@@ -504,7 +507,7 @@ fun RemDetailScreen(id: String) {
     BackHandler(enabled = editing) { draft = null; base = null; pending = emptyList(); fails = emptyList(); landed = false }
 
     UmbraScreen(
-        title = if (editing) stringResource(R.string.reminder_title_edit) else "提醒详情",
+        title = if (editing) stringResource(R.string.reminder_title_edit) else str(R.string.reminder_detail_title),
         onBack = { router.back() },
         // 编辑态藏返回：会丢改动的出口只留「取消」一个。落过库之后它叫「完成」（点它不会撤销任何东西）。
         leading = if (editing) ({
@@ -516,8 +519,8 @@ fun RemDetailScreen(id: String) {
             if (editing) {
                 UmbraTopBarText(stringResource(if (saving) R.string.reminder_btn_saving else R.string.reminder_btn_save), { saveEdit() }, enabled = !saving, strong = true)
             } else if (item != null) {
-                if (item.done) UmbraTopBarText("再来一条", { store.stashCloneTemplate(item.cloneAsNew()); router.go(Route.RemEdit(null)) }, strong = true)
-                else UmbraTopBarText("编辑", { draft = item; base = item }, strong = true)
+                if (item.done) UmbraTopBarText(str(R.string.reminder_again), { store.stashCloneTemplate(item.cloneAsNew()); router.go(Route.RemEdit(null)) }, strong = true)
+                else UmbraTopBarText(str(R.string.reminder_action_edit), { draft = item; base = item }, strong = true)
             }
         },
         bottomBar = if (!editing && item != null) ({ DetailBottomBar(item, id) }) else null,
@@ -536,7 +539,7 @@ fun RemDetailScreen(id: String) {
                 // 端上在同步里发现这一条已经不在了（服务端这一族不发 404）。字面照批次 290 §五 A：带昵称、说清回收站留 30 天，
                 // 回收站里也没有（超过 30 天）才说找不回来。本机还有没推上去的删除时不算「超过 30 天」。
                 TrashGoneState(
-                    UmbraIconPaths.bell, "reminder", id, "提醒", "reminder", R.string.reminder_gone_body, R.string.reminder_gone_back,
+                    UmbraIconPaths.bell, "reminder", id, str(R.string.reminder_title), "reminder", R.string.reminder_gone_body, R.string.reminder_gone_back,
                     pendingLocalDelete = id in ReminderCache.pendingTombs(), onBack = { router.back() },
                 )
             }
@@ -562,7 +565,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.preview(r: Reminder) 
                 Text(r.timeLabel, color = ink, style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.SemiBold))
                 if (r.overdue) {
                     Spacer(Modifier.width(8.dp))
-                    Text("已过期", color = ink, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+                    Text(str(R.string.reminder_overdue), color = ink, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(c.dangerSoft).padding(horizontal = 8.dp, vertical = 3.dp))
                 }
             }
@@ -593,7 +596,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.preview(r: Reminder) 
     }
     if (r.atts.isNotEmpty()) item("atts") { ReminderAttsPreviewRow(r.atts) }
     item("foot") {
-        Text("来自${r.source} · 创建于 ${r.createdLabel}", color = UmbraTheme.colors.faint, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(start = 4.dp))
+        Text(str(R.string.reminder_from_source, reminderSourceLabel(r.source), r.createdLabel), color = UmbraTheme.colors.faint, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(start = 4.dp))
     }
 }
 
@@ -602,17 +605,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.preview(r: Reminder) 
 private fun RejectedCard(r: Reminder, why: ReminderPushRejection) {
     val router = AppGraph.router
     UmbraErrorCard(
-        title = "服务端不收这条",
-        body = "这一版的改动只留在这台设备上，到点照样会响，但不会再自动重试。" + ReminderRejectCopy.said(why),
+        title = str(R.string.reminder_server_rejected),
+        body = str(R.string.reminder_rejected_body) + ReminderRejectCopy.said(why),
         tone = UmbraTone.Warning,
         actions = listOf(
-            "再试一次" to { router.showToast("在重试 —— 传上去了这条提示就会自己消失"); ReminderStore.retryRejected(r.id) },
-            "放弃改动" to {
+            str(R.string.reminder_try_again) to { router.showToast(str(R.string.reminder_retrying_toast)); ReminderStore.retryRejected(r.id) },
+            str(R.string.reminder_discard_changes) to {
                 router.confirm(UmbraAlert(
-                    title = "放弃这条提醒在本机的改动？",
-                    message = "会改回服务端上的那一版；服务端上没有这一条的话，它会从这台设备上删掉。",
-                    confirmLabel = "放弃改动", destructive = true,
-                ) { ReminderStore.discardRejected(r.id); router.showToast("已放弃本机改动"); router.back() })
+                    title = str(R.string.reminder_discard_confirm_title),
+                    message = str(R.string.reminder_discard_confirm_body),
+                    confirmLabel = str(R.string.reminder_discard_changes), destructive = true,
+                ) { ReminderStore.discardRejected(r.id); router.showToast(str(R.string.reminder_discard_done)); router.back() })
             },
         ),
     )
@@ -629,25 +632,25 @@ private fun DetailBottomBar(r: Reminder, id: String) {
     ) {
         Box(Modifier.fillMaxWidth().height(UmbraDimens.borderW).background(c.borderSoft))
         if (r.done) {
-            UmbraButton("标回待办", {
-                ReminderStore.setDone(r.id, false); router.showToast("已标回待办"); router.back()
+            UmbraButton(str(R.string.reminder_back_to_todo), {
+                ReminderStore.setDone(r.id, false); router.showToast(str(R.string.reminder_back_to_todo_done)); router.back()
             }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
         } else {
-            SlideToComplete(if (r.repeats) "滑动完成这一次" else "滑动完成") {
+            SlideToComplete(if (r.repeats) str(R.string.reminder_slide_complete_once) else str(R.string.reminder_slide_complete)) {
                 val (before, after) = ReminderStore.complete(r.id) ?: return@SlideToComplete
-                router.showToast(completeToast(before, after), "撤销") { ReminderStore.undoComplete(before) }
+                router.showToast(completeToast(before, after), str(R.string.common_undo)) { ReminderStore.undoComplete(before) }
                 // 组件停 420ms 之后的回调：这期间人可能已经返回 / 切了 Tab，只在详情页仍在眼前时退。
                 router.back(ifShowing = Route.RemDetail(id))
             }
             // 结束重复（330 五.3 稿 C）：详情底部一颗次要钮，不弹确认，吐司带撤销；单次的没有。
-            if (r.repeats) UmbraButton("结束重复", {
+            if (r.repeats) UmbraButton(str(R.string.reminder_end_repeat), {
                 val before = ReminderStore.endRepeat(r.id) ?: return@UmbraButton
-                router.showToast("已结束重复 · ${r.text}", "撤销") { ReminderStore.undoComplete(before) }
+                router.showToast(str(R.string.reminder_end_repeat_toast, r.text), str(R.string.common_undo)) { ReminderStore.undoComplete(before) }
                 router.back()
             }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
             if (r.canSnoozeNow) {
                 SnoozeButton(r)
-                Text("长按「稍后提醒」可以换时间", color = c.faint, textAlign = TextAlign.Center, style = TextStyle(fontSize = 11.sp), modifier = Modifier.fillMaxWidth())
+                Text(str(R.string.reminder_snooze_hint), color = c.faint, textAlign = TextAlign.Center, style = TextStyle(fontSize = 11.sp), modifier = Modifier.fillMaxWidth())
             }
         }
     }
@@ -661,26 +664,26 @@ private fun SnoozeButton(r: Reminder) {
     val router = AppGraph.router
     var open by remember { mutableStateOf(false) }
     fun doSnooze(minutes: Int, say: String) {
-        ReminderStore.snooze(r.id, minutes); router.showToast("好，${say}再叫你"); router.back()
+        ReminderStore.snooze(r.id, minutes); router.showToast(str(R.string.reminder_snooze_toast, say)); router.back()
     }
     fun tomorrowNine() {
         // 跨天用日历算，不拿 86400 秒硬加 —— 夏令时切换那天会差一小时。
         val zone = ZoneId.systemDefault()
         val nine = LocalDate.now(zone).plusDays(1).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
-        ReminderStore.snooze(r.id, nine); router.showToast("好，明早 9 点再叫你"); router.back()
+        ReminderStore.snooze(r.id, nine); router.showToast(str(R.string.reminder_snooze_tomorrow_toast)); router.back()
     }
     Box {
         Box(
             Modifier.fillMaxWidth().height(UmbraDimens.buttonH).clip(RoundedCornerShape(50)).background(c.card)
                 .border(UmbraDimens.borderW, c.border, RoundedCornerShape(50))
-                .combinedClickable(role = Role.Button, onClick = { doSnooze(10, "10 分钟后") }, onLongClick = { open = true }),
+                .combinedClickable(role = Role.Button, onClick = { doSnooze(10, str(R.string.reminder_snooze_in_10)) }, onLongClick = { open = true }),
             contentAlignment = Alignment.Center,
-        ) { Text("稍后提醒 · 10 分钟后", color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560)) }
+        ) { Text(str(R.string.reminder_snooze_button), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
-            listOf(10 to "10 分钟后", 30 to "30 分钟后", 60 to "1 小时后").forEach { (m, l) ->
+            listOf(10 to str(R.string.reminder_snooze_in_10), 30 to str(R.string.reminder_snooze_in_30), 60 to str(R.string.reminder_snooze_in_1h)).forEach { (m, l) ->
                 DropdownMenuItem(text = { Text(l, color = c.text) }, onClick = { open = false; doSnooze(m, l) })
             }
-            DropdownMenuItem(text = { Text("明早 9 点", color = c.text) }, onClick = { open = false; tomorrowNine() })
+            DropdownMenuItem(text = { Text(str(R.string.reminder_snooze_tomorrow), color = c.text) }, onClick = { open = false; tomorrowNine() })
         }
     }
 }
@@ -691,7 +694,7 @@ private fun SnoozeButton(r: Reminder) {
  * iOS: ReminderViews.swift UmbraSlideToComplete
  */
 @Composable
-fun SlideToComplete(label: String = "滑动完成", onComplete: () -> Unit) {
+fun SlideToComplete(label: String = str(R.string.reminder_slide_complete), onComplete: () -> Unit) {
     val c = UmbraTheme.colors
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -790,7 +793,7 @@ fun RemEditScreen(id: String?, prefill: String?) {
     val canSave = draft.text.trim().isNotEmpty() && !saving
 
     fun save() {
-        if (!canSave) { router.showToast("提醒内容还是空的，写一句才能存"); return }
+        if (!canSave) { router.showToast(str(R.string.reminder_text_required)); return }
         var d = draft.copy(text = draft.text.trim())
         d.repeatEndProblem?.let { router.showToast(it); return }
         d = d.copy(note = d.note.trim())
@@ -831,7 +834,7 @@ fun RemEditScreen(id: String?, prefill: String?) {
                 val saved = ReminderDraftMerge.merge(base, e, store.item(d.id))
                 store.save(saved)
                 draft = saved; base = saved
-                if (failed.isEmpty()) router.showToast("这张传上了")
+                if (failed.isEmpty()) router.showToast(str(R.string.reminder_image_uploaded))
             } finally { saving = false }
         }
     }
@@ -896,7 +899,7 @@ private fun ReminderForm(
                         Text(listOfNotNull(ReminderPlace.head(place, reminderEnglish), rangeText).joinToString(" · "),
                             color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
                         // 手写：iOS 那边地点就在本机改，没有「只能在 iPhone 上改」这句；字面取 PC 编辑面板（批次 288 §四）。
-                        Text(if (reminderEnglish) "Edit on iPhone" else "只能在 iPhone 上改", color = c.faint, style = TextStyle(fontSize = 13.sp))
+                        Text(str(R.string.reminder_edit_on_iphone), color = c.faint, style = TextStyle(fontSize = 13.sp))
                     }
                 }
             }
@@ -905,12 +908,12 @@ private fun ReminderForm(
                 FormCard {
                     PickerRow(stringResource(R.string.reminder_sub_date), UmbraDateText.dayLabel(UmbraDateText.dayOffset(draft.atMs))) {
                         focus.clearFocus() // 先收键盘再弹面板：不收的话面板关掉时焦点回到输入框，键盘又蹦出来
-                        UmbraPickers.presentWhen("什么时候", draft.atMs, UmbraWhenTab.Date) { ms -> onDraft { it.copy(atMs = ms) } }
+                        UmbraPickers.presentWhen(str(R.string.reminder_when_title), draft.atMs, UmbraWhenTab.Date) { ms -> onDraft { it.copy(atMs = ms) } }
                     }
                     Divider(14)
                     PickerRow(stringResource(R.string.reminder_sub_time), UmbraDateText.hm(draft.atMs)) {
                         focus.clearFocus()
-                        UmbraPickers.presentWhen("什么时候", draft.atMs, UmbraWhenTab.Time) { ms -> onDraft { it.copy(atMs = ms) } }
+                        UmbraPickers.presentWhen(str(R.string.reminder_when_title), draft.atMs, UmbraWhenTab.Time) { ms -> onDraft { it.copy(atMs = ms) } }
                     }
                 }
             }

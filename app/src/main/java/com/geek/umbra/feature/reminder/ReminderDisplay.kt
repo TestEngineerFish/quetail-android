@@ -20,6 +20,26 @@ internal val reminderEnglish: Boolean
 
 private fun str(id: Int, vararg args: Any): String = AppGraph.context.getString(id, *args)
 
+/** 列表分组 key → 屏上显示名。group 本身是排序与归组用的内部 key，不能为了翻译改写它。 */
+fun reminderGroupLabel(group: String): String = when (group) {
+    "已过期" -> str(R.string.reminder_group_overdue)
+    "今天" -> str(R.string.reminder_group_today)
+    "明天" -> str(R.string.reminder_group_tomorrow)
+    "本周" -> str(R.string.reminder_group_this_week)
+    "更远" -> str(R.string.reminder_group_later)
+    "到地方时" -> str(R.string.reminder_group_at_place)
+    "已完成" -> str(R.string.reminder_group_done)
+    "已结束重复" -> str(R.string.reminder_group_repeat_ended)
+    else -> group
+}
+
+/** 提醒来源是落库值；中文老数据不能改写，只在显示时翻译成当前界面语言。 */
+fun reminderSourceLabel(source: String): String = when (source) {
+    "聊天" -> str(R.string.reminder_source_chat)
+    "手动添加" -> str(R.string.reminder_source_manual)
+    else -> source
+}
+
 private val zone: ZoneId get() = ZoneId.systemDefault()
 private fun dateOf(ms: Long): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
 
@@ -160,7 +180,7 @@ val Reminder.repeats: Boolean get() = repeatRule != "不重复" && ReminderPlace
  * 其余（单次、推到头）「已完成 · 标题」。下次的时间用列表行上同一种写法（今天 / 明天 / 11月14日 …）。
  */
 fun completeToast(before: Reminder, after: Reminder): String =
-    if (before.repeats && !after.done) "已完成这一次 · 下次 ${after.timeLabel}" else "已完成 · ${before.text}"
+    if (before.repeats && !after.done) str(R.string.reminder_complete_once_toast, after.timeLabel) else str(R.string.reminder_complete_toast, before.text)
 
 /** 列表分组。过期在最前；地点提醒没有日期，单开「到地方时」一组排在日期分组后面（批次 288 §三）。 */
 val Reminder.group: String
@@ -183,15 +203,21 @@ val Reminder.timeLabel: String
         val z = Instant.ofEpochMilli(atMs).atZone(zone)
         val t = z.format(DateTimeFormatter.ofPattern("HH:mm", Locale.CHINA))
         val d = z.toLocalDate(); val today = LocalDate.now(zone)
-        if (d == today) return "今天 $t"
-        if (d == today.plusDays(1)) return "明天 $t"
-        if (d == today.minusDays(1)) return "昨天 $t"
-        val p = if (d.year == today.year) "M月d日 HH:mm" else "yyyy年M月d日 HH:mm"
-        return z.format(DateTimeFormatter.ofPattern(p, Locale.CHINA))
+        if (d == today) return str(R.string.reminder_time_today, t)
+        if (d == today.plusDays(1)) return str(R.string.reminder_time_tomorrow, t)
+        if (d == today.minusDays(1)) return str(R.string.reminder_time_yesterday, t)
+        val sameYear = d.year == today.year
+        val p = if (reminderEnglish) {
+            if (sameYear) "MMM d, HH:mm" else "MMM d, yyyy, HH:mm"
+        } else if (sameYear) "M月d日 HH:mm" else "yyyy年M月d日 HH:mm"
+        return z.format(DateTimeFormatter.ofPattern(p, if (reminderEnglish) Locale.US else Locale.CHINA))
     }
 
 val Reminder.createdLabel: String
-    get() = Instant.ofEpochMilli(createdAtMs).atZone(zone).format(DateTimeFormatter.ofPattern("yyyy年M月d日 HH:mm", Locale.CHINA))
+    get() {
+        val z = Instant.ofEpochMilli(createdAtMs).atZone(zone)
+        return z.format(DateTimeFormatter.ofPattern(if (reminderEnglish) "MMM d, yyyy, HH:mm" else "yyyy年M月d日 HH:mm", if (reminderEnglish) Locale.US else Locale.CHINA))
+    }
 
 /** 重复徽章的「· 到 8月30日」后缀。 */
 val Reminder.repeatEndSuffix: String
@@ -199,15 +225,17 @@ val Reminder.repeatEndSuffix: String
         val end = repeatEndMs
         if (repeatRule == "不重复" || end == null) return ""
         val z = Instant.ofEpochMilli(end).atZone(zone)
-        val p = if (z.year == LocalDate.now(zone).year) "M月d日" else "yyyy年M月d日"
-        return " · 到 ${z.format(DateTimeFormatter.ofPattern(p, Locale.CHINA))}"
+        val sameYear = z.year == LocalDate.now(zone).year
+        val p = if (reminderEnglish) {
+            if (sameYear) "MMM d" else "MMM d, yyyy"
+        } else if (sameYear) "M月d日" else "yyyy年M月d日"
+        val day = z.format(DateTimeFormatter.ofPattern(p, if (reminderEnglish) Locale.US else Locale.CHINA))
+        return str(R.string.reminder_repeat_until, day)
     }
 
 /** 提醒编辑页保存后的两句吐司（编辑与新建逐字同源）。 */
 object ReminderSaveToast {
-    fun partial(n: Int): String {
-        if (!reminderEnglish) return "提醒存好了，还有 $n 张图没传上"
-        return if (n == 1) "Reminder saved. 1 image didn't upload." else "Reminder saved. $n images didn't upload."
-    }
-    val saved: String get() = if (reminderEnglish) "Saved" else "已保存"
+    fun partial(n: Int): String =
+        if (n == 1) str(R.string.reminder_saved_partial_one) else str(R.string.reminder_saved_partial, n)
+    val saved: String get() = str(R.string.reminder_saved)
 }
