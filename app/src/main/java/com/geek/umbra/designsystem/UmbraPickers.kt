@@ -14,7 +14,6 @@
 // 其他模块（记账、周期规则…）直接复用，不必再写一份。
 package com.geek.umbra.designsystem
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -74,7 +73,7 @@ enum class UmbraWhenTab { Date, Time }
 /** 面板文案的共用处（「今天 / 明天 / 8月5日 周三」）—— 提醒表单行、结束日期说明句、面板自己共用一份。 */
 object UmbraDateText {
     /** 面板现在是不是英文界面（整个 App 共用这一张面板，所以字面在这里一次换掉）。 */
-    val english: Boolean get() = AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")
+    val english: Boolean get() = com.geek.umbra.app.UiLang.english
 
     private val zone: ZoneId get() = ZoneId.systemDefault()
 

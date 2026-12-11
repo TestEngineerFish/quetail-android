@@ -1,5 +1,6 @@
 package com.geek.umbra.designsystem
 
+import com.geek.umbra.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -66,7 +67,7 @@ fun UmbraTopBarIcon(
 /** 推入页的返回钮：Lucide arrow-left、22、stroke 2、热区 48（设计侧 199 答复第 3 条）。 */
 @Composable
 fun UmbraBackButton(onClick: () -> Unit) =
-    UmbraTopBarIcon(UmbraExtraIcons.arrowLeft, "返回", onClick, size = 22.dp, strokeWidth = 2f)
+    UmbraTopBarIcon(UmbraExtraIcons.arrowLeft, com.geek.umbra.app.uiStr(R.string.common_back), onClick, size = 22.dp, strokeWidth = 2f)
 
 /**
  * 顶栏。设计侧 199 答复第 2 条：
@@ -161,7 +162,7 @@ fun UmbraMoreMenu(items: List<UmbraMenuItem>) {
     if (items.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     Box {
-        UmbraTopBarIcon(UmbraExtraIcons.more, "更多", { open = true })
+        UmbraTopBarIcon(UmbraExtraIcons.more, com.geek.umbra.app.uiStr(R.string.common_more), { open = true })
         UmbraDropdown(expanded = open, onDismiss = { open = false }) {
             items.forEach { item ->
                 UmbraDropdownItem(item.label, danger = item.danger) { open = false; item.onClick() }

@@ -27,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -44,7 +45,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import com.geek.umbra.R
 import com.geek.umbra.app.AppGraph
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraErrorCard
 import com.geek.umbra.designsystem.UmbraButton
@@ -121,22 +124,22 @@ fun NeedLoginScreen(r: Route) {
     UmbraScreen(title = titleOf(r), onBack = if (isRoot) null else ({ router.back() })) {
         item {
             UmbraErrorCard(
-                title = "这一页要登录后才能用",
-                body = "它的数据在服务端。提醒、记账（生活账本）、灵感、常用语、保险箱不登录也能用。",
+                title = uiStr(R.string.shell_login_required_title),
+                body = uiStr(R.string.shell_login_required_body),
                 tone = UmbraTone.Warning,
             )
         }
-        item { UmbraButton("去登录", { AppGraph.auth.goToLogin() }, Modifier.fillMaxWidth()) }
+        item { UmbraButton(uiStr(R.string.shell_login_action), { AppGraph.auth.goToLogin() }, Modifier.fillMaxWidth()) }
     }
 }
 
 private fun titleOf(r: Route): String = when (r) {
-    Route.ChatContacts -> "聊天"
-    Route.TaskList -> "任务"
-    Route.KbList -> "知识库"
-    Route.MeDuty -> "执勤"
-    Route.MeMemory -> "记忆"
-    Route.MeDevices -> "设备与能力"
+    Route.ChatContacts -> uiStr(R.string.shell_title_chat)
+    Route.TaskList -> uiStr(R.string.shell_title_task)
+    Route.KbList -> uiStr(R.string.shell_title_kb)
+    Route.MeDuty -> uiStr(R.string.shell_title_duty)
+    Route.MeMemory -> uiStr(R.string.shell_title_memory)
+    Route.MeDevices -> uiStr(R.string.shell_title_devices)
     else -> ""
 }
 
@@ -175,7 +178,7 @@ private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
                         }
                     }
                     Spacer(Modifier.height(3.dp))
-                    Text(t.label, color = tint, style = UmbraType.tabLabel.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal))
+                    Text(stringResource(t.labelRes), color = tint, style = UmbraType.tabLabel.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal))
                 }
             }
         }
@@ -230,15 +233,15 @@ fun Overlays() {
                         Modifier.height(40.dp).clip(RoundedCornerShape(50)).background(c.danger)
                             .clickable(role = Role.Button) { router.alert = null; a.onConfirm() }.padding(horizontal = 18.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text(a.confirmLabel, color = c.onDanger, fontWeight = FontWeight.SemiBold, style = TextStyle(fontSize = 15.sp)) }
+                    ) { Text(a.confirmLabel ?: uiStr(R.string.common_ok), color = c.onDanger, fontWeight = FontWeight.SemiBold, style = TextStyle(fontSize = 15.sp)) }
                 } else {
                     TextButton(onClick = { router.alert = null; a.onConfirm() }) {
-                        Text(a.confirmLabel, color = c.orangeText, fontWeight = FontWeight.SemiBold)
+                        Text(a.confirmLabel ?: uiStr(R.string.common_ok), color = c.orangeText, fontWeight = FontWeight.SemiBold)
                     }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { router.alert = null; a.onCancel?.invoke() }) { Text(a.cancelLabel, color = c.text) }
+                TextButton(onClick = { router.alert = null; a.onCancel?.invoke() }) { Text(a.cancelLabel ?: uiStr(R.string.common_cancel), color = c.text) }
             },
         )
     }
@@ -247,9 +250,9 @@ fun Overlays() {
         AlertDialog(
             onDismissRequest = { AppGraph.auth.revokeNotice.value = false },
             containerColor = c.card,
-            title = { Text("登录已经失效了", color = c.text) },
-            text = { Text("这台设备的登录被服务端收回了（改过密码、在别处登出，或会话到期）。重新登录后继续用。", color = c.muted) },
-            confirmButton = { TextButton(onClick = { AppGraph.auth.revokeNotice.value = false }) { Text("知道了", color = c.orangeText) } },
+            title = { Text(uiStr(R.string.shell_revoked_title), color = c.text) },
+            text = { Text(uiStr(R.string.shell_revoked_body), color = c.muted) },
+            confirmButton = { TextButton(onClick = { AppGraph.auth.revokeNotice.value = false }) { Text(uiStr(R.string.common_got_it), color = c.orangeText) } },
         )
     }
 
@@ -269,7 +272,7 @@ fun Overlays() {
                         Modifier.height(30.dp).clip(RoundedCornerShape(50)).border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(50))
                             .clickable { router.toast = null; toast.action.invoke() }.padding(horizontal = 12.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text(toast.actionLabel ?: "撤销", color = Color.White, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)) }
+                    ) { Text(toast.actionLabel ?: uiStr(R.string.common_undo), color = Color.White, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)) }
                 }
             }
         }

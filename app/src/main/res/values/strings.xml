@@ -253,4 +253,31 @@
     <plurals name="reminder_group_count">
         <item quantity="other">%d 条</item>
     </plurals>
+    <string name="nav_tab_chat">聊天</string>
+    <string name="nav_tab_reminder">提醒</string>
+    <string name="nav_tab_tool">工具</string>
+    <string name="nav_tab_me">我</string>
+    <string name="common_ok">确定</string>
+    <string name="common_got_it">知道了</string>
+    <string name="nav_discard_title">放弃正在写的内容？</string>
+    <string name="nav_discard_body">前往的页面在另一处正在编辑的内容后面，过去会丢掉没保存的改动。</string>
+    <string name="nav_discard_confirm">放弃并前往</string>
+    <string name="nav_discard_cancel">留在这里</string>
+    <string name="shell_login_required_title">这一页要登录后才能用</string>
+    <string name="shell_login_required_body">它的数据在服务端。提醒、记账（生活账本）、灵感、常用语、保险箱不登录也能用。</string>
+    <string name="shell_login_action">去登录</string>
+    <string name="shell_revoked_title">登录已经失效了</string>
+    <string name="shell_revoked_body">这台设备的登录被服务端收回了（改过密码、在别处登出，或会话到期）。重新登录后继续用。</string>
+    <string name="shell_title_chat">聊天</string>
+    <string name="shell_title_task">任务</string>
+    <string name="shell_title_kb">知识库</string>
+    <string name="shell_title_duty">执勤</string>
+    <string name="shell_title_memory">记忆</string>
+    <string name="shell_title_devices">设备与能力</string>
+    <string name="reminder_server_switch_title">有 %1$s 条提醒还没同步，要带到新服务端吗？</string>
+    <string name="reminder_server_switch_body">换了服务端。同步过的提醒已从这台设备上清掉，以新服务端为准；这 %1$s 条是在这台设备上新建、改过或删掉，还没传上去的。带过去会照常传到新服务端，丢掉会从这台设备上删掉。</string>
+    <string name="reminder_server_switch_carry">带过去</string>
+    <string name="reminder_server_switch_discard">丢掉</string>
+    <string name="reminder_server_switch_carry_toast">这 %1$s 条会传到新服务端</string>
+    <string name="reminder_server_switch_discard_toast">已丢掉这 %1$s 条</string>
 </resources>

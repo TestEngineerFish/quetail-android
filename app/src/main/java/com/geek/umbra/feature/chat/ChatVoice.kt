@@ -13,7 +13,6 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -112,7 +111,7 @@ class HoldRecorder(private val context: Context) {
 
     /** 识别语言跟 App 界面语言走（iOS LanguageManager.speechLocaleIdentifier）。 */
     private fun language(): String =
-        if (AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")) "en-US" else "zh-CN"
+        if (com.geek.umbra.app.UiLang.english) "en-US" else "zh-CN"
 
     fun start() {
         if (active) return

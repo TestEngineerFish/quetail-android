@@ -2,9 +2,9 @@
 // 对应 iOS ReminderViews.swift 开头的 `extension UmbraReminder`。跟本机日历走，所以不放进纯判据。
 package com.geek.umbra.feature.reminder
 
-import androidx.appcompat.app.AppCompatDelegate
 import com.geek.umbra.R
 import com.geek.umbra.app.AppGraph
+import com.geek.umbra.app.UiLang
 import com.geek.umbra.designsystem.UmbraDateText
 import java.time.Instant
 import java.time.LocalDate
@@ -14,9 +14,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 
-/** 界面是不是英文（App 内切语言走 AppCompat）。iOS `LanguageManager.effectiveLanguage == .english`。 */
+/** 界面是不是英文。统一走 UiLang：跟随系统时看系统语言，否则只看 App 内语言表会把「系统英语+跟随系统」判错。 */
 internal val reminderEnglish: Boolean
-    get() = AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")
+    get() = UiLang.english
 
 private fun str(id: Int, vararg args: Any): String = AppGraph.context.getString(id, *args)
 

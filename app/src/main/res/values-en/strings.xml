@@ -255,4 +255,31 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <string name="nav_tab_chat">Chat</string>
+    <string name="nav_tab_reminder">Reminders</string>
+    <string name="nav_tab_tool">Tools</string>
+    <string name="nav_tab_me">Me</string>
+    <string name="common_ok">OK</string>
+    <string name="common_got_it">Got it</string>
+    <string name="nav_discard_title">Discard what you’re writing?</string>
+    <string name="nav_discard_body">The page you’re going to is behind content being edited elsewhere. Going there will discard unsaved changes.</string>
+    <string name="nav_discard_confirm">Discard and go</string>
+    <string name="nav_discard_cancel">Stay here</string>
+    <string name="shell_login_required_title">This page requires sign-in</string>
+    <string name="shell_login_required_body">Its data lives on the server. Reminders, money (life ledger), inspiration, phrases, and Vault work without sign-in.</string>
+    <string name="shell_login_action">Sign in</string>
+    <string name="shell_revoked_title">You’ve been signed out</string>
+    <string name="shell_revoked_body">This device’s sign-in was revoked by the server (password changed, signed out elsewhere, or session expired). Sign in again to continue.</string>
+    <string name="shell_title_chat">Chat</string>
+    <string name="shell_title_task">Tasks</string>
+    <string name="shell_title_kb">Knowledge</string>
+    <string name="shell_title_duty">On duty</string>
+    <string name="shell_title_memory">Memory</string>
+    <string name="shell_title_devices">Devices &amp; capabilities</string>
+    <string name="reminder_server_switch_title">%1$s reminders haven’t synced. Bring them to the new server?</string>
+    <string name="reminder_server_switch_body">You switched servers. Synced reminders have been removed from this device — the new server is authoritative. These %1$s were created, edited, or deleted on this device and haven’t uploaded yet. Bringing them uploads them to the new server as usual; discarding deletes them from this device.</string>
+    <string name="reminder_server_switch_carry">Bring them</string>
+    <string name="reminder_server_switch_discard">Discard</string>
+    <string name="reminder_server_switch_carry_toast">These %1$s will upload to the new server</string>
+    <string name="reminder_server_switch_discard_toast">Discarded these %1$s</string>
 </resources>

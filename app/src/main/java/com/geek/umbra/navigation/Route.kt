@@ -103,11 +103,11 @@ sealed interface Route {
 enum class RouteArea { Chat, Reminder, Tool, Vault, VaultTrash, Me }
 
 /** 四个 Tab。iOS 的「聊天 / 提醒 / 工具 / 我」。 */
-enum class Tab(val label: String, val icon: String, val root: Route) {
-    Chat("聊天", com.geek.umbra.designsystem.UmbraIconPaths.chat, Route.ChatContacts),
-    Rem("提醒", com.geek.umbra.designsystem.UmbraIconPaths.bell, Route.RemList),
-    Tool("工具", com.geek.umbra.designsystem.UmbraIconPaths.wrench, Route.ToolHome),
-    Me("我", com.geek.umbra.designsystem.UmbraIconPaths.userCircle, Route.MeHome);
+enum class Tab(val labelRes: Int, val icon: String, val root: Route) {
+    Chat(com.geek.umbra.R.string.nav_tab_chat, com.geek.umbra.designsystem.UmbraIconPaths.chat, Route.ChatContacts),
+    Rem(com.geek.umbra.R.string.nav_tab_reminder, com.geek.umbra.designsystem.UmbraIconPaths.bell, Route.RemList),
+    Tool(com.geek.umbra.R.string.nav_tab_tool, com.geek.umbra.designsystem.UmbraIconPaths.wrench, Route.ToolHome),
+    Me(com.geek.umbra.R.string.nav_tab_me, com.geek.umbra.designsystem.UmbraIconPaths.userCircle, Route.MeHome);
 
     companion object {
         /** 单机模式默认落提醒 Tab：聊天的根页是联网页，单机打开就是一张「要登录」卡。 */

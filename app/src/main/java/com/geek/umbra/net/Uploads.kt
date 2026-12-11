@@ -6,7 +6,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.os.Build
-import androidx.appcompat.app.AppCompatDelegate
 import com.geek.umbra.model.UploadResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -227,7 +226,7 @@ data class AttachSubject(val noun: String, val record: String, val tier: ImageTi
  */
 object AttachFailCopy {
     private val english: Boolean
-        get() = AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")
+        get() = com.geek.umbra.app.UiLang.english
 
     private fun titleEn(count: Int, cause: String) = "$count ${if (count == 1) "image" else "images"} didn't upload: $cause"
 
