@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraButton
 import com.geek.umbra.designsystem.UmbraButtonKind
@@ -157,15 +159,15 @@ fun MoneyHomeView() {
     }
     // 齿轮钉右角、「＋」在它左边（骨架 02 的满配行）。**不加 ⋯** —— 那颗现在没有内容可放。
     val actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-        UmbraTopBarIcon(UmbraIconPaths.plus, "记一笔", { router.go(Route.MoneyAdd(null)) }, tint = c.orange)
-        UmbraTopBarIcon(UmbraIconPaths.settings, "记账设置", { router.go(Route.MoneySettings) }, tint = c.muted)
+        UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.s_1f62e3f5), { router.go(Route.MoneyAdd(null)) }, tint = c.orange)
+        UmbraTopBarIcon(UmbraIconPaths.settings, uiStr(R.string.s_47c10423), { router.go(Route.MoneySettings) }, tint = c.muted)
     }
 
     // 经营账本仍在服务端：未登录时画「要登录」，不画一片离线。iOS: MoneyViews.swift:33
     // ⚠️ 与 iOS 的差异：iOS 整屏换成 NeedLoginView（没有切换器）；这里保留顶栏的切换器 ——
     // 否则切到经营账本又没登录的人，在这一屏上没有任何一条路切回生活账本。
     if (locked && !MoneyStore.isLocal(ledger)) {
-        UmbraScreen(title = "记账", leading = leading, actions = actions) {
+        UmbraScreen(title = uiStr(R.string.duty_sec_money), leading = leading, actions = actions) {
             item(key = "needLogin") { MoneyNeedLogin() }
         }
         return
@@ -177,7 +179,7 @@ fun MoneyHomeView() {
     val isEmpty = entries.isEmpty() && (stats?.let { it.expense == 0L && it.income == 0L } ?: true)
 
     UmbraScreen(
-        title = "记账",
+        title = uiStr(R.string.duty_sec_money),
         leading = leading,
         actions = actions,
         refreshing = refreshing,
@@ -203,7 +205,7 @@ fun MoneyHomeView() {
                     UmbraEmptyState(
                         UmbraIconPaths.wallet, "这个月还没有记账",
                         hint = "记一笔，这里就会出现分类占比和月度趋势。",
-                        action = "记一笔", onAction = { router.go(Route.MoneyAdd(null)) },
+                        action = uiStr(R.string.s_1f62e3f5), onAction = { router.go(Route.MoneyAdd(null)) },
                     )
                 }
             } else if (st != null) {
@@ -263,7 +265,7 @@ private fun MonthRow(ym: String) {
                 Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { MoneyStore.launch { MoneyStore.goMonth(null) } }
                     .padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("回本月", color = c.orangeText, style = TextStyle(fontSize = 13.sp)) }
+            ) { Text(uiStr(R.string.s_aea5edfe), color = c.orangeText, style = TextStyle(fontSize = 13.sp)) }
         }
     }
 }
@@ -274,7 +276,7 @@ private fun MonthArrow(back: Boolean, onClick: () -> Unit) {
     val c = UmbraTheme.colors
     Box(
         Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = if (back) "上一个月" else "下一个月" },
+            .semantics { contentDescription = if (back) uiStr(R.string.s_41abc31a) else uiStr(R.string.s_e44e1c62) },
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -307,11 +309,11 @@ private fun RecurCard() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(MoneySrc.badge("recur")!!.second, c.orangeText, size = 15.dp)
             Spacer(Modifier.width(8.dp))
-            Text("周期记账", color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.s_6bfdd1ac), color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold))
             Spacer(Modifier.weight(1f))
             // 「拿不到」和「你没建过」要分开说：周期单独失败时 recurRules 是空的，写「还没有」就是把连不上说成了你没建过。
             Text(
-                if (!loaded) "暂时拿不到" else if (live.isEmpty()) "还没有" else "${live.size} 条在跑",
+                if (!loaded) uiStr(R.string.s_b705ce18) else if (live.isEmpty()) uiStr(R.string.s_9647b856) else "${live.size} 条在跑",
                 color = c.muted, style = TextStyle(fontSize = 12.sp),
             )
             Spacer(Modifier.width(8.dp))
@@ -319,7 +321,7 @@ private fun RecurCard() {
         }
         if (next2.isEmpty()) {
             Text(
-                if (!loaded) "周期规则这次没拉到，点进去重试。" else "房租、订阅这类固定账，建一条规则到点自动记，不用再手记。",
+                if (!loaded) uiStr(R.string.s_bc61f235) else uiStr(R.string.s_23c5a6aa),
                 color = c.faint, style = TextStyle(fontSize = 12.sp),
             )
         } else {
@@ -344,7 +346,7 @@ private fun SummaryCard(st: MoneyStatsDTO) {
     val c = UmbraTheme.colors
     Column(Modifier.moneyCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("支出", color = c.muted, style = TextStyle(fontSize = 12.5.sp))
+            Text(uiStr(R.string.s_eb515982), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
             Text(MoneyFmt.yuan(st.expense), color = c.text, style = TextStyle(fontSize = 34.sp, fontWeight = UmbraType.weight650))
         }
         MomRow(st)
@@ -352,11 +354,11 @@ private fun SummaryCard(st: MoneyStatsDTO) {
             MoneyBleedSeparator(16.dp)
             Row(Modifier.padding(top = 11.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("收入", color = c.muted, style = TextStyle(fontSize = 12.sp))
+                    Text(uiStr(R.string.s_aaaf7ca1), color = c.muted, style = TextStyle(fontSize = 12.sp))
                     Text(MoneyFmt.yuan(st.income), color = c.success, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("结余", color = c.muted, style = TextStyle(fontSize = 12.sp))
+                    Text(uiStr(R.string.s_c3c07c94), color = c.muted, style = TextStyle(fontSize = 12.sp))
                     Text(MoneyFmt.yuan(st.balance), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
                 }
             }
@@ -381,9 +383,9 @@ private fun MomRow(st: MoneyStatsDTO) {
             UmbraIcon(if (up) ARROW_UP else ARROW_DOWN, tone, size = 14.dp, strokeWidth = 2.2f)
             Text("比上月${if (up) "多" else "少"} $pct%", color = tone, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
         } else if (prev == 0L) {
-            Text("上月支出 ¥0.00", color = c.muted, style = TextStyle(fontSize = 13.sp))
+            Text(uiStr(R.string.s_2bc25d7e), color = c.muted, style = TextStyle(fontSize = 13.sp))
         } else {
-            Text("上月没有记录，无法对比", color = c.muted, style = TextStyle(fontSize = 13.sp))
+            Text(uiStr(R.string.s_c18d828e), color = c.muted, style = TextStyle(fontSize = 13.sp))
         }
         // 本月还没过完的话补一句剩余天数 ——「比上月少 40%」在月中是个假象，这句是拆穿它用的。
         // ⚠️ 只在选中的月份真的是本月时才出（设计侧 164 §二）：过去的月份不会再长。
@@ -408,7 +410,7 @@ private fun CatShareCard(st: MoneyStatsDTO, table: Boolean, onToggle: () -> Unit
     val c = UmbraTheme.colors
     Column(Modifier.moneyCard().padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("分类占比", color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
+            Text(uiStr(R.string.s_b3d6e43b), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             // 没数时不出切换钮：图和表都是空的，点它只会让自己的字来回变。
             if (st.by_cat.isNotEmpty()) MoneyPill(if (table) "看图" else "以表格查看", onClick = onToggle)
         }
@@ -423,7 +425,7 @@ private fun CatShareCard(st: MoneyStatsDTO, table: Boolean, onToggle: () -> Unit
                 st.by_cat.forEachIndexed { i, row -> CatRow(row, st.expense, first = i == 0) }
             }
             Text(
-                "环形只画金额前 5 的分类，其余合并成一块灰色；排行里是这个月有支出的全部分类。",
+                uiStr(R.string.s_271c9290),
                 color = c.muted, style = TextStyle(fontSize = 11.5.sp, lineHeight = (11.5 * 1.6).sp),
             )
         }
@@ -466,7 +468,7 @@ private fun Donut(st: MoneyStatsDTO) {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(MoneyFmt.yuan(st.expense), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = UmbraType.weight650))
-                Text("支出合计", color = c.muted, style = TextStyle(fontSize = 11.sp))
+                Text(uiStr(R.string.s_be4351de), color = c.muted, style = TextStyle(fontSize = 11.sp))
             }
         }
     }
@@ -510,10 +512,10 @@ private fun CatTable(st: MoneyStatsDTO) {
     val head = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = c.faint)
     Column {
         Row(Modifier.padding(bottom = 7.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("分类", style = head, modifier = Modifier.weight(1f))
-            Text("金额", style = head.copy(textAlign = TextAlign.End), modifier = Modifier.width(78.dp))
-            Text("占比", style = head.copy(textAlign = TextAlign.End), modifier = Modifier.width(46.dp))
-            Text("笔数", style = head.copy(textAlign = TextAlign.End), modifier = Modifier.width(34.dp))
+            Text(uiStr(R.string.s_435c5259), style = head, modifier = Modifier.weight(1f))
+            Text(uiStr(R.string.s_34943c40), style = head.copy(textAlign = TextAlign.End), modifier = Modifier.width(78.dp))
+            Text(uiStr(R.string.s_380a2fed), style = head.copy(textAlign = TextAlign.End), modifier = Modifier.width(46.dp))
+            Text(uiStr(R.string.s_3fbc940f), style = head.copy(textAlign = TextAlign.End), modifier = Modifier.width(34.dp))
         }
         st.by_cat.forEach { row ->
             // 这张表第一行**要**画线：它上面是表头行，这条线分的是表头和数据。
@@ -531,7 +533,7 @@ private fun CatTable(st: MoneyStatsDTO) {
         // 合计行：占比恒 100%，笔数 = 支出笔数合计。
         Box {
             Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("合计", color = c.text, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
+                Text(uiStr(R.string.s_92bcbf71), color = c.text, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
                 MoneyFitText(MoneyFmt.yuan(st.expense), c.text, 13.sp, Modifier.width(78.dp), weight = FontWeight.SemiBold, mono = true, align = TextAlign.End)
                 Text("100%", color = c.text, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = MoneyMono, textAlign = TextAlign.End), modifier = Modifier.width(46.dp))
                 Text("${st.by_cat.sumOf { it.count }}", color = c.text, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = MoneyMono, textAlign = TextAlign.End), modifier = Modifier.width(34.dp))
@@ -556,7 +558,7 @@ private fun TrendCard(st: MoneyStatsDTO, trend12: Boolean, table: Boolean, onTre
     val labels = MoneyTrend.barLabels(pts.map { it.ym })
     Column(Modifier.moneyCard().padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("月度趋势", color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
+            Text(uiStr(R.string.s_9a67e471), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             // 同分类占比：没数时三颗钮全不出。
             if (pts.isNotEmpty()) {
                 MoneyPill("近 6 月", on = !trend12) { onTrend12(false) }
@@ -615,7 +617,7 @@ private fun TopCard(entries: List<MoneyEntryDTO>) {
     watchMoneyCats() // 色槽 / 图标 / 分类名读的是 cats 快照：在这一层订阅，同步改了分类而 entries 没变时才不画旧的
     val top = entries.filter { it.direction == "expense" }.sortedByDescending { it.cents }.take(5)
     Column(Modifier.moneyCard().padding(15.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("大额支出", color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(bottom = 5.dp))
+        Text(uiStr(R.string.s_79cb886a), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(bottom = 5.dp))
         // 本月没有支出时，这张卡原来只剩一行标题、底下一片空 —— 像是内容没渲染出来。
         if (top.isEmpty()) MoneyCardNoData(UmbraIconPaths.wallet, "这个月还没有支出")
         top.forEachIndexed { idx, e ->

@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraChoice
 import com.geek.umbra.designsystem.UmbraChoiceItem
@@ -42,7 +43,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * 两处各写一遍必然漂移。服务端那边 ENUMS 拦的就是这些值，两边对不上时是 400 而不是静默存错。iOS: MoneySettingsView.swift:200
  */
 private fun pickOptions(key: String): List<Pair<String, String>> = when (key) {
-    "money.defaultDirection" -> listOf("expense" to "支出", "income" to "收入")
+    "money.defaultDirection" -> listOf("expense" to uiStr(R.string.s_eb515982), "income" to uiStr(R.string.s_aaaf7ca1))
     "money.defaultCategory" -> listOf("ask" to "每次都选", "last" to "上次用的")
     else -> emptyList()
 }
@@ -84,13 +85,13 @@ fun MoneySettingsView() {
     // MARK: 分类与周期
     // ⚠️ 经营账本里这一行念「科目」而且没有「与子类」—— 名字跟着**里面那张表**走；量词跟着这一行的名字走。
     // 「拿不到」和「你没有」要分开说：分类没拉到时 cats 也是空的，写「0 个分类」就是把连不上说成了你一个都没有。
-    val catsValue = if (!catsLoaded) "暂时拿不到" else "${cats.size} 个${if (readonly) "科目" else "分类"}"
+    val catsValue = if (!catsLoaded) uiStr(R.string.s_b705ce18) else "${cats.size} 个${if (readonly) uiStr(R.string.s_88c729a6) else "分类"}"
     // 数的口径和记账首页那张卡对齐（!paused && next_at_ms > 0）—— 组尾刚说了两处是同一个东西。
     val running = rules.count { !it.paused && it.next_at_ms > 0 }
-    val recurValue = if (!recurLoaded) "暂时拿不到" else if (running == 0) "还没设置" else "$running 条在跑"
+    val recurValue = if (!recurLoaded) uiStr(R.string.s_b705ce18) else if (running == 0) "还没设置" else "$running 条在跑"
     val catsRows = listOf(
-        UmbraSettingRow(label = if (readonly) "科目" else "分类与子类", value = catsValue, chevron = true, action = { AppGraph.router.go(Route.MoneyCats) }),
-        UmbraSettingRow(label = "周期记账", value = recurValue, chevron = true, action = { AppGraph.router.go(Route.MoneyRecur) }),
+        UmbraSettingRow(label = if (readonly) uiStr(R.string.s_88c729a6) else "分类与子类", value = catsValue, chevron = true, action = { AppGraph.router.go(Route.MoneyCats) }),
+        UmbraSettingRow(label = uiStr(R.string.s_6bfdd1ac), value = recurValue, chevron = true, action = { AppGraph.router.go(Route.MoneyRecur) }),
     )
 
     // MARK: 记一笔（两个默认值**只作用于「新建」**：编辑既有账目时永远读那条账自己的值）
@@ -129,7 +130,7 @@ fun MoneySettingsView() {
     val qualityRow = imageQualityRow(ImagePurpose.Money, stringResource(R.string.imgQ_rowShot), loadedOnce, tierPx, busy.keys, ::put)
 
     UmbraScreen(
-        title = "记账设置",
+        title = uiStr(R.string.s_47c10423),
         onBack = { AppGraph.router.back() },
         refreshing = refreshing,
         // 两个都 await：先起个协程就返回的话，下拉的转圈会立刻停，假装刷新完了，而设置还在飞。
@@ -160,7 +161,7 @@ fun MoneySettingsView() {
         // 稿里这一组叫「分类与预算」。预算不存在，组名跟着内容走。footer 只写人话，token 名进注释不进正文。
         settingSection("cats", "分类与周期", catsRows, footer = "记账页上那张周期卡和这一行通向同一个页面：卡上看下次几时记，这里改规则。")
         settingSection(
-            "add", "记一笔", addRows,
+            "add", uiStr(R.string.s_1f62e3f5), addRows,
             // ⚠️ 描述的是**结果**不是算法（设计侧 172 §四）：描述算法的说明，算法一改就成了假话。
             footer = "默认值只决定打开「记一笔」时预先选中什么，每一笔都还能改。" +
                 "「上次用的」按方向找时间最近的那一笔（不分月份），找不到就回「每次都选」——" +

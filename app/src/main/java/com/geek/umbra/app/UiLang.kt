@@ -16,13 +16,17 @@ object UiLang {
     /** 界面是不是英文。手动拼日期、选单复数、拼半句这些资源盖不到的地方用它分支。 */
     val english: Boolean
         get() {
-            val appTags = if (android.os.Build.VERSION.SDK_INT >= 33) {
-                runCatching {
-                    AppGraph.context.getSystemService(android.app.LocaleManager::class.java)?.applicationLocales?.toLanguageTags()
-                }.getOrNull().orEmpty()
-            } else AppCompatDelegate.getApplicationLocales().toLanguageTags()
-            val effective = if (appTags.isEmpty()) Locale.getDefault().toLanguageTag() else appTags
-            return effective.startsWith("en")
+            // AppGraph 没初始化只在 JVM 单测里发生：回落默认中文，与资源默认方向一致，纯判据的输出保持确定。
+            // （不能靠 SDK_INT 分支挡：单测的 android.jar 桩里它是 0，会走去 AppCompatDelegate 的空表路径再错落到宿主机 locale。）
+            runCatching { AppGraph.context }.getOrNull() ?: return false
+            val appTags = runCatching {
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    AppGraph.context.getSystemService(android.app.LocaleManager::class.java)?.applicationLocales?.toLanguageTags().orEmpty()
+                } else AppCompatDelegate.getApplicationLocales().toLanguageTags()
+            }.getOrDefault("")
+            if (appTags.isNotEmpty()) return appTags.startsWith("en")
+            // 跟随系统：系统语言看 JVM 默认 Locale（Android 上它跟系统语言走；App 内语言不改它）。
+            return runCatching { Locale.getDefault().toLanguageTag().startsWith("en") }.getOrDefault(false)
         }
 }
 

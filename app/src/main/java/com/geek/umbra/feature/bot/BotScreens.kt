@@ -35,6 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraButton
 import com.geek.umbra.designsystem.UmbraButtonKind
@@ -124,7 +126,7 @@ fun BotListScreen() {
     UmbraScreen(
         title = "Bot 管理", onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; BotStore.load(); refreshing = false } },
-        actions = { com.geek.umbra.designsystem.UmbraTopBarText("新建", { BotDraft.start(null); router.go(Route.BotEdit(null)) }, strong = true) },
+        actions = { com.geek.umbra.designsystem.UmbraTopBarText(uiStr(R.string.common_new), { BotDraft.start(null); router.go(Route.BotEdit(null)) }, strong = true) },
     ) {
         item(key = "list") {
             Column {
@@ -151,7 +153,7 @@ fun BotListScreen() {
                             RowMenu(listOf(
                                 "打开" to { router.go(Route.ChatThread(BotRules.conversation(bot.id))) },
                                 "设置" to { BotDraft.start(bot); router.go(Route.BotEdit(bot.id)) },
-                            ), danger = "删除" to {
+                            ), danger = uiStr(R.string.chat_menu_delete) to {
                                 confirmDeleteBot(bot)
                             })
                         }
@@ -169,10 +171,10 @@ internal fun confirmDeleteBot(bot: Bot) {
     router.confirm(UmbraAlert(
         title = "删除「${bot.name}」？",
         message = "会删掉这个 Bot 和它的会话记录，不能撤销。",
-        confirmLabel = "删除", cancelLabel = "取消", destructive = true,
+        confirmLabel = uiStr(R.string.chat_menu_delete), cancelLabel = uiStr(R.string.common_cancel), destructive = true,
     ) {
         AppGraph.scope.launch {
-            router.showToast(if (BotStore.delete(bot.id)) "已删除" else "没删掉")
+            router.showToast(if (BotStore.delete(bot.id)) uiStr(R.string.duty_edit_deleted) else "没删掉")
         }
     })
 }
@@ -212,7 +214,7 @@ fun BotEditScreen(id: String?) {
                     saving = false
                     BotDraft.resetIfLeaving()
                     router.back()
-                    router.showToast(if (id == null) "Bot 建好了" else "已保存")
+                    router.showToast(if (id == null) "Bot 建好了" else uiStr(R.string.duty_edit_saved))
                 }
                 is ApiResult.Err -> { saving = false; error = r.detail ?: if (r.offline) "连不上服务端" else "没保存上" }
             }
@@ -230,7 +232,7 @@ fun BotEditScreen(id: String?) {
                     Spacer(Modifier.height(6.dp))
                     UmbraGroupCard {
                         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                            Text("名称", color = c.muted, style = TextStyle(fontSize = 12.5.sp))
+                            Text(uiStr(R.string.reminder_place_name), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
                             Spacer(Modifier.height(4.dp))
                             UmbraTextField(BotDraft.name, { BotDraft.name = it }, placeholder = "比如：前端")
                         }
@@ -335,7 +337,7 @@ fun BotEditScreen(id: String?) {
                 if (missing.isNotEmpty()) {
                     Text(BotRules.missingLine(missing), color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.padding(bottom = 6.dp, start = 4.dp))
                 }
-                UmbraButton(if (saving) "保存中…" else if (id == null) "创建" else "保存", { save() }, enabled = canSave)
+                UmbraButton(if (saving) uiStr(R.string.reminder_btn_saving) else if (id == null) "创建" else uiStr(R.string.common_save), { save() }, enabled = canSave)
                 if (id != null) {
                     Spacer(Modifier.height(14.dp))
                     UmbraSectionLabel("危险操作")

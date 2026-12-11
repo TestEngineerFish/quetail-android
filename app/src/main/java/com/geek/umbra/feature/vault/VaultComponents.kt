@@ -63,6 +63,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraFieldLabel
 import com.geek.umbra.designsystem.UmbraIcon
@@ -156,13 +158,13 @@ fun VaultFieldRow(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
                     UmbraProgressBar(st.pct / 100f, strengthColor(st.level), Modifier.width(56.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("强度 ${PasswordStrength.label(st.level)}", color = strengthTextColor(st.level), style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
+                    Text(uiStr(R.string.vcomp_strength, PasswordStrength.label(st.level)), color = strengthTextColor(st.level), style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
                 }
             }
         }
         if (secret && value.isNotEmpty()) {
             Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { revealed = !revealed; revealTick++ }, contentAlignment = Alignment.Center) {
-                UmbraIcon(if (revealed) UmbraIconPaths.eyeOff else UmbraIconPaths.eye, c.muted, size = 20.dp, contentDescription = if (revealed) "隐藏" else "显示")
+                UmbraIcon(if (revealed) UmbraIconPaths.eyeOff else UmbraIconPaths.eye, c.muted, size = 20.dp, contentDescription = if (revealed) uiStr(R.string.s_bb0e7e01) else uiStr(R.string.s_71b6771b))
             }
         }
         if (value.isNotEmpty()) {
@@ -172,8 +174,8 @@ fun VaultFieldRow(
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 val tint = if (copied) c.success else c.muted
-                UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) "已复制" else "复制")
-                if (copied) Text("已复制", color = tint, style = TextStyle(fontSize = 9.5.sp, fontWeight = UmbraType.weight560))
+                UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) uiStr(R.string.chat_copied) else uiStr(R.string.chat_copy))
+                if (copied) Text(uiStr(R.string.chat_copied), color = tint, style = TextStyle(fontSize = 9.5.sp, fontWeight = UmbraType.weight560))
             }
         }
     }
@@ -317,7 +319,7 @@ fun VaultNote(text: String, modifier: Modifier = Modifier, size: Float = 12f) {
 @Composable
 fun VaultGenButton(onClick: () -> Unit) {
     Box(Modifier.heightIn(min = UmbraDimens.tapMin).widthIn(min = 40.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        Text("生成", color = UmbraTheme.colors.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+        Text(uiStr(R.string.s_4aa23063), color = UmbraTheme.colors.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
     }
 }
 

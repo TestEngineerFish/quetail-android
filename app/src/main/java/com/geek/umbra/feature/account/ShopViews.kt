@@ -13,6 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraSegment
 import com.geek.umbra.designsystem.UmbraSegmentedControl
@@ -166,7 +167,7 @@ object ShopStore {
         val at = PayRules.parseIso(q?.resets_at)?.let {
             val z = it.atZone(ZoneId.systemDefault()); "${z.monthValue}月${z.dayOfMonth}日 %02d:%02d".format(z.hour, z.minute)
         } ?: "—"
-        router.confirm(UmbraAlert(title = "使用「${i.name}」？", message = ItemRules.confirmBody(i, q, at), confirmLabel = "使用") {
+        router.confirm(UmbraAlert(title = "使用「${i.name}」？", message = ItemRules.confirmBody(i, q, at), confirmLabel = uiStr(R.string.duty_notice_confirmOk)) {
             buying = true
             AppGraph.scope.launch {
                 try {
@@ -216,13 +217,13 @@ fun ShopPage() {
         listState.animateScrollToItem(2 + (if (pending != null) 1 else 0) + (if (mineShown) 1 else 0) + at)
     }
 
-    UmbraScreen(title = "商城", onBack = { router.back() }, listState = listState) {
+    UmbraScreen(title = uiStr(R.string.me_shop), onBack = { router.back() }, listState = listState) {
         item(key = "tabs") { UmbraSegmentedControl(segs, tab, { ShopStore.tab.value = it }) }
         when (tab) {
             1 -> { shopThemesSection(); return@UmbraScreen }
             2 -> {
                 val all = items
-                if (all == null) settingSection("items", "我的道具", listOf(UmbraSettingRow(if (loaded) "（这台服务器还没有道具）" else "正在读取…", enabled = false)))
+                if (all == null) settingSection("items", uiStr(R.string.shop_tabMine), listOf(UmbraSettingRow(if (loaded) "（这台服务器还没有道具）" else uiStr(R.string.duty_loading), enabled = false)))
                 else itemsSection(all, membership, now, c.faint, c.orangeText)
                 return@UmbraScreen
             }
@@ -234,24 +235,24 @@ fun ShopPage() {
                 UmbraSettingRow("订单号", value = w.orderId.toString(), mono = true),
                 UmbraSettingRow("我已支付", tint = c.orangeText, chevron = true, action = { AppGraph.scope.launch { ShopStore.pollOnce(w) } }),
                 UmbraSettingRow("重新打开支付页", chevron = true, action = { openWebLink(w.payUrl) }),
-                UmbraSettingRow("取消", tint = c.muted, action = { ShopStore.stopWaiting() }),
+                UmbraSettingRow(uiStr(R.string.common_cancel), tint = c.muted, action = { ShopStore.stopWaiting() }),
             ), footer = "在支付宝付完回到这里会自动更新；没自动更新就点「我已支付」。")
         }
         // 头一组：手里有什么。买之前先看见余额，不用回账号页查。
         val mine = buildList {
-            credits?.let { add(UmbraSettingRow("可用积分", value = it.balance.toString(), mono = true)) }
+            credits?.let { add(UmbraSettingRow(uiStr(R.string.account_credits_available), value = it.balance.toString(), mono = true)) }
             membership?.let { m ->
                 val mem = m.member
-                if (mem != null) add(UmbraSettingRow("会员", value = "${mem.tier_name} · 剩 ${MembershipRules.daysLeft(mem.end_at, now)} 天"))
-                else add(UmbraSettingRow("会员", value = "还没有", valueTint = c.muted))
-                ShopRules.discountText(m.discount_pct)?.let { add(UmbraSettingRow("会员购物", value = it, mono = true)) }
+                if (mem != null) add(UmbraSettingRow(uiStr(R.string.account_membership_section), value = "${mem.tier_name} · 剩 ${MembershipRules.daysLeft(mem.end_at, now)} 天"))
+                else add(UmbraSettingRow(uiStr(R.string.account_membership_section), value = uiStr(R.string.s_9647b856), valueTint = c.muted))
+                ShopRules.discountText(m.discount_pct)?.let { add(UmbraSettingRow(uiStr(R.string.account_member_shopping), value = it, mono = true)) }
             }
         }
-        if (mine.isNotEmpty()) settingSection("mine", "我的", mine)
+        if (mine.isNotEmpty()) settingSection("mine", uiStr(R.string.me_title), mine)
 
         val s = shop
         if (s == null || s.items.isEmpty()) {
-            settingSection("goods", "商品", listOf(UmbraSettingRow(if (loaded) "（这台服务器还没有商城）" else "正在读取…", enabled = false)))
+            settingSection("goods", uiStr(R.string.shop_tabGoods), listOf(UmbraSettingRow(if (loaded) "（这台服务器还没有商城）" else uiStr(R.string.duty_loading), enabled = false)))
         } else {
             listOf("会员", "积分充值", "重置卡与加量包").forEach { group ->
                 val list = s.items.filter { ShopRules.group(it.kind) == group }
@@ -271,15 +272,15 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsSection(
 ) {
     val (usable, history) = ItemRules.split(all)
     if (usable.isEmpty() && history.isEmpty()) {
-        meSection("items", "我的道具", listOf(MeRow(UmbraSettingRow("还没有道具", sub = "在「重置卡与加量包」里可以用积分买。"))))
+        meSection("items", uiStr(R.string.shop_tabMine), listOf(MeRow(UmbraSettingRow("还没有道具", sub = "在「重置卡与加量包」里可以用积分买。"))))
         return
     }
     val rows = usable.map { i ->
         val why = ItemRules.blocker(i, membership?.quota)
         val (warn, rest) = ItemRules.rowSub(i, now, why)
         // 白用的：「使用」灰掉、原因进副行（iOS 一行放不下「原因 + 灰钮」两段）。
-        if (why != null) MeRow(UmbraSettingRow(i.name, sub = rest, value = "使用", valueTint = faint), warn = warn)
-        else MeRow(UmbraSettingRow(i.name, sub = rest, value = "使用", valueTint = orangeText, chevron = true, action = { ShopStore.use(i) }), warn = warn)
+        if (why != null) MeRow(UmbraSettingRow(i.name, sub = rest, value = uiStr(R.string.duty_notice_confirmOk), valueTint = faint), warn = warn)
+        else MeRow(UmbraSettingRow(i.name, sub = rest, value = uiStr(R.string.duty_notice_confirmOk), valueTint = orangeText, chevron = true, action = { ShopStore.use(i) }), warn = warn)
     }.toMutableList()
     if (history.isNotEmpty()) rows += MeRow(UmbraSettingRow("历史", value = "${history.size} 张", chevron = true, action = { router.go(Route.SetShopHistory) }))
     meSection(
@@ -310,7 +311,7 @@ fun ShopHistoryPage() {
     UmbraScreen(title = "道具历史", onBack = { router.back() }) {
         val all = items
         if (all == null) {
-            settingSection("h", null, listOf(UmbraSettingRow("正在读取…", enabled = false)))
+            settingSection("h", null, listOf(UmbraSettingRow(uiStr(R.string.duty_loading), enabled = false)))
             return@UmbraScreen
         }
         val history = ItemRules.split(all).second

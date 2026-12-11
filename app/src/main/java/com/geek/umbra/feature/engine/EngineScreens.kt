@@ -40,6 +40,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.app.Brand
 import com.geek.umbra.designsystem.UmbraButton
@@ -139,7 +141,7 @@ private fun ChainRowContent(index: Int, e: EngineSummary, menuOpen: Boolean, onM
             }
         }
         UmbraDropdown(menuOpen, onDismiss) {
-            actions.forEach { (label, act) -> UmbraDropdownItem(label, danger = label == "移除") { onDismiss(); act() } }
+            actions.forEach { (label, act) -> UmbraDropdownItem(label, danger = label == uiStr(R.string.s_2f752c00)) { onDismiss(); act() } }
         }
     }
 }
@@ -166,7 +168,7 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
         val keys = items.map { it.key }.toMutableList(); fn(keys); saveChain(scope, keys, role)
     }
     UmbraScreen(
-        title = if (role == "secretary") "模型" else EngineRules.roleTitle(role), onBack = { router.back() }, refreshing = refreshing,
+        title = if (role == "secretary") uiStr(R.string.me_model) else EngineRules.roleTitle(role), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; if (includeRoleLinks) EngineStore.loadOverview() else EngineStore.loadAll(role, includeKeys = false); refreshing = false } },
     ) {
         error?.takeIf { it.isNotEmpty() }?.let { err -> item(key = "err") { UmbraErrorStrip(err, action = "重试" to { reload() }) } }
@@ -178,7 +180,7 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
                     if (items.isEmpty()) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("还没有指定模型", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.weight(1f))
-                            Text("选一个", color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable { router.go(Route.EnginePicker(0, role)) }.padding(8.dp))
+                            Text(uiStr(R.string.duty_edit_flowPick), color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.clickable { router.go(Route.EnginePicker(0, role)) }.padding(8.dp))
                         }
                     }
                     items.forEachIndexed { i, e ->
@@ -190,8 +192,8 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
                         if (i > 0) acts += "上移" to { replaceKeys { k -> val x = k.removeAt(i); k.add(i - 1, x) } }
                         if (i < items.lastIndex) acts += "下移" to { replaceKeys { k -> val x = k.removeAt(i); k.add(i + 1, x) } }
                         acts += "换一个" to { router.go(Route.EnginePicker(i, role)) }
-                        acts += "移除" to { replaceKeys { k -> if (i < k.size) k.removeAt(i) } }
-                        UmbraRevealSwipeRow(trailing = listOf(UmbraSwipeAction("移除", UmbraIconPaths.trash, c.danger) {
+                        acts += uiStr(R.string.s_2f752c00) to { replaceKeys { k -> if (i < k.size) k.removeAt(i) } }
+                        UmbraRevealSwipeRow(trailing = listOf(UmbraSwipeAction(uiStr(R.string.s_2f752c00), UmbraIconPaths.trash, c.danger) {
                             replaceKeys { k -> if (i < k.size) k.removeAt(i) }
                         }), resetKey = e.key + items.size) {
                             Box(Modifier.background(c.card).combinedClickable(onClick = {}, onLongClick = { menu = true })) {
@@ -357,7 +359,7 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
         }
         item(key = "sources") {
             Column {
-                UmbraSectionLabel("来源")
+                UmbraSectionLabel(uiStr(R.string.duty_flow_runSource))
                 Spacer(Modifier.height(6.dp))
                 UmbraGroupCard {
                     when (channelId) {
@@ -411,7 +413,7 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
         }
         item(key = "models") {
             Column {
-                UmbraSectionLabel("模型")
+                UmbraSectionLabel(uiStr(R.string.me_model))
                 Spacer(Modifier.height(6.dp))
                 UmbraGroupCard {
                     if (shownModels.isEmpty()) Text("还没有拿到模型列表", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
@@ -489,7 +491,7 @@ fun EngineKeysScreen() {
         router.confirm(UmbraAlert(
             title = "移除这把 key",
             message = "移除后${Brand.productName}会删掉这把 key，用到它的模型会从你的顺序里停用。要再用就得重新连接。",
-            confirmLabel = "移除", cancelLabel = "取消", destructive = true,
+            confirmLabel = uiStr(R.string.s_2f752c00), cancelLabel = uiStr(R.string.common_cancel), destructive = true,
         ) {
             scope.launch {
                 when (val r = EngineApi.deleteKey(k.id)) {
@@ -510,7 +512,7 @@ fun EngineKeysScreen() {
                     keys.forEachIndexed { i, k ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         var menu by remember(k.id) { mutableStateOf(false) }
-                        UmbraRevealSwipeRow(trailing = listOf(UmbraSwipeAction("移除", UmbraIconPaths.trash, c.danger) { remove(k) }), resetKey = k.id) {
+                        UmbraRevealSwipeRow(trailing = listOf(UmbraSwipeAction(uiStr(R.string.s_2f752c00), UmbraIconPaths.trash, c.danger) { remove(k) }), resetKey = k.id) {
                             Box(Modifier.background(c.card).combinedClickable(onClick = {}, onLongClick = { menu = true })) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
@@ -519,7 +521,7 @@ fun EngineKeysScreen() {
                                         if (k.statusReason.isNotEmpty()) Text(k.statusReason, color = c.warningText, style = TextStyle(fontSize = 12.sp))
                                     }
                                     if (k.status == "ok") {
-                                        UmbraIcon(UmbraIconPaths.check, c.success, size = 13.dp); Spacer(Modifier.width(4.dp)); Text("可用", color = c.success, style = TextStyle(fontSize = 12.sp))
+                                        UmbraIcon(UmbraIconPaths.check, c.success, size = 13.dp); Spacer(Modifier.width(4.dp)); Text(uiStr(R.string.skills_available), color = c.success, style = TextStyle(fontSize = 12.sp))
                                     } else {
                                         UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 13.dp); Spacer(Modifier.width(4.dp)); Text("用不了", color = c.warningText, style = TextStyle(fontSize = 12.sp))
                                     }
@@ -535,9 +537,9 @@ fun EngineKeysScreen() {
                                             }
                                         }
                                     }
-                                    UmbraDropdownItem("改名") {
+                                    UmbraDropdownItem(uiStr(R.string.s_4d913176)) {
                                         menu = false
-                                        UmbraPrompt.present("改名", "保存", initial = k.label, allowEmpty = false, key = "rename-key-${k.id}", cancelLabel = "取消") { name ->
+                                        UmbraPrompt.present(uiStr(R.string.s_4d913176), uiStr(R.string.common_save), initial = k.label, allowEmpty = false, key = "rename-key-${k.id}", cancelLabel = uiStr(R.string.common_cancel)) { name ->
                                             scope.launch {
                                                 when (val r = EngineApi.renameKey(k.id, name)) {
                                                     is ApiResult.Ok -> EngineStore.refreshKeys()
@@ -546,7 +548,7 @@ fun EngineKeysScreen() {
                                             }
                                         }
                                     }
-                                    UmbraDropdownItem("移除", danger = true) { menu = false; remove(k) }
+                                    UmbraDropdownItem(uiStr(R.string.s_2f752c00), danger = true) { menu = false; remove(k) }
                                 }
                             }
                         }
@@ -582,7 +584,7 @@ fun EngineKeyConnectScreen() {
         busy = true; error = null
         scope.launch {
             when (val r = EngineStore.addKey(source!!, label.trim(), secret)) {
-                is ApiResult.Ok -> { secret = ""; busy = false; router.back(); router.showToast("已连接") }
+                is ApiResult.Ok -> { secret = ""; busy = false; router.back(); router.showToast(uiStr(R.string.s_65fe35c4)) }
                 is ApiResult.Err -> { busy = false; error = r.detail ?: if (r.offline) "连不上服务端" else "连接没成功" }
             }
         }
@@ -592,7 +594,7 @@ fun EngineKeyConnectScreen() {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 error?.let { UmbraErrorStrip(it, tone = UmbraTone.Warning, action = "重试" to { connect() }) }
                 Column {
-                    UmbraSectionLabel("来源")
+                    UmbraSectionLabel(uiStr(R.string.duty_flow_runSource))
                     Spacer(Modifier.height(6.dp))
                     UmbraGroupCard {
                         sources.forEachIndexed { i, s ->
@@ -603,7 +605,7 @@ fun EngineKeyConnectScreen() {
                     }
                 }
                 Column {
-                    UmbraSectionLabel("名称")
+                    UmbraSectionLabel(uiStr(R.string.reminder_place_name))
                     Spacer(Modifier.height(6.dp))
                     UmbraTextField(label, { label = it }, placeholder = "可空，空就用来源名")
                 }
@@ -615,8 +617,8 @@ fun EngineKeyConnectScreen() {
                     Text("粘贴即可，不回显；key 只存在${Brand.productName}服务端。", color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    UmbraButton("取消", { router.back() }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
-                    UmbraButton(if (busy) "连接中…" else "连接", { connect() }, Modifier.weight(1f), enabled = !busy && secret.isNotBlank() && !source.isNullOrEmpty())
+                    UmbraButton(uiStr(R.string.common_cancel), { router.back() }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
+                    UmbraButton(if (busy) "连接中…" else uiStr(R.string.me_connection), { connect() }, Modifier.weight(1f), enabled = !busy && secret.isNotBlank() && !source.isNullOrEmpty())
                 }
             }
         }
@@ -694,8 +696,8 @@ private fun dayLabel(ms: Long): String {
     val now = Calendar.getInstance()
     val d = Calendar.getInstance().apply { timeInMillis = ms }
     val sameDay = { a: Calendar, b: Calendar -> a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR) }
-    if (sameDay(now, d)) return "今天"
+    if (sameDay(now, d)) return uiStr(R.string.picker_today)
     now.add(Calendar.DAY_OF_YEAR, -1)
-    if (sameDay(now, d)) return "昨天"
+    if (sameDay(now, d)) return uiStr(R.string.time_yesterday)
     return SimpleDateFormat("M 月 d 日", Locale.getDefault()).format(Date(ms))
 }

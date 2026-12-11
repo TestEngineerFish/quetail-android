@@ -45,6 +45,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraExtraIcons
@@ -190,7 +191,7 @@ fun StorageBanner(text: String, actionTitle: String? = null, action: (() -> Unit
         }
         if (onClose != null) {
             Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.x, c.warningText, size = 15.dp, strokeWidth = 2.2f, contentDescription = "关闭")
+                UmbraIcon(UmbraIconPaths.x, c.warningText, size = 15.dp, strokeWidth = 2.2f, contentDescription = uiStr(R.string.common_close))
             }
         }
     }
@@ -201,15 +202,15 @@ fun StorageBanner(text: String, actionTitle: String? = null, action: (() -> Unit
 fun StorageSummaryCard(storage: StorageDTO, onManage: () -> Unit, onUpgrade: () -> Unit) {
     val c = UmbraTheme.colors
     Column {
-        UmbraFieldLabel("存储", Modifier.padding(horizontal = 4.dp))
+        UmbraFieldLabel(uiStr(R.string.remote_files_save), Modifier.padding(horizontal = 4.dp))
         Spacer(Modifier.height(UmbraDimens.sp2))
         UmbraGroupCard {
             Box(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 12.dp)) { StorageUsageHeader(storage, showKinds = true) }
             UmbraRowDivider()
-            CardRow("管理存储", c.text, onManage)
+            CardRow(uiStr(R.string.s_9b910093), c.text, onManage)
             if (StorageRules.showsUpgrade(storage.tier)) {
                 UmbraRowDivider()
-                CardRow("开会员", c.orangeText, onUpgrade)
+                CardRow(uiStr(R.string.duty_tier_join), c.orangeText, onUpgrade)
             }
         }
     }
@@ -287,17 +288,17 @@ fun StoragePage() {
     val trashCount = trash?.count ?: 0
 
     UmbraScreen(
-        title = "管理存储", onBack = { router.back() }, refreshing = refreshing,
+        title = uiStr(R.string.s_9b910093), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; reload(); refreshing = false } },
         actions = {
             var open by remember { mutableStateOf(false) }
             Box {
-                UmbraTopBarIcon(UmbraExtraIcons.more, "更多", { open = true })
+                UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { open = true })
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                     DropdownMenuItem(
                         text = {
                             Text(
-                                if (trashCount > 0) "清空回收站 · ${StorageRules.fmt(trash?.bytes ?: 0)}" else "清空回收站 · 空",
+                                if (trashCount > 0) "清空回收站 · ${StorageRules.fmt(trash?.bytes ?: 0)}" else uiStr(R.string.s_eb27c3d3),
                                 color = if (trashCount == 0 || busy) c.faint else c.dangerText,
                             )
                         },
@@ -327,13 +328,13 @@ fun StoragePage() {
             s != null -> {
                 val face = StorageFace(s)
                 if (face.overLimit) item("banner") {
-                    StorageBanner(StorageRules.expiredBanner(s.limit), "续费会员", { router.go(Route.SetShop) })
+                    StorageBanner(StorageRules.expiredBanner(s.limit), uiStr(R.string.account_membership_renew), { router.go(Route.SetShop) })
                 }
                 item("head") {
                     Column {
                         UmbraGroupCard { Box(Modifier.padding(14.dp)) { StorageUsageHeader(s, showKinds = false) } }
                         Spacer(Modifier.height(6.dp))
-                        MeNote("组内从大到小。左滑一行删除：文件删了马上腾出，知识库文档先进回收站。下拉刷新。", size = 12f)
+                        MeNote(uiStr(R.string.s_8aec7d68), size = 12f)
                     }
                 }
                 StorageRules.groups.forEach { (kind, label) ->
@@ -404,8 +405,8 @@ private fun StorageGroup(
                         val actions = if (kind == "trash") listOf(
                             // 破坏性动作不滑到底执行，点了还要过确认弹窗。
                             UmbraSwipeAction("彻底删除", UmbraIconPaths.trash, c.danger, c.onDanger) { onPurge(item) },
-                            UmbraSwipeAction("找回", UmbraExtraIcons.undo, c.muted) { onRestore(item) },
-                        ) else listOf(UmbraSwipeAction("删除", UmbraIconPaths.trash, c.danger, c.onDanger) { onDelete(item, list.keep_days) })
+                            UmbraSwipeAction(uiStr(R.string.s_dace87c2), UmbraExtraIcons.undo, c.muted) { onRestore(item) },
+                        ) else listOf(UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { onDelete(item, list.keep_days) })
                         UmbraRevealSwipeRow(trailing = actions) { ItemRow(kind, item) }
                     }
                     StorageRules.restLine(list.rest)?.let { (text, size) ->

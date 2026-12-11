@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraEmptyState
@@ -120,14 +122,14 @@ fun MoneyListView() {
     val subLines = if (fontScale >= 1.3f) 2 else 1
 
     UmbraScreen(
-        title = "流水",
+        title = uiStr(R.string.s_37cfa877),
         onBack = { router.back() },
         actions = {
             // 「导出账目」的入口（D3 / 162 §一）：分享钮，＋ 左边。不是 ⋯ 菜单（只有一项的菜单是一层壳），也不放进设置。
             // 一笔都没有时不给这颗钮：点了只会得到一张说「共 0 笔」的面板。
             // ⚠️ 待补票那一筛开着时看的是那一筛的源（整季含往季），不是本月。
             UmbraTopBarIcon(
-                UmbraIconPaths.shareUp, "导出",
+                UmbraIconPaths.shareUp, uiStr(R.string.s_18889679),
                 {
                     presentMoneyExport(
                         filtered = filtered,
@@ -141,7 +143,7 @@ fun MoneyListView() {
                 tint = c.orange,
                 enabled = src.isNotEmpty(),
             )
-            UmbraTopBarIcon(UmbraIconPaths.plus, "记一笔", { router.go(Route.MoneyAdd(null)) }, tint = c.orange)
+            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.s_1f62e3f5), { router.go(Route.MoneyAdd(null)) }, tint = c.orange)
         },
         refreshing = refreshing,
         onRefresh = {
@@ -183,7 +185,7 @@ fun MoneyListView() {
                         ) {
                             Text(g.day, color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
                             Text(
-                                if (rcptOnly) "${g.items.size} 笔" else if (g.spend > 0) "支出 ${MoneyFmt.yuan(g.spend)}" else "仅收入",
+                                if (rcptOnly) "${g.items.size} 笔" else if (g.spend > 0) "支出 ${MoneyFmt.yuan(g.spend)}" else uiStr(R.string.s_a76af8c2),
                                 color = c.faint, style = TextStyle(fontSize = 12.sp, fontFamily = MoneyMono),
                             )
                         }
@@ -210,7 +212,7 @@ fun MoneyListView() {
                         // ⚠️ 这句话跟着行的行为走：行上多了「点开看详情」/ 左滑多了一项，这里就得说出来 ——
                         // 一个看不见的手势等于没有。
                         Text(
-                            "点一行看详情，左滑可以编辑、移到另一个账本或删除。",
+                            uiStr(R.string.s_314ec22a),
                             color = c.muted, style = TextStyle(fontSize = 11.5.sp), modifier = Modifier.padding(horizontal = 4.dp),
                         )
                     }
@@ -299,14 +301,14 @@ private fun EmptyStates(rcptOnly: Boolean, monthEmpty: Boolean) {
             action = "退出这一筛", onAction = { MoneyStore.rcptOnly.value = false },
         )
         monthEmpty -> UmbraEmptyState(
-            UmbraIconPaths.wallet, "这个月还没有记录",
+            UmbraIconPaths.wallet, uiStr(R.string.presence_monthEmpty),
             hint = "记一笔，流水会按天分组出现在这里。",
-            action = "记一笔", onAction = { AppGraph.router.go(Route.MoneyAdd(null)) },
+            action = uiStr(R.string.s_1f62e3f5), onAction = { AppGraph.router.go(Route.MoneyAdd(null)) },
         )
         else -> UmbraEmptyState(
             UmbraIconPaths.filter, "这个筛选条件下没有记录",
             hint = "这个月是有记录的，只是不符合当前的方向或分类。放宽条件再看看。",
-            action = "清掉筛选", onAction = { MoneyStore.listDir.value = "all"; MoneyStore.listCat.value = null },
+            action = uiStr(R.string.vaulth_clear_filter), onAction = { MoneyStore.listDir.value = "all"; MoneyStore.listCat.value = null },
         )
     }
 }
@@ -330,11 +332,11 @@ private fun SwipeRow(
     val c = UmbraTheme.colors
     val actions = listOf(
         // 「移到另一个账本」（G3）：沿用现有行操作多一项，不新画形制。不进详情（挪这一下不可撤销地清掉科目）。
-        if (ledger == Ledger.Business) UmbraSwipeAction("移回生活", UmbraIconPaths.wallet, c.muted) { confirmMove(e, ledger) }
-        else UmbraSwipeAction("移到经营", UmbraIconPaths.briefcase, c.muted) { confirmMove(e, ledger) },
-        UmbraSwipeAction("编辑", UmbraExtraIcons.edit, c.warning, c.onWarning) { AppGraph.router.go(Route.MoneyAdd(e.id)) },
+        if (ledger == Ledger.Business) UmbraSwipeAction(uiStr(R.string.s_ecfdfc73), UmbraIconPaths.wallet, c.muted) { confirmMove(e, ledger) }
+        else UmbraSwipeAction(uiStr(R.string.s_03ab5367), UmbraIconPaths.briefcase, c.muted) { confirmMove(e, ledger) },
+        UmbraSwipeAction(uiStr(R.string.insp_edit), UmbraExtraIcons.edit, c.warning, c.onWarning) { AppGraph.router.go(Route.MoneyAdd(e.id)) },
         // 删除放最靠边那一个。
-        UmbraSwipeAction("删除", UmbraIconPaths.trash, c.danger, c.onDanger) { confirmDelete(e) },
+        UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { confirmDelete(e) },
     )
     UmbraRevealSwipeRow(trailing = actions, openRow = openRow, rowKey = e.id, modifier = Modifier.fillMaxWidth().clip(shape).background(c.card)) {
         Box(Modifier.fillMaxWidth().background(c.card).clickable(role = Role.Button) { showMoneyEntryDetail(e) }) {
@@ -417,7 +419,7 @@ private fun ReceiptLine(e: MoneyEntryDTO, past: Boolean) {
     val amber = tone == ReceiptKit.Tone.Amber
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "待补票", color = if (amber) c.warningText else c.faint,
+            uiStr(R.string.s_dab74ae3), color = if (amber) c.warningText else c.faint,
             style = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold),
             modifier = Modifier.clip(RoundedCornerShape(50)).background(if (amber) c.warningSoft else c.chip).padding(horizontal = 6.dp, vertical = 1.dp),
         )
@@ -443,7 +445,7 @@ private fun AmountBlock(e: MoneyEntryDTO, income: Boolean, stacked: Boolean) {
             style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560, fontFamily = MoneyMono),
             maxLines = if (stacked) Int.MAX_VALUE else 1,
         )
-        if (notCost) Text("不进成本", color = c.faint, style = TextStyle(fontSize = 10.5.sp))
+        if (notCost) Text(uiStr(R.string.s_92c95b31), color = c.faint, style = TextStyle(fontSize = 10.5.sp))
     }
 }
 
@@ -460,7 +462,7 @@ private fun confirmDelete(e: MoneyEntryDTO) {
         UmbraAlert(
             title = "删除「$name · ${MoneyFmt.yuan(e.cents)}」这一笔？",
             message = "删除后会移入回收站，保留 30 天。其它设备上的这条也会一并删掉。",
-            confirmLabel = "删除",
+            confirmLabel = uiStr(R.string.chat_menu_delete),
             destructive = true,
         ) {
             MoneyStore.launch {

@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraFieldLabel
 import com.geek.umbra.designsystem.UmbraIcon
@@ -81,13 +83,13 @@ private class VaultAttachmentOpener(private val scope: CoroutineScope) {
             val kind = VaultAttachmentRules.previewKind(att?.mime ?: "", name)
             if (inline64 == null && fileId == null) {
                 loading = false
-                message = "这个附件的字节只在电脑上，手机上拿不到。请在电脑上管理。"
+                message = uiStr(R.string.vatt_pc_only)
                 return@launch
             }
             if (kind == VaultAttachmentPreviewKind.Unsupported) {
                 // 明知道解不了就不拉云端字节：既省流量，也少一份不必要的明文进内存。
                 loading = false
-                message = "应用内暂时不能预览这种类型的附件。为不让明文离开保险箱，这里不提供保存或分享；请在电脑上打开。"
+                message = uiStr(R.string.vatt_no_preview)
                 return@launch
             }
             // 内联 base64 可能是几 MB：快照串在界面线程拿出来，解码别在界面帧上做。云端那条链自己的解密已经在 Default 上。
@@ -96,9 +98,9 @@ private class VaultAttachmentOpener(private val scope: CoroutineScope) {
             loading = false
             if (bytes == null) {
                 message = if (inline64 != null && inline == null && fileId == null) {
-                    "这个附件存在本机的字节解不出来，应用内预览不了。请在电脑上打开。"
+                    uiStr(R.string.vatt_undecodable)
                 } else {
-                    "这个附件暂时打不开：云端字节拉不到或解不开。稍后再试，或在电脑上打开。"
+                    uiStr(R.string.vatt_unfetchable)
                 }
                 return@launch
             }
@@ -106,12 +108,12 @@ private class VaultAttachmentOpener(private val scope: CoroutineScope) {
                 VaultAttachmentPreviewKind.Image -> {
                     val bmp = withContext(Dispatchers.Default) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }
                     if (bmp != null) image = AttachmentImagePreview(name, bmp.asImageBitmap())
-                    else message = "这个图片附件解不出来，应用内预览不了。请在电脑上打开。"
+                    else message = uiStr(R.string.vatt_img_fail)
                 }
                 VaultAttachmentPreviewKind.Text -> {
                     val preview = VaultAttachmentRules.textPreview(bytes)
                     if (preview != null) text = AttachmentTextPreview(name, preview)
-                    else message = "这个附件不是可读的 UTF-8 文本，应用内预览不了。请在电脑上打开。"
+                    else message = uiStr(R.string.vatt_not_text)
                 }
                 VaultAttachmentPreviewKind.Unsupported -> Unit
             }
@@ -150,7 +152,7 @@ internal fun VaultLegacyAttachmentRow(label: String, attId: String, att: VAtt?) 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             UmbraFieldLabel(label)
             SelectionContainer { Text(name, color = c.text, style = UmbraType.body, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            Text(if (canOpen) "点按打开" else "在电脑上管理", color = c.faint, style = UmbraType.meta)
+            Text(if (canOpen) uiStr(R.string.vatt_tap_open) else uiStr(R.string.s_7ad22fdd), color = c.faint, style = UmbraType.meta)
         }
         if (opener.loading) CircularProgressIndicator(Modifier.size(18.dp), color = c.muted, strokeWidth = 2.dp)
         Column(
@@ -161,8 +163,8 @@ internal fun VaultLegacyAttachmentRow(label: String, attId: String, att: VAtt?) 
             verticalArrangement = Arrangement.Center,
         ) {
             val tint = if (copied) c.success else c.muted
-            UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) "已复制" else "复制文件名")
-            if (copied) Text("已复制", color = tint, style = UmbraType.tabLabel.copy(fontWeight = UmbraType.weight560))
+            UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) uiStr(R.string.chat_copied) else uiStr(R.string.vatt_copy_name))
+            if (copied) Text(uiStr(R.string.chat_copied), color = tint, style = UmbraType.tabLabel.copy(fontWeight = UmbraType.weight560))
         }
     }
 }
@@ -173,7 +175,7 @@ internal fun VaultFileAttachmentRow(attId: String, name: String, size: String, a
     val c = UmbraTheme.colors
     val opener = rememberAttachmentOpener()
     val canOpen = attachmentBytesAvailable(attId, att)
-    val action = if (canOpen) "点按打开" else "在电脑上管理"
+    val action = if (canOpen) uiStr(R.string.vatt_tap_open) else uiStr(R.string.s_7ad22fdd)
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).clickable { opener.open(attId, name, att) }.padding(horizontal = 13.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -208,7 +210,7 @@ private fun AttachmentTextDialog(preview: AttachmentTextPreview, onClose: () -> 
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 14.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(UmbraDimens.tapMin).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.x, c.muted, size = 19.dp, strokeWidth = 2f, contentDescription = "关闭")
+                    UmbraIcon(UmbraIconPaths.x, c.muted, size = 19.dp, strokeWidth = 2f, contentDescription = uiStr(R.string.common_close))
                 }
                 Text(preview.name, color = c.text, style = UmbraType.body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -218,8 +220,8 @@ private fun AttachmentTextDialog(preview: AttachmentTextPreview, onClose: () -> 
                 }
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (preview.preview.truncated) Text("只显示开头一部分；完整内容请在电脑上查看。", color = c.warningText, style = UmbraType.meta)
-                Text("应用内预览 · 不保存、不分享到保险箱外", color = c.faint, style = UmbraType.meta)
+                if (preview.preview.truncated) Text(uiStr(R.string.vatt_truncated), color = c.warningText, style = UmbraType.meta)
+                Text(uiStr(R.string.vatt_preview_note), color = c.faint, style = UmbraType.meta)
             }
         }
     }
@@ -232,10 +234,10 @@ private fun AttachmentMessageDialog(message: String, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn)) {
         val shape = RoundedCornerShape(UmbraDimens.radiusCard)
         Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("打不开附件", color = c.text, style = UmbraType.rowTitle)
+            Text(uiStr(R.string.vatt_cant_open), color = c.text, style = UmbraType.rowTitle)
             Text(message, color = c.muted, style = UmbraType.sheetBody)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                UmbraStripAction("知道了", c.orangeText, onClose)
+                UmbraStripAction(uiStr(R.string.kb_reject_ok), c.orangeText, onClose)
             }
         }
     }

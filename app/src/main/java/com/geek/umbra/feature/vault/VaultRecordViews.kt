@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraEmptyState
@@ -96,7 +97,7 @@ import java.util.Locale
 /** 节点种类元数据。 */
 object VaultNodeKind {
     fun name(kind: String): String = when (kind) {
-        "text" -> "文本"; "acct" -> "账号"; "table" -> "表格"; "img" -> "图片"; "file" -> "附件"; else -> kind
+        "text" -> uiStr(R.string.s_f1926e9b); "acct" -> uiStr(R.string.s_90138491); "table" -> uiStr(R.string.vrec_table); "img" -> uiStr(R.string.s_be8da62e); "file" -> uiStr(R.string.reminder_field_atts); else -> kind
     }
 
     fun icon(kind: String): String = when (kind) {
@@ -115,7 +116,7 @@ object VaultNodeKind {
         if (!bytes.isFinite() || bytes < 0) return ""
         val n = VNum.long(bytes) ?: return ""
         return when {
-            n < 1000 -> "$n 字节"
+            n < 1000 -> uiStr(R.string.vrec_bytes, n)
             n < 1_000_000 -> "%.0f KB".format(n / 1000.0)
             n < 1_000_000_000 -> "%.1f MB".format(n / 1_000_000.0)
             else -> "%.2f GB".format(n / 1_000_000_000.0)
@@ -125,7 +126,7 @@ object VaultNodeKind {
 
 /** 控件类型元数据（旧记录）。与电脑端一致：account / secret / field / text / images / files。 */
 object VaultBlockKind {
-    val all = listOf("account" to "账号", "secret" to "密文", "field" to "字段", "text" to "文本", "images" to "图片", "files" to "文件")
+    val all = listOf("account" to uiStr(R.string.s_90138491), "secret" to uiStr(R.string.s_05811581), "field" to uiStr(R.string.vrec_fields), "text" to uiStr(R.string.s_f1926e9b), "images" to uiStr(R.string.s_be8da62e), "files" to uiStr(R.string.chat_attach_file))
     fun name(type: String) = all.firstOrNull { it.first == type }?.second ?: type
     fun icon(type: String) = when (type) {
         "account" -> UmbraIconPaths.user; "secret" -> UmbraIconPaths.key; "field" -> UmbraIconPaths.textLines
@@ -192,14 +193,14 @@ internal fun VaultRecordContent(id: String, initialFind: String) {
         listState = listState,
         actions = {
             if (item != null) {
-                UmbraTopBarText("编辑", { router.go(Route.VaultEdit(item.id)) }, strong = true)
+                UmbraTopBarText(uiStr(R.string.insp_edit), { router.go(Route.VaultEdit(item.id)) }, strong = true)
                 // 只有画布版有查找 —— 旧记录没有节点，开了也永远是「没有找到」。
                 if (item.isCanvas) UmbraTopBarIcon(
                     UmbraIconPaths.search, stringResource(if (findOpen) R.string.vault_find_close else R.string.vault_find_open),
                     { if (findOpen) closeFind() else findOpen = true }, tint = if (findOpen) c.orange else c.faint,
                 )
                 UmbraTopBarIcon(
-                    UmbraIconPaths.star, if (item.favorite == true) "取消收藏" else "收藏",
+                    UmbraIconPaths.star, if (item.favorite == true) uiStr(R.string.s_26acae04) else uiStr(R.string.s_d07cee78),
                     { AppGraph.scope.launch { VaultStore.toggleFav(item.id) } }, tint = if (item.favorite == true) c.orange else c.faint,
                 )
             }
@@ -213,7 +214,7 @@ internal fun VaultRecordContent(id: String, initialFind: String) {
     ) {
         if (item == null) {
             item("missing") {
-                UmbraEmptyState(UmbraIconPaths.lockKeyhole, "这条记录不在了", hint = "可能是在别的设备上删掉了。", action = "回到保险箱", onAction = { router.back() })
+                UmbraEmptyState(UmbraIconPaths.lockKeyhole, uiStr(R.string.vrec_gone), hint = uiStr(R.string.vrec_gone_hint), action = uiStr(R.string.vrec_back), onAction = { router.back() })
             }
             return@UmbraScreen
         }
@@ -237,7 +238,7 @@ internal fun VaultRecordContent(id: String, initialFind: String) {
             }
         }
         if (item.isCanvas) {
-            if (item.nodes.isEmpty()) item("emptyCanvas") { VaultNote("这条记录的画布还是空的，在电脑上加节点。", size = 13f) }
+            if (item.nodes.isEmpty()) item("emptyCanvas") { VaultNote(uiStr(R.string.s_a0b58f70), size = 13f) }
             for (n in item.sortedNodes) item("n-${n.id}") {
                 val mark = if (n.id in hits) VaultFindMark(VaultFindRules.norm(findQuery), n.id == findCurrent) else null
                 VaultNodeCard(n, item, st.items, mark, onInlineSave = { updated -> saveCanvasNodeInline(item.id, updated) })
@@ -247,22 +248,22 @@ internal fun VaultRecordContent(id: String, initialFind: String) {
         }
         item("info") {
             Column {
-                UmbraFieldLabel("记录信息", Modifier.padding(horizontal = 4.dp, vertical = 6.dp))
+                UmbraFieldLabel(uiStr(R.string.vrec_info), Modifier.padding(horizontal = 4.dp, vertical = 6.dp))
                 VaultRowsCard(rows = listOf(
-                    { InfoRow("创建", fmtTime(item.createdAt)) },
-                    { InfoRow("更新", fmtTime(item.updatedAt)) },
+                    { InfoRow(uiStr(R.string.vtree_created), fmtTime(item.createdAt)) },
+                    { InfoRow(uiStr(R.string.vtree_updated), fmtTime(item.updatedAt)) },
                 ))
             }
         }
         item("tail") {
             // ⚠️ 这句是**指路文案**，删除口子搬家时必须跟着改（今天在「编辑」页底部）。
-            VaultNote("敏感值显示 8 秒后会自动重新遮盖；复制出来的内容 60 秒后自动清空剪贴板。删除在「编辑」页底部。")
+            VaultNote(uiStr(R.string.s_64c68c0d))
         }
     }
 }
 
 internal fun fmtTime(ms: Double): String =
-    SimpleDateFormat("yyyy年M月d日 HH:mm", Locale.CHINA).format(Date(ms.toLong()))
+    SimpleDateFormat(uiStr(R.string.date_fullDateTime), Locale.CHINA).format(Date(ms.toLong()))
 
 @Composable
 internal fun InfoRow(label: String, value: String) {
@@ -317,20 +318,20 @@ private fun BlockCard(b: VBlock, item: VItem) {
         }
         val rows: List<@Composable () -> Unit> = when (b.type) {
             "account" -> buildList {
-                add { VaultFieldRow("账号", b.data["username"].vString, mono = true) }
-                add { VaultFieldRow("密码", b.data["password"].vString, secret = true, showStrength = true) }
+                add { VaultFieldRow(uiStr(R.string.s_90138491), b.data["username"].vString, mono = true) }
+                add { VaultFieldRow(uiStr(R.string.s_c839a8ff), b.data["password"].vString, secret = true, showStrength = true) }
                 val url = b.data["url"].vString
-                if (url.isNotEmpty()) add { VaultFieldRow("网址", url, mono = true) }
+                if (url.isNotEmpty()) add { VaultFieldRow(uiStr(R.string.s_33fa921b), url, mono = true) }
                 add { TwoFactorRow(b.data["otp"].vBool) }
             }
-            "secret" -> listOf { VaultFieldRow(b.label ?: "密文", b.data["value"].vString, secret = true, showStrength = true) }
-            "field" -> listOf { VaultFieldRow(b.label ?: "字段", b.data["value"].vString) }
-            "text" -> listOf { VaultFieldRow(b.label ?: "文本", b.data["value"].vString, multiline = true) }
+            "secret" -> listOf { VaultFieldRow(b.label ?: uiStr(R.string.s_05811581), b.data["value"].vString, secret = true, showStrength = true) }
+            "field" -> listOf { VaultFieldRow(b.label ?: uiStr(R.string.vrec_fields), b.data["value"].vString) }
+            "text" -> listOf { VaultFieldRow(b.label ?: uiStr(R.string.s_f1926e9b), b.data["value"].vString, multiline = true) }
             "images", "files" -> {
                 val ids = b.data["atts"].vStrings
-                if (ids.isEmpty()) listOf { VaultFieldRow(b.label ?: "附件", "") }
+                if (ids.isEmpty()) listOf { VaultFieldRow(b.label ?: uiStr(R.string.reminder_field_atts), "") }
                 else ids.map { aid -> @Composable {
-                    VaultLegacyAttachmentRow(if (b.type == "images") "图片" else "文件", aid, item.attachments.firstOrNull { it.id == aid })
+                    VaultLegacyAttachmentRow(if (b.type == "images") uiStr(R.string.s_be8da62e) else uiStr(R.string.chat_attach_file), aid, item.attachments.firstOrNull { it.id == aid })
                 } }
             }
             else -> listOf { VaultFieldRow(b.label ?: b.type, "") }
@@ -345,13 +346,13 @@ private fun TwoFactorRow(on: Boolean) {
     val c = UmbraTheme.colors
     val ink = if (on) c.success else c.muted
     Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        UmbraFieldLabel("两步验证")
+        UmbraFieldLabel(uiStr(R.string.vrec_2fa))
         Row(verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(if (on) UmbraIconPaths.shieldCheck else UmbraIconPaths.shield, ink, size = 13.dp, strokeWidth = 2f)
             Spacer(Modifier.width(5.dp))
-            Text(if (on) "已启用两步验证 (2FA)" else "未启用", color = ink, style = TextStyle(fontSize = 15.sp))
+            Text(if (on) uiStr(R.string.s_0e29e5c8) else uiStr(R.string.s_8bb38ef0), color = ink, style = TextStyle(fontSize = 15.sp))
         }
-        if (on) Text("验证码要在存了密钥的那台设备上看 —— 这条记录里只存了「已启用」这个标记。", color = c.muted, style = TextStyle(fontSize = 11.5.sp, lineHeight = 17.sp))
+        if (on) Text(uiStr(R.string.s_09fab232), color = c.muted, style = TextStyle(fontSize = 11.5.sp, lineHeight = 17.sp))
     }
 }
 
@@ -440,16 +441,16 @@ internal fun VaultNodeCard(
     NodeShell(node, mark, trailing = {
         if (canInlineText || canInlineTable) {
             if (inlineEditing) {
-                UmbraStripAction("完成", c.orangeText, onClick = ::finishInlineEdit)
+                UmbraStripAction(uiStr(R.string.chat_input_done), c.orangeText, onClick = ::finishInlineEdit)
             } else {
                 Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = ::startInlineEdit), contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraExtraIcons.edit, c.muted, size = 17.dp, strokeWidth = 1.9f, contentDescription = "编辑")
+                    UmbraIcon(UmbraExtraIcons.edit, c.muted, size = 17.dp, strokeWidth = 1.9f, contentDescription = uiStr(R.string.insp_edit))
                 }
             }
         }
         if (node.kind == "table" && mask.any) {
             Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { tableMasked = !tableMasked; revealTick++ }, contentAlignment = Alignment.Center) {
-                UmbraIcon(if (tableMasked) UmbraIconPaths.eye else UmbraIconPaths.eyeOff, c.muted, size = 18.dp, contentDescription = if (tableMasked) "显示密文" else "隐藏密文")
+                UmbraIcon(if (tableMasked) UmbraIconPaths.eye else UmbraIconPaths.eyeOff, c.muted, size = 18.dp, contentDescription = if (tableMasked) uiStr(R.string.vrec_reveal) else uiStr(R.string.vrec_hide))
             }
         }
     }) {
@@ -464,12 +465,12 @@ internal fun VaultNodeCard(
                 } else {
                     when {
                         // 密文：圆点 + 点按显示（8 秒自动盖回），复制走敏感入口。
-                        masked -> VaultFieldRow("密文", body, secret = true, multiline = true)
+                        masked -> VaultFieldRow(uiStr(R.string.s_05811581), body, secret = true, multiline = true)
                         // Markdown：手机上不做富文本渲染，按原文给（地基里没有共用的 Markdown 组件；聊天模块的渲染器不归这里用）。
-                        else -> VaultFieldRow("正文", body, mono = fmt == "code" || fmt == "json", multiline = true, mark = mark)
+                        else -> VaultFieldRow(uiStr(R.string.vrec_body), body, mono = fmt == "code" || fmt == "json", multiline = true, mark = mark)
                     }
                     if (VaultMentionRules.hasMention(raw)) {
-                        Text("里面有 @ 引用，要在电脑上改。", color = c.faint, style = UmbraType.note,
+                        Text(uiStr(R.string.s_d49bd24b), color = c.faint, style = UmbraType.note,
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 8.dp))
                     }
                 }
@@ -479,14 +480,14 @@ internal fun VaultNodeCard(
                 val user = d["user"].vString; val pwd = d["pwd"].vString; val seed = d["seed"].vString
                 val url = d["url"].vString; val note = d["note"].vString
                 val rows = buildList<@Composable () -> Unit> {
-                    if (node.flag("user", true) && user.isNotEmpty()) add { VaultFieldRow("账号", user, mono = true, mark = mark) }
+                    if (node.flag("user", true) && user.isNotEmpty()) add { VaultFieldRow(uiStr(R.string.s_90138491), user, mono = true, mark = mark) }
                     // pwdMasked 假 = 这条记录的密码在 PC 上就是明文显示的；手机上照它。
-                    if (node.flag("pwd", true) && pwd.isNotEmpty()) add { VaultFieldRow("密码", pwd, secret = node.flag("pwdMasked", true), mono = true, showStrength = node.flag("strength", false)) }
+                    if (node.flag("pwd", true) && pwd.isNotEmpty()) add { VaultFieldRow(uiStr(R.string.s_c839a8ff), pwd, secret = node.flag("pwdMasked", true), mono = true, showStrength = node.flag("strength", false)) }
                     if (node.flag("totp", true) && seed.isNotEmpty()) add { TotpRow(seed) }
-                    if (node.flag("url", true) && url.isNotEmpty()) add { VaultFieldRow("网址", url, mono = true, mark = mark) }
-                    if (node.flag("note", false) && note.isNotEmpty()) add { VaultFieldRow("备注", plain(note), multiline = true, mark = mark) }
+                    if (node.flag("url", true) && url.isNotEmpty()) add { VaultFieldRow(uiStr(R.string.s_33fa921b), url, mono = true, mark = mark) }
+                    if (node.flag("note", false) && note.isNotEmpty()) add { VaultFieldRow(uiStr(R.string.s_e0361480), plain(note), multiline = true, mark = mark) }
                 }
-                Rows(rows.ifEmpty { listOf<@Composable () -> Unit>({ VaultFieldRow("账号", "") }) })
+                Rows(rows.ifEmpty { listOf<@Composable () -> Unit>({ VaultFieldRow(uiStr(R.string.s_90138491), "") }) })
             }
             "table" -> {
                 if (canInlineTable && tableEditing) InlineTableEditor(inlineSaver, tableFocusCell)
@@ -501,19 +502,19 @@ internal fun VaultNodeCard(
             "img" -> ImgBody(node, item, mark)
             "file" -> {
                 val list = node.data["items"].vArray ?: emptyList()
-                if (list.isEmpty()) NoteRow("还没有附件。附件要在电脑上添加。")
+                if (list.isEmpty()) NoteRow(uiStr(R.string.s_71a8e7de))
                 else Rows(list.map { v ->
                     @Composable {
                         val o = v.vObject ?: emptyMap()
                         val attId = o["attId"].vString
                         val att = item.attachments.firstOrNull { it.id == attId }
-                        val name = o["name"].vString.ifEmpty { att?.name ?: "文件" }
+                        val name = o["name"].vString.ifEmpty { att?.name ?: uiStr(R.string.chat_attach_file) }
                         val size = if (node.flag("size", true)) VaultNodeKind.sizeText(att?.size ?: (o["size"].vNumber ?: 0.0)) else ""
                         VaultFileAttachmentRow(attId, name, size, att, mark)
                     }
                 })
             }
-            else -> NoteRow("这种节点要在电脑上查看。")
+            else -> NoteRow(uiStr(R.string.s_3f8c8817))
         }
     }
 }
@@ -527,7 +528,7 @@ private fun TableBody(node: VNode, mask: VaultTableMask, tableMasked: Boolean, m
     val rows = (node.data["rows"].vArray ?: emptyList()).map { it.vStrings }
     val head = node.flag("head", true)
     val canCopy = node.flag("cellCopy", true)
-    if (cols.isEmpty() && rows.isEmpty()) { NoteRow("空表格。"); return }
+    if (cols.isEmpty() && rows.isEmpty()) { NoteRow(uiStr(R.string.s_a7507b0d)); return }
     Column(Modifier.horizontalScroll(rememberScrollState())) {
         if (head && cols.isNotEmpty()) {
             Row {
@@ -556,13 +557,13 @@ private fun TableBody(node: VNode, mask: VaultTableMask, tableMasked: Boolean, m
                                 enabled = onEditCell != null || (canCopy && value.isNotEmpty()),
                                 onClick = {
                                     if (canCopy && value.isNotEmpty()) {
-                                        VaultClipboard.copySensitive(value); AppGraph.router.showToast("已复制 · 60 秒后自动清除")
+                                        VaultClipboard.copySensitive(value); AppGraph.router.showToast(uiStr(R.string.s_8ff3a1b4))
                                     }
                                 },
                                 onDoubleClick = onEditCell?.let { edit -> { edit(ri, ci) } },
                             )
                             .padding(horizontal = 12.dp)
-                            .semantics { contentDescription = if (hidden) "已遮盖的格子" else value },
+                            .semantics { contentDescription = if (hidden) uiStr(R.string.s_b7edb226) else value },
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         val cellText: @Composable () -> Unit = {
@@ -607,17 +608,17 @@ private fun TotpRow(seed: String) {
     val period = VaultTotp.period(seed)
     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).padding(horizontal = 13.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            UmbraFieldLabel("验证码")
+            UmbraFieldLabel(uiStr(R.string.s_3e3d59a2))
             if (code != null) {
                 Text(VaultTotp.grouped(code), color = c.text, style = TextStyle(fontSize = 22.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     UmbraProgressBar(left.toFloat() / maxOf(period, 1), if (left <= 5) c.warning else c.orange, Modifier.width(72.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("$left 秒后换", color = if (left <= 5) c.warningText else c.faint, style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
+                    Text(uiStr(R.string.vrec_rotate_in, left), color = if (left <= 5) c.warningText else c.faint, style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
                 }
             } else {
                 // 密钥解不出来：说出来，不显示一个假数字。
-                Text("密钥格式不对，算不出验证码", color = c.muted, style = TextStyle(fontSize = 13.sp))
+                Text(uiStr(R.string.s_01ac7781), color = c.muted, style = TextStyle(fontSize = 13.sp))
             }
         }
         if (code != null) {
@@ -626,8 +627,8 @@ private fun TotpRow(seed: String) {
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 val tint = if (copied) c.success else c.muted
-                UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) "已复制" else "复制验证码")
-                if (copied) Text("已复制", color = tint, style = TextStyle(fontSize = 9.5.sp, fontWeight = UmbraType.weight560))
+                UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) uiStr(R.string.chat_copied) else uiStr(R.string.s_d3153bb8))
+                if (copied) Text(uiStr(R.string.chat_copied), color = tint, style = TextStyle(fontSize = 9.5.sp, fontWeight = UmbraType.weight560))
             }
         }
     }
@@ -640,9 +641,9 @@ private fun ImgBody(node: VNode, item: VItem, mark: VaultFindMark?) {
         val o = v.vObject ?: return@mapNotNull null
         val attId = o["attId"].vString
         val att = item.attachments.firstOrNull { it.id == attId }
-        Triple(attId, o["name"].vString.ifEmpty { att?.name ?: "图片" }, att)
+        Triple(attId, o["name"].vString.ifEmpty { att?.name ?: uiStr(R.string.s_be8da62e) }, att)
     }
-    if (list.isEmpty()) { NoteRow("还没有图片。图片要在电脑上添加。"); return }
+    if (list.isEmpty()) { NoteRow(uiStr(R.string.s_d706a839)); return }
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(13.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val blurred = VaultNodeKind.blurred(node)
         for ((attId, name, att) in list) ImageTile(attId, name, att, node.flag("names", true), mark, blurred)
@@ -680,7 +681,7 @@ private fun ImageTile(attId: String, name: String, att: VAtt?, showName: Boolean
                 loading -> CircularProgressIndicator(Modifier.size(20.dp), color = c.muted, strokeWidth = 2.dp)
                 else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     UmbraIcon(UmbraIconPaths.image, c.faint, size = 20.dp, strokeWidth = 1.7f)
-                    Text(if (onlyOnPC) "只在电脑上" else if (failed) "暂时看不了" else "", color = c.faint, style = TextStyle(fontSize = 10.5.sp, fontWeight = UmbraType.weight560))
+                    Text(if (onlyOnPC) uiStr(R.string.s_f284f863) else if (failed) uiStr(R.string.s_44dde129) else "", color = c.faint, style = TextStyle(fontSize = 10.5.sp, fontWeight = UmbraType.weight560))
                 }
             }
         }
@@ -704,11 +705,11 @@ internal fun ImagePreview(img: ImageBitmap, name: String, onClose: () -> Unit) {
             }.graphicsLayer { scaleX = scale; scaleY = scale }, contentScale = ContentScale.Fit)
             Row(Modifier.statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(UmbraDimens.tapMin).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.x, androidx.compose.ui.graphics.Color.White, size = 20.dp, strokeWidth = 2f, contentDescription = "关闭")
+                    UmbraIcon(UmbraIconPaths.x, androidx.compose.ui.graphics.Color.White, size = 20.dp, strokeWidth = 2f, contentDescription = uiStr(R.string.common_close))
                 }
                 Text(name, color = UmbraFixedColors.onNavText, style = TextStyle(fontSize = 13.sp, fontFamily = FontFamily.Monospace), maxLines = 1)
             }
-            Text("双指缩放 · 点空白关闭", color = UmbraFixedColors.onNavText.copy(alpha = 0.6f), style = TextStyle(fontSize = 12.sp),
+            Text(uiStr(R.string.s_0f71f543), color = UmbraFixedColors.onNavText.copy(alpha = 0.6f), style = TextStyle(fontSize = 12.sp),
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
         }
     }

@@ -4,6 +4,10 @@
 // 纯 Kotlin（只用 kotlinx.serialization.json），CapCardRulesTest 有用例。
 package com.geek.umbra.feature.chat
 
+import com.geek.umbra.R
+import com.geek.umbra.app.UiLang
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -231,7 +235,7 @@ object CapCardRules {
 
     fun buttonLabel(b: String): String = when (b) {
         "reject" -> "不要"
-        "always" -> "总是允许"
+        "always" -> if (UiLang.english) "Always allow" else "总是允许"
         else -> "这一次" // 手机上「允许这一次」缩成「这一次」（306 §2）
     }
 
@@ -415,7 +419,7 @@ object CapCardRules {
 
     /** 各段的头部计数（PC pv*）。 */
     fun segHead(p: CapPreview): String = when (p) {
-        is CapPreview.Graph -> (p.title ?: "节点") + " · ${p.nodes.size} 个"
+        is CapPreview.Graph -> (p.title ?: if (UiLang.english) "Nodes" else "节点") + " · ${p.nodes.size} 个"
         is CapPreview.Code -> (p.title ?: "脚本") + " · " + codeHead(p)
         is CapPreview.Diff -> (p.title ?: "改动") + " · ${p.lines.count { it.first == '+' || it.first == '-' }} 处"
         is CapPreview.Items -> (p.title ?: "列表") + " · ${p.items.size} 项"
@@ -519,7 +523,7 @@ object CapCardRules {
         c.canUndo && !blocked && c.phase == "result" && c.outcome == "done" && c.verb != "read"
 
     /** 撤销钮上的字：`undo.label`，没带写「撤销」。 */
-    fun undoLabel(c: CapCard): String = c.undoLabel ?: "撤销"
+    fun undoLabel(c: CapCard): String = c.undoLabel ?: if (UiLang.english) "Undo" else "撤销"
 
     /** 撤不了时怎么办（409 的 state / 404）：行下那句（null = 不出字）、钮收不收。字由端上按原因码出，三端同一份（330 五.1 表）。 */
     data class UndoOutcome(val note: String?, val blocked: Boolean, val undone: Boolean = false)

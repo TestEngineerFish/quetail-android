@@ -11,6 +11,8 @@ package com.geek.umbra.feature.money
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraPrompt
 import com.geek.umbra.designsystem.UmbraSelectableCard
 import com.geek.umbra.designsystem.UmbraWhenTab
@@ -520,7 +522,7 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
                 router.showToast("记下了，接着记")
                 focusTick++
             } else {
-                router.showToast(if (wasExisting) "已保存" else "已记下 ${MoneyFmt.yuan(c)}")
+                router.showToast(if (wasExisting) uiStr(R.string.duty_edit_saved) else "已记下 ${MoneyFmt.yuan(c)}")
                 // ⚠️ 有图没传上就不退出这一屏（这条路上唯一能承载那条 strip 的地方就是这一屏）。
                 // ⚠️ 退的只能是这一页：route 带全部参数才比得上相等（focusAccount 漏写的话挪完补科目那一屏存完不退）。
                 if (settled) router.back(ifShowing = route)
@@ -604,8 +606,8 @@ fun MoneyAddView(id: String?, focusAccount: Boolean) {
     val pickers = rememberMoneyAttachPickers(form)
 
     UmbraScreen(
-        title = if (id == null) "记一笔" else "编辑账目",
-        leading = { UmbraTopBarText("取消", { router.back() }) },
+        title = if (id == null) uiStr(R.string.s_1f62e3f5) else uiStr(R.string.s_11286f24),
+        leading = { UmbraTopBarText(uiStr(R.string.common_cancel), { router.back() }) },
         listState = listState,
         spacing = 13.dp,
         contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp2, bottom = 24.dp),
@@ -613,7 +615,7 @@ fun MoneyAddView(id: String?, focusAccount: Boolean) {
             // ⚠️ 经营账本里这颗不出（G-h）：它是一颗「去调设置」的钮，而经营科目一件都调不了 ——
             // 留着它、让它通向一张只读表，等于用一个「可以调」的形状，通向一个什么都调不了的地方。
             // iOS 用 SF Symbol slider.horizontal.3；图标清单里最近的是 filter（三条横线），这里用它。
-            if (!isBiz && !needLogin) UmbraTopBarIcon(UmbraIconPaths.filter, "管理分类", { router.go(Route.MoneyCats) }, tint = c.muted)
+            if (!isBiz && !needLogin) UmbraTopBarIcon(UmbraIconPaths.filter, uiStr(R.string.s_fed614a7), { router.go(Route.MoneyCats) }, tint = c.muted)
         },
         bottomBar = if (needLogin) null else { { MoneyAddBottomBar(form, awaitingEntry) } },
     ) {
@@ -694,7 +696,7 @@ private fun LookupState(form: MoneyAddForm) {
             title = "找不到这笔账",
             body = "它可能已经删掉了，或者在另一个账本里。回流水里再点开一次试试。",
             tone = UmbraTone.Warning,
-            actions = listOf("返回" to { AppGraph.router.back() }),
+            actions = listOf(uiStr(R.string.common_back) to { AppGraph.router.back() }),
         )
     } else UmbraSkeleton()
 }
@@ -710,7 +712,7 @@ private fun AmountCard(form: MoneyAddForm, ledger: Ledger, focus: FocusRequester
         // ⚠️ 账本胶囊挂在这一行上，两个账本都挂（whereAmI）：这一刻正是记错账本的那一刻，
         // 一个只在经营账本出现的标识，防不住「经营支出记进生活」这个方向。右对齐、不新增一行。
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (form.dir == "expense") "支出金额" else "收入金额", color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
+            Text(if (form.dir == "expense") uiStr(R.string.s_41fc3a1c) else uiStr(R.string.s_d607d6aa), color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
             Spacer(Modifier.weight(1f).width(8.dp))
             LedgerChip(ledger)
         }
@@ -759,12 +761,12 @@ private fun AmountCard(form: MoneyAddForm, ledger: Ledger, focus: FocusRequester
                 Box(
                     Modifier.height(44.dp).clickable(role = Role.Button) { form.expr = ""; form.focusTick++ }.padding(horizontal = 10.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("清空", color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560)) }
+                ) { Text(uiStr(R.string.presence_clearOk), color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560)) }
             }
         }
         if (MoneyAmount.isExpr(form.expr)) {
             Text(
-                cents?.let { "= ${MoneyFmt.yuan(it)}" } ?: "算式还没写完",
+                cents?.let { "= ${MoneyFmt.yuan(it)}" } ?: uiStr(R.string.s_0af32810),
                 color = if (cents != null) c.orangeText else c.faint,
                 style = TextStyle(fontSize = 12.5.sp, fontFamily = FontFamily.Monospace),
                 textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth(),
@@ -782,7 +784,7 @@ private fun RecentRow(form: MoneyAddForm) {
     val c = UmbraTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         UmbraFieldLabel("记在哪边")
-        val dirs = listOf("expense" to "支出", "income" to "收入")
+        val dirs = listOf("expense" to uiStr(R.string.s_eb515982), "income" to uiStr(R.string.s_aaaf7ca1))
         UmbraSegmentedControl(
             segments = dirs.map { UmbraSegment(it.second) },
             selected = dirs.indexOfFirst { it.first == form.dir }.coerceAtLeast(0),
@@ -793,7 +795,7 @@ private fun RecentRow(form: MoneyAddForm) {
         val entries by MoneyStore.entries.watch()
         val recent = remember(cats, entries, form.dir) { MoneyStore.recentCats(form.dir) }
         if (recent.isNotEmpty()) {
-            Text("最近用过", color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.s_15bf79ed), color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 recent.forEach { CatPill(form, it) }
             }
@@ -874,11 +876,11 @@ private fun CatToolsRow(form: MoneyAddForm) {
         Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) {
             // iOS 是带输入框的 alert；Android 走共用的输入弹层（UmbraPrompt）。
             UmbraPrompt.present(
-                key = "money-add-cat", title = "新增${if (form.dir == "income") "收入" else "支出"}分类",
-                message = "先起个名字，子类可以之后在分类里加。", placeholder = "分类名，例如「宠物」", confirmLabel = "创建分类", cancelLabel = "取消",
+                key = "money-add-cat", title = "新增${if (form.dir == "income") uiStr(R.string.s_aaaf7ca1) else uiStr(R.string.s_eb515982)}分类",
+                message = uiStr(R.string.s_753f5821), placeholder = uiStr(R.string.s_daf502da), confirmLabel = uiStr(R.string.s_cbd70051), cancelLabel = uiStr(R.string.common_cancel),
             ) { form.commitAddCat(it) }
         }, contentAlignment = Alignment.Center) {
-            Text("＋ 新增分类", color = c.muted, style = style)
+            Text(uiStr(R.string.s_a9b0a67e), color = c.muted, style = style)
         }
         form.cat?.let { slug ->
             Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { AppGraph.router.go(Route.MoneyCat(slug)) }, contentAlignment = Alignment.Center) {
@@ -922,20 +924,20 @@ private fun TimeNoteCard(form: MoneyAddForm) {
     val c = UmbraTheme.colors
     Column(Modifier.moneyCard()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("时间", color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+            Text(uiStr(R.string.duty_brief_time), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
             TimeChip(CALENDAR_PATH, dateLabel(form.atMs)) { form.whenTab = "date" }
             TimeChip(UmbraIconPaths.clock, clockLabel(form.atMs), mono = true) { form.whenTab = "time" }
         }
         MoneyRowSeparator()
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("备注", color = c.text, style = TextStyle(fontSize = 15.sp))
+            Text(uiStr(R.string.s_e0361480), color = c.text, style = TextStyle(fontSize = 15.sp))
             val style = TextStyle(fontSize = 14.5.sp, color = c.text, textAlign = TextAlign.End)
             BasicTextField(
                 value = form.note, onValueChange = { form.note = it }, singleLine = true, textStyle = style,
                 cursorBrush = SolidColor(c.orange), modifier = Modifier.weight(1f),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterEnd) {
-                        if (form.note.isEmpty()) Text("可不填", style = style.copy(color = c.faint), modifier = Modifier.fillMaxWidth())
+                        if (form.note.isEmpty()) Text(uiStr(R.string.s_1fae0ef8), style = style.copy(color = c.faint), modifier = Modifier.fillMaxWidth())
                         inner()
                     }
                 },
@@ -969,8 +971,8 @@ private fun dateLabel(ms: Long): String {
     val d = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate()
     val today = LocalDate.now()
     return when (d) {
-        today -> "今天"
-        today.minusDays(1) -> "昨天"
+        today -> uiStr(R.string.picker_today)
+        today.minusDays(1) -> uiStr(R.string.time_yesterday)
         else -> "${d.monthValue}月${d.dayOfMonth}日"
     }
 }
@@ -987,7 +989,7 @@ private fun clockLabel(ms: Long): String {
 @Composable
 private fun WhenPicker(form: MoneyAddForm, tab: String) {
     LaunchedEffect(tab) {
-        UmbraPickers.presentWhen("时间", form.atMs, if (tab == "date") UmbraWhenTab.Date else UmbraWhenTab.Time) { form.atMs = it }
+        UmbraPickers.presentWhen(uiStr(R.string.duty_brief_time), form.atMs, if (tab == "date") UmbraWhenTab.Date else UmbraWhenTab.Time) { form.atMs = it }
         form.whenTab = null
     }
 }
@@ -1011,10 +1013,10 @@ private fun RecurLinkRow(e: MoneyEntryDTO) {
     ) {
         MoneySrc.badge("recur")?.let { UmbraIcon(it.second, c.orangeText, size = 14.dp) }
         Text(
-            rule?.let { "由周期规则「${it.name}」自动记入" } ?: "由周期规则自动记入（规则已删除）",
+            rule?.let { "由周期规则「${it.name}」自动记入" } ?: uiStr(R.string.s_1ca12a60),
             color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.weight(1f),
         )
-        if (rule != null) Text("查看规则", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+        if (rule != null) Text(uiStr(R.string.s_ff668f83), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
     }
 }
 

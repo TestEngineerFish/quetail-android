@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraButton
 import com.geek.umbra.designsystem.UmbraButtonKind
@@ -167,7 +168,7 @@ fun TaskListView() {
     val isFiltered = q.isNotEmpty() || filter != null
 
     UmbraScreen(
-        title = "任务",
+        title = uiStr(R.string.chat_status_task),
         onBack = { router.back() },
         refreshing = refreshing,
         onRefresh = { AppGraph.scope.launch { TasksStore.refreshTasks() } },
@@ -193,7 +194,7 @@ fun TaskListView() {
                     }
                     item("chips") {
                         UmbraFilterChips(Modifier.alpha(dim)) {
-                            UmbraTagPill("全部", filter == null, { filter = null }, count = items.size)
+                            UmbraTagPill(uiStr(R.string.duty_log_filterAll), filter == null, { filter = null }, count = items.size)
                             // 待确认那档随旧代理状态一起删了：任务行只有服务端那六个状态。
                             for (st in listOf(TaskStatusKind.Running, TaskStatusKind.Pending, TaskStatusKind.Done, TaskStatusKind.Failed)) {
                                 val n = items.count { taskStatusOf(it.status) == st }
@@ -215,7 +216,7 @@ fun TaskListView() {
                                 else -> "清掉筛选就能看到全部。"
                             }
                             if (isFiltered) {
-                                UmbraEmptyState(UmbraIconPaths.filter, title, hint = body, action = "清掉筛选", onAction = { query = ""; filter = null })
+                                UmbraEmptyState(UmbraIconPaths.filter, title, hint = body, action = uiStr(R.string.vaulth_clear_filter), onAction = { query = ""; filter = null })
                             } else if (items.isEmpty()) {
                                 // 第一次用、还从来没有任务：昵称（Brand.nickname）只进这一类闲着的空状态（设计侧批次 287 §三），后面跟一句具体的话和一颗钮。
                                 // 英文界面不用昵称，照平实的句子写。筛选后的空结果不算（用户正在找东西）。
@@ -319,8 +320,8 @@ private fun PlanCard() {
     UmbraCard {
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
             UmbraSectionLabel("定时执行还没有接服务端")
-            Text("等服务端有了定时任务接口，这里会列出每条计划的目标设备、下次执行时间和开关。", color = c.text, style = UmbraType.body)
-            Text("定时任务在手机上只做「看 + 启停 + 立即跑一次」。新建要选工作流、配 cron、选设备，去电脑上做。", color = c.muted, style = UmbraType.rowSub)
+            Text(uiStr(R.string.s_14446a3a), color = c.text, style = UmbraType.body)
+            Text(uiStr(R.string.s_fdb6bd1a), color = c.muted, style = UmbraType.rowSub)
         }
     }
 }
@@ -418,7 +419,7 @@ fun TaskDetailView(id: String) {
                 // 话复用列表那一行 / 聊天卡上的那一句；钮写「返回」不写「返回列表」：从聊天卡 / 通知进来时退回去的是聊天。
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     TaskGoneNote(TaskRetryCopy.missing)
-                    UmbraButton("返回", { router.back() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 46.dp)
+                    UmbraButton(uiStr(R.string.common_back), { router.back() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 46.dp)
                 }
             }
             TaskDetailPhase.Failed -> item("fail") {
@@ -498,7 +499,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
         DetailSection(Modifier.padding(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    UmbraFieldLabel("总进度", Modifier.weight(1f))
+                    UmbraFieldLabel(uiStr(R.string.tasks_progress), Modifier.weight(1f))
                     val prog = progressOfDetail(d)
                     Text(prog?.stepLine ?: "0 / 0", color = c.text, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
                 }
@@ -721,7 +722,7 @@ private fun EngineExhaustedCard(row: EngineSwitchRow) {
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(UmbraIconPaths.pauseCircle, c.warningText, size = 16.dp, strokeWidth = 2.2f)
-            Text("已挂起", color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.tasks_suspended), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
         }
         Text("你排的模型都用不了，" + (reset?.let { "最早 $it 恢复" } ?: "恢复时间还没拿到"), color = c.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp))
         Row(Modifier.clickable { AppGraph.router.go(Route.MeEngines) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -807,7 +808,7 @@ private fun showDelegationResult(d: TaskDelegation) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("${TaskDelegationRules.roleLabel(d.role)}结果", color = UmbraTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
             SelectionContainer { Text(text, color = UmbraTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp)) }
-            UmbraButton("知道了", { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+            UmbraButton(uiStr(R.string.kb_reject_ok), { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
         }
     })
 }
@@ -827,7 +828,7 @@ private fun showDelegationAttempts(d: TaskDelegation) {
                 Text(bits.joinToString(" · "), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp))
             }
             if (d.attempts.isEmpty()) Text("还没有派出过。", color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 14.sp))
-            UmbraButton("知道了", { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+            UmbraButton(uiStr(R.string.kb_reject_ok), { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
         }
     })
 }
@@ -925,7 +926,7 @@ private fun UnfinishedBlock(d: TaskDetail, summary: String) {
             // 主钮［在聊天里说这句］（稿 D：整宽 40 高）：有 next_action.say 才给；打开秘书聊天、填进输入框，不替他发。
             if (say != null) UmbraButton(TaskUnfinishedCopy.sayInChat(en), { com.geek.umbra.feature.chat.ChatApi.startDraft(say) }, Modifier.fillMaxWidth(), height = 40.dp)
             if (summary.isNotEmpty()) {
-                UmbraStripAction(if (showRaw) "收起原始返回" else "查看原始返回", c.faint, { showRaw = !showRaw })
+                UmbraStripAction(if (showRaw) uiStr(R.string.states_rawHide) else "查看原始返回", c.faint, { showRaw = !showRaw })
                 if (showRaw) Text(
                     summary, color = c.muted, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace),
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.track).padding(8.dp),
@@ -983,7 +984,7 @@ private fun DetailBottomBar(d: TaskDetail, ui: DetailUiState) {
                 // 旁边有主动作时它让出宽度（主动作占满、复制详情按字宽）；独自一颗时通栏。
                 val alone = !(active || button != null)
                 UmbraButton(
-                    TaskSuspendCopy.copyDetail, { copyPlain(plainText(d)); AppGraph.router.showToast("已复制") },
+                    TaskSuspendCopy.copyDetail, { copyPlain(plainText(d)); AppGraph.router.showToast(uiStr(R.string.chat_copied)) },
                     if (alone) Modifier.weight(1f) else Modifier.width(112.dp), kind = UmbraButtonKind.Secondary,
                 )
             }
@@ -1087,7 +1088,7 @@ fun confirmStopTask(taskId: String, onStart: () -> Unit = {}, after: suspend (ok
         UmbraAlert(
             title = "停止这个任务？",
             message = "已完成的步骤会保留，正在跑的那一步会被打断。",
-            confirmLabel = "停止",
+            confirmLabel = uiStr(R.string.chat_stopReply),
             destructive = true,
         ) {
             onStart()

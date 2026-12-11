@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraButton
@@ -147,7 +148,7 @@ fun AuthScreen(gate: Gate) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (gate == Gate.SessionInvalid && fail == null) {
                     UmbraErrorCard(
-                        "登录已经失效了",
+                        uiStr(R.string.s_c434db74),
                         body = "可能是在别的设备上改了密码，或者这次登录已经太久了。这台设备上什么都没坏，「我 › 连接」里也没有要改的东西。重新登录一次就好。",
                         tone = UmbraTone.Warning,
                     )
@@ -188,22 +189,22 @@ fun AuthScreen(gate: Gate) {
                         val title = when (view) {
                             AuthView.Register -> if (firstAccount) "注册第一个账号" else "注册"
                             AuthView.Forgot -> "忘了密码"
-                            else -> "登录"
+                            else -> uiStr(R.string.account_signin_section)
                         }
                         Text(title, color = c.text, style = UmbraType.sectionTitle)
                         if (view == AuthView.Register && firstAccount) {
-                            Text("这是这台服务器上的第一个账号，它会接管服务器上已有的全部聊天、任务与记录。", color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
+                            Text(uiStr(R.string.s_210c7c86), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
                         }
                         if (view == AuthView.Forgot) {
-                            Text("填注册时用的那个邮箱。重置信只会发到验证过的邮箱。", color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
+                            Text(uiStr(R.string.s_e9c0adaf), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
                         }
-                        UmbraFieldLabel("邮箱")
+                        UmbraFieldLabel(uiStr(R.string.account_email))
                         UmbraTextField(email, { email = it }, placeholder = "you@example.com", error = fail is AuthFailure.BadCredentials,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                         if (view != AuthView.Forgot) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                UmbraFieldLabel("密码", Modifier.weight(1f))
-                                UmbraStripAction(if (showPwd) "隐藏" else "显示", c.orangeText, { showPwd = !showPwd })
+                                UmbraFieldLabel(uiStr(R.string.s_c839a8ff), Modifier.weight(1f))
+                                UmbraStripAction(if (showPwd) uiStr(R.string.s_bb0e7e01) else uiStr(R.string.s_71b6771b), c.orangeText, { showPwd = !showPwd })
                             }
                             UmbraTextField(
                                 password, { password = it }, error = fail is AuthFailure.BadCredentials,
@@ -215,7 +216,7 @@ fun AuthScreen(gate: Gate) {
                             }
                         }
                         if (view == AuthView.Register) {
-                            UmbraFieldLabel("显示名")
+                            UmbraFieldLabel(uiStr(R.string.s_c10bbf5d))
                             UmbraTextField(name, { name = it })
                             Text("可以留空，留空就显示邮箱。", color = c.muted, style = UmbraType.meta)
                             if (!firstAccount) {
@@ -235,7 +236,7 @@ fun AuthScreen(gate: Gate) {
                             else -> true
                         } && lockLeft == 0
                         UmbraButton(
-                            when (view) { AuthView.Register -> "注册"; AuthView.Forgot -> "发重置信"; else -> if (busy) "登录中…" else "登录" },
+                            when (view) { AuthView.Register -> "注册"; AuthView.Forgot -> "发重置信"; else -> if (busy) "登录中…" else uiStr(R.string.account_signin_section) },
                             { submit() }, Modifier.fillMaxWidth(), enabled = ready && !busy,
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -252,7 +253,7 @@ fun AuthScreen(gate: Gate) {
         if (gate != Gate.SessionInvalid) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "先单机使用", color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+                    uiStr(R.string.s_abf99fa0), color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { auth.useStandalone(); AppGraph.router.tab = com.geek.umbra.navigation.Tab.standaloneHome }.padding(horizontal = 12.dp, vertical = 12.dp),
                 )
                 Text(
