@@ -237,8 +237,8 @@ object VaultSession {
  * - **FLAG_SECURE**（遮罩开着时）：切后台时任务切换器里只看到空白、也截不了屏 —— 对应 iOS 的后台遮罩窗口，更彻底；
  *   用引用计数，页面之间转场时两页同时在组合里也不会提前撤掉；
  * - **touch**：任何一次按下都算「用了保险箱」，免得每个按钮各自记得调；
- * - **剪贴板改道**：页面里所有输入框的长按「复制 / 剪切」都走 [VaultClipboard.copySensitive]（iOS VaultClipField 那一层），
- *   不进普通剪贴板。
+ * - **剪贴板改道**：页面里输入框的长按「复制 / 剪切」、查看态划选后的「复制」都走 [VaultClipboard.copySensitive]
+ *   （iOS VaultClipField 那一层），不进普通剪贴板。Compose 1.12 的 SelectionContainer 也读 LocalClipboard。
  */
 @Composable
 fun VaultFrame(content: @Composable () -> Unit) {

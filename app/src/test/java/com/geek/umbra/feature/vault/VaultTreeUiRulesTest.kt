@@ -93,4 +93,13 @@ class VaultTreeUiRulesTest {
         assertFalse("迁移来的旧图片节点默认不模糊", VaultNodeKind.blurred(VNode("x", "img", set = VaultNodeDefaults.set("img"))))
         assertFalse(VaultNodeKind.blurred(VaultTreeUi.asVNode(t.node("x")!!)))
     }
+    /** 查看态看得见的非密文值都要有整项复制入口：名称、网址、账户、备注；密码由 SecretRow 自己的复制钮管。 */
+    @Test fun entryCopyableFields() {
+        val e = Entry3("e", name = "阿里云", url = "https://example.com", user = "sam", pwd = "secret", note = "第一行\n第二行")
+        assertEquals(listOf("名称", "网址", "账户", "备注"), VaultTreeUi.copyableEntryFields(e).map { it.first })
+        assertEquals("备注内容原样给复制", "第一行\n第二行", VaultTreeUi.copyableEntryFields(e).last().second)
+        assertEquals("密码不归这张表管", false, VaultTreeUi.copyableEntryFields(e).any { it.second == "secret" })
+        assertEquals("空值不给复制钮", emptyList<Pair<String, String>>(), VaultTreeUi.copyableEntryFields(Entry3("empty")))
+    }
+
 }

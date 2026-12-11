@@ -452,9 +452,15 @@ object VaultStore {
 
     // MARK: - 附件
 
-    /** 快照里还内联着的旧 base64（迁移过渡兼容）。 */
+    /** 快照里还内联着的旧 base64（迁移过渡兼容）。取串不解码：几 MB 的解码要放到后台线程，快照本身只在界面线程读。 */
+    fun inlineAttachmentBase64(attId: String): String? =
+        snapshot?.data?.get(s.curVaultId)?.attachments?.get(attId)
+
+    /** 有没有内联在快照里的附件字节。列表行只判「能不能打开」，别为了这一下把整段 base64 解一遍。 */
+    fun hasInlineAttachment(attId: String): Boolean = inlineAttachmentBase64(attId) != null
+
     fun imageData(attId: String): ByteArray? =
-        snapshot?.data?.get(s.curVaultId)?.attachments?.get(attId)?.let { VaultCrypto.b64Decode(it) }
+        inlineAttachmentBase64(attId)?.let { VaultCrypto.b64Decode(it) }
 
     fun attName(attId: String): String =
         s.tree?.atts?.firstOrNull { it.id == attId }?.name?.ifEmpty { null }

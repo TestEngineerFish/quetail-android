@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -485,7 +486,12 @@ private fun DetailScreen(st: VaultState, t: Tree3, n: Node3) {
     ) {
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
         item("sub") { SubHead(pathOf(t, n)) }
-        item("card") { VaultNodeCard(VaultTreeUi.asVNode(n), shell, emptyList(), null, remember(t) { VaultTreeUi.mentionResolver(t) }) }
+        item("card") {
+            VaultNodeCard(
+                VaultTreeUi.asVNode(n), shell, emptyList(), null, remember(t) { VaultTreeUi.mentionResolver(t) },
+                onInlineSave = { updated -> saveTreeNodeInline(n.id, updated) },
+            )
+        }
         val links = t.links.filter { !it.gone && (it.a == n.id || it.b == n.id) }
             .mapNotNull { l -> t.node(if (l.a == n.id) l.b else l.a)?.takeIf { it.live }?.let { it to l.label } }
         if (links.isNotEmpty()) {
@@ -547,9 +553,13 @@ private fun PlainRow(label: String, value: String, mono: Boolean = false, copy: 
     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, color = c.faint, style = TextStyle(fontSize = 12.5.sp))
-            Text(value.ifEmpty { "—" }, color = if (value.isEmpty()) c.faint else c.text,
-                style = TextStyle(fontSize = if (multiline) 15.sp else 16.sp, lineHeight = if (multiline) 24.sp else 22.sp, fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default),
-                maxLines = if (multiline) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
+            val valueText: @Composable () -> Unit = {
+                Text(value.ifEmpty { "—" }, color = if (value.isEmpty()) c.faint else c.text,
+                    style = TextStyle(fontSize = if (multiline) 15.sp else 16.sp, lineHeight = if (multiline) 24.sp else 22.sp, fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default),
+                    maxLines = if (multiline) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
+            }
+            // 查看态划选复制也受 VaultFrame 保护：出去的是敏感剪贴板，60 秒清掉。
+            if (value.isNotEmpty()) SelectionContainer { valueText() } else valueText()
         }
         if (copy && value.isNotEmpty()) {
             Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { copied(label, value) }, contentAlignment = Alignment.Center) {
@@ -574,15 +584,16 @@ private fun EntryScreen(st: VaultState, t: Tree3, n: Node3, entryId: String) {
         }
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
         item("sub") { SubHead((VaultTreeIndex.ancestors(t.nodes, n.id).map { VaultTreeUi.title(it) } + VaultTreeUi.title(n)).joinToString(" › ")) }
+        val copyable = VaultTreeUi.copyableEntryFields(e).map { it.first }.toSet()
         item("fields") {
             RowsCard(listOf(
-                { PlainRow("名称", e.name) },
-                { PlainRow("网址", e.url, mono = true) },
-                { PlainRow("账户", e.user, mono = true, copy = true) },
+                { PlainRow("名称", e.name, copy = "名称" in copyable) },
+                { PlainRow("网址", e.url, mono = true, copy = "网址" in copyable) },
+                { PlainRow("账户", e.user, mono = true, copy = "账户" in copyable) },
                 { SecretRow("密码", e.pwd) },
             ))
         }
-        if (e.note.isNotEmpty()) item("note") { RowsCard(listOf { PlainRow("备注", e.note, multiline = true) }) }
+        if (e.note.isNotEmpty()) item("note") { RowsCard(listOf { PlainRow("备注", e.note, multiline = true, copy = "备注" in copyable) }) }
         item("foot") { VaultNote(VaultTreeUi.entryFoot(n, e), size = 12.5f) }
     }
 }
