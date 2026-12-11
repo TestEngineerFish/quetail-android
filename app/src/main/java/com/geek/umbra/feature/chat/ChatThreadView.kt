@@ -359,7 +359,7 @@ fun ChatThreadPage(conv: String) {
         else -> ctx.getString(R.string.chat_conv_secretary)
     }
     fun mCopy(text: String) = ChatMenuItem(ctx.getString(R.string.chat_copy)) { ChatFiles.copyText(text); router.showToast(ctx.getString(R.string.chat_copied)) }
-    fun mQuote(id: Long?, role: String, text: String): ChatMenuItem? = if (!inputEnabled) null else ChatMenuItem(ctx.getString(R.string.chat_menu_quote)) {
+    fun mQuote(id: Long?, role: String, text: String): ChatMenuItem? = if (!ChatQuoteRules.menuEnabled(conv, inputEnabled)) null else ChatMenuItem(ctx.getString(R.string.chat_menu_quote)) {
         voiceMode = false
         ChatStore.quoteMessage(id, role, text)
         scope.launch { delay(50); runCatching { inputFocus.requestFocus() } }

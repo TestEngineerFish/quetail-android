@@ -53,6 +53,7 @@ import com.geek.umbra.designsystem.UmbraStatusDot
 import com.geek.umbra.designsystem.UmbraSwipeAction
 import com.geek.umbra.designsystem.UmbraTheme
 import com.geek.umbra.designsystem.UmbraType
+import com.geek.umbra.feature.bot.confirmDeleteBot
 import com.geek.umbra.feature.me.DevicesStore
 import com.geek.umbra.navigation.Route
 import com.geek.umbra.navigation.UmbraAlert
@@ -279,15 +280,7 @@ private fun BotContactRow(bot: com.geek.umbra.feature.bot.Bot, preview: ConvPrev
                     AppGraph.router.go(Route.BotEdit(bot.id))
                 },
             ), danger = "删除" to {
-                AppGraph.router.confirm(com.geek.umbra.navigation.UmbraAlert(
-                    title = "删除「${bot.name}」？",
-                    message = "会删掉这个 Bot 和它的会话记录，不能撤销。",
-                    confirmLabel = "删除", cancelLabel = "取消", destructive = true,
-                ) {
-                    kotlinx.coroutines.GlobalScope.launch {
-                        com.geek.umbra.feature.bot.BotStore.delete(bot.id)
-                    }
-                })
+                confirmDeleteBot(bot)
             })
         }
     }

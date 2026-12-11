@@ -855,8 +855,8 @@ object ChatStore {
         val now = ChatTimeRules.nowIso()
         // 上一轮还在转的占位先收尾：assistantIdx 马上要被这一轮覆盖
         sealPlaceholder(s)
-        s.blocks += ChatBlock.User(text = text, ts = now, quote = q)
         val botId = com.geek.umbra.feature.bot.BotRules.botId(conv)
+        s.blocks += ChatBlock.User(text = text, ts = now, quote = ChatQuoteRules.outgoingQuote(conv, q))
         if (botId != null) {
             // Bot 消息走 HTTP（POST /bots/{id}/messages），回复仍经 /ws/chat 流回。
             sealPlaceholder(s)
