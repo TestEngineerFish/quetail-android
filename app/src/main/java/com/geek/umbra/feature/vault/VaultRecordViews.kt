@@ -7,6 +7,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,6 +72,7 @@ import com.geek.umbra.R
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraEmptyState
+import com.geek.umbra.designsystem.UmbraExtraIcons
 import com.geek.umbra.designsystem.UmbraFieldLabel
 import com.geek.umbra.designsystem.UmbraFixedColors
 import com.geek.umbra.designsystem.UmbraIcon
@@ -236,10 +240,10 @@ internal fun VaultRecordContent(id: String, initialFind: String) {
             if (item.nodes.isEmpty()) item("emptyCanvas") { VaultNote("这条记录的画布还是空的，在电脑上加节点。", size = 13f) }
             for (n in item.sortedNodes) item("n-${n.id}") {
                 val mark = if (n.id in hits) VaultFindMark(VaultFindRules.norm(findQuery), n.id == findCurrent) else null
-                VaultNodeCard(n, item, st.items, mark)
+                VaultNodeCard(n, item, st.items, mark, onInlineSave = { updated -> saveCanvasNodeInline(item.id, updated) })
             }
         } else {
-            for (b in item.blocks) item("b-${b.id}") { BlockCard(b) }
+            for (b in item.blocks) item("b-${b.id}") { BlockCard(b, item) }
         }
         item("info") {
             Column {
@@ -303,7 +307,7 @@ private fun FindBar(item: VItem, query: String, onQuery: (String) -> Unit, hits:
 
 /** 旧记录的一个控件卡。 */
 @Composable
-private fun BlockCard(b: VBlock) {
+private fun BlockCard(b: VBlock, item: VItem) {
     val c = UmbraTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -325,7 +329,9 @@ private fun BlockCard(b: VBlock) {
             "images", "files" -> {
                 val ids = b.data["atts"].vStrings
                 if (ids.isEmpty()) listOf { VaultFieldRow(b.label ?: "附件", "") }
-                else ids.map { aid -> @Composable { VaultFieldRow(if (b.type == "images") "图片" else "文件", VaultStore.attName(aid)) } }
+                else ids.map { aid -> @Composable {
+                    VaultLegacyAttachmentRow(if (b.type == "images") "图片" else "文件", aid, item.attachments.firstOrNull { it.id == aid })
+                } }
             }
             else -> listOf { VaultFieldRow(b.label ?: b.type, "") }
         }
@@ -381,7 +387,14 @@ private fun Rows(rows: List<@Composable () -> Unit>) {
 
 /** 详情页的一张节点卡。只往**可搜字段**的那几行传 mark —— 密码、验证码、遮盖正文、密文列一律不拿它。 */
 @Composable
-internal fun VaultNodeCard(node: VNode, item: VItem, items: List<VItem>, mark: VaultFindMark?, resolver: MentionResolve? = null) {
+internal fun VaultNodeCard(
+    node: VNode,
+    item: VItem,
+    items: List<VItem>,
+    mark: VaultFindMark?,
+    resolver: MentionResolve? = null,
+    onInlineSave: InlineNodeSave? = null,
+) {
     val c = UmbraTheme.colors
     // 树形库传自己的解析（按节点 id 在整棵树里查）；fmt 2 照旧按记录查。
     val resolve = resolver ?: mentionResolver(item, items)
@@ -389,9 +402,51 @@ internal fun VaultNodeCard(node: VNode, item: VItem, items: List<VItem>, mark: V
     val mask = remember(node) { VaultTableMask.of(node) }
     var tableMasked by rememberSaveable(node.id) { mutableStateOf(node.flag("masked", true)) }
     var revealTick by remember { mutableIntStateOf(0) }
+
+    // 就地编辑只认「这张卡加载进来时的内容」有没有 @：否则用户敲出一个合法引用标记时输入框会当场消失，刚敲的内容像被吃掉。
+    val initialTextRaw = remember(node.id) { node.data["body"].vString }
+    val canInlineText = onInlineSave != null && node.kind == "text" && VaultInlineEditRules.canEditText(initialTextRaw)
+    val canInlineTable = onInlineSave != null && node.kind == "table"
+    val inlineSaver = rememberInlineNodeSaver(node, onInlineSave)
+    val editNode = inlineSaver.draft
+    var textEditing by rememberSaveable(node.id) { mutableStateOf(false) }
+    var tableEditing by rememberSaveable(node.id) { mutableStateOf(false) }
+    val inlineEditing = when (node.kind) {
+        "text" -> textEditing
+        "table" -> tableEditing
+        else -> false
+    }
+    var tableFocusCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    fun startInlineEdit(focusCell: Pair<Int, Int>? = null) {
+        if (!VaultStore.guardWritable()) return
+        when (node.kind) {
+            "text" -> if (canInlineText) textEditing = true
+            "table" -> if (canInlineTable) {
+                tableFocusCell = focusCell
+                tableEditing = true
+            }
+        }
+    }
+    fun finishInlineEdit() {
+        when (node.kind) {
+            "text" -> textEditing = false
+            "table" -> tableEditing = false
+        }
+        inlineSaver.flushSoon()
+    }
+
     // 点眼睛显出来的密文（列 + 格）8 秒后自动重新遮盖，同其它敏感值。set.masked 本来就关着的表不管。
     LaunchedEffect(revealTick) { if (revealTick > 0 && !tableMasked && node.flag("masked", true)) { delay(8_000); tableMasked = true } }
     NodeShell(node, mark, trailing = {
+        if (canInlineText || canInlineTable) {
+            if (inlineEditing) {
+                UmbraStripAction("完成", c.orangeText, onClick = ::finishInlineEdit)
+            } else {
+                Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = ::startInlineEdit), contentAlignment = Alignment.Center) {
+                    UmbraIcon(UmbraExtraIcons.edit, c.muted, size = 17.dp, strokeWidth = 1.9f, contentDescription = "编辑")
+                }
+            }
+        }
         if (node.kind == "table" && mask.any) {
             Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { tableMasked = !tableMasked; revealTick++ }, contentAlignment = Alignment.Center) {
                 UmbraIcon(if (tableMasked) UmbraIconPaths.eye else UmbraIconPaths.eyeOff, c.muted, size = 18.dp, contentDescription = if (tableMasked) "显示密文" else "隐藏密文")
@@ -400,13 +455,23 @@ internal fun VaultNodeCard(node: VNode, item: VItem, items: List<VItem>, mark: V
     }) {
         when (node.kind) {
             "text" -> {
-                val body = plain(node.data["body"].vString)
-                val fmt = node.set["fmt"].vString.ifEmpty { "text" }
-                when {
-                    // 密文：圆点 + 点按显示（8 秒自动盖回），复制走敏感入口。
-                    node.flag("masked", false) -> VaultFieldRow("密文", body, secret = true, multiline = true)
-                    // Markdown：手机上不做富文本渲染，按原文给（地基里没有共用的 Markdown 组件；聊天模块的渲染器不归这里用）。
-                    else -> VaultFieldRow("正文", body, mono = fmt == "code" || fmt == "json", multiline = true, mark = mark)
+                val raw = editNode.data["body"].vString
+                val body = plain(raw)
+                val fmt = editNode.set["fmt"].vString.ifEmpty { "text" }
+                val masked = editNode.flag("masked", false)
+                if (canInlineText) {
+                    InlineTextBodyEditor(inlineSaver, masked, fmt == "code" || fmt == "json", mark, ::plain, textEditing) { textEditing = it }
+                } else {
+                    when {
+                        // 密文：圆点 + 点按显示（8 秒自动盖回），复制走敏感入口。
+                        masked -> VaultFieldRow("密文", body, secret = true, multiline = true)
+                        // Markdown：手机上不做富文本渲染，按原文给（地基里没有共用的 Markdown 组件；聊天模块的渲染器不归这里用）。
+                        else -> VaultFieldRow("正文", body, mono = fmt == "code" || fmt == "json", multiline = true, mark = mark)
+                    }
+                    if (VaultMentionRules.hasMention(raw)) {
+                        Text("里面有 @ 引用，要在电脑上改。", color = c.faint, style = UmbraType.note,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 8.dp))
+                    }
                 }
             }
             "acct" -> {
@@ -423,7 +488,16 @@ internal fun VaultNodeCard(node: VNode, item: VItem, items: List<VItem>, mark: V
                 }
                 Rows(rows.ifEmpty { listOf<@Composable () -> Unit>({ VaultFieldRow("账号", "") }) })
             }
-            "table" -> TableBody(node, mask, tableMasked, mark, resolve)
+            "table" -> {
+                if (canInlineTable && tableEditing) InlineTableEditor(inlineSaver, tableFocusCell)
+                else {
+                    TableBody(
+                        editNode, mask, tableMasked, mark, resolve,
+                        onEditCell = if (canInlineTable) ({ ri, ci -> startInlineEdit(ri to ci) }) else null,
+                    )
+                    InlinePendingSaveStatus(inlineSaver)
+                }
+            }
             "img" -> ImgBody(node, item, mark)
             "file" -> {
                 val list = node.data["items"].vArray ?: emptyList()
@@ -431,17 +505,11 @@ internal fun VaultNodeCard(node: VNode, item: VItem, items: List<VItem>, mark: V
                 else Rows(list.map { v ->
                     @Composable {
                         val o = v.vObject ?: emptyMap()
-                        val att = item.attachments.firstOrNull { it.id == o["attId"].vString }
+                        val attId = o["attId"].vString
+                        val att = item.attachments.firstOrNull { it.id == attId }
                         val name = o["name"].vString.ifEmpty { att?.name ?: "文件" }
                         val size = if (node.flag("size", true)) VaultNodeKind.sizeText(att?.size ?: (o["size"].vNumber ?: 0.0)) else ""
-                        Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).padding(horizontal = 13.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            UmbraIcon(UmbraIconPaths.file, c.faint, size = 18.dp, strokeWidth = 1.8f)
-                            Spacer(Modifier.width(10.dp))
-                            Column {
-                                Text(markedText(name, mark), color = c.text, style = TextStyle(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(if (size.isEmpty()) "在电脑上管理" else "$size · 在电脑上管理", color = c.faint, style = TextStyle(fontSize = 12.sp))
-                            }
-                        }
+                        VaultFileAttachmentRow(attId, name, size, att, mark)
                     }
                 })
             }
@@ -450,9 +518,10 @@ internal fun VaultNodeCard(node: VNode, item: VItem, items: List<VItem>, mark: V
     }
 }
 
-/** 表格：横向可滚的格子；点一格复制（cellCopy 开时）；密文列按眼睛遮。 */
+/** 表格：横向可滚的格子；点一格复制（cellCopy 开时），双击进就地编辑；密文列按眼睛遮。 */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TableBody(node: VNode, mask: VaultTableMask, tableMasked: Boolean, mark: VaultFindMark?, resolve: MentionResolve) {
+private fun TableBody(node: VNode, mask: VaultTableMask, tableMasked: Boolean, mark: VaultFindMark?, resolve: MentionResolve, onEditCell: ((Int, Int) -> Unit)? = null) {
     val c = UmbraTheme.colors
     val cols = node.data["cols"].vStrings
     val rows = (node.data["rows"].vArray ?: emptyList()).map { it.vStrings }
@@ -483,15 +552,24 @@ private fun TableBody(node: VNode, mask: VaultTableMask, tableMasked: Boolean, m
                     }
                     Box(
                         Modifier.widthIn(min = 110.dp).heightIn(min = UmbraDimens.tapMin)
-                            .clickable(enabled = canCopy && value.isNotEmpty()) {
-                                VaultClipboard.copySensitive(value); AppGraph.router.showToast("已复制 · 60 秒后自动清除")
-                            }
+                            .combinedClickable(
+                                enabled = onEditCell != null || (canCopy && value.isNotEmpty()),
+                                onClick = {
+                                    if (canCopy && value.isNotEmpty()) {
+                                        VaultClipboard.copySensitive(value); AppGraph.router.showToast("已复制 · 60 秒后自动清除")
+                                    }
+                                },
+                                onDoubleClick = onEditCell?.let { edit -> { edit(ri, ci) } },
+                            )
                             .padding(horizontal = 12.dp)
                             .semantics { contentDescription = if (hidden) "已遮盖的格子" else value },
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        Text(text, color = if (value.isEmpty()) c.faint else c.text, maxLines = 2,
-                            style = TextStyle(fontSize = 14.sp, fontFamily = if (masked) FontFamily.Monospace else FontFamily.Default))
+                        val cellText: @Composable () -> Unit = {
+                            Text(text, color = if (value.isEmpty()) c.faint else c.text, maxLines = 2,
+                                style = TextStyle(fontSize = 14.sp, fontFamily = if (masked) FontFamily.Monospace else FontFamily.Default))
+                        }
+                        if (!hidden && value.isNotEmpty()) SelectionContainer { cellText() } else cellText()
                     }
                 }
             }
@@ -617,7 +695,7 @@ private fun ImageTile(attId: String, name: String, att: VAtt?, showName: Boolean
  * 就是把保险箱里的明文写到盘上。黑底、双指缩放、点空白关。Dialog 是单独的窗口，FLAG_SECURE 要另外加上。
  */
 @Composable
-private fun ImagePreview(img: ImageBitmap, name: String, onClose: () -> Unit) {
+internal fun ImagePreview(img: ImageBitmap, name: String, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn)) {
         var scale by remember { mutableFloatStateOf(1f) }
         Box(Modifier.fillMaxSize().background(UmbraFixedColors.viewerBg).clickable { if (scale <= 1f) onClose() }) {

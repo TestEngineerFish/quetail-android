@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -239,7 +240,7 @@ private fun pickGroup(cur: String, onPick: (String) -> Unit) {
 
 /** ⒠ 那一个槽：四态共用这一格；「现在就存」/「重试」只在真有未写入的改动（或没存上）时出现。 */
 @Composable
-private fun AutosaveSlot(sv: VaultSaveState, savedAt: Long?, onAction: () -> Unit) {
+internal fun AutosaveSlot(sv: VaultSaveState, savedAt: Long?, onAction: () -> Unit) {
     val c = UmbraTheme.colors
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // 「刚刚」要自己会老：每 30 秒重算一次相对时间。
@@ -364,11 +365,11 @@ private fun MentionLocked(label: String, raw: String) {
 
 /** 表格编辑：行按列数补齐；带 @ 引用的格子只读；行列增删在电脑上。 */
 @Composable
-private fun TableEditor(node: VNode, onChange: (VNode) -> Unit) {
+internal fun TableEditor(node: VNode, onChange: (VNode) -> Unit, focusCell: Pair<Int, Int>? = null) {
     val c = UmbraTheme.colors
     val cols = node.data["cols"].vStrings
     if (cols.isEmpty()) { Text("空表格。行列要在电脑上加。", color = c.muted, style = TextStyle(fontSize = 13.sp)); return }
-    val rows = (node.data["rows"].vArray ?: emptyList()).map { r -> r.vStrings.let { if (it.size < cols.size) it + List(cols.size - it.size) { "" } else it } }
+    val rows = VaultInlineEditRules.paddedRows((node.data["rows"].vArray ?: emptyList()).map { it.vStrings }, cols.size)
     // 编辑态的密文格（列 / maskCells）：照常显示内容，格底换 track、锁 12 muted 垂直居中靠右（设计侧 306 Q6 `mobileCellMask.edit`；
     // 原来 chip 底 + 右上 9 的锁太弱，chip 叠在输入框上看不出来）。锁放在输入框的 trailing 槽里，文字自然让出锁的位置。这里只改格子的字，set 原样带回。
     val mask = VaultTableMask.of(node)
@@ -376,6 +377,9 @@ private fun TableEditor(node: VNode, onChange: (VNode) -> Unit) {
         UmbraIcon(com.geek.umbra.designsystem.UmbraIconPaths.lock, c.muted, size = 12.dp, strokeWidth = 2f,
             modifier = Modifier.padding(start = 6.dp), contentDescription = "密文格")
     }
+    // 查看态双击哪一格进来，焦点就落在哪一格；从卡头小笔进来时不抢焦。
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(focusCell) { if (focusCell != null) runCatching { focusRequester.requestFocus() } }
     Column(Modifier.horizontalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (col in cols) UmbraFieldLabel(col, Modifier.width(140.dp)) }
         rows.forEachIndexed { ri, row ->
@@ -383,7 +387,7 @@ private fun TableEditor(node: VNode, onChange: (VNode) -> Unit) {
                 row.forEachIndexed { ci, v ->
                     val secret = mask.secret(ri, ci)
                     Box(Modifier.width(140.dp)) {
-                        if (VaultMentionRules.hasMention(v)) {
+                        if (!VaultInlineEditRules.canEditCell(v)) {
                             Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(if (secret) c.track else c.bg).padding(10.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Text(VaultMentionRules.plainTextOffline(v), color = c.muted, style = TextStyle(fontSize = 14.sp), maxLines = 1, modifier = Modifier.weight(1f))
@@ -391,12 +395,10 @@ private fun TableEditor(node: VNode, onChange: (VNode) -> Unit) {
                             }
                         } else {
                             VaultInput(v, { nv ->
-                                val rs = rows.map { it.toMutableList() }.toMutableList()
-                                if (ri < rs.size && ci < rs[ri].size) {
-                                    rs[ri][ci] = nv
-                                    onChange(node.copy(data = node.data + ("rows" to ja(rs.map { r -> ja(r.map { s -> js(s) }) }))))
-                                }
-                            }, onCard = false, height = 40.dp, fontSize = 14f, background = if (secret) c.track else null, trailing = if (secret) lock else null)
+                                val rs = VaultInlineEditRules.replaceCell(rows, ri, ci, nv)
+                                onChange(node.copy(data = node.data + ("rows" to ja(rs.map { r -> ja(r.map { s -> js(s) }) }))))
+                            }, onCard = false, height = 40.dp, fontSize = 14f, background = if (secret) c.track else null, trailing = if (secret) lock else null,
+                                focusRequester = if (focusCell == (ri to ci)) focusRequester else null)
                         }
                     }
                 }

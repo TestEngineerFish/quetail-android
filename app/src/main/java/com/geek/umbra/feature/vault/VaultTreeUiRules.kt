@@ -101,6 +101,17 @@ object VaultTreeUi {
     }
 
     /**
+     * 多账号单条页里**看得见、又不是密文**的整项复制入口。密码不在这张表里：它由 SecretRow 的眼睛 / 复制钮单独管。
+     * 查看态 `Text` 不能指望系统普通剪贴板，所以界面按这张表逐行给复制钮，复制走敏感剪贴板。
+     */
+    fun copyableEntryFields(e: Entry3): List<Pair<String, String>> = buildList {
+        if (e.name.isNotEmpty()) add("名称" to e.name)
+        if (e.url.isNotEmpty()) add("网址" to e.url)
+        if (e.user.isNotEmpty()) add("账户" to e.user)
+        if (e.note.isNotEmpty()) add("备注" to e.note)
+    }
+
+    /**
      * @ 引用在树形库里的解析：`@[备份名](记录id/节点id)` 的节点 id 迁移时原样沿用（记录 id 迁成了类别 id），
      * 所以只按节点 id 在整棵树里找活着的那个，回它现在的标题；不在了回 null（显示备份名并标缺失）。
      */

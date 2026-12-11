@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -114,6 +117,10 @@ fun VaultFieldRow(
     showStrength: Boolean = false,
     multiline: Boolean = false,
     mark: VaultFindMark? = null,
+    // 就地编辑的入口：点值本身进编辑；不点右边的复制 / 眼睛。
+    onValueClick: (() -> Unit)? = null,
+    // 查看态允许划选一段。遮盖着的圆点不给划（划出来也只是一串圆点），显出来的敏感值复制仍走 VaultFrame 的敏感剪贴板。
+    selectable: Boolean = true,
 ) {
     val c = UmbraTheme.colors
     var revealed by remember { mutableStateOf(false) }
@@ -134,12 +141,16 @@ fun VaultFieldRow(
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             UmbraFieldLabel(label)
-            Text(
-                if (mark != null && !secret && value.isNotEmpty()) markedText(value, mark) else AnnotatedString(display),
-                color = if (value.isEmpty()) c.faint else c.text,
-                style = TextStyle(fontSize = 15.sp, lineHeight = 24.sp, fontFamily = if (mono || secret) FontFamily.Monospace else FontFamily.Default),
-                maxLines = if (multiline) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
-            )
+            val valueText: @Composable () -> Unit = {
+                Text(
+                    if (mark != null && !secret && value.isNotEmpty()) markedText(value, mark) else AnnotatedString(display),
+                    color = if (value.isEmpty()) c.faint else c.text,
+                    style = TextStyle(fontSize = 15.sp, lineHeight = 24.sp, fontFamily = if (mono || secret) FontFamily.Monospace else FontFamily.Default),
+                    maxLines = if (multiline) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
+                    modifier = if (onValueClick != null) Modifier.clickable { onValueClick() } else Modifier,
+                )
+            }
+            if (selectable && value.isNotEmpty() && !(secret && !revealed)) SelectionContainer { valueText() } else valueText()
             if (showStrength && value.isNotEmpty()) {
                 val st = PasswordStrength.of(value)
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
@@ -253,6 +264,8 @@ fun VaultInput(
     allCaps: Boolean = false,
     imeDone: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    // 就地编辑进入时要把焦点放进框里；普通表单不传，不抢页面初焦。
+    focusRequester: FocusRequester? = null,
 ) {
     val c = UmbraTheme.colors
     val shape = RoundedCornerShape(UmbraDimens.radiusControl)
@@ -269,7 +282,7 @@ fun VaultInput(
             imeAction = if (imeDone != null) ImeAction.Done else ImeAction.Default,
         ),
         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { imeDone?.invoke() }),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
         decorationBox = { inner ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = height).clip(shape).background(background ?: if (onCard) c.card else c.bg)
