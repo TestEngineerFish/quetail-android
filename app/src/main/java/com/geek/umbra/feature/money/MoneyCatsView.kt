@@ -190,7 +190,7 @@ fun MoneyCatsView() {
 
     /** 「换图标」（批次 006 稿）：八格网格，当前项橙描边；选中即换。列表页左滑和 money.cat 右上菜单共用这一张。 */
     fun askIcon(cat: MoneyCatDTO) {
-        moneyPresentIcons(cat.icon ?: "") { p -> run(uiStr(R.string.mc_swapped, p.label)) { MoneyStore.updateCat(cat.slug, icon = p.k) } }
+        moneyPresentIcons(cat.icon ?: "") { p -> run(uiStr(R.string.mc_swapped, MoneyCatArt.pickLabel(p.k))) { MoneyStore.updateCat(cat.slug, icon = p.k) } }
     }
 
     /** 新增分类的第二步：起名字。重名先在本地拦（**跨方向查** —— 两个「宠物」会让流水列表没法读）；服务端还有一道。 */
@@ -734,7 +734,7 @@ fun MoneyCatDetailView(slug: String) {
         val items = mutableListOf(
             UmbraChoiceItem(uiStr(R.string.s_4eb75736), note = uiStr(R.string.mc_no_hist)) { askRenameCat(me) },
             UmbraChoiceItem(uiStr(R.string.s_31fdc4af), note = uiStr(R.string.mc_swap_hint)) {
-                moneyPresentIcons(me.icon ?: "") { p -> run(uiStr(R.string.mc_swapped, p.label)) { MoneyStore.updateCat(slug, icon = p.k) } }
+                moneyPresentIcons(me.icon ?: "") { p -> run(uiStr(R.string.mc_swapped, MoneyCatArt.pickLabel(p.k))) { MoneyStore.updateCat(slug, icon = p.k) } }
             },
             // 换槽（批次 020 §二）：面板就地展开在这一页上，不再开一层。
             UmbraChoiceItem(uiStr(R.string.mc_color_slot), note = uiStr(R.string.mc_color_swap_hint)) { swapPick = me.slot; swapping = true },
@@ -1020,7 +1020,7 @@ internal fun moneyPresentIcons(current: String, onPick: (MoneyCatArt.Pick) -> Un
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             UmbraIcon(p.d, if (on) c.orange else c.text, size = 22.dp)
-                            Text(p.label, color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = UmbraType.weight560))
+                            Text(MoneyCatArt.pickLabel(p.k), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = UmbraType.weight560))
                         }
                         }
                     }

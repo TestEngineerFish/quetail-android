@@ -55,6 +55,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraIcon
@@ -135,12 +137,12 @@ fun MoneyExportSheet(
 
     Column(Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding()) {
         Text(
-            "导出账目", color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = UmbraType.weight650),
+            uiStr(R.string.mx_title), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = UmbraType.weight650),
             modifier = Modifier.padding(horizontal = UmbraDimens.pagePadX).padding(top = UmbraDimens.sp5),
         )
         // 范围那句话。**笔数在这句里**，跟着开关和范围一起重算。
         Text(
-            if (counting) "要导的是：全部账目 · 正在数有多少笔…" else range.sentence,
+            if (counting) uiStr(R.string.mx_counting) else range.sentence,
             color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = (13 * 1.6).sp),
             modifier = Modifier.padding(horizontal = UmbraDimens.pagePadX).padding(top = UmbraDimens.sp2, bottom = UmbraDimens.sp4),
         )
@@ -152,9 +154,9 @@ fun MoneyExportSheet(
                 .padding(horizontal = UmbraDimens.pagePadX),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("一起导出凭证图", color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+            Text(uiStr(R.string.mx_with_imgs), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
-            Text(if (withAtts) "会多一个 zip" else "默认不带", color = if (withAtts) c.warningText else c.faint, style = TextStyle(fontSize = 12.5.sp))
+            Text(if (withAtts) uiStr(R.string.mx_zip) else uiStr(R.string.mx_default_off), color = if (withAtts) c.warningText else c.faint, style = TextStyle(fontSize = 12.5.sp))
             Spacer(Modifier.width(10.dp))
             ExportCheck(withAtts)
         }
@@ -172,7 +174,7 @@ fun MoneyExportSheet(
                         val n = countAll()
                         counting = false
                         if (n == null) {
-                            note = "问不到全部账目有多少笔 —— 网络不通时这一档用不了。可以先导当前筛选的这些。"
+                            note = uiStr(R.string.mx_count_fail)
                             exportScope = MoneyExportScope.Filtered
                         } else {
                             note = ""
@@ -183,11 +185,11 @@ fun MoneyExportSheet(
             }.padding(horizontal = UmbraDimens.pagePadX),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(if (exportScope == MoneyExportScope.All) "改回当前筛选" else "改成导出全部", color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+            Text(if (exportScope == MoneyExportScope.All) uiStr(R.string.mx_back_filter) else uiStr(R.string.mx_export_all), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
             if (counting) {
                 UmbraSpinningIcon(UmbraIconPaths.spinnerArc, c.muted, size = 16.dp)
             } else if (exportScope == MoneyExportScope.Filtered) {
-                Text("跨所有月份", color = c.faint, style = TextStyle(fontSize = 12.5.sp))
+                Text(uiStr(R.string.mx_all_months), color = c.faint, style = TextStyle(fontSize = 12.5.sp))
             }
         }
         MoneyRowSeparator()
@@ -219,7 +221,7 @@ fun MoneyExportSheet(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                if (busy) "正在生成…" else range.actionTitle,
+                if (busy) uiStr(R.string.mx_generating) else range.actionTitle,
                 color = if (canExport) c.orangeText else c.faint,
                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center),
             )
@@ -228,7 +230,7 @@ fun MoneyExportSheet(
         Box(
             Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(enabled = !busy, role = Role.Button, onClick = onClose),
             contentAlignment = Alignment.Center,
-        ) { Text("取消", color = c.muted, style = TextStyle(fontSize = 16.sp)) }
+        ) { Text(uiStr(R.string.mx_cancel), color = c.muted, style = TextStyle(fontSize = 16.sp)) }
     }
 }
 
@@ -293,7 +295,7 @@ private suspend fun runExport(
     catName: (String) -> String,
 ): ExportResult {
     val entries = if (scope == MoneyExportScope.All) {
-        fetchAll() ?: return ExportResult.Failed("拿不全全部账目 —— 这一次没有生成文件（没有导出半份的道理）。")
+        fetchAll() ?: return ExportResult.Failed(uiStr(R.string.mx_incomplete))
     } else filtered
     // ⚠️ 范围那几段**直接用 range**，不重新推一遍 —— 重推就是第二份副本（162 §一 那次返工就是这么来的）。
     val r = MoneyExportRange(range.segs, entries.size, range.rcpt)
@@ -301,7 +303,7 @@ private suspend fun runExport(
     val rows = entries.map { e ->
         MoneyExportKit.Row(
             at = wallClock(e.at_ms),
-            direction = if (e.direction == "income") "收入" else "支出",
+            direction = if (e.direction == "income") uiStr(R.string.mx_income) else uiStr(R.string.mx_expense),
             cat = catName(e.cat),
             sub = e.sub,
             amountYuan = MoneyExportKit.yuanPlain(e.cents),
@@ -322,7 +324,7 @@ private suspend fun runExport(
         }.getOrNull()
         if (csv == null) {
             sweepTmp(cache)
-            return@withContext ExportResult.Failed("写不出文件 —— 这台设备的临时空间可能满了。")
+            return@withContext ExportResult.Failed(uiStr(R.string.mx_write_fail))
         }
         val out = arrayListOf(csv)
         if (withAtts) writeAttachmentsZip(entries, r.fileBase, work)?.let { out.add(it) }
@@ -336,7 +338,7 @@ private suspend fun runExport(
  * 一张都没拿到就不出 zip。iOS: MoneyExportSheet.swift:322
  */
 private suspend fun writeAttachmentsZip(entries: List<MoneyEntryDTO>, base: String, work: File): File? {
-    val dest = File(work, "$base-凭证图.zip")
+    val dest = File(work, uiStr(R.string.mx_zip_name, base))
     var got = 0
     val used = HashSet<String>()
     runCatching {
@@ -409,7 +411,7 @@ private fun share(ctx: Context, files: List<File>) {
         uris.drop(1).forEach { cd.addItem(ClipData.Item(it)) }
     }
     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    val chooser = Intent.createChooser(intent, "导出账目")
+    val chooser = Intent.createChooser(intent, uiStr(R.string.mx_title))
     val act = ctx.findActivity()
     if (act == null) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     (act ?: ctx).startActivity(chooser)

@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraIcon
 import com.geek.umbra.designsystem.UmbraIconPaths
@@ -204,7 +206,7 @@ fun BizAccountPicker(cats: List<MoneyCatDTO>, direction: String, value: String?,
     val c = UmbraTheme.colors
     val rows = cats.filter { it.direction == direction && it.enabled }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Text("科目", color = c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560))
+        Text(uiStr(R.string.mbz_subject), color = c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560))
         val shape = RoundedCornerShape(11.dp) // iOS BizFields.swift:120 圆角 11
         Column(Modifier.fillMaxWidth().clip(shape).border(UmbraDimens.borderW, c.border, shape)) {
             rows.forEachIndexed { i, cat ->
@@ -234,7 +236,7 @@ fun BizAccountPicker(cats: List<MoneyCatDTO>, direction: String, value: String?,
         }
         // ③ 那句脚注。它不是补充说明，它是这一条裁定的落点。
         Text(
-            "科目是年度 B 表的口径，不能增删改。生活账本那套分类不在这儿。",
+            uiStr(R.string.mbz_subject_hint),
             color = c.faint, style = TextStyle(fontSize = 11.sp, lineHeight = 18.sp),
         )
     }
@@ -276,12 +278,12 @@ fun BizReceiptGroup(
         verticalArrangement = Arrangement.spacedBy(11.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("票据", color = c.faint, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560, letterSpacing = 0.055.em))
+            Text(uiStr(R.string.mbz_receipt), color = c.faint, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560, letterSpacing = 0.055.em))
             Spacer(Modifier.weight(1f))
             // ⚠️ 解析中不把这颗钮换成一句话 —— 钮留在原地、禁用、文字换掉。位置一变，人会以为自己点错了地方。
             if (onScan != null) {
                 BizSmallButton(
-                    if (scanning) "解析中…" else "扫发票 PDF", onScan,
+                    if (scanning) uiStr(R.string.mbz_parsing) else uiStr(R.string.mbz_scan), onScan,
                     color = if (scanning) c.faint else c.text, stroke = c.border, enabled = !scanning,
                 )
             }
@@ -307,7 +309,7 @@ fun BizReceiptGroup(
                         )
                         Text(InvoicePdfKit.readLine(scan), color = c.faint, style = TextStyle(fontSize = 11.sp))
                     }
-                    BizSmallButton(if (parseOpen) "收起" else "看解析结果", { parseOpen = !parseOpen }, color = c.text, stroke = c.border)
+                    BizSmallButton(if (parseOpen) uiStr(R.string.mbz_collapse) else uiStr(R.string.mbz_result), { parseOpen = !parseOpen }, color = c.text, stroke = c.border)
                 }
                 if (parseOpen) {
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -334,7 +336,7 @@ fun BizReceiptGroup(
             }
         }
 
-        BizRow("票据状态") {
+        BizRow(uiStr(R.string.mbz_status)) {
             val all = ReceiptState.entries
             UmbraSegmentedControl(
                 segments = all.map { UmbraSegment(it.label) },
@@ -343,16 +345,16 @@ fun BizReceiptGroup(
             )
         }
 
-        BizRow("发票类型") {
-            BizInput(kind, onKind, "数电普票 / 数电专票 / 不填")
+        BizRow(uiStr(R.string.mbz_inv_type)) {
+            BizInput(kind, onKind, uiStr(R.string.mbz_inv_types))
         }
 
-        BizRow("发票号码") {
+        BizRow(uiStr(R.string.mbz_inv_no)) {
             // ⚠️ 重号当场说，不等提交（businessLedger.inlineValidation）。
             // ⚠️⚠️ 只提示，不拦任何一步 —— 输入不拦，保存也不拦（InvoiceNoKit.DUP_BLOCKS_SAVE）：
             // 一张发票分摊成两笔是成立的用法，拦住的话他会把号删掉再存 —— 校验把它想抓的那件事赶到了自己看不见的地方。
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                BizInput(no, onNo, "20 位", mono = true, keyboard = KeyboardType.Number, stroke = if (dup == null) c.border else c.danger)
+                BizInput(no, onNo, uiStr(R.string.mbz_20), mono = true, keyboard = KeyboardType.Number, stroke = if (dup == null) c.border else c.danger)
                 val at = InvoiceNoKit.dupDate(dup)
                 if (dup != null && at != null) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -363,7 +365,7 @@ fun BizReceiptGroup(
                         )
                         // 第三段是可点的（failureAndErrors 三段式）。
                         if (onSeeDup != null) {
-                            BizSmallButton("去看那笔", { onSeeDup(dup.id) }, color = c.dangerText, stroke = c.danger, height = 22.dp)
+                            BizSmallButton(uiStr(R.string.mbz_go), { onSeeDup(dup.id) }, color = c.dangerText, stroke = c.danger, height = 22.dp)
                         }
                     }
                 }
@@ -371,7 +373,7 @@ fun BizReceiptGroup(
         }
 
         if (MoneyBiz.rateLivesInReceiptGroup(direction)) {
-            BizRow("票面税率", BizMark(BizMarkKind.Read, "发票第 3 行 · 不参与计算")) {
+            BizRow(uiStr(R.string.mbz_tax), BizMark(BizMarkKind.Read, uiStr(R.string.mbz_line3))) {
                 BizRateField(rateBp, onRateBp)
             }
         }
@@ -433,9 +435,9 @@ fun BizComputedRow(
         } else {
             BizTierRow(tier, onTier, tierAuto, accountName)
             // ⚠️ 它是算出来的，由科目决定 —— 服务端对一个相反的值直接 400，所以这里不给控件，只报数。
-            BizRow("是否固定资产", BizMark(BizMarkKind.Calc, "跟着科目「${accountName.ifEmpty { "—" }}」")) {
+            BizRow(uiStr(R.string.mbz_fixed), BizMark(BizMarkKind.Calc, uiStr(R.string.mbz_follows, accountName.ifEmpty { "—" }))) {
                 Box(Modifier.height(32.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(if (isAsset) "是" else "否", color = UmbraTheme.colors.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
+                    Text(if (isAsset) uiStr(R.string.mbz_yes) else uiStr(R.string.mbz_no), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
                 }
             }
         }
@@ -451,12 +453,12 @@ private fun BizNetRow(cents: Long?, rateBp: Int, netCents: Long?, netEdited: Boo
     val shown = if (netEdited) netCents else auto
     val mark: BizMark? = when {
         netEdited && auto != null -> BizMark(
-            BizMarkKind.Edited, "本来是 ¥${bizYuan(auto)}", "回到自动",
+            BizMarkKind.Edited, uiStr(R.string.mbz_auto_amount, bizYuan(auto)), uiStr(R.string.mbz_back_auto),
         ) { netText = ""; onNet(null, false) }
         cents != null -> BizMark(BizMarkKind.Calc, "= ${bizYuan(cents)} ÷ ${MoneyBiz.divisorText(rateBp)}")
         else -> null
     }
-    BizRow("不含税金额", mark) {
+    BizRow(uiStr(R.string.mbz_net), mark) {
         if (netEdited) {
             // ⚠️ 改过的那一档从读数长相换成输入件长相（card 底 + 警示描边），比另挂一枚徽章强。
             BizInput(
@@ -493,9 +495,9 @@ private fun BizNetRow(cents: Long?, rateBp: Int, netCents: Long?, netEdited: Boo
 private fun BizTierRow(tier: DeductTier, onTier: (DeductTier) -> Unit, tierAuto: DeductTier, accountName: String) {
     val c = UmbraTheme.colors
     var open by remember { mutableStateOf(false) }
-    val mark = if (tier == tierAuto) BizMark(BizMarkKind.Calc, "跟着科目「${accountName.ifEmpty { "—" }}」")
-    else BizMark(BizMarkKind.Edited, "本来是「${tierAuto.label}」", "回到自动") { onTier(tierAuto) }
-    BizRow("扣除比例", mark) {
+    val mark = if (tier == tierAuto) BizMark(BizMarkKind.Calc, uiStr(R.string.mbz_follows, accountName.ifEmpty { "—" }))
+    else BizMark(BizMarkKind.Edited, uiStr(R.string.mbz_auto_tier, tierAuto.label), uiStr(R.string.mbz_back_auto)) { onTier(tierAuto) }
+    BizRow(uiStr(R.string.mbz_deduct), mark) {
         Box {
             val shape = RoundedCornerShape(8.dp) // iOS BizFields.swift:506 圆角 8
             Row(

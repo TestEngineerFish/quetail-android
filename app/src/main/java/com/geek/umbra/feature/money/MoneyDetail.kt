@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.SubcomposeAsyncImage
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraAttGonePlaceholder
 import com.geek.umbra.designsystem.UmbraButton
@@ -120,8 +122,8 @@ fun MoneyEntryDetail(
             AttsBlock(atts) { viewer = it }
         }
         Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            UmbraButton("关闭", onClose, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
-            UmbraButton("编辑", onEdit, Modifier.weight(1f))
+            UmbraButton(uiStr(R.string.md_close), onClose, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
+            UmbraButton(uiStr(R.string.md_edit), onEdit, Modifier.weight(1f))
         }
     }
     viewer?.let { start -> MoneyImageViewer(atts, start) { viewer = null } }
@@ -135,7 +137,7 @@ private fun DetailHeader(entry: MoneyEntryDTO, catName: String, catSlot: Int, ca
         MoneyCatBlock(catSlot, catArt, block = UmbraDimens.iconBlockMD, iconSize = 17.dp, corner = UmbraDimens.radiusControl)
         Spacer(Modifier.width(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("这一笔", color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.md_this), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
             Text(
                 catName + (if (entry.sub.isEmpty()) "" else " · ${entry.sub}"),
                 color = c.faint, style = TextStyle(fontSize = 11.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -164,7 +166,7 @@ private fun AmountBand(entry: MoneyEntryDTO) {
             Modifier.height(24.dp).clip(RoundedCornerShape(50)).background(if (income) c.successSoft else c.chip).padding(horizontal = 9.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(if (income) "收入" else "支出", color = if (income) c.success else c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
+            Text(if (income) uiStr(R.string.md_income) else uiStr(R.string.md_expense), color = if (income) c.success else c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
         }
     }
 }
@@ -175,28 +177,28 @@ private fun DetailFields(entry: MoneyEntryDTO, catName: String) {
     val c = UmbraTheme.colors
     val v = TextStyle(fontSize = 12.5.sp, color = c.text)
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        FieldRow("分类") { Text(catName + (if (entry.sub.isEmpty()) "" else " · ${entry.sub}"), style = v) }
-        FieldRow("时间") { Text(whenLabel(entry.at_ms), style = v.copy(fontFamily = MoneyMono)) }
+        FieldRow(uiStr(R.string.md_cat)) { Text(catName + (if (entry.sub.isEmpty()) "" else " · ${entry.sub}"), style = v) }
+        FieldRow(uiStr(R.string.md_time)) { Text(whenLabel(entry.at_ms), style = v.copy(fontFamily = MoneyMono)) }
         // 商家/备注可能是空的（账单里那一格就是 `/`）——「（没写）」而不是留一行空白，空白像没渲染出来。
-        FieldRow("商家/备注") {
-            if (entry.merchant.isEmpty()) Text("（没写）", style = v.copy(color = c.faint))
+        FieldRow(uiStr(R.string.md_note)) {
+            if (entry.merchant.isEmpty()) Text(uiStr(R.string.md_blank), style = v.copy(color = c.faint))
             else Text(entry.merchant, style = v)
         }
         // 手记不画徽章：它是默认值，画出来等于给每一笔加一个没有信息的标签。
         MoneySrc.badge(entry.src)?.let { b ->
-            FieldRow("来源") { Text(b.first, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.muted)) }
+            FieldRow(uiStr(R.string.md_source)) { Text(b.first, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.muted)) }
         }
         // 订单号：等宽 + 可选中 —— 它存在的全部意义就是拿去和别处比对，看得见却复制不走等于没给。
         if (entry.order_no.isNotEmpty()) {
-            FieldRow("订单号") { SelectionContainer { Text(entry.order_no, style = TextStyle(fontSize = 11.5.sp, fontFamily = MoneyMono, color = c.text)) } }
+            FieldRow(uiStr(R.string.md_order)) { SelectionContainer { Text(entry.order_no, style = TextStyle(fontSize = 11.5.sp, fontFamily = MoneyMono, color = c.text)) } }
         }
         // ⚠️ 批次号在手机上**只能是一段文字**（如实的降级）：「按批次撤销」在 PC 的导入向导里，手机这边没有那份历史。
         // 字段为空时整行不出，不写「—」。
         if (entry.batch_id.isNotEmpty()) {
-            FieldRow("批次号") {
+            FieldRow(uiStr(R.string.md_batch)) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     SelectionContainer { Text(entry.batch_id, style = TextStyle(fontSize = 11.5.sp, fontFamily = MoneyMono, color = c.text)) }
-                    Text("账单导入和整批撤销只在电脑端做。这个号是拿去跟那一批对上的。", color = c.faint, style = TextStyle(fontSize = 11.sp, lineHeight = 15.sp))
+                    Text(uiStr(R.string.md_batch_hint), color = c.faint, style = TextStyle(fontSize = 11.sp, lineHeight = 15.sp))
                 }
             }
         }
@@ -218,9 +220,9 @@ private fun FieldRow(label: String, value: @Composable () -> Unit) {
 private fun AttsBlock(atts: List<MoneyAttDTO>, onOpen: (Int) -> Unit) {
     val c = UmbraTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        UmbraSectionLabel("附件")
+        UmbraSectionLabel(uiStr(R.string.md_atts))
         if (atts.isEmpty()) {
-            Text("这一笔没有凭证。", color = c.faint, style = TextStyle(fontSize = 11.5.sp))
+            Text(uiStr(R.string.md_no_atts), color = c.faint, style = TextStyle(fontSize = 11.5.sp))
         } else {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 atts.forEachIndexed { i, a ->
@@ -240,7 +242,7 @@ private fun AttsBlock(atts: List<MoneyAttDTO>, onOpen: (Int) -> Unit) {
 }
 
 /** 图下那个名字：原图叫「原始截图」，其余用标签，没标签叫「图片」。iOS: MoneyDetailView.swift:229 */
-private fun attName(a: MoneyAttDTO): String = if (a.origin) "原始截图" else a.label.ifEmpty { "图片" }
+private fun attName(a: MoneyAttDTO): String = if (a.origin) uiStr(R.string.md_origin) else a.label.ifEmpty { uiStr(R.string.md_image) }
 
 /** 附件图片的加载源：`local:` 开头的是本机暂存（MoneyLocal.fileFor 给文件）；其余是服务端 /files/{id}（[UmbraImages.loader] 带令牌）。iOS: HTTPService.swift:796 moneyFileURL */
 private fun moneyAttModel(fileId: String): Any? =
@@ -285,7 +287,7 @@ private fun MoneyImageViewer(atts: List<MoneyAttDTO>, start: Int, onClose: () ->
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                UmbraTopBarIcon(UmbraIconPaths.x, "关闭", onClose, tint = UmbraFixedColors.onNavText)
+                UmbraTopBarIcon(UmbraIconPaths.x, uiStr(R.string.md_close), onClose, tint = UmbraFixedColors.onNavText)
                 Spacer(Modifier.weight(1f))
                 Text(
                     "${attName(atts[pager.currentPage])}  ${pager.currentPage + 1}/${atts.size}",

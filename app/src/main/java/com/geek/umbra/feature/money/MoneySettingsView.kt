@@ -44,11 +44,11 @@ import kotlinx.serialization.json.JsonPrimitive
  */
 private fun pickOptions(key: String): List<Pair<String, String>> = when (key) {
     "money.defaultDirection" -> listOf("expense" to uiStr(R.string.s_eb515982), "income" to uiStr(R.string.s_aaaf7ca1))
-    "money.defaultCategory" -> listOf("ask" to "每次都选", "last" to "上次用的")
+    "money.defaultCategory" -> listOf("ask" to uiStr(R.string.ms_pick_each), "last" to uiStr(R.string.ms_last))
     else -> emptyList()
 }
 
-private fun pickTitle(key: String) = if (key == "money.defaultCategory") "默认分类" else "默认方向"
+private fun pickTitle(key: String) = if (key == "money.defaultCategory") uiStr(R.string.ms_def_cat) else uiStr(R.string.ms_def_dir)
 
 /** 记账设置。iOS: MoneySettingsView.swift UmbraMoneySettingsView */
 @Composable
@@ -85,12 +85,12 @@ fun MoneySettingsView() {
     // MARK: 分类与周期
     // ⚠️ 经营账本里这一行念「科目」而且没有「与子类」—— 名字跟着**里面那张表**走；量词跟着这一行的名字走。
     // 「拿不到」和「你没有」要分开说：分类没拉到时 cats 也是空的，写「0 个分类」就是把连不上说成了你一个都没有。
-    val catsValue = if (!catsLoaded) uiStr(R.string.s_b705ce18) else "${cats.size} 个${if (readonly) uiStr(R.string.s_88c729a6) else "分类"}"
+    val catsValue = if (!catsLoaded) uiStr(R.string.s_b705ce18) else uiStr(R.string.ms_cats_count, cats.size, if (readonly) uiStr(R.string.s_88c729a6) else uiStr(R.string.ms_cat_word))
     // 数的口径和记账首页那张卡对齐（!paused && next_at_ms > 0）—— 组尾刚说了两处是同一个东西。
     val running = rules.count { !it.paused && it.next_at_ms > 0 }
-    val recurValue = if (!recurLoaded) uiStr(R.string.s_b705ce18) else if (running == 0) "还没设置" else "$running 条在跑"
+    val recurValue = if (!recurLoaded) uiStr(R.string.s_b705ce18) else if (running == 0) uiStr(R.string.ms_unset) else uiStr(R.string.ms_running, running)
     val catsRows = listOf(
-        UmbraSettingRow(label = if (readonly) uiStr(R.string.s_88c729a6) else "分类与子类", value = catsValue, chevron = true, action = { AppGraph.router.go(Route.MoneyCats) }),
+        UmbraSettingRow(label = if (readonly) uiStr(R.string.s_88c729a6) else uiStr(R.string.ms_cats), value = catsValue, chevron = true, action = { AppGraph.router.go(Route.MoneyCats) }),
         UmbraSettingRow(label = uiStr(R.string.s_6bfdd1ac), value = recurValue, chevron = true, action = { AppGraph.router.go(Route.MoneyRecur) }),
     )
 
@@ -112,8 +112,8 @@ fun MoneySettingsView() {
         )
     }
     val addRows = listOf(
-        pickRow("默认方向", "money.defaultDirection", "expense"),
-        pickRow("默认分类", "money.defaultCategory", "ask"),
+        pickRow(uiStr(R.string.ms_def_dir), "money.defaultDirection", "expense"),
+        pickRow(uiStr(R.string.ms_def_cat), "money.defaultCategory", "ask"),
     )
 
     // MARK: 识图记账（四句走资源不硬编码：两端一字不差、PC 那边是有英文的）
@@ -150,8 +150,8 @@ fun MoneySettingsView() {
                 item(key = "skeleton") {
                     UmbraPhaseFailedCard(
                         phase.offline, { MoneyStore.launch { MoneySettings.retry() } }, Modifier.fillMaxWidth(),
-                        title = "设置没拉下来", checkServer = false,
-                        body = "连不上服务端，或者它这一下没回。开关的值只在服务端有一份，拿不到就不画 —— 画一个猜的值出来，你点了会以为改上了。",
+                        title = uiStr(R.string.ms_load_fail), checkServer = false,
+                        body = uiStr(R.string.ms_load_hint),
                     )
                 }
                 return@UmbraScreen
@@ -159,13 +159,13 @@ fun MoneySettingsView() {
             is UmbraScreenPhase.Content -> Unit
         }
         // 稿里这一组叫「分类与预算」。预算不存在，组名跟着内容走。footer 只写人话，token 名进注释不进正文。
-        settingSection("cats", "分类与周期", catsRows, footer = "记账页上那张周期卡和这一行通向同一个页面：卡上看下次几时记，这里改规则。")
+        settingSection("cats", uiStr(R.string.ms_cats_recur), catsRows, footer = uiStr(R.string.ms_recur_hint))
         settingSection(
             "add", uiStr(R.string.s_1f62e3f5), addRows,
             // ⚠️ 描述的是**结果**不是算法（设计侧 172 §四）：描述算法的说明，算法一改就成了假话。
-            footer = "默认值只决定打开「记一笔」时预先选中什么，每一笔都还能改。" +
-                "「上次用的」按方向找时间最近的那一笔（不分月份），找不到就回「每次都选」——" +
-                "不硬塞一个分类，塞了会让人以为系统认得这笔账。",
+            footer = uiStr(R.string.ms_def_hint) +
+                uiStr(R.string.ms_last_hint) +
+                uiStr(R.string.ms_last_hint2),
         )
         // 凭证画质和识图开关同组。⚠️ 识图关掉时画质这一行照样有用（凭证还是会存下来），所以不跟着开关灰掉。
         settingSection("vision", visionTitle, listOf(visionRow, qualityRow), footer = visionFoot)

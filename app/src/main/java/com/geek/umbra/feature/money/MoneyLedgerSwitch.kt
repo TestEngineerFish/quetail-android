@@ -30,6 +30,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraIcon
 import com.geek.umbra.designsystem.UmbraIconPaths
@@ -52,7 +54,7 @@ fun LedgerChip(value: Ledger, modifier: Modifier = Modifier) {
     val c = UmbraTheme.colors
     Row(
         modifier.clip(RoundedCornerShape(50)).background(c.chip).padding(horizontal = 9.dp, vertical = 2.dp)
-            .semantics { contentDescription = "当前账本：${value.displayName}" },
+            .semantics { contentDescription = uiStr(R.string.mls_current, value.displayName) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         UmbraIcon(ledgerIconPath(value), c.faint, size = 12.dp, strokeWidth = 1.8f)
@@ -79,7 +81,7 @@ fun MoneyLedgerSwitch(modifier: Modifier = Modifier) {
             Modifier.heightIn(min = UmbraDimens.tapMin)
                 .clickable(role = Role.Button) { open = true }
                 .padding(horizontal = 6.dp)
-                .semantics { contentDescription = "切换账本，当前是${ledger.displayName}" },
+                .semantics { contentDescription = uiStr(R.string.mls_switch, ledger.displayName) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             UmbraIcon(ledgerIconPath(ledger), c.text, size = 15.dp, strokeWidth = 1.8f)

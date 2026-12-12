@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import coil3.compose.SubcomposeAsyncImage
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraAttGonePlaceholder
 import com.geek.umbra.designsystem.UmbraDimens
@@ -112,7 +114,7 @@ internal fun rememberMoneyAttachPickers(form: MoneyAddForm): MoneyAttachPickers 
         MoneyStore.launch {
             for (u in uris) {
                 val d = readBytes(ctx, u)
-                if (d == null) router.showToast("这张图读不出来，换一张试试") else form.addImage(d, "相册图片")
+                if (d == null) router.showToast(uiStr(R.string.mat_unreadable)) else form.addImage(d, uiStr(R.string.mat_gallery))
             }
         }
     }
@@ -125,7 +127,7 @@ internal fun rememberMoneyAttachPickers(form: MoneyAddForm): MoneyAttachPickers 
             // 相机已经写好 JPEG，原样收下；画质档由上传前那一道 prepare 统一处理（iOS 这里另压一次 0.85，Android 不重复压）。
             val d = if (ok) withContext(Dispatchers.IO) { runCatching { f.readBytes() }.getOrNull() } else null
             withContext(Dispatchers.IO) { f.delete() }
-            if (d != null && d.isNotEmpty()) form.addImage(d, "拍的照片")
+            if (d != null && d.isNotEmpty()) form.addImage(d, uiStr(R.string.mat_camera))
         }
     }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -133,7 +135,7 @@ internal fun rememberMoneyAttachPickers(form: MoneyAddForm): MoneyAttachPickers 
         MoneyStore.launch {
             val d = readBytes(ctx, uri)
             // 标签存来源不存文件名（批次 007 答复，tokens.attachment）。
-            if (d == null) router.showToast("这张图读不出来，换一张试试") else form.addImage(d, "文件图片")
+            if (d == null) router.showToast(uiStr(R.string.mat_unreadable)) else form.addImage(d, uiStr(R.string.mat_file))
         }
     }
     val pdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -155,7 +157,7 @@ internal fun rememberMoneyAttachPickers(form: MoneyAddForm): MoneyAttachPickers 
                             onCamera = {
                                 // 模拟器 / 无摄像头设备直说，不给一个点了没反应的入口。
                                 if (!ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
-                                    router.showToast("这台设备没有可用的相机")
+                                    router.showToast(uiStr(R.string.mat_no_camera))
                                 } else {
                                     val f = File(ctx.cacheDir, "money-shot-${UUID.randomUUID()}.jpg")
                                     shotFile = f
@@ -178,12 +180,12 @@ private fun AddImageSheet(dismiss: () -> Unit, onPhotos: () -> Unit, onCamera: (
     val c = UmbraTheme.colors
     Column(Modifier.fillMaxWidth().padding(vertical = 14.dp).navigationBarsPadding()) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
-            Text("加图", color = c.text, style = UmbraType.sectionTitle)
-            Text("一笔最多 4 张，跟账目一起存。", color = c.muted, style = UmbraType.rowSub)
+            Text(uiStr(R.string.mat_add), color = c.text, style = UmbraType.sectionTitle)
+            Text(uiStr(R.string.mat_max), color = c.muted, style = UmbraType.rowSub)
         }
-        UmbraListRow("从相册选择", onClick = { dismiss(); onPhotos() })
-        UmbraListRow("拍照", onClick = { dismiss(); onCamera() })
-        UmbraListRow("从「文件」选择", onClick = { dismiss(); onFiles() })
+        UmbraListRow(uiStr(R.string.mat_pick_gallery), onClick = { dismiss(); onPhotos() })
+        UmbraListRow(uiStr(R.string.mat_take), onClick = { dismiss(); onCamera() })
+        UmbraListRow(uiStr(R.string.mat_pick_file), onClick = { dismiss(); onFiles() })
     }
 }
 
@@ -305,14 +307,14 @@ private fun MoneyAddForm.failAction(f: AttFail): () -> Unit {
 private fun confirmDeleteAtt(e: MoneyEntryDTO, a: MoneyAttDTO) {
     val router = AppGraph.router
     router.confirm(UmbraAlert(
-        title = "删掉这张附件？",
-        message = "只删图片，账目本身不变。",
-        confirmLabel = "删除",
+        title = uiStr(R.string.mat_del_q),
+        message = uiStr(R.string.mat_del_body),
+        confirmLabel = uiStr(R.string.mat_delete),
         destructive = true,
         onConfirm = {
             MoneyStore.launch {
                 val ok = MoneyStore.deleteAtt(e.id, a.file_id)
-                router.showToast(if (ok) "已删掉附件" else "没删掉，检查网络后再试")
+                router.showToast(if (ok) uiStr(R.string.mat_deleted) else uiStr(R.string.mat_del_fail))
             }
         },
     ))
@@ -328,11 +330,11 @@ internal fun MoneyAttachmentsCard(form: MoneyAddForm, editing: MoneyEntryDTO?, i
     val count = photos.size + form.pending.size
     Column(Modifier.moneyCard().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("附件", color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.mat_attachments), color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
             // ⚠️ 这一格永远说话，说法按空不空分（设计侧 140 §一）：一张都没有时写「最多 4 张」，不写「0 / 4」——
             // 一张图都没有的人正是最需要知道能放几张的那个人。
-            Text(if (count > 0) "$count / ${AttLimit.MAX}" else "最多 4 张", color = c.faint, style = TextStyle(fontSize = 11.sp))
-            if (form.attBusy) Text("上传中…", color = c.faint, style = TextStyle(fontSize = 11.sp))
+            Text(if (count > 0) "$count / ${AttLimit.MAX}" else uiStr(R.string.mat_max4), color = c.faint, style = TextStyle(fontSize = 11.sp))
+            if (form.attBusy) Text(uiStr(R.string.mat_uploading), color = c.faint, style = TextStyle(fontSize = 11.sp))
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // ⚠️ photos 而不是 attList：那份发票 PDF 混在里面的话，这儿会给它摆一张永远加载不出来的破图格子。
@@ -353,8 +355,8 @@ internal fun MoneyAttachmentsCard(form: MoneyAddForm, editing: MoneyEntryDTO?, i
             )
         }
         Text(
-            if (editing?.attList?.any { it.origin } == true) "这笔是截图记的，原始截图一直留着，不能删。其它图可以随时加减。"
-            else "小票、账单、转账截图都能放这儿，跟账目一起存。",
+            if (editing?.attList?.any { it.origin } == true) uiStr(R.string.mat_origin_hint)
+            else uiStr(R.string.mat_hint),
             color = c.muted, style = TextStyle(fontSize = 11.5.sp, lineHeight = 17.8.sp),
         )
         // ⚠️ 稿明写的那一句（invoicePdfIsNotAnAttachment 末段）：只在经营账本上出。
@@ -408,10 +410,10 @@ private fun AttThumb(e: MoneyEntryDTO, a: MoneyAttDTO) {
                 modifier = Modifier.size(THUMB).clip(shape).border(UmbraDimens.borderW, c.border, shape)
                     .then(if (a.origin) Modifier.clickable(role = Role.Image) { previewOrigin(a.file_id) } else Modifier),
             )
-            if (!a.origin) RemoveBadge("移除这张附件", { confirmDeleteAtt(e, a) }, Modifier.align(Alignment.TopEnd))
+            if (!a.origin) RemoveBadge(uiStr(R.string.mat_remove), { confirmDeleteAtt(e, a) }, Modifier.align(Alignment.TopEnd))
         }
         Text(
-            if (a.origin) "原始截图" else a.label.ifEmpty { "图片" },
+            if (a.origin) uiStr(R.string.mat_origin) else a.label.ifEmpty { uiStr(R.string.mat_image) },
             color = c.faint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 10.5.sp),
         )
     }
@@ -426,9 +428,9 @@ private fun previewOrigin(fileId: String) {
     AppGraph.router.present(UmbraSheet("money-origin-preview") { _ ->
         val c = UmbraTheme.colors
         Column(Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("原始截图", color = c.text, style = UmbraType.sectionTitle)
+            Text(uiStr(R.string.mat_origin), color = c.text, style = UmbraType.sectionTitle)
             SubcomposeAsyncImage(
-                model = attModel(fileId), imageLoader = UmbraImages.loader, contentDescription = "原始截图", contentScale = ContentScale.Fit,
+                model = attModel(fileId), imageLoader = UmbraImages.loader, contentDescription = uiStr(R.string.mat_origin), contentScale = ContentScale.Fit,
                 loading = { Box(Modifier.fillMaxWidth().heightIn(min = 200.dp)) { ThumbPlaceholder() } },
                 error = { Box(Modifier.fillMaxWidth().heightIn(min = 200.dp)) { UmbraAttGonePlaceholder() } },
                 modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).clip(RoundedCornerShape(UmbraDimens.radiusShot)),
@@ -460,9 +462,9 @@ private fun PendingThumb(form: MoneyAddForm, p: PendingAtt) {
                     contentAlignment = Alignment.Center,
                 ) { Text("!", color = c.onDanger, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold)) }
             }
-            RemoveBadge("撤掉这张", { form.dropPending(p.key) }, Modifier.align(Alignment.TopEnd))
+            RemoveBadge(uiStr(R.string.mat_withdraw), { form.dropPending(p.key) }, Modifier.align(Alignment.TopEnd))
         }
-        Text(p.label.ifEmpty { "待上传" }, color = c.faint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 10.5.sp))
+        Text(p.label.ifEmpty { uiStr(R.string.mat_pending) }, color = c.faint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 10.5.sp))
     }
 }
 
@@ -485,6 +487,6 @@ private fun AddTile(onClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         UmbraIcon(UmbraIconPaths.image, c.muted, size = 18.dp)
-        Text("加图", color = c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
+        Text(uiStr(R.string.mat_add), color = c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
     }
 }

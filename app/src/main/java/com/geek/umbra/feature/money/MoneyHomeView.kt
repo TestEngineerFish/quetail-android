@@ -195,7 +195,7 @@ fun MoneyHomeView() {
         contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp2, bottom = 24.dp),
         topContent = umbraPhaseTop(screen, live = true) { MoneyStore.launch { MoneyStore.retry() } },
     ) {
-        umbraScreenPhase(screen, { MoneyStore.launch { MoneyStore.retry() } }, "拿不到这个月的账") {
+        umbraScreenPhase(screen, { MoneyStore.launch { MoneyStore.retry() } }, uiStr(R.string.mh_load_fail)) {
             val st = stats
             if (isEmpty) {
                 // ⚠️ 与 iOS 的差异：iOS 空态整个替换内容区，连月份行一起没了 —— 翻到一个空月之后
@@ -203,8 +203,8 @@ fun MoneyHomeView() {
                 item(key = "month") { MonthRow(ym) }
                 item(key = "empty") {
                     UmbraEmptyState(
-                        UmbraIconPaths.wallet, "这个月还没有记账",
-                        hint = "记一笔，这里就会出现分类占比和月度趋势。",
+                        UmbraIconPaths.wallet, uiStr(R.string.mh_empty),
+                        hint = uiStr(R.string.mh_empty_hint),
                         action = uiStr(R.string.s_1f62e3f5), onAction = { router.go(Route.MoneyAdd(null)) },
                     )
                 }
@@ -231,7 +231,7 @@ fun MoneyHomeView() {
                     item(key = "top") { TopCard(entries) }
                 }
                 item(key = "all") {
-                    UmbraButton("全部流水", {
+                    UmbraButton(uiStr(R.string.mh_all), {
                         MoneyStore.listDir.value = "all"
                         MoneyStore.listCat.value = null
                         router.go(Route.MoneyList)
@@ -313,7 +313,7 @@ private fun RecurCard() {
             Spacer(Modifier.weight(1f))
             // 「拿不到」和「你没建过」要分开说：周期单独失败时 recurRules 是空的，写「还没有」就是把连不上说成了你没建过。
             Text(
-                if (!loaded) uiStr(R.string.s_b705ce18) else if (live.isEmpty()) uiStr(R.string.s_9647b856) else "${live.size} 条在跑",
+                if (!loaded) uiStr(R.string.s_b705ce18) else if (live.isEmpty()) uiStr(R.string.s_9647b856) else uiStr(R.string.mh_live, live.size),
                 color = c.muted, style = TextStyle(fontSize = 12.sp),
             )
             Spacer(Modifier.width(8.dp))
@@ -331,7 +331,7 @@ private fun RecurCard() {
                     Spacer(Modifier.width(8.dp))
                     Text(MoneyFmt.yuan(r.cents), color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560, fontFamily = MoneyMono))
                     Spacer(Modifier.width(8.dp))
-                    Text("下次 ${MoneyRecurFmt.shortDate(r.next_date)}", color = c.orangeText, style = TextStyle(fontSize = 11.5.sp))
+                    Text(uiStr(R.string.mh_next, MoneyRecurFmt.shortDate(r.next_date)), color = c.orangeText, style = TextStyle(fontSize = 11.5.sp))
                 }
             }
         }
@@ -381,7 +381,7 @@ private fun MomRow(st: MoneyStatsDTO) {
             val pct = Math.round(Math.abs(st.expense - prev).toDouble() / prev.toDouble() * 100)
             val tone = if (up) c.dangerText else c.success
             UmbraIcon(if (up) ARROW_UP else ARROW_DOWN, tone, size = 14.dp, strokeWidth = 2.2f)
-            Text("比上月${if (up) "多" else "少"} $pct%", color = tone, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+            Text(uiStr(R.string.mh_vs_month, uiStr(if (up) R.string.mh_more else R.string.mh_less), pct), color = tone, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
         } else if (prev == 0L) {
             Text(uiStr(R.string.s_2bc25d7e), color = c.muted, style = TextStyle(fontSize = 13.sp))
         } else {
@@ -391,7 +391,7 @@ private fun MomRow(st: MoneyStatsDTO) {
         // ⚠️ 只在选中的月份真的是本月时才出（设计侧 164 §二）：过去的月份不会再长。
         val left = daysLeft()
         if (ym == MoneyFmt.ymNow() && left > 0) {
-            Text("本月还剩 $left 天", color = c.faint, style = TextStyle(fontSize = 12.sp))
+            Text(uiStr(R.string.mh_left, left), color = c.faint, style = TextStyle(fontSize = 12.sp))
         }
     }
 }
@@ -412,11 +412,11 @@ private fun CatShareCard(st: MoneyStatsDTO, table: Boolean, onToggle: () -> Unit
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(uiStr(R.string.s_b3d6e43b), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             // 没数时不出切换钮：图和表都是空的，点它只会让自己的字来回变。
-            if (st.by_cat.isNotEmpty()) MoneyPill(if (table) "看图" else "以表格查看", onClick = onToggle)
+            if (st.by_cat.isNotEmpty()) MoneyPill(if (table) uiStr(R.string.mh_chart) else uiStr(R.string.mh_table), onClick = onToggle)
         }
         if (st.by_cat.isEmpty()) {
             // 卡内无数据走 compact 档（states.cardNoData），不用整屏态 —— 屏上别的卡还有数。
-            MoneyCardNoData(UmbraIconPaths.columns, "这个月还没有支出分类")
+            MoneyCardNoData(UmbraIconPaths.columns, uiStr(R.string.mh_no_cats))
         } else if (table) {
             CatTable(st)
         } else {
@@ -561,12 +561,12 @@ private fun TrendCard(st: MoneyStatsDTO, trend12: Boolean, table: Boolean, onTre
             Text(uiStr(R.string.s_9a67e471), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             // 同分类占比：没数时三颗钮全不出。
             if (pts.isNotEmpty()) {
-                MoneyPill("近 6 月", on = !trend12) { onTrend12(false) }
-                MoneyPill("近 12 月", on = trend12) { onTrend12(true) }
+                MoneyPill(uiStr(R.string.mh_6m), on = !trend12) { onTrend12(false) }
+                MoneyPill(uiStr(R.string.mh_12m), on = trend12) { onTrend12(true) }
             }
         }
         if (pts.isEmpty()) {
-            MoneyCardNoData(UmbraIconPaths.sortLines, "还没有可比较的月份")
+            MoneyCardNoData(UmbraIconPaths.sortLines, uiStr(R.string.mh_no_months))
         } else if (table) {
             Column {
                 // ⚠️ 每一行**可点，点了跳到那个月** —— sam 是在这张表上看到某个月对不上的，走到明细的入口就该在这里。
@@ -604,7 +604,7 @@ private fun TrendCard(st: MoneyStatsDTO, trend12: Boolean, table: Boolean, onTre
                 }
             }
         }
-        if (pts.isNotEmpty()) MoneyPill(if (table) "看图" else "以表格查看", onClick = onToggleTable)
+        if (pts.isNotEmpty()) MoneyPill(if (table) uiStr(R.string.mh_chart) else uiStr(R.string.mh_table), onClick = onToggleTable)
     }
 }
 
@@ -619,7 +619,7 @@ private fun TopCard(entries: List<MoneyEntryDTO>) {
     Column(Modifier.moneyCard().padding(15.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(uiStr(R.string.s_79cb886a), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(bottom = 5.dp))
         // 本月没有支出时，这张卡原来只剩一行标题、底下一片空 —— 像是内容没渲染出来。
-        if (top.isEmpty()) MoneyCardNoData(UmbraIconPaths.wallet, "这个月还没有支出")
+        if (top.isEmpty()) MoneyCardNoData(UmbraIconPaths.wallet, uiStr(R.string.mh_no_spend))
         top.forEachIndexed { idx, e ->
             Box {
                 Row(
@@ -650,7 +650,7 @@ private fun TopCard(entries: List<MoneyEntryDTO>) {
 private fun topSub(e: MoneyEntryDTO): String {
     val d = Instant.ofEpochMilli(e.at_ms).atZone(ZoneId.systemDefault())
     val sub = if (e.sub.isEmpty()) "" else " · ${e.sub}"
-    return "${MoneyStore.catName(e.cat)}$sub · ${d.monthValue}月${d.dayOfMonth}日"
+    return uiStr(R.string.mh_row, MoneyStore.catName(e.cat), sub, d.monthValue, d.dayOfMonth)
 }
 
 /** 占比一位小数；分母为 0 时写 0%。iOS: MoneyViews.swift:635 */

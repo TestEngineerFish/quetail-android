@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
+import com.geek.umbra.app.UiLang
 import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
@@ -69,7 +70,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** 方向分段：值与 MoneyStore.listDir 一致。 */
-private val DIRS = listOf("all" to "全部", "expense" to "支出", "income" to "收入")
+private val DIRS = listOf("all" to uiStr(R.string.ml_all), "expense" to uiStr(R.string.ml_expense), "income" to uiStr(R.string.ml_income))
 
 /** 按日分组（或那一筛开着时的「往季」/「本季」）。iOS: MoneyViews.swift:910 */
 private data class DayGroup(
@@ -135,7 +136,7 @@ fun MoneyListView() {
                         filtered = filtered,
                         ym = loadedYm,
                         // 「全部」那一档不进范围句 —— 它不是一个筛选条件，是「没有筛选」。
-                        dirLabel = if (listDir == "expense") "支出" else if (listDir == "income") "收入" else null,
+                        dirLabel = if (listDir == "expense") uiStr(R.string.ml_expense) else if (listDir == "income") uiStr(R.string.ml_income) else null,
                         catLabel = listCat?.let { MoneyStore.catName(it) },
                         rcpt = exportRcpt(rcptOnly, rcptRows, rcptTotal),
                     )
@@ -159,7 +160,7 @@ fun MoneyListView() {
         // 三档挂在列表外面：骨架 / 错误卡整屏换掉列表，离线条钉在列表上方不跟着滚。
         topContent = umbraPhaseTop(screen, live = true) { MoneyStore.launch { MoneyStore.retry() } },
     ) {
-        umbraScreenPhase(screen, { MoneyStore.launch { MoneyStore.retry() } }, "拿不到流水") {
+        umbraScreenPhase(screen, { MoneyStore.launch { MoneyStore.retry() } }, uiStr(R.string.ml_load_fail)) {
             item(key = "dir") {
                 UmbraSegmentedControl(
                     DIRS.map { UmbraSegment(it.second) },
@@ -185,7 +186,7 @@ fun MoneyListView() {
                         ) {
                             Text(g.day, color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
                             Text(
-                                if (rcptOnly) "${g.items.size} 笔" else if (g.spend > 0) "支出 ${MoneyFmt.yuan(g.spend)}" else uiStr(R.string.s_a76af8c2),
+                                if (rcptOnly) uiStr(R.string.ml_count, g.items.size) else if (g.spend > 0) uiStr(R.string.ml_spend, MoneyFmt.yuan(g.spend)) else uiStr(R.string.s_a76af8c2),
                                 color = c.faint, style = TextStyle(fontSize = 12.sp, fontFamily = MoneyMono),
                             )
                         }
@@ -234,7 +235,7 @@ private fun CatChips(entries: List<MoneyEntryDTO>, listDir: String, listCat: Str
         if (e.cat !in seen) seen.add(e.cat)
     }
     UmbraFilterChips(Modifier.padding(bottom = UmbraDimens.sp2)) {
-        UmbraTagPill("全部分类", selected = listCat == null, onClick = { MoneyStore.listCat.value = null })
+        UmbraTagPill(uiStr(R.string.ml_all_cats), selected = listCat == null, onClick = { MoneyStore.listCat.value = null })
         seen.forEach { slug ->
             UmbraTagPill(MoneyStore.catName(slug), selected = listCat == slug, onClick = { MoneyStore.listCat.value = slug })
         }
@@ -256,8 +257,10 @@ private fun exportRcpt(rcptOnly: Boolean, rows: List<MoneyEntryDTO>?, total: Int
     )
 }
 
-/** 日分组的格式「8月19日 周三」（本机时区、中文星期）。 */
-private val DAY_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("M月d日 EEE", Locale.CHINA)
+/** 日分组的格式「8月19日 周三」（本机时区）；英语界面换成「Tue, Aug 19」。 */
+private val DAY_FMT: DateTimeFormatter
+    get() = if (UiLang.english) DateTimeFormatter.ofPattern("EEE, MMM d", java.util.Locale.US)
+    else DateTimeFormatter.ofPattern("M月d日 EEE", Locale.CHINA)
 
 /**
  * 分组。那一筛开着时换成「往季 / 本季」两组（未来季那一笔两组都不进：一笔还没发生的账谈不上「待补票」）；
@@ -275,7 +278,7 @@ private fun groupsOf(filtered: List<MoneyEntryDTO>, rcptOnly: Boolean): List<Day
                 ReceiptKit.PendingBucket.Future, ReceiptKit.PendingBucket.NotPending -> {}
             }
         }
-        return listOf(DayGroup("往季", past, 0, past = true), DayGroup("本季", cur, 0)).filter { it.items.isNotEmpty() }
+        return listOf(DayGroup(uiStr(R.string.ml_past_q), past, 0, past = true), DayGroup(uiStr(R.string.ml_this_q), cur, 0)).filter { it.items.isNotEmpty() }
     }
     val zone = ZoneId.systemDefault()
     val out = ArrayList<Pair<String, ArrayList<MoneyEntryDTO>>>()
@@ -297,17 +300,17 @@ private fun EmptyStates(rcptOnly: Boolean, monthEmpty: Boolean) {
     when {
         rcptOnly -> UmbraEmptyState(
             UmbraIconPaths.wallet, ReceiptKit.PENDING_EMPTY,
-            hint = "一笔账的票据状态是「待补票」时会回到这里 —— 记账时选了「待补票」，或者从生活账本挪进来的那一笔。",
-            action = "退出这一筛", onAction = { MoneyStore.rcptOnly.value = false },
+            hint = uiStr(R.string.ml_pending_hint),
+            action = uiStr(R.string.ml_exit_filter), onAction = { MoneyStore.rcptOnly.value = false },
         )
         monthEmpty -> UmbraEmptyState(
             UmbraIconPaths.wallet, uiStr(R.string.presence_monthEmpty),
-            hint = "记一笔，流水会按天分组出现在这里。",
+            hint = uiStr(R.string.ml_empty_hint),
             action = uiStr(R.string.s_1f62e3f5), onAction = { AppGraph.router.go(Route.MoneyAdd(null)) },
         )
         else -> UmbraEmptyState(
-            UmbraIconPaths.filter, "这个筛选条件下没有记录",
-            hint = "这个月是有记录的，只是不符合当前的方向或分类。放宽条件再看看。",
+            UmbraIconPaths.filter, uiStr(R.string.ml_filter_empty),
+            hint = uiStr(R.string.ml_filter_hint),
             action = uiStr(R.string.vaulth_clear_filter), onAction = { MoneyStore.listDir.value = "all"; MoneyStore.listCat.value = null },
         )
     }
@@ -424,7 +427,7 @@ private fun ReceiptLine(e: MoneyEntryDTO, past: Boolean) {
             modifier = Modifier.clip(RoundedCornerShape(50)).background(if (amber) c.warningSoft else c.chip).padding(horizontal = 6.dp, vertical = 1.dp),
         )
         Spacer(Modifier.width(5.dp))
-        Text(if (past) ReceiptKit.quarterLabel(qy, qq) else "$dm 月 $dd 日前", color = c.faint, style = TextStyle(fontSize = 10.5.sp))
+        Text(if (past) ReceiptKit.quarterLabel(qy, qq) else uiStr(R.string.ml_before, dm, dd), color = c.faint, style = TextStyle(fontSize = 10.5.sp))
     }
 }
 
@@ -460,14 +463,14 @@ private fun confirmDelete(e: MoneyEntryDTO) {
     val name = e.merchant.ifEmpty { MoneyStore.catName(e.cat) }
     router.confirm(
         UmbraAlert(
-            title = "删除「$name · ${MoneyFmt.yuan(e.cents)}」这一笔？",
-            message = "删除后会移入回收站，保留 30 天。其它设备上的这条也会一并删掉。",
+            title = uiStr(R.string.ml_del_q, name, MoneyFmt.yuan(e.cents)),
+            message = uiStr(R.string.ml_del_body),
             confirmLabel = uiStr(R.string.chat_menu_delete),
             destructive = true,
         ) {
             MoneyStore.launch {
                 val ok = MoneyStore.delete(e.id)
-                router.showToast(if (ok) "已移入回收站" else "没删掉，稍后再试")
+                router.showToast(if (ok) uiStr(R.string.ml_trashed) else uiStr(R.string.ml_del_fail))
             }
         },
     )
@@ -488,21 +491,21 @@ private fun confirmMove(e: MoneyEntryDTO, current: Ledger) {
     val hasCat = e.cat.trim().isNotEmpty()
     val lines = ArrayList<String>()
     if (to == Ledger.Business) {
-        if (hasCat) lines.add("它现在的分类会清掉 —— 经营账本用的是税表科目，要重新选一个。")
-        lines.add("票据状态会落「待补票」。")
+        if (hasCat) lines.add(uiStr(R.string.ml_biz_cat))
+        lines.add(uiStr(R.string.ml_biz_pending))
         lines.add(
-            if (isPast) "这一笔会立刻出现在「待补票」的「往季」那一组里（${itsQ.first} 年第 ${itsQ.second} 季）。"
-            else "这一笔会立刻出现在「待补票」里。",
+            if (isPast) uiStr(R.string.ml_biz_q, itsQ.first, itsQ.second)
+            else uiStr(R.string.ml_biz_now),
         )
     } else {
-        lines.add("发票号、税率这些经营字段在生活账本上不显示，但一直留着 —— 再移回经营时不用重填。")
+        lines.add(uiStr(R.string.ml_life_hint))
     }
     router.confirm(
         UmbraAlert(
-            title = if (to == Ledger.Business) "把「$name · ${MoneyFmt.yuan(e.cents)}」移到经营账本？"
-            else "把「$name · ${MoneyFmt.yuan(e.cents)}」移回生活账本？",
+            title = if (to == Ledger.Business) uiStr(R.string.ml_to_biz_q, name, MoneyFmt.yuan(e.cents))
+            else uiStr(R.string.ml_to_life_q, name, MoneyFmt.yuan(e.cents)),
             message = lines.joinToString("\n"),
-            confirmLabel = "移过去",
+            confirmLabel = uiStr(R.string.ml_move),
         ) {
             MoneyStore.launch {
                 when (val r = MoneyStore.moveEntry(e.id, to)) {
@@ -516,13 +519,13 @@ private fun confirmMove(e: MoneyEntryDTO, current: Ledger) {
                             router.go(Route.MoneyAdd(e.id, focusAccount = true))
                         }
                         if (to == Ledger.Business && isPast) {
-                            router.showToast("已移入经营账本 · 待补票（${itsQ.first} 年第 ${itsQ.second} 季）")
+                            router.showToast(uiStr(R.string.ml_moved_biz_q, itsQ.first, itsQ.second))
                         } else {
-                            router.showToast(if (to == Ledger.Business) "已移入经营账本 · 票据状态待补票" else "已移回生活账本")
+                            router.showToast(if (to == Ledger.Business) uiStr(R.string.ml_moved_biz) else uiStr(R.string.ml_moved_life))
                         }
                     }
                     // 服务端那句话是分档写好的（没这一笔 / 已经在那边了）—— 拿不到才兜一句，不把三种失败合成一句。
-                    is MoneyResult.Failed -> router.showToast(r.detail.ifEmpty { "没移过去，稍后再试" })
+                    is MoneyResult.Failed -> router.showToast(r.detail.ifEmpty { uiStr(R.string.ml_move_fail) })
                 }
             }
         },
@@ -556,7 +559,7 @@ private fun RcptBar(rcptOnly: Boolean, rows: List<MoneyEntryDTO>?, total: Int) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            if (rcptOnly) "退出这一筛" else ReceiptKit.pendingLabel(pending, past),
+            if (rcptOnly) uiStr(R.string.ml_exit_filter) else ReceiptKit.pendingLabel(pending, past),
             // 实底橙上的字：iOS 用 .white；这里用 card（亮色下是白，暗色下深色字对实底橙对比更稳）。
             color = if (rcptOnly) c.card else c.orangeText,
             style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
@@ -579,13 +582,13 @@ private fun FootChip(filtered: List<MoneyEntryDTO>, rcptOnly: Boolean, rcptTotal
     ) {
         Text(
             if (rcptOnly) {
-                if (truncated) "$rcptTotal 笔${ReceiptKit.truncatedSuffix(filtered.size)}" else "${filtered.size} 笔"
-            } else "共 ${filtered.size} 笔",
+                if (truncated) uiStr(R.string.ml_rcpt_count, rcptTotal, ReceiptKit.truncatedSuffix(filtered.size)) else uiStr(R.string.ml_n_count, filtered.size)
+            } else uiStr(R.string.ml_total, filtered.size),
             color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(10.dp))
         Text(
-            "支出 ${MoneyFmt.yuan(exp)} · 收入 ${MoneyFmt.yuan(inc)}",
+            uiStr(R.string.ml_sum, MoneyFmt.yuan(exp), MoneyFmt.yuan(inc)),
             color = c.text, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560, fontFamily = MoneyMono),
         )
     }
