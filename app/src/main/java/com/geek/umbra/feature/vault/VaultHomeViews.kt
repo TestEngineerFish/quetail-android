@@ -188,7 +188,7 @@ internal fun VaultHomeContent() {
             val rest = if (cat.isEmpty()) rows.filter { it.favorite != true } else rows
             if (rest.isNotEmpty()) add(Triple("_all", uiStr(R.string.vaulth_records), rest))
         } else {
-            for (t in st.types) rows.filter { !it.isCanvas && it.typeId == t.id }.takeIf { it.isNotEmpty() }?.let { add(Triple(t.id, t.name, it)) }
+            for (t in st.types) rows.filter { !it.isCanvas && it.typeId == t.id }.takeIf { it.isNotEmpty() }?.let { add(Triple(t.id, VaultSeedNames.typeDisplay(t.name), it)) }
             val known = st.types.map { it.id }.toSet()
             rows.filter { !it.isCanvas && it.typeId !in known }.takeIf { it.isNotEmpty() }?.let { add(Triple("_orphan", uiStr(R.string.vaulth_ungrouped), it)) }
             rows.filter { it.isCanvas }.takeIf { it.isNotEmpty() }?.let { add(Triple("_canvas", uiStr(R.string.vaulth_records), it)) }
@@ -222,7 +222,7 @@ internal fun VaultHomeContent() {
             UmbraFilterChips {
                 UmbraTagPill(uiStr(R.string.vaulth_all), cat == "", { cat = "" }, count = st.items.size)
                 UmbraTagPill(uiStr(R.string.vaulth_fav), cat == "fav", { cat = "fav" }, count = st.items.count { it.favorite == true })
-                for (t in st.types) UmbraTagPill(t.name, cat == t.id, { cat = t.id }, count = st.items.count { it.typeId == t.id })
+                for (t in st.types) UmbraTagPill(VaultSeedNames.typeDisplay(t.name), cat == t.id, { cat = t.id }, count = st.items.count { it.typeId == t.id })
             }
         }
         item("check") { CheckupLine(audit) }

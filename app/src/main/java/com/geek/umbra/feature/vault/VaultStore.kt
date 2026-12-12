@@ -549,11 +549,13 @@ object VaultStore {
         val out = mutableListOf<TrashRow>()
         for ((vid, d) in snap.data) {
             d.tree?.let { t ->
-                for (g in VaultTrash3.groups(t, now)) out += TrashRow(vid, g.grp, g.title.ifEmpty { uiStr(R.string.vs_untitled) }, Fmt3.kindName(g.rootKind), g.at, g.leftDays, true, g.descendants)
+                // 标题只在显示层翻译：仍是迁移默认种子中文名才译，用户改过的标题原样；落库值不动（#26 第五轮）。
+                for (g in VaultTrash3.groups(t, now)) out += TrashRow(vid, g.grp, VaultSeedNames.treeTitleDisplay(g.title).ifEmpty { uiStr(R.string.vs_untitled) }, Fmt3.kindName(g.rootKind), g.at, g.leftDays, true, g.descendants)
             }
             val typeName = d.types.associate { it.id to it.name }
             for (it in d.items) if (isTrashed(it)) {
-                out += TrashRow(vid, it.id, it.title.ifEmpty { uiStr(R.string.vs_untitled) }, typeName[it.typeId] ?: uiStr(R.string.chat_slashGroupRecord), it.updatedAt, leftDays(it.updatedAt, now))
+                // from 是分组名：仍是内置种子中文名时按界面语言翻译；fmt2 记录标题是用户内容，不译。
+                out += TrashRow(vid, it.id, it.title.ifEmpty { uiStr(R.string.vs_untitled) }, typeName[it.typeId]?.let { n -> VaultSeedNames.typeDisplay(n) } ?: uiStr(R.string.chat_slashGroupRecord), it.updatedAt, leftDays(it.updatedAt, now))
             }
         }
         return out.sortedByDescending { it.deletedAtMs }

@@ -403,10 +403,10 @@ object MoneyLocal {
     fun deleteCat(slug: String): String? {
         ensureLoaded()
         val c = _cats.value.firstOrNull { it.slug == slug && !MoneyLocalRules.isMerged(it) } ?: return uiStr(R.string.ml_no_cat)
-        if (c.locked) return uiStr(R.string.ml_fallback_cat, c.name)
+        if (c.locked) return uiStr(R.string.ml_fallback_cat, MoneySeedNames.catDisplay(c.slug, c.name))
         val u = MoneyLocalRules.usage(slug, _cats.value, _entries.value)
-        if (u.entries > 0) return uiStr(R.string.ml_cat_has_entries, c.name, u.entries)
-        if (u.subs > 0) return uiStr(R.string.ml_cat_has_subs, c.name, u.subs)
+        if (u.entries > 0) return uiStr(R.string.ml_cat_has_entries, MoneySeedNames.catDisplay(c.slug, c.name), u.entries)
+        if (u.subs > 0) return uiStr(R.string.ml_cat_has_subs, MoneySeedNames.catDisplay(c.slug, c.name), u.subs)
         val r = runCatching { MoneyLocalRules.mergeCat(_cats.value, _entries.value, slug, MoneyLocalRules.fallbackSlug(c.direction), now()) }.getOrNull()
             ?: return uiStr(R.string.ml_del_fail)
         _cats.value = r.cats

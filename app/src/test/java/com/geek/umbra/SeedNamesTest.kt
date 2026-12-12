@@ -67,6 +67,9 @@ class SeedNamesTest {
             assertTrue("cat 节点标题「$seedName」（fmt2 分组迁移而来）没有映射", VaultSeedNames.treeTitles.containsKey(seedName))
         }
         assertTrue("孤儿附件标题没有映射", VaultSeedNames.treeTitles.containsKey(VaultMigrate3.ORPHAN_ATT_TITLE))
+        // 迁移 278/285 行另外两个落库默认标题（#26 第五轮验收点名）。
+        assertTrue("迁移默认标题「密文」没有映射", VaultSeedNames.treeTitles.containsKey("密文"))
+        assertTrue("迁移默认标题「未知控件」没有映射", VaultSeedNames.treeTitles.containsKey("未知控件"))
         assertEquals(VaultMigrate3.ORPHAN_ATT_TITLE, VaultSeedNames.treeTitleDisplay(VaultMigrate3.ORPHAN_ATT_TITLE))
         assertEquals("我的服务器", VaultSeedNames.treeTitleDisplay("我的服务器"))
     }

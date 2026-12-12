@@ -2327,4 +2327,5 @@
     <string name="vtseed_orphan_att">升级时找回的附件</string>
     <string name="vtseed_col_item">项</string>
     <string name="vtseed_col_content">内容</string>
+    <string name="vtseed_unknown_ctl">未知控件</string>
 </resources>

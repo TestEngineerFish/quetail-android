@@ -2501,4 +2501,5 @@
     <string name="vtseed_orphan_att">Attachments recovered during upgrade</string>
     <string name="vtseed_col_item">Item</string>
     <string name="vtseed_col_content">Content</string>
+    <string name="vtseed_unknown_ctl">Unknown control</string>
 </resources>

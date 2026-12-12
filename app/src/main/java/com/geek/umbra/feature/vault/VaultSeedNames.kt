@@ -33,6 +33,10 @@ object VaultSeedNames {
         "银行卡" to R.string.vtseed_bank,
         "证件/文档" to R.string.vtseed_iddoc,
         "安全笔记" to R.string.vtseed_note,
+        // 迁移 278/285 行：secret 控件无标签时落库标题「密文」（复用 iOS 键 s_05811581，逐字一致）；
+        // 未知控件无标签时落库标题「未知控件」——同为迁移默认中文，显示时翻译。
+        "密文" to R.string.s_05811581,
+        "未知控件" to R.string.vtseed_unknown_ctl,
         "文本" to R.string.vtm_kind_text,
         "账号" to R.string.vtm_kind_acct,
         "表格" to R.string.vtm_kind_table,
