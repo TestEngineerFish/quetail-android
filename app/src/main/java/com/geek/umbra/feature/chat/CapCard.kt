@@ -192,20 +192,20 @@ data class CapReceipt(val pill: CapPill, val label: String, val subject: String,
 /** 带保险箱密钥的工作流说明卡（§13.4 `meta.cap_notice`，设计侧 310 Q10·I / 312）。手机永远不是那台电脑：用 body_remote、不出按钮。 */
 data class CapNotice(val title: String, val body: String) {
     companion object {
-        const val HEAD = "工作流 · 秘书不能动"
+        val HEAD: String get() = uiStr(R.string.cc_noticeVaultHead)
 
         fun parse(o: JsonObject?): CapNotice? {
             o ?: return null
             if ((o["kind"] as? JsonPrimitive)?.contentOrNull != "vault_bound") return null
             fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
             val name = s("name") ?: ""
-            val title = s("title") ?: "「$name」用了保险箱里的密钥"
+            val title = s("title") ?: uiStr(R.string.ccx_vault_key, name)
             // 旧消息没有 body_remote：用 name / keyword 照服务端同一套句子拼（设备名不知道时写「另一台电脑」，同 PC otherComputer）。
             val body = s("body_remote") ?: run {
-                val dev = "「另一台电脑」"
+                val dev = uiStr(R.string.ccx_other_pc)
                 val kw = s("keyword")
-                if (kw != null) "所以我不能运行，也不能改它。你自己运行照常：在${dev}的快捷入口打 $kw。要改的话，在${dev}上打开它改。"
-                else "所以我不能运行，也不能改它。要改的话，在${dev}上打开它改。"
+                if (kw != null) uiStr(R.string.ccx_no_run, dev, kw, dev)
+                else uiStr(R.string.ccx_no_run2, dev)
             }
             return CapNotice(title, body)
         }
@@ -234,9 +234,9 @@ object CapCardRules {
     )
 
     fun buttonLabel(b: String): String = when (b) {
-        "reject" -> "不要"
-        "always" -> if (UiLang.english) "Always allow" else "总是允许"
-        else -> "这一次" // 手机上「允许这一次」缩成「这一次」（306 §2）
+        "reject" -> uiStr(R.string.cc_btnReject)
+        "always" -> if (UiLang.english) "Always allow" else uiStr(R.string.cc_btnAlways)
+        else -> uiStr(R.string.ccx_once) // 手机上「允许这一次」缩成「这一次」（306 §2）
     }
 
     /** 警告顺序：花钱 → 找不回 → 外来内容 → 执行代码（306 §1）；认不得的 kind 排最后。 */
@@ -260,10 +260,10 @@ object CapCardRules {
         if (w.kind == "external_content") {
             val t = c.taint
             // 只有网站才说网站；网站和文件混着时用不讲网站的那句，免得漏掉文件（设计侧 328，认 iOS / PC 的判断）。
-            if (t != null && t.domains.isNotEmpty() && t.kinds.isEmpty() && t.items.isEmpty()) return "这一轮秘书读过你没信任过的网站。如果不是你自己要改的，点「不要」。"
+            if (t != null && t.domains.isNotEmpty() && t.kinds.isEmpty() && t.items.isEmpty()) return uiStr(R.string.cc_warnUntrusted)
             if (t != null) {
                 // 不讲网站的那句，读过什么在下面逐行列（[taintLines]，设计侧 326 c）。
-                return "这一轮秘书读过不是你写的内容。如果不是你自己要改的，点「不要」。"
+                return uiStr(R.string.cc_warnForeign)
             }
         }
         return w.text
@@ -280,53 +280,53 @@ object CapCardRules {
             val labels = t.items.filter { it.first == k }.map { it.second }
             if (labels.isEmpty()) { out += taintFallback(k); continue }
             labels.take(3).forEach { out += taintLine(k, it) }
-            if (labels.size > 3) out += "还有 ${labels.size - 3} 样"
+            if (labels.size > 3) out += uiStr(R.string.ccx_more, labels.size - 3)
         }
-        return out.ifEmpty { listOf("读过外来内容") }
+        return out.ifEmpty { listOf(uiStr(R.string.ccx_read_foreign)) }
     }
 
     private fun taintLine(kind: String, label: String): String = when (kind) {
-        "file" -> "读过文件「$label」"
-        "mail" -> "读过一封邮件（来自 $label）"
-        "knowledge" -> "读过知识库里的「$label」"
-        "history" -> "读过以前的聊天记录"
-        "tool" -> "读过「$label」的输出"
-        else -> "读过外来内容「$label」"
+        "file" -> uiStr(R.string.ccx_read_file, label)
+        "mail" -> uiStr(R.string.ccx_read_mail, label)
+        "knowledge" -> uiStr(R.string.ccx_read_kb, label)
+        "history" -> uiStr(R.string.cc_readHistory)
+        "tool" -> uiStr(R.string.ccx_read_output, label)
+        else -> uiStr(R.string.ccx_read_foreign2, label)
     }
 
     private fun taintFallback(kind: String): String = when (kind) {
-        "file" -> "读过一个文件"
-        "mail" -> "读过一封邮件"
-        "knowledge" -> "读过知识库里的资料"
-        "history" -> "读过以前的聊天记录"
-        "tool" -> "读过工具的输出"
-        else -> "读过外来内容"
+        "file" -> uiStr(R.string.cc_readFile)
+        "mail" -> uiStr(R.string.cc_readMail)
+        "knowledge" -> uiStr(R.string.cc_readKnowledge)
+        "history" -> uiStr(R.string.cc_readHistory)
+        "tool" -> uiStr(R.string.cc_readTool)
+        else -> uiStr(R.string.ccx_read_foreign)
     }
 
     /** 「一份文件「物业通知.pdf」」/「邮件、工具的输出」（PC kind* 字面）。 */
     fun taintWhat(t: CapTaint): String {
-        if (t.items.isNotEmpty()) return t.items.joinToString("、") { (k, label) -> "一份${kindName(k)}「$label」" }
-        return t.kinds.distinct().joinToString("、") { kindName(it) }.ifEmpty { "外来内容" }
+        if (t.items.isNotEmpty()) return t.items.joinToString("、") { (k, label) -> uiStr(R.string.ccx_a_piece, kindName(k), label) }
+        return t.kinds.distinct().joinToString("、") { kindName(it) }.ifEmpty { uiStr(R.string.ccx_foreign) }
     }
 
     fun kindName(k: String): String = when (k) {
-        "file" -> "文件"
-        "mail" -> "邮件"
-        "knowledge" -> "知识库里的资料"
-        "history" -> "以前的聊天记录"
-        "tool" -> "工具的输出"
-        else -> "外来内容"
+        "file" -> uiStr(R.string.ccx_file)
+        "mail" -> uiStr(R.string.ccx_mail)
+        "knowledge" -> uiStr(R.string.ccx_kb)
+        "history" -> uiStr(R.string.ccx_history)
+        "tool" -> uiStr(R.string.ccx_tool_out)
+        else -> uiStr(R.string.ccx_foreign)
     }
 
     /** 范围那一块：2 档以上出单选（标题），1 档只出一行。执行类加「脚本一改就会重新问。」 */
-    fun scopeTitle(c: CapCard): String? = if (canAlways(c) && c.always.size >= 2) "点「总是允许」时记下" else null
+    fun scopeTitle(c: CapCard): String? = if (canAlways(c) && c.always.size >= 2) uiStr(R.string.cc_scopeTitle) else null
 
     fun scopeOneLine(c: CapCard): String? {
         if (!canAlways(c) || c.always.size != 1) return null
-        return "点「总是允许」以后：${c.always[0]}" + if (c.bind) "。脚本一改就会重新问。" else ""
+        return uiStr(R.string.ccx_always_note, c.always[0]) + if (c.bind) uiStr(R.string.ccx_script_change) else ""
     }
 
-    fun bindNote(c: CapCard): String? = if (canAlways(c) && c.always.size >= 2 && c.bind) "脚本一改就会重新问。" else null
+    fun bindNote(c: CapCard): String? = if (canAlways(c) && c.always.size >= 2 && c.bind) uiStr(R.string.cc_bindNote) else null
 
     /**
      * 卡底脚注：只给「这一次」时说为什么（稿规则「没有总是允许的卡」）。执行端给了 once_reason 就用它；
@@ -342,33 +342,33 @@ object CapCardRules {
             else -> "ask_rule"
         }
         return when (reason) {
-            "untrusted_domain" -> "读过没信任过的网站，这一次只能允许一次，免得网页里的一句话换来一条长期的允许。点「以后信任它」只把这个网站加进信任列表，这张卡还是只能允许一次；下一次再读到它，就照常了。"
-            "no_domain" -> "文件、邮件这类内容没有网站可以信任，读过这些内容的这一轮，只能允许一次。"
-            "irreversible" -> "删了找不回的事每次都要你点头，所以没有「总是允许」。"
-            "costs_money" -> "要花钱的事每次都要你点头，所以没有「总是允许」。"
+            "untrusted_domain" -> uiStr(R.string.cc_footUntrusted)
+            "no_domain" -> uiStr(R.string.cc_footNoDomain)
+            "irreversible" -> uiStr(R.string.cc_footIrreversible)
+            "costs_money" -> uiStr(R.string.cc_footMoney)
             "once_only" -> when {
-                c.warnings.any { it.kind == "costs_money" } -> "要花钱的事每次都要你点头，所以没有「总是允许」。"
-                c.warnings.any { it.kind == "irreversible" } -> "删了找不回的事每次都要你点头，所以没有「总是允许」。"
-                else -> "这件事每次都要你点头，所以没有「总是允许」。"
+                c.warnings.any { it.kind == "costs_money" } -> uiStr(R.string.cc_footMoney)
+                c.warnings.any { it.kind == "irreversible" } -> uiStr(R.string.cc_footIrreversible)
+                else -> uiStr(R.string.cc_footOnceOnly)
             }
-            else -> "你设过这件事每次都问。"
+            else -> uiStr(R.string.cc_footAskRule)
         }
     }
 
     /** 执行端行（F / F2）：别的电脑执行才出；不在线（或还在等它上线）换黄条那句。服务端能力没有 run_on → 不出。 */
     fun runOnLine(c: CapCard): Pair<String, Boolean>? {
         val r = c.runOn ?: return null
-        val name = "「${r.name.ifEmpty { "另一台电脑" }}」"
+        val name = "「${r.name.ifEmpty { uiStr(R.string.cc_otherComputer) }}」"
         // 派活时就不在线（卡还没生成、没有按钮）和「卡已生成、执行端掉线」（按钮照常能点）是两回事（设计侧 324 §6b）。
-        if (c.phase == "waiting_device") return "${name}现在不在线，上线后会在这里问你" to true
-        return if (!r.online) "${name}现在不在线。点了以后它一上线就执行（24 小时内）。" to true else "会在 $name 上执行" to false
+        if (c.phase == "waiting_device") return uiStr(R.string.ccx_offline, name) to true
+        return if (!r.online) uiStr(R.string.ccx_offline2, name) to true else uiStr(R.string.ccx_will_run, name) to false
     }
 
     /**
      * 动作的短动词，按 action 查（PC gate.ts VERB_NAME 同一张表，设计侧 326 §2「三端用同一套短动词」；restore 是服务端 #182 定表时加的）。
      * 卡上的 verb 是风险类（write / delete…），分不出新建和修改，不能拿来当字。
      */
-    private val VERB_NAME = mapOf("list" to "列出", "get" to "查看", "create" to "新建", "update" to "修改", "delete" to "删除", "run" to "运行", "restore" to "恢复")
+    private val VERB_NAME = mapOf("list" to uiStr(R.string.ccx_list), "get" to uiStr(R.string.ccx_view), "create" to uiStr(R.string.ccx_create), "update" to uiStr(R.string.ccx_modify), "delete" to uiStr(R.string.ccx_delete), "run" to uiStr(R.string.ccx_run), "restore" to uiStr(R.string.ccx_restore))
 
     /**
      * 「能力 · 动作」：服务端转发设备能力时 name 拼的是动作说明的长句（「工作流 · 建一个工作流」），回执行一窄就把后面的
@@ -384,20 +384,20 @@ object CapCardRules {
     }
 
     /** 卡头的能力名：服务端能力（where=cloud）后面写「 · 在云端」（设计侧 324 §5）；设备能力的执行端另起一行。 */
-    fun headName(c: CapCard): String = if (c.where == "cloud") "${capName(c)} · 在云端" else capName(c)
+    fun headName(c: CapCard): String = if (c.where == "cloud") uiStr(R.string.ccx_in_cloud, capName(c)) else capName(c)
 
     /** 卡头右端胶囊。 */
-    fun askPill(c: CapCard): String = if (c.phase == "paused") "停住了 · 等你同意" else "等你同意"
+    fun askPill(c: CapCard): String = if (c.phase == "paused") uiStr(R.string.cc_pillPaused) else uiStr(R.string.cc_pillAsk)
 
     /** 有 N 轮停在这一步（§7.3，N ≥ 2 才出）。 */
     fun pendingLine(c: CapCard): String? = if (c.pendingCount >= 2)
-        "有 ${c.pendingCount} 轮停在这一步。点一次「允许」，这 ${c.pendingCount} 轮都从这一步接着跑；点「不要」，这 ${c.pendingCount} 轮都结束。" else null
+        uiStr(R.string.ccx_pending, c.pendingCount, c.pendingCount, c.pendingCount) else null
 
     /** code 段收起的行数：手机 6 行（306 §3）。 */
     const val CODE_FOLD_LINES = 6
 
     /** 卡带 preview_truncated（服务端兜底：整卡超过 48KB 从后往前丢段）时预览末尾那一句（同 PC 4a9a794）。 */
-    const val PREVIEW_TRUNCATED = "预览太长，后面的没显示。"
+    val PREVIEW_TRUNCATED: String get() = uiStr(R.string.cc_previewTruncated)
 
     /**
      * fields 一格的值太长就折起来（服务端 #193 起要写入的内容给全文、最长 4000 字、保留换行，由端上折；设计侧 344 定稿）：
@@ -410,19 +410,19 @@ object CapCardRules {
     const val FIELD_OPEN_MAX_SCREEN = 0.45f
 
     /** 折起来时钮后面那句灰字「共 N 字」（344；按字符数）。 */
-    fun fieldCount(v: String): String = "共 ${v.codePointCount(0, v.length)} 字"
+    fun fieldCount(v: String): String = uiStr(R.string.ccx_chars, v.codePointCount(0, v.length))
 
     fun fieldFolds(v: String): Boolean = v.split("\n").size > FIELD_FOLD_LINES || v.codePointCount(0, v.length) > FIELD_FOLD_CHARS
 
     /** code 段头部「bash · 14 行」。 */
-    fun codeHead(p: CapPreview.Code): String = "${p.lang.ifEmpty { "文本" }} · ${p.text.lines().size} 行"
+    fun codeHead(p: CapPreview.Code): String = uiStr(R.string.ccx_lines, p.text.lines().size).let { suffix -> p.lang.ifEmpty { uiStr(R.string.ccx_text) } + suffix }
 
     /** 各段的头部计数（PC pv*）。 */
     fun segHead(p: CapPreview): String = when (p) {
-        is CapPreview.Graph -> (p.title ?: if (UiLang.english) "Nodes" else "节点") + " · ${p.nodes.size} 个"
-        is CapPreview.Code -> (p.title ?: "脚本") + " · " + codeHead(p)
-        is CapPreview.Diff -> (p.title ?: "改动") + " · ${p.lines.count { it.first == '+' || it.first == '-' }} 处"
-        is CapPreview.Items -> (p.title ?: "列表") + " · ${p.items.size} 项"
+        is CapPreview.Graph -> (p.title ?: if (UiLang.english) "Nodes" else uiStr(R.string.cc_pvGraph)) + uiStr(R.string.ccx_n_nodes, p.nodes.size)
+        is CapPreview.Code -> (p.title ?: uiStr(R.string.cc_pvCode)) + " · " + codeHead(p)
+        is CapPreview.Diff -> (p.title ?: uiStr(R.string.cc_pvDiff)) + uiStr(R.string.ccx_n_changes, p.lines.count { it.first == '+' || it.first == '-' })
+        is CapPreview.Items -> (p.title ?: uiStr(R.string.cc_pvList)) + uiStr(R.string.ccx_n_items, p.items.size)
         is CapPreview.Fields -> p.title ?: ""
         is CapPreview.Plain -> p.title ?: ""
     }
@@ -436,22 +436,22 @@ object CapCardRules {
         return d.name.ifEmpty {
             when (d.byClient) {
                 "client:ios" -> "iPhone"
-                "client:android" -> "Android 手机"
-                "client:web" -> "网页版"
-                else -> "另一台设备"
+                "client:android" -> uiStr(R.string.cc_clientAndroid)
+                "client:web" -> uiStr(R.string.cc_clientWeb)
+                else -> uiStr(R.string.cc_clientOther)
             }
         }
     }
 
     /** 「你允许了这一次」/「在 iPhone 上允许了这一次」/「按你之前的允许」/「系统默认允许」。 */
     fun byWhom(c: CapCard): String? {
-        if (c.by == "default") return "系统默认允许"
-        if (c.by == "rule") return "按你之前的允许"
+        if (c.by == "default") return uiStr(R.string.cc_byDefault)
+        if (c.by == "rule") return uiStr(R.string.cc_byRule)
         val at = remoteName(c.decidedOn)
         return when (c.decision) {
-            "always" -> if (at != null) "在 $at 上选了总是允许" else "你选了总是允许"
-            "reject" -> if (at != null) "在 $at 上点了不要" else "你点了不要"
-            "once" -> if (at != null) "在 $at 上允许了这一次" else "你允许了这一次"
+            "always" -> if (at != null) uiStr(R.string.ccx_at_always, at) else uiStr(R.string.cc_byAlways)
+            "reject" -> if (at != null) uiStr(R.string.ccx_at_no, at) else uiStr(R.string.cc_byReject)
+            "once" -> if (at != null) uiStr(R.string.ccx_at_once, at) else uiStr(R.string.cc_byOnce)
             else -> null
         }
     }
@@ -473,29 +473,29 @@ object CapCardRules {
      */
     fun receipt(c: CapCard, supersededBy: String? = null): CapReceipt {
         val subj = subject(c)
-        if (supersededBy != null) return CapReceipt(CapPill.Wait, "已处理", subj, listOf("已经在${quoted(supersededBy)}上处理过了"), dim = true)
+        if (supersededBy != null) return CapReceipt(CapPill.Wait, uiStr(R.string.cc_rcHandled), subj, listOf(uiStr(R.string.ccx_superseded, quoted(supersededBy))), dim = true)
         val by = byWhom(c)
-        val cloud = if (c.where == "cloud") "在云端" else null
+        val cloud = if (c.where == "cloud") uiStr(R.string.cc_whereCloud) else null
         return when {
             // 撤完（330 五.1）：灰字照旧「能力 · 动作 · 「名字」」，别的端撤的加「在 X 上撤销」，云端照旧；不再写「你允许了这一次」。
-            c.phase == "undone" -> CapReceipt(CapPill.Off, "已撤销", subj, listOfNotNull(remoteName(c.undoneOn)?.let { "在 $it 上撤销" }, cloud), dim = true)
-            c.phase == "expired" || c.outcome == "expired" -> CapReceipt(CapPill.Off, "已过期", subj, listOf("等了 24 小时没人点"), dim = true)
-            c.outcome == "rejected" || c.decision == "reject" -> CapReceipt(CapPill.Off, "没做", subj, listOfNotNull(by), dim = true)
-            c.phase == "queued" -> CapReceipt(CapPill.Wait, "已允许 · 等电脑上线", subj, listOfNotNull(by), dim = false)
+            c.phase == "undone" -> CapReceipt(CapPill.Off, uiStr(R.string.cc_rcUndone), subj, listOfNotNull(remoteName(c.undoneOn)?.let { uiStr(R.string.ccx_revoke_at, it) }, cloud), dim = true)
+            c.phase == "expired" || c.outcome == "expired" -> CapReceipt(CapPill.Off, uiStr(R.string.cc_rcExpired), subj, listOf(uiStr(R.string.cc_rcExpiredWhy)), dim = true)
+            c.outcome == "rejected" || c.decision == "reject" -> CapReceipt(CapPill.Off, uiStr(R.string.cc_rcRejected), subj, listOfNotNull(by), dim = true)
+            c.phase == "queued" -> CapReceipt(CapPill.Wait, uiStr(R.string.cc_rcQueued), subj, listOfNotNull(by), dim = false)
             // approved = 点了、执行端正在做（稿里没画手机形制，先按「正在做」，问题清单第 4 条）
             // 点了、正在做（设计侧 324 §6a，三端统一）：胶囊「正在做」+ 转圈，灰字「能力 · 动作 · 「名字」 · 已允许」（326 补名字），别的端点的加「在 X 上」。
-            c.phase == "approved" -> CapReceipt(CapPill.Busy, "正在做", subj, listOfNotNull("已允许", remoteName(c.decidedOn)?.let { "在 $it 上" }, cloud), dim = false)
+            c.phase == "approved" -> CapReceipt(CapPill.Busy, uiStr(R.string.cc_rcRunning), subj, listOfNotNull(uiStr(R.string.cc_rcApproved), remoteName(c.decidedOn)?.let { uiStr(R.string.ccx_on, it) }, cloud), dim = false)
             // 没跑完：服务端 error 是写给模型的（「先 list 看一下」），不上屏；行下写服务端 note，没带写通用句（geek-13 11-12）。
-            c.outcome == "failed" -> CapReceipt(CapPill.Bad, "没跑完", subj, listOfNotNull(cloud), dim = false, note = failedNote(c.note))
+            c.outcome == "failed" -> CapReceipt(CapPill.Bad, uiStr(R.string.cc_rcFailed), subj, listOfNotNull(cloud), dim = false, note = failedNote(c.note))
             // 允许了但没动（服务端 #189 outcome = skipped：要完成的那一次已经过了 / 本来就完成了；设计侧 340 批次 351 定稿，同 PC 442915c）：
             // 胶囊「不用做」（和已撤销、已过期同一档），谁允许照写，行下灰字放 note（没带写默认句）。认不得的 outcome 同样归这一档。
-            c.outcome != null && c.outcome !in KNOWN_OUTCOMES -> CapReceipt(CapPill.Off, "不用做", subj, listOfNotNull(by, cloud), dim = true, note = skippedNote(c.note))
-            else -> CapReceipt(CapPill.Ok, "已做", subj, listOfNotNull(by, cloud), dim = false)
+            c.outcome != null && c.outcome !in KNOWN_OUTCOMES -> CapReceipt(CapPill.Off, uiStr(R.string.cc_rcSkipped), subj, listOfNotNull(by, cloud), dim = true, note = skippedNote(c.note))
+            else -> CapReceipt(CapPill.Ok, uiStr(R.string.cc_rcDone), subj, listOfNotNull(by, cloud), dim = false)
         }
     }
 
     /** 「不用做」行下那句（同 PC capCard.skippedNote）：去首尾空白、去句末标点再统一补「。」，和撤销失败那句同一个处理；没带 / 空的写默认句。 */
-    fun skippedNote(note: String?): String = noteLine(note, "这件事已经不用做了，没动。")
+    fun skippedNote(note: String?): String = noteLine(note, uiStr(R.string.cc_skippedNoteDefault))
 
     /**
      * 「没跑完」行下那句：服务端 note 照 skippedNote 的处理（去句末标点补「。」）；没带写通用句（PC 711932b capCard.failedNote，三端同一句）。
@@ -508,7 +508,7 @@ object CapCardRules {
         return "$t。"
     }
 
-    const val FAILED_NOTE_DEFAULT = "这一次没做成，可以再跟秘书说一遍，让它重试。"
+    val FAILED_NOTE_DEFAULT: String get() = uiStr(R.string.cc_failedNoteDefault)
 
     /** 认得的结果；skipped 也不在里面 —— 它和认不得的走同一档。 */
     private val KNOWN_OUTCOMES = setOf("done", "failed", "rejected", "expired")
@@ -523,18 +523,18 @@ object CapCardRules {
         c.canUndo && !blocked && c.phase == "result" && c.outcome == "done" && c.verb != "read"
 
     /** 撤销钮上的字：`undo.label`，没带写「撤销」。 */
-    fun undoLabel(c: CapCard): String = c.undoLabel ?: if (UiLang.english) "Undo" else "撤销"
+    fun undoLabel(c: CapCard): String = c.undoLabel ?: if (UiLang.english) "Undo" else uiStr(R.string.cc_undo)
 
     /** 撤不了时怎么办（409 的 state / 404）：行下那句（null = 不出字）、钮收不收。字由端上按原因码出，三端同一份（330 五.1 表）。 */
     data class UndoOutcome(val note: String?, val blocked: Boolean, val undone: Boolean = false)
 
     fun undoOutcome(status: Int, state: String?, detail: String?, c: CapCard): UndoOutcome? = when {
-        status == 404 -> UndoOutcome("找不到这次操作的记录了，不能撤销。", blocked = true)
+        status == 404 -> UndoOutcome(uiStr(R.string.cc_undoMissing), blocked = true)
         status != 409 -> null
         state == "undone" -> UndoOutcome(null, blocked = true, undone = true)
         state == "not_undoable" -> UndoOutcome(null, blocked = true)
-        state == "stale" -> UndoOutcome("${c.objectName?.let(::quoted) ?: "这一条"}之后又有过改动（撤销也算一次），撤了会盖掉，所以不能撤销。", blocked = true)
-        state == "gone" -> UndoOutcome("回收站里已经没有这条了，找不回。", blocked = true)
+        state == "stale" -> UndoOutcome(uiStr(R.string.ccx_since_changed, c.objectName?.let(::quoted) ?: uiStr(R.string.cc_undoThisOne)), blocked = true)
+        state == "gone" -> UndoOutcome(uiStr(R.string.cc_undoGone), blocked = true)
         // 执行失败可能是一时的：保留钮，可以再点一次。
         // 字照 PC 语言包 capCard.undoFailed（f53a010）：detail 去掉句末标点；没有 detail 写「服务器暂时连不上」。
         state == "failed" -> UndoOutcome(undoFailedText(detail), blocked = false)
@@ -547,10 +547,10 @@ object CapCardRules {
      * 没有 detail（断网 / 500）照旧写「服务器暂时连不上」。
      */
     fun undoFailedText(detail: String?): String {
-        val raw = detail?.trim()?.takeIf { it.isNotEmpty() } ?: return "没撤成：服务器暂时连不上。可以再点一次撤销。"
-        val reason = raw.removePrefix("没撤成").trimStart('：', ':', '，', ',', '。', '.', ' ')
+        val raw = detail?.trim()?.takeIf { it.isNotEmpty() } ?: return uiStr(R.string.ccx_revoke_net)
+        val reason = raw.removePrefix(uiStr(R.string.ccx_revoke_fail)).trimStart('：', ':', '，', ',', '。', '.', ' ')
             .trim().trimEnd('。', '.', '！', '!', '；', ';')
-        return if (reason.isEmpty()) "没撤成。可以再点一次撤销。" else "没撤成：$reason。可以再点一次撤销。"
+        return if (reason.isEmpty()) uiStr(R.string.cc_undoFailedBare) else uiStr(R.string.ccx_revoke_reason, reason)
     }
 
     /**
@@ -600,10 +600,10 @@ object CapCardRules {
      */
     fun readLine(c: CapCard): String = capName(c) + (c.title.takeIf { it.isNotBlank() }?.let { "　$it" } ?: "")
 
-    fun readHead(n: Int): String = "看了 $n 样东西"
+    fun readHead(n: Int): String = uiStr(R.string.ccx_seen, n)
 
     /** 同一轮还在等的卡数（≥ 3 时第一张上面出「这一轮有 N 件事等你同意」，306 D）。 */
-    fun turnHead(open: Int): String? = if (open >= 3) "这一轮有 $open 件事等你同意" else null
+    fun turnHead(open: Int): String? = if (open >= 3) uiStr(R.string.ccx_open, open) else null
 
     // ── 点卡的回包 ────────────────────────────────────────────────────
 
@@ -673,7 +673,7 @@ object FieldDiffRules {
 
     /** 头一行：「{field} · 改了 N 处 · 第一处在第 X 行」，没给的那半句不写。 */
     fun head(label: String, d: FieldDiff): String =
-        listOfNotNull(label.takeIf { it.isNotBlank() }, d.changes?.let { "改了 $it 处" }, d.firstLine?.let { "第一处在第 $it 行" }).joinToString(" · ")
+        listOfNotNull(label.takeIf { it.isNotBlank() }, d.changes?.let { uiStr(R.string.ccx_edited, it) }, d.firstLine?.let { uiStr(R.string.ccx_first_line, it) }).joinToString(" · ")
 
     /** hunks 按 text 里的换行切成行：每行是一串（op, 字）。 */
     fun lines(hunks: List<DiffHunk>): List<List<DiffHunk>> {
@@ -714,7 +714,7 @@ object FieldDiffRules {
         return out
     }
 
-    fun gapText(n: Int) = "没改的 $n 行 · 展开"
-    const val SHOW_ORIGINAL = "看原文"
-    const val SHOW_CHANGES = "看改动"
+    fun gapText(n: Int) = uiStr(R.string.ccx_unchanged, n)
+    val SHOW_ORIGINAL: String get() = uiStr(R.string.cc_diffShowOld)
+    val SHOW_CHANGES: String get() = uiStr(R.string.cc_diffShowNew)
 }

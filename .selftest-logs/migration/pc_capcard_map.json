@@ -1,0 +1,462 @@
+{
+"在这台电脑上": [
+"on this computer",
+"whereHere"
+],
+"在云端": [
+"in the cloud",
+"whereCloud"
+],
+"执勤 · {{name}}": [
+"Duty · {{name}}",
+"sourceDuty"
+],
+"例程 · {{name}}": [
+"Routine · {{name}}",
+"sourceRoutine"
+],
+"第 {{step}} 步，共 {{steps}} 步": [
+"step {{step}} of {{steps}}",
+"sourceStep"
+],
+"{{name}}第 {{step}} 步": [
+"{{name}}, step {{step}}",
+"sourceStepShort"
+],
+"等你同意": [
+"Needs your OK",
+"pillAsk"
+],
+"停住了 · 等你同意": [
+"Paused · Needs your OK",
+"pillPaused"
+],
+"会在 {{name}} 上执行": [
+"Will run on {{name}}",
+"runOn"
+],
+"{{name}}现在不在线。点了以后它一上线就执行（24 小时内）。": [
+"{{name}} is offline right now. If you approve, it runs as soon as it comes back online (within 24 hours).",
+"runOnOffline"
+],
+"这一轮秘书读过你没信任过的网站。如果不是你自己要改的，点「不要」。": [
+"This turn the assistant read websites you haven’t trusted. If you didn’t ask for this change yourself, choose “Don’t”.",
+"warnUntrusted"
+],
+"这一轮秘书读过不是你写的内容。如果不是你自己要改的，点「不要」。": [
+"This turn the assistant read content you didn’t write. If you didn’t ask for this change yourself, choose “Don’t”.",
+"warnForeign"
+],
+"读过一个文件": [
+"Read a file",
+"readFile"
+],
+"读过一封邮件": [
+"Read an email",
+"readMail"
+],
+"读过知识库里的资料": [
+"Read knowledge base material",
+"readKnowledge"
+],
+"读过以前的聊天记录": [
+"Read earlier chat history",
+"readHistory"
+],
+"读过工具的输出": [
+"Read tool output",
+"readTool"
+],
+"读过外来的内容": [
+"Read outside content",
+"readOther"
+],
+"读过文件「{{name}}」": [
+"Read the file “{{name}}”",
+"readFileNamed"
+],
+"读过一封邮件（来自 {{from}}）": [
+"Read an email (from {{from}})",
+"readMailFrom"
+],
+"读过知识库里的「{{name}}」": [
+"Read “{{name}}” in your knowledge base",
+"readKnowledgeNamed"
+],
+"读过「{{name}}」的输出": [
+"Read output from “{{name}}”",
+"readToolNamed"
+],
+"还有 {{n}} 样": [
+"{{n}} more",
+"readMore"
+],
+"以后信任它": [
+"Trust from now on",
+"trustIt"
+],
+"论坛、网盘、文档站这类谁都能发内容的网站，信任它就等于信任在那里写东西的每一个人。": [
+"Forums, file-sharing and doc sites let anyone post. Trusting one means trusting everything anyone writes there.",
+"trustRisk"
+],
+"节点": [
+"Nodes",
+"pvGraph"
+],
+"{{n}} 个": [
+"{{n}}",
+"pvNodes"
+],
+"脚本": [
+"Script",
+"pvCode"
+],
+"{{lang}} · {{n}} 行": [
+"{{lang}} · {{n}} lines",
+"pvLines"
+],
+"改动": [
+"Changes",
+"pvDiff"
+],
+"{{n}} 处": [
+"{{n}}",
+"pvHunks"
+],
+"列表": [
+"Items",
+"pvList"
+],
+"{{n}} 项": [
+"{{n}}",
+"pvItems"
+],
+"展开全文": [
+"Show all",
+"expand"
+],
+"收起": [
+"Collapse",
+"collapse"
+],
+"共 {{n}} 字": [
+"{{n}} characters",
+"charCount"
+],
+"预览太长，后面的没显示。": [
+"The preview is too long; the rest isn't shown.",
+"previewTruncated"
+],
+"改了 {{n}} 处": [
+"{{n}} changes",
+"diffChanges"
+],
+"第一处在第 {{n}} 行": [
+"first on line {{n}}",
+"diffFirstLine"
+],
+"看原文": [
+"Show original",
+"diffShowOld"
+],
+"看改动": [
+"Show changes",
+"diffShowNew"
+],
+"没改的 {{n}} 行 · 展开": [
+"{{n}} unchanged lines · Show",
+"diffSameLines"
+],
+"点「总是允许」时记下": [
+"What “Always allow” remembers",
+"scopeTitle"
+],
+"点「总是允许」以后：{{label}}": [
+"After “Always allow”: {{label}}",
+"scopeOne"
+],
+"脚本一改就会重新问。": [
+"If the script changes, you’ll be asked again.",
+"bindNote"
+],
+"不要": [
+"Don’t",
+"btnReject"
+],
+"总是允许": [
+"Always allow",
+"btnAlways"
+],
+"允许这一次": [
+"Allow once",
+"btnOnce"
+],
+"你设过这件事每次都问。": [
+"You set this to ask every time.",
+"footAskRule"
+],
+"删了找不回的事每次都要你点头，所以没有「总是允许」。": [
+"Deleting something for good always needs your OK, so there’s no “Always allow”.",
+"footIrreversible"
+],
+"要花钱的事每次都要你点头，所以没有「总是允许」。": [
+"Spending money always needs your OK, so there’s no “Always allow”.",
+"footMoney"
+],
+"这件事每次都要你点头，所以没有「总是允许」。": [
+"This always needs your OK, so there’s no “Always allow”.",
+"footOnceOnly"
+],
+"读过没信任过的网站，这一次只能允许一次，免得网页里的一句话换来一条长期的允许。点「以后信任它」只把这个网站加进信任列表，这张卡还是只能允许一次；下一次再读到它，就照常了。": [
+"After reading a site you haven’t trusted, you can only allow this once, so one line on a web page can’t earn a lasting permission. “Trust from now on” only adds that site to your trusted list; this card still allows just once. Next time it’s read, things work as usual.",
+"footUntrusted"
+],
+"文件、邮件这类内容没有网站可以信任，读过这些内容的这一轮，只能允许一次。": [
+"Files, emails and the like have no website to trust, so in a turn that read them you can only allow once.",
+"footNoDomain"
+],
+"{{when}} 过期（停住起 24 小时）": [
+"Expires {{when}} (24 hours after pausing)",
+"footExpires"
+],
+"最早那一轮 {{when}} 过期（停住起 24 小时）；过期的那一轮单独结束，后面停住的照样等着。": [
+"The earliest run expires {{when}} (24 hours after pausing). An expired run ends on its own; runs that paused later keep waiting.",
+"footExpiresMulti"
+],
+"今天 {{time}}": [
+"today at {{time}}",
+"whenToday"
+],
+"明天 {{time}}": [
+"tomorrow at {{time}}",
+"whenTomorrow"
+],
+"{{m}} 月 {{d}} 日 {{time}}": [
+"on {{m}}/{{d}} at {{time}}",
+"whenDate"
+],
+"这一步没被允许过，这一轮停在这里。点了以后从这一步接着跑，前 {{n}} 步不重做。": [
+"This step hasn’t been allowed before, so this run paused here. Once you approve, it picks up from this step; the first {{n}} steps aren’t redone.",
+"pausedBody"
+],
+"这一步没被允许过，这一轮停在这里。点了以后从这一步接着跑，前一步不重做。": [
+"This step hasn’t been allowed before, so this run paused here. Once you approve, it picks up from this step; the first step isn’t redone.",
+"pausedBodyOne"
+],
+"这一步没被允许过，这一轮停在这里。点了以后从这一步接着跑。": [
+"This step hasn’t been allowed before, so this run paused here. Once you approve, it picks up from this step.",
+"pausedBodyFirst"
+],
+"有 {{n}} 轮停在这一步。": [
+"{{n}} runs are paused at this step. ",
+"pendingHead"
+],
+"点一次「允许」，这 {{n}} 轮都从这一步接着跑；点「不要」，这 {{n}} 轮都结束。": [
+"Allow once and all {{n}} pick up from here; choose “Don’t” and all {{n}} end.",
+"pendingBody"
+],
+"已做": [
+"Done",
+"rcDone"
+],
+"正在做": [
+"Working on it",
+"rcRunning"
+],
+"已允许": [
+"allowed",
+"rcApproved"
+],
+"在 {{device}} 上": [
+"on {{device}}",
+"atDevice"
+],
+"已撤销": [
+"Undone",
+"rcUndone"
+],
+"正在撤销": [
+"Undoing…",
+"undoing"
+],
+"在 {{device}} 上撤销": [
+"undone on {{device}}",
+"undoneAt"
+],
+"{{name}}之后又有过改动（撤销也算一次），撤了会盖掉，所以不能撤销。": [
+"{{name}} has changed since (an undo counts too), so undoing now would overwrite it.",
+"undoStale"
+],
+"回收站里已经没有这条了，找不回。": [
+"It's no longer in the trash, so it can't be brought back.",
+"undoGone"
+],
+"没撤成：{{why}}。可以再点一次撤销。": [
+"Couldn't undo: {{why}}. You can try again.",
+"undoFailed"
+],
+"没撤成。可以再点一次撤销。": [
+"Couldn't undo. You can try again.",
+"undoFailedBare"
+],
+"找不到这次操作的记录了，不能撤销。": [
+"The record of this action is gone, so it can't be undone.",
+"undoMissing"
+],
+"服务器暂时连不上": [
+"the server can't be reached right now",
+"undoNoReply"
+],
+"这一条": [
+"This item",
+"undoThisOne"
+],
+"没做": [
+"Not done",
+"rcRejected"
+],
+"不用做": [
+"No need",
+"rcSkipped"
+],
+"这件事已经不用做了，没动。": [
+"This no longer needed doing, so nothing changed.",
+"skippedNoteDefault"
+],
+"这一次没做成，可以再跟秘书说一遍，让它重试。": [
+"This didn't go through. You can ask the secretary to try again.",
+"failedNoteDefault"
+],
+"已过期": [
+"Expired",
+"rcExpired"
+],
+"没跑完": [
+"Didn’t finish",
+"rcFailed"
+],
+"已允许 · 等电脑上线": [
+"Allowed · Waiting for the computer",
+"rcQueued"
+],
+"已处理": [
+"Handled",
+"rcHandled"
+],
+"已经在{{name}}上处理过了": [
+"Already handled on {{name}}",
+"rcHandledAt"
+],
+"等了 24 小时没人点": [
+"no one responded within 24 hours",
+"rcExpiredWhy"
+],
+"你允许了这一次": [
+"you allowed it once",
+"byOnce"
+],
+"在 {{device}} 上允许了这一次": [
+"allowed once on {{device}}",
+"byOnceAt"
+],
+"你选了总是允许": [
+"you chose Always allow",
+"byAlways"
+],
+"在 {{device}} 上选了总是允许": [
+"Always allow chosen on {{device}}",
+"byAlwaysAt"
+],
+"你点了不要": [
+"you chose Don’t",
+"byReject"
+],
+"在 {{device}} 上点了不要": [
+"Don’t chosen on {{device}}",
+"byRejectAt"
+],
+"按你之前的允许": [
+"allowed by an earlier permission",
+"byRule"
+],
+"系统默认允许": [
+"allowed by default",
+"byDefault"
+],
+"看了 {{n}} 样东西": [
+"Looked at {{n}} things",
+"readActivity"
+],
+"你设过这件事不让做": [
+"you set this to never run",
+"byDeny"
+],
+"这件事秘书不能做": [
+"the assistant isn’t allowed to do this",
+"byRedline"
+],
+"撤销": [
+"Undo",
+"undo"
+],
+"以后读到 {{domain}} 不算外来内容了。这张卡还是只能允许一次。": [
+"Content from {{domain}} won’t count as outside content from now on. This card can still only be allowed once.",
+"trusted"
+],
+"没能加进信任列表，稍后再试。": [
+"Couldn’t add it to the trusted list. Try again later.",
+"trustFail"
+],
+"没发出去，稍后再点一次。": [
+"That didn’t go through. Try again in a moment.",
+"decideFail"
+],
+"工作流 · 秘书不能动": [
+"Workflow · off-limits to the secretary",
+"noticeVaultHead"
+],
+"{{name}}用了保险箱里的密钥": [
+"{{name}} uses a key from the vault",
+"noticeVaultTitle"
+],
+"所以我不能运行，也不能改它。你自己运行照常：在快捷入口打 {{keyword}}。要改的话，打开它在编辑器里改。": [
+"So I can't run it or change it. You can still run it yourself: type {{keyword}} in the launcher. To change it, open it in the editor.",
+"noticeVaultBody"
+],
+"所以我不能运行，也不能改它。要改的话，打开它在编辑器里改。": [
+"So I can't run it or change it. To change it, open it in the editor.",
+"noticeVaultBodyNoKw"
+],
+"所以我不能运行，也不能改它。你自己运行照常：在{{device}}的快捷入口打 {{keyword}}。要改的话，在{{device}}上打开它改。": [
+"So I can't run it or change it. You can still run it yourself: type {{keyword}} in the launcher on {{device}}. To change it, open it on {{device}}.",
+"noticeVaultBodyRemote"
+],
+"所以我不能运行，也不能改它。要改的话，在{{device}}上打开它改。": [
+"So I can't run it or change it. To change it, open it on {{device}}.",
+"noticeVaultBodyRemoteNoKw"
+],
+"另一台电脑": [
+"the other computer",
+"otherComputer"
+],
+"打开这个工作流": [
+"Open this workflow",
+"openWorkflow"
+],
+"这一轮有 {{n}} 件事等你同意": [
+"{{n}} things in this turn are waiting for you",
+"turnHead"
+],
+"Android 手机": [
+"Android phone",
+"clientAndroid"
+],
+"网页版": [
+"the web app",
+"clientWeb"
+],
+"另一台设备": [
+"another device",
+"clientOther"
+]
+}
