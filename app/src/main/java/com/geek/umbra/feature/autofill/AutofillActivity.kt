@@ -70,6 +70,7 @@ import com.geek.umbra.designsystem.UmbraSearchField
 import com.geek.umbra.designsystem.UmbraTagPill
 import com.geek.umbra.designsystem.UmbraTheme
 import com.geek.umbra.designsystem.UmbraType
+import com.geek.umbra.feature.vault.VaultSeedNames
 import com.geek.umbra.feature.vault.VaultBiometricPrompt
 import com.geek.umbra.feature.vault.VaultBiometricStore
 import com.geek.umbra.feature.vault.VaultFrame
@@ -220,7 +221,7 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
         }
         // 树形库：一张列表，行 = 第一行账户（等宽）、第二行「名称 · 路径 › 节点」（293 §六、稿 iOS 05；没有分类芯片）。
         st.tree?.let { tree ->
-            val rows = AutofillRules.treeCandidates(tree, target, query)
+            val rows = AutofillRules.treeCandidates(tree, target, query, emptyUser = uiStr(R.string.af_no_account))
             Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 UmbraSearchField(query, { query = it }, placeholder = uiStr(R.string.af_search))
                 Text(AutofillRules.listCaption(query, domain, "", null), color = c.faint, style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
@@ -260,14 +261,14 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
             if (favs > 0 || cat == "fav") add(Triple("fav", uiStr(R.string.af_fav), favs))
             for (t in st.types) {
                 val n = AutofillRules.matched(st.items, target, query, t.id).size
-                if (n > 0 || cat == t.id) add(Triple(t.id, t.name, n))
+                if (n > 0 || cat == t.id) add(Triple(t.id, VaultSeedNames.typeDisplay(t.name), n))
             }
         }
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             UmbraSearchField(query, { query = it }, placeholder = if (domain.isEmpty()) uiStr(R.string.af_search_hint) else uiStr(R.string.af_search_domain, domain))
             // 分类只有「全部」一项时不画 —— 一个选项的筛选器是纯占地方。
             if (catItems.size > 1) UmbraFilterChips { for ((k, l, n) in catItems) UmbraTagPill(l, cat == k, { cat = k }, count = n) }
-            Text(AutofillRules.listCaption(query, domain, cat, st.types.firstOrNull { it.id == cat }?.name), color = c.faint,
+            Text(AutofillRules.listCaption(query, domain, cat, st.types.firstOrNull { it.id == cat }?.let { VaultSeedNames.typeDisplay(it.name) }), color = c.faint,
                 style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
             if (candidates.isEmpty()) {
                 Text(AutofillRules.emptyText(st.items.isEmpty(), query, domain, cat), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp),

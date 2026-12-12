@@ -649,7 +649,7 @@ private fun TopCard(entries: List<MoneyEntryDTO>) {
 /** 「餐饮 · 午饭 · 8月12日」（本机日历）。iOS: MoneyViews.swift:594 */
 private fun topSub(e: MoneyEntryDTO): String {
     val d = Instant.ofEpochMilli(e.at_ms).atZone(ZoneId.systemDefault())
-    val sub = if (e.sub.isEmpty()) "" else " · ${e.sub}"
+    val sub = if (e.sub.isEmpty()) "" else " · ${MoneySeedNames.subDisplay(e.sub)}"
     return uiStr(R.string.mh_row, MoneyStore.catName(e.cat), sub, d.monthValue, d.dayOfMonth)
 }
 

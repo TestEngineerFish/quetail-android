@@ -156,7 +156,7 @@ internal fun VaultCheckContent() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     UmbraIcon(g.icon, solid, size = 14.dp)
                     Spacer(Modifier.width(7.dp))
-                    Text(g.name, color = ink, style = UmbraType.fieldLabel, modifier = Modifier.weight(1f))
+                    Text(VaultSeedNames.typeDisplay(g.name), color = ink, style = UmbraType.fieldLabel, modifier = Modifier.weight(1f))
                     Text(uiStr(R.string.vault_audit_group_count, g.findings.size), color = c.faint, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace))
                 }
                 VaultRowsCard(rows = g.findings.map { f ->
@@ -189,7 +189,7 @@ internal fun VaultGroupsContent() {
         item("intro") { Intro(uiStr(R.string.vault_groups_intro)) }
         settingSection("types", uiStr(R.string.vault_groups_count, st.types.size),
             if (st.types.isEmpty()) listOf(UmbraSettingRow(uiStr(R.string.vault_groups_empty), tint = faint))
-            else st.types.map { t -> UmbraSettingRow(t.name, value = uiStr(R.string.vault_group_items, st.items.count { it.typeId == t.id })) },
+            else st.types.map { t -> UmbraSettingRow(VaultSeedNames.typeDisplay(t.name), value = uiStr(R.string.vault_group_items, st.items.count { it.typeId == t.id })) },
             footer = uiStr(R.string.vault_groups_footer))
     }
 }

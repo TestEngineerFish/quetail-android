@@ -374,7 +374,7 @@ private fun EntryRow(e: MoneyEntryDTO, past: Boolean, stacks: Boolean, titleLine
                     Text(MoneyCopy.CAT_MISSING, color = c.warningText, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560), maxLines = titleLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 } else {
                     Text(
-                        MoneyStore.catName(e.cat) + (if (e.sub.isEmpty()) "" else " · ${e.sub}"),
+                        MoneyStore.catName(e.cat) + (if (e.sub.isEmpty()) "" else " · ${MoneySeedNames.subDisplay(e.sub)}"),
                         color = c.text, style = TextStyle(fontSize = 14.5.sp), maxLines = titleLines, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )

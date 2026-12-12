@@ -295,7 +295,7 @@ fun MoneyRecurListView() {
                                 ) {
                                     // 分类名 / 图标在这里取：cats 变了（改名、换图标）这一层会重组，行跟着拿到新值。
                                     val k = cats.firstOrNull { it.slug == r.cat }
-                                    RuleRow(r, catName = k?.name ?: r.cat, catArt = MoneyCatArt.icon(r.cat, k?.icon))
+                                    RuleRow(r, catName = k?.let { MoneySeedNames.catDisplay(it.slug, it.name) } ?: r.cat, catArt = MoneyCatArt.icon(r.cat, k?.icon))
                                 }
                             }
                         }
@@ -627,7 +627,7 @@ fun MoneyRecurEditView(id: String?) {
                                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
                                 UmbraIcon(MoneyCatArt.icon(k.slug, k.icon), if (on) c.orangeText else moneySlotColor(k.slot), size = 13.dp)
-                                Text(k.name, color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+                                Text(MoneySeedNames.catDisplay(k.slug, k.name), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
                             }
                         }
                     }

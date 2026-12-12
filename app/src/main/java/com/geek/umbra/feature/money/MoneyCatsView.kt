@@ -169,17 +169,17 @@ fun MoneyCatsView() {
     fun confirmDisable(cat: MoneyCatDTO) {
         AppGraph.router.confirm(
             UmbraAlert(
-                title = DisableCatCopy.title(cat.name),
+                title = DisableCatCopy.title(MoneySeedNames.catDisplay(cat.slug, cat.name)),
                 message = DisableCatCopy.body(usedThisMonth(cat.slug)),
                 confirmLabel = uiStr(R.string.s_d989e551),
                 destructive = true,
-            ) { run(uiStr(R.string.mc_disabled, cat.name)) { MoneyStore.updateCat(cat.slug, enabled = false) } },
+            ) { run(uiStr(R.string.mc_disabled, MoneySeedNames.catDisplay(cat.slug, cat.name))) { MoneyStore.updateCat(cat.slug, enabled = false) } },
         )
     }
 
     fun startRename(cat: MoneyCatDTO) {
         UmbraPrompt.present(
-            key = "money-cat-rename", title = uiStr(R.string.mc_rename, cat.name), message = uiStr(R.string.s_60ae3872),
+            key = "money-cat-rename", title = uiStr(R.string.mc_rename, MoneySeedNames.catDisplay(cat.slug, cat.name)), message = uiStr(R.string.s_60ae3872),
             placeholder = uiStr(R.string.s_c10bbf5d), initial = cat.name, confirmLabel = uiStr(R.string.common_save), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
             val name = text.trim()
@@ -296,7 +296,7 @@ fun MoneyCatsView() {
                             hidden.forEachIndexed { i, cat ->
                                 if (i > 0) UmbraRowDivider()
                                 DisabledRow(cat) {
-                                    run(uiStr(R.string.mc_enabled, cat.name)) {
+                                    run(uiStr(R.string.mc_enabled, MoneySeedNames.catDisplay(cat.slug, cat.name))) {
                                         // 启用有**第三种结果**：成了，但它原来的槽已经被别人拿走，服务端给它重新分了一个
                                         // （回 slot_taken_by）。那时要挂提示行 ——「字段不出现 = 没发生」。
                                         val r = MoneyStore.patchCat(cat.slug, enabled = true) ?: return@run false
@@ -430,7 +430,7 @@ private fun CatRow(cat: MoneyCatDTO, meta: String, dragging: Boolean, handle: Mo
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    cat.name, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560),
+                    MoneySeedNames.catDisplay(cat.slug, cat.name), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 if (cat.locked) {
@@ -489,7 +489,7 @@ private fun DisabledRow(cat: MoneyCatDTO, onEnable: () -> Unit) {
             UmbraIcon(UmbraIconPaths.ban, c.faint, size = 15.dp)
         }
         Spacer(Modifier.width(11.dp))
-        Text(cat.name, color = c.muted, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+        Text(MoneySeedNames.catDisplay(cat.slug, cat.name), color = c.muted, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
         UmbraButton(uiStr(R.string.mc_enable), onEnable, Modifier.width(72.dp), kind = UmbraButtonKind.Secondary, height = 32.dp)
     }
 }
@@ -576,7 +576,7 @@ fun MoneyCatDetailView(slug: String) {
 
     fun askAddSub() {
         UmbraPrompt.present(
-            key = "money-sub-add", title = uiStr(R.string.s_3a5fb928), message = uiStr(R.string.mc_add_sub_body, cat?.name ?: ""),
+            key = "money-sub-add", title = uiStr(R.string.s_3a5fb928), message = uiStr(R.string.mc_add_sub_body, cat?.let { MoneySeedNames.catDisplay(it.slug, it.name) } ?: ""),
             placeholder = uiStr(R.string.s_f7d1e1bd), initial = "", confirmLabel = uiStr(R.string.duty_pr_yes_add), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
             val label = text.trim()
@@ -588,7 +588,7 @@ fun MoneyCatDetailView(slug: String) {
 
     fun askRenameSub(old: String) {
         UmbraPrompt.present(
-            key = "money-sub-rename", title = uiStr(R.string.s_691cbaa6), message = uiStr(R.string.mc_sub_rename_hint, old),
+            key = "money-sub-rename", title = uiStr(R.string.s_691cbaa6), message = uiStr(R.string.mc_sub_rename_hint, MoneySeedNames.subDisplay(old)),
             placeholder = uiStr(R.string.s_c548306a), initial = old, confirmLabel = uiStr(R.string.s_4d913176), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
             val new = text.trim()
@@ -807,7 +807,7 @@ fun MoneyCatDetailView(slug: String) {
                                         .padding(horizontal = 14.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text(s, color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+                                    Text(MoneySeedNames.subDisplay(s), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
                                     Spacer(Modifier.width(10.dp))
                                     val n = used[s] ?: 0
                                     Text(if (n > 0) uiStr(R.string.mc_in_use, n) else uiStr(R.string.mc_unused), color = c.faint, style = TextStyle(fontSize = 12.sp))

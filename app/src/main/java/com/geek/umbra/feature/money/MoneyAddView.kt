@@ -911,7 +911,7 @@ private fun SubChips(form: MoneyAddForm, cats: List<MoneyCatDTO>) {
                         .border(if (on) 1.5.dp else UmbraDimens.borderW, if (on) c.orange else c.border, shape).padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(s, color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = if (on) FontWeight.SemiBold else UmbraType.weight560))
+                    Text(MoneySeedNames.subDisplay(s), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = if (on) FontWeight.SemiBold else UmbraType.weight560))
                 }
             }
         }

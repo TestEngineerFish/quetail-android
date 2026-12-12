@@ -288,7 +288,11 @@ object MoneyStore {
     fun enabledCats(direction: String): List<MoneyCatDTO> = _cats.value.filter { it.direction == direction && it.enabled }
 
     /** 历史流水可能指向停用/未知分类，查不到时名字回退成 slug 本身，别让那行流水消失。 */
-    fun catName(slug: String): String = _cats.value.firstOrNull { it.slug == slug }?.name ?: slug
+    fun catName(slug: String): String {
+        val stored = _cats.value.firstOrNull { it.slug == slug }?.name ?: return slug
+        // 内置种子的中文名不落库改写，但显示按界面语言翻译；用户改过的名字原样（#26 第四轮）。
+        return MoneySeedNames.catDisplay(slug, stored)
+    }
 
     fun catSlot(slug: String): Int = _cats.value.firstOrNull { it.slug == slug }?.slot ?: 0
 

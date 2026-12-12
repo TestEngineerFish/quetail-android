@@ -184,7 +184,7 @@ internal fun VaultEditContent(id: String?) {
                     Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.rowMinH).clickable { pickGroup(d.typeId) { d.typeId = it; touchDraft() } }.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(uiStr(R.string.vault_groups_title), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
-                        Text(st.types.firstOrNull { it.id == d.typeId }?.name ?: uiStr(R.string.vaulth_ungrouped), color = c.muted, style = TextStyle(fontSize = 14.sp))
+                        Text(st.types.firstOrNull { it.id == d.typeId }?.let { VaultSeedNames.typeDisplay(it.name) } ?: uiStr(R.string.vaulth_ungrouped), color = c.muted, style = TextStyle(fontSize = 14.sp))
                         Spacer(Modifier.width(6.dp))
                         UmbraIcon(com.geek.umbra.designsystem.UmbraIconPaths.chevronRight, c.faint, size = 16.dp)
                     }
@@ -237,7 +237,7 @@ internal fun VaultEditContent(id: String?) {
 }
 
 private fun pickGroup(cur: String, onPick: (String) -> Unit) {
-    UmbraChoice.present(title = uiStr(R.string.vault_groups_title), items = VaultStore.s.types.map { t -> UmbraChoiceItem(t.name, checked = t.id == cur) { onPick(t.id) } })
+    UmbraChoice.present(title = uiStr(R.string.vault_groups_title), items = VaultStore.s.types.map { t -> UmbraChoiceItem(VaultSeedNames.typeDisplay(t.name), checked = t.id == cur) { onPick(t.id) } })
 }
 
 /** ⒠ 那一个槽：四态共用这一格；「现在就存」/「重试」只在真有未写入的改动（或没存上）时出现。 */
@@ -383,7 +383,7 @@ internal fun TableEditor(node: VNode, onChange: (VNode) -> Unit, focusCell: Pair
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(focusCell) { if (focusCell != null) runCatching { focusRequester.requestFocus() } }
     Column(Modifier.horizontalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (col in cols) UmbraFieldLabel(col, Modifier.width(140.dp)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (col in cols) UmbraFieldLabel(VaultSeedNames.tableColDisplay(col), Modifier.width(140.dp)) }
         rows.forEachIndexed { ri, row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { ci, v ->

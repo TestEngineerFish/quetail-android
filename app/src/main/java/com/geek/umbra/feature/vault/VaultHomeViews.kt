@@ -194,7 +194,7 @@ internal fun VaultHomeContent() {
             rows.filter { it.isCanvas }.takeIf { it.isNotEmpty() }?.let { add(Triple("_canvas", uiStr(R.string.vaulth_records), it)) }
         }
     }
-    fun typeName(id: String) = st.types.firstOrNull { it.id == id }?.name ?: uiStr(R.string.vaulth_ungrouped)
+    fun typeName(id: String) = st.types.firstOrNull { it.id == id }?.let { VaultSeedNames.typeDisplay(it.name) } ?: uiStr(R.string.vaulth_ungrouped)
     val isFiltered = query.isNotBlank() || cat.isNotEmpty()
     val signedOut by com.geek.umbra.app.AppGraph.guard.locked.collectAsState()
 
@@ -628,9 +628,9 @@ private fun movePicker(it: VItem) {
     UmbraChoice.present(
         title = uiStr(R.string.vaulth_move),
         items = VaultStore.s.types.map { t ->
-        UmbraChoiceItem(t.name, checked = t.id == it.typeId) {
+        UmbraChoiceItem(VaultSeedNames.typeDisplay(t.name), checked = t.id == it.typeId) {
             AppGraph.scope.launch { VaultStore.moveItem(it.id, t.id) }
-            AppGraph.router.showToast(uiStr(R.string.vaulth_moved, t.name))
+            AppGraph.router.showToast(uiStr(R.string.vaulth_moved, VaultSeedNames.typeDisplay(t.name)))
         }
     },
     )

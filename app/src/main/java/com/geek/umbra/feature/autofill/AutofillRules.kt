@@ -137,9 +137,9 @@ object AutofillRules {
     }
 
     /** 选账号页的命中与分数：+2 同站 / 同 App，+1 用户自己打的字命中名称、网址、账户、备注、第二行（子串）。筛选口径同 [matched]。 */
-    fun treeMatched(t: Tree3, target: AutofillTarget, query: String): List<Pair<VaultAutofill3.Candidate, Int>> {
+    fun treeMatched(t: Tree3, target: AutofillTarget, query: String, emptyUser: String = VaultAutofill3.NO_USER): List<Pair<VaultAutofill3.Candidate, Int>> {
         val q = typedQuery(query, target.domain)
-        val scored = VaultAutofill3.candidates(t).map { c ->
+        val scored = VaultAutofill3.candidates(t, emptyUser).map { c ->
             var score = 0
             if (treeSame(target, c)) score += 2
             if (q.isNotEmpty() && listOf(c.name, c.url, c.user, c.note, c.line2).any { it.lowercase().contains(q) }) score += 1
@@ -150,8 +150,8 @@ object AutofillRules {
     }
 
     /** 选账号页的行：先按分数，同分保持树的前序（稳定排序）。 */
-    fun treeCandidates(t: Tree3, target: AutofillTarget, query: String): List<VaultAutofill3.Candidate> =
-        treeMatched(t, target, query).sortedByDescending { it.second }.map { it.first }
+    fun treeCandidates(t: Tree3, target: AutofillTarget, query: String, emptyUser: String = VaultAutofill3.NO_USER): List<VaultAutofill3.Candidate> =
+        treeMatched(t, target, query, emptyUser).sortedByDescending { it.second }.map { it.first }
 
     /** 输入框下面直接给的那几条：只给同站 / 同 App 的，**按第二行排**、最多 5 条（方案 §五第 4 条）。 */
     fun treeDirect(t: Tree3, target: AutofillTarget, max: Int = 5, emptyUser: String = VaultAutofill3.NO_USER): List<VaultAutofill3.Candidate> =

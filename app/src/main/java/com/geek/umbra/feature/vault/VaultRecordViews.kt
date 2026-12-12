@@ -532,7 +532,7 @@ private fun TableBody(node: VNode, mask: VaultTableMask, tableMasked: Boolean, m
     Column(Modifier.horizontalScroll(rememberScrollState())) {
         if (head && cols.isNotEmpty()) {
             Row {
-                for (col in cols) Text(markedText(col, mark), color = c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), maxLines = 1,
+                for (col in cols) Text(markedText(VaultSeedNames.tableColDisplay(col), mark), color = c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), maxLines = 1,
                     modifier = Modifier.widthIn(min = 110.dp).padding(horizontal = 12.dp, vertical = 8.dp))
             }
             Box(Modifier.height(UmbraDimens.hairline).widthIn(min = 110.dp * cols.size).background(c.borderSoft))

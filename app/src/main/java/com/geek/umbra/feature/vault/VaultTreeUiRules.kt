@@ -10,7 +10,9 @@ object VaultTreeUi {
     fun asVNode(n: Node3): VNode = VNode(n.id, n.kind, title = n.title, data = n.data, set = n.set)
 
     /** 行上的标题：空了用种类名。 */
-    fun title(n: Node3): String = n.title.ifEmpty { Fmt3.kindName(n.kind) }
+    fun title(n: Node3): String =
+        if (n.title.isEmpty()) Fmt3.kindName(n.kind)
+        else VaultSeedNames.treeTitleDisplay(n.title)  // 迁移默认中文不落库改写，显示按界面语言翻译（#26 第四轮）
 
     /**
      * 列表行的第二行（293 §三）：类别 = 副标题（空时「N 个节点」）；账号 = 用户名；多账号 = 「5 个账号 · 阿里云、腾讯云、AWS…」；
@@ -31,7 +33,7 @@ object VaultTreeUi {
         "table" -> {
             val cols = n.data["cols"].vStrings
             val rows = n.data["rows"].vArray?.size ?: 0
-            uiStr(R.string.vt_grid, cols.size, rows) + if (cols.any { it.isNotBlank() }) " · " + cols.filter { it.isNotBlank() }.joinToString("、") else ""
+            uiStr(R.string.vt_grid, cols.size, rows) + if (cols.any { it.isNotBlank() }) " · " + cols.filter { it.isNotBlank() }.joinToString("、") { VaultSeedNames.tableColDisplay(it) } else ""
         }
         "img" -> {
             val k = n.data["items"].vArray?.size ?: 0

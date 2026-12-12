@@ -139,7 +139,7 @@ private fun DetailHeader(entry: MoneyEntryDTO, catName: String, catSlot: Int, ca
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(uiStr(R.string.md_this), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
             Text(
-                catName + (if (entry.sub.isEmpty()) "" else " · ${entry.sub}"),
+                catName + (if (entry.sub.isEmpty()) "" else " · ${MoneySeedNames.subDisplay(entry.sub)}"),
                 color = c.faint, style = TextStyle(fontSize = 11.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -177,7 +177,7 @@ private fun DetailFields(entry: MoneyEntryDTO, catName: String) {
     val c = UmbraTheme.colors
     val v = TextStyle(fontSize = 12.5.sp, color = c.text)
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        FieldRow(uiStr(R.string.md_cat)) { Text(catName + (if (entry.sub.isEmpty()) "" else " · ${entry.sub}"), style = v) }
+        FieldRow(uiStr(R.string.md_cat)) { Text(catName + (if (entry.sub.isEmpty()) "" else " · ${MoneySeedNames.subDisplay(entry.sub)}"), style = v) }
         FieldRow(uiStr(R.string.md_time)) { Text(whenLabel(entry.at_ms), style = v.copy(fontFamily = MoneyMono)) }
         // 商家/备注可能是空的（账单里那一格就是 `/`）——「（没写）」而不是留一行空白，空白像没渲染出来。
         FieldRow(uiStr(R.string.md_note)) {
