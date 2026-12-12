@@ -459,7 +459,7 @@ private fun EntryRow(n: Node3, e: Entry3) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(e.name.ifEmpty { uiStr(R.string.vtree_unnamed) }, color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(e.user.ifEmpty { VaultAutofill3.NO_USER }, color = c.faint, style = TextStyle(fontSize = 13.sp, fontFamily = FontFamily.Monospace), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(e.user.ifEmpty { uiStr(R.string.af_no_account) }, color = c.faint, style = TextStyle(fontSize = 13.sp, fontFamily = FontFamily.Monospace), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (e.pwd.isNotEmpty()) {
                 Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { copied(uiStr(R.string.s_c839a8ff), e.pwd) }, contentAlignment = Alignment.Center) {

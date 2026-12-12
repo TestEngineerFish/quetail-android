@@ -40,7 +40,11 @@ object VaultAutofill3 {
         return s.removePrefix("www.")
     }
 
-    fun candidates(t: Tree3): List<Candidate> {
+    /**
+     * 账户为空的占位字默认逐字中文 —— 跨端向量比对（VaultTreeVectorsTest）按 NO_USER 逐字核对，不能动。
+     * 真实显示链路（系统填充服务）传本地化后的 emptyUser，随界面语言切换。
+     */
+    fun candidates(t: Tree3, emptyUser: String = NO_USER): List<Candidate> {
         val out = ArrayList<Candidate>()
         for (n in VaultTreeIndex.preorder(t.nodes)) {
             if (n.kind != "acct" && n.kind != "multi") continue
@@ -48,7 +52,7 @@ object VaultAutofill3 {
             if (n.kind == "acct") {
                 val user = n.data["user"].vString; val url = n.data["url"].vString
                 out += Candidate(
-                    line1 = user.ifEmpty { NO_USER },
+                    line1 = user.ifEmpty { emptyUser },
                     line2 = if (path.isNotEmpty()) "${n.title} · ${pathLabel(path)}" else n.title,
                     recordIdentifier = n.id, service = hostOf(url).ifEmpty { n.title },
                     user = user, pwd = n.data["pwd"].vString, url = url, name = n.title, note = n.data["note"].vString,
@@ -60,7 +64,7 @@ object VaultAutofill3 {
             for (e in n.entries) {
                 if (!e.live) continue
                 out += Candidate(
-                    line1 = e.user.ifEmpty { NO_USER }, line2 = "${e.name} · $where",
+                    line1 = e.user.ifEmpty { emptyUser }, line2 = "${e.name} · $where",
                     recordIdentifier = "${n.id}:${e.id}", service = hostOf(e.url).ifEmpty { e.name },
                     user = e.user, pwd = e.pwd, url = e.url, name = e.name, note = e.note,
                 )

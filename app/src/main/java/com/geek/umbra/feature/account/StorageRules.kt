@@ -197,7 +197,7 @@ object StorageRules {
     // MARK: 413 storage_full
 
     fun storageFullMessage(used: Long, limit: Long, incoming: Long): String =
-        "存储已满：已用 ${fmt(used)} / ${fmt(limit)}，这个文件 ${fmt(incoming)} 放不下。清理或升级会员后再试。"
+        uiStr(R.string.stg_full_long, fmt(used), fmt(limit), fmt(incoming))
 
     /** 从错误体顶层读一个整数字段：数 / 浮点 / 数字串都认；缺了按 0 —— 「已用 0 / 0」比整段话消失好认。 */
     fun long(body: JsonObject, key: String): Long {

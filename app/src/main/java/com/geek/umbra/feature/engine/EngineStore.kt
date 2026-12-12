@@ -2,6 +2,8 @@
 // P2 起目录与模型链按岗位分桶（secretary / coding / review），秘书页、岗位页、选择器各取自己那一桶。
 package com.geek.umbra.feature.engine
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.net.ApiResult
 import com.geek.umbra.net.HttpResult
 import kotlinx.coroutines.async
@@ -90,7 +92,7 @@ object EngineStore {
 
     /** 保存顺序。409 时调用方重拉后再提示；这里不猜服务端版本。 */
     suspend fun saveChain(keys: List<String>, role: String = "secretary"): ApiResult<EngineChain> {
-        val cur = _chains.value[role] ?: return ApiResult.Err(0, "not_loaded", "模型顺序还没拉到")
+        val cur = _chains.value[role] ?: return ApiResult.Err(0, "not_loaded", uiStr(R.string.es_chains_not_loaded))
         val r = EngineApi.saveChain(keys, cur.version, role)
         if (r is ApiResult.Ok) _chains.value = _chains.value + (role to r.value)
         return r
@@ -109,8 +111,8 @@ object EngineStore {
 
     fun failureText(err: HttpResult): String = when (err) {
         is HttpResult.Fail -> err.detail ?: err.code ?: "HTTP ${err.status}"
-        is HttpResult.Offline -> "连不上服务端"
-        is HttpResult.Blocked -> "未登录"
+        is HttpResult.Offline -> uiStr(R.string.es_offline2)
+        is HttpResult.Blocked -> uiStr(R.string.es_not_signed_in)
         is HttpResult.Ok -> ""
     }
 

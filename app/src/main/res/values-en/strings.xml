@@ -2412,4 +2412,27 @@
     <string name="task_result_channel">Task results</string>
     <string name="task_result_channel_desc">The one when a task finishes or fails.</string>
     <string name="s_435c5259">Category</string>
+    <string name="wg_signin_prompt">Sign in to %1$s</string>
+    <string name="rr_said">The server said: &quot;%1$s&quot;</string>
+    <string name="rr_http">(HTTP %1$s)</string>
+    <string name="ml_merge_both">Both the category to merge and the target category are required</string>
+    <string name="ml_merge_self">A category cannot be merged into itself</string>
+    <string name="ml_merge_nosrc">The category to merge does not exist</string>
+    <string name="ml_merge_nodst">The target category does not exist</string>
+    <string name="ml_merge_gone">That category has already been merged away</string>
+    <string name="ml_merge_locked">The fallback category cannot be merged away</string>
+    <string name="ml_merge_direction">Income and expense categories cannot be merged into each other</string>
+    <string name="ml_merge_fail">The merge did not go through</string>
+    <string name="es_offline2">Cannot reach the server</string>
+    <string name="es_not_signed_in">Not signed in</string>
+    <string name="stg_full_long">Storage full: %1$s / %2$s used — this file is %3$s and does not fit. Clean up or upgrade your membership and try again.</string>
+    <string name="vtx_unnamed">unnamed</string>
+    <string name="ui_fetch_fail">Image fetch failed: %1$s</string>
+    <string name="es_chains_not_loaded">Model order not loaded yet</string>
+    <string name="shortcut_insp_new">New inspiration</string>
+    <string name="shortcut_money_add">Record expense</string>
+    <string name="widget_reminder_desc">Reminders due today and overdue. Checking one off opens the app.</string>
+    <string name="widget_reminder_name">Today\'s Reminders</string>
+    <string name="widget_task_desc">Progress of running tasks; shows today\'s completed count when idle.</string>
+    <string name="widget_task_name">Tasks</string>
 </resources>

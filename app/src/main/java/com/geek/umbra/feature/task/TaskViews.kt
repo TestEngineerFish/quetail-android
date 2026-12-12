@@ -113,6 +113,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import com.geek.umbra.app.UiLang
 
 /** TaskStatusKind → 设计系统的状态徽标（图标 + 文字，不只靠颜色）。 */
 internal fun TaskStatusKind.ui(): UmbraStatus = when (this) {
@@ -516,7 +517,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
         val c = UmbraTheme.colors
         val stats = buildList {
             add(uiStr(R.string.task_id) to d.task.id)
-            TaskDetailRules.channelLabel(d.task.channel, false)?.let { add(uiStr(R.string.task_source) to it) }
+            TaskDetailRules.channelLabel(d.task.channel, UiLang.english)?.let { add(uiStr(R.string.task_source) to it) }
             add(uiStr(R.string.task_created) to TaskTime.absolute(d.task.created_at))
             add(uiStr(R.string.task_updated) to TaskTime.absolute(d.task.updated_at))
             progressOfDetail(d)?.let { add(uiStr(R.string.task_steps) to it.stepLine) }
@@ -1104,7 +1105,7 @@ fun confirmStopTask(taskId: String, onStart: () -> Unit = {}, after: suspend (ok
 /** 「复制详情」的全文（iOS: TaskViews.swift:1012）。 */
 private fun plainText(d: TaskDetail): String {
     val lines = mutableListOf(uiStr(R.string.task_plain_head, d.task.id), d.task.title, d.task.goal, uiStr(R.string.task_plain_status, taskStatusOf(d.task.status).ui().label))
-    TaskDetailRules.channelLabel(d.task.channel)?.let { lines += uiStr(R.string.task_plain_source, it) }
+    TaskDetailRules.channelLabel(d.task.channel, UiLang.english)?.let { lines += uiStr(R.string.task_plain_source, it) }
     lines += uiStr(R.string.task_plain_created, TaskTime.absolute(d.task.created_at))
     lines += ""
     for (s in d.steps) {

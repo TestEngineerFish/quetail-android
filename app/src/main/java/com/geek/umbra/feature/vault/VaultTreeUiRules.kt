@@ -99,7 +99,7 @@ object VaultTreeUi {
             if (n.kind == "multi") for (e in n.entries) {
                 if (!e.live) continue
                 if (listOf(e.name, e.user, e.url, e.note).any { it.lowercase().contains(q) }) {
-                    out += Hit(n, e.id, e.name.ifEmpty { uiStr(R.string.vt_unnamed) }, uiStr(R.string.vt_multi_account_hit, e.user.ifEmpty { VaultAutofill3.NO_USER }), path + title(n))
+                    out += Hit(n, e.id, e.name.ifEmpty { uiStr(R.string.vt_unnamed) }, uiStr(R.string.vt_multi_account_hit, e.user.ifEmpty { uiStr(R.string.af_no_account) }), path + title(n))
                 }
             }
         }

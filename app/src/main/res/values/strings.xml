@@ -2244,4 +2244,21 @@
     <string name="ts_not_logged_in">未登录</string>
     <string name="kb_no_app">这台手机上没有能打开「%1$s」的应用</string>
     <string name="csp_hint2">共 %1$s 个动作。新接入的 Skill / MCP 会自动出现在这里。</string>
+    <string name="wg_signin_prompt">请登录%1$s</string>
+    <string name="rr_said">服务端说：「%1$s」</string>
+    <string name="rr_http">（HTTP %1$s）</string>
+    <string name="ml_merge_both">要合并的分类和目标分类都得给</string>
+    <string name="ml_merge_self">不能把一个分类并进它自己</string>
+    <string name="ml_merge_nosrc">要合并的分类不存在</string>
+    <string name="ml_merge_nodst">目标分类不存在</string>
+    <string name="ml_merge_gone">那个分类已经被合并掉了</string>
+    <string name="ml_merge_locked">兜底分类不能合并掉</string>
+    <string name="ml_merge_direction">收入分类和支出分类不能互相合并</string>
+    <string name="ml_merge_fail">没合并成</string>
+    <string name="es_offline2">连不上服务端</string>
+    <string name="es_not_signed_in">未登录</string>
+    <string name="stg_full_long">存储已满：已用 %1$s / %2$s，这个文件 %3$s 放不下。清理或升级会员后再试。</string>
+    <string name="vtx_unnamed">未命名</string>
+    <string name="ui_fetch_fail">取图失败：%1$s</string>
+    <string name="es_chains_not_loaded">模型顺序还没拉到</string>
 </resources>

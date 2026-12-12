@@ -8,6 +8,9 @@
 // Swift 的 `(Double(idx)/12).rounded(.down)` 是向下取整（负数也对），这里用 Math.floorDiv。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
@@ -293,14 +296,14 @@ object MoneyLocalRules {
 
     /** 合并被拒时给人看的那句。null（不是拒绝、别的错）→「没合并成」。iOS: MoneyLocal.swift:346 */
     fun refusalText(why: MergeRefusal?): String = when (why) {
-        MergeRefusal.Both -> "要合并的分类和目标分类都得给"
-        MergeRefusal.Self -> "不能把一个分类并进它自己"
-        MergeRefusal.MissingSrc -> "要合并的分类不存在"
-        MergeRefusal.MissingDst -> "目标分类不存在"
-        MergeRefusal.SrcMerged, MergeRefusal.DstMerged -> "那个分类已经被合并掉了"
-        MergeRefusal.Locked -> "兜底分类不能合并掉"
-        MergeRefusal.Direction -> "收入分类和支出分类不能互相合并"
-        null -> "没合并成"
+        MergeRefusal.Both -> uiStr(R.string.ml_merge_both)
+        MergeRefusal.Self -> uiStr(R.string.ml_merge_self)
+        MergeRefusal.MissingSrc -> uiStr(R.string.ml_merge_nosrc)
+        MergeRefusal.MissingDst -> uiStr(R.string.ml_merge_nodst)
+        MergeRefusal.SrcMerged, MergeRefusal.DstMerged -> uiStr(R.string.ml_merge_gone)
+        MergeRefusal.Locked -> uiStr(R.string.ml_merge_locked)
+        MergeRefusal.Direction -> uiStr(R.string.ml_merge_direction)
+        null -> uiStr(R.string.ml_merge_fail)
     }
 
     /**

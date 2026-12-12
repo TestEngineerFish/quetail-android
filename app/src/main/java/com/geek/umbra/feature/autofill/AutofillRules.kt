@@ -154,6 +154,6 @@ object AutofillRules {
         treeMatched(t, target, query).sortedByDescending { it.second }.map { it.first }
 
     /** 输入框下面直接给的那几条：只给同站 / 同 App 的，**按第二行排**、最多 5 条（方案 §五第 4 条）。 */
-    fun treeDirect(t: Tree3, target: AutofillTarget, max: Int = 5): List<VaultAutofill3.Candidate> =
-        VaultAutofill3.candidates(t).filter { treeSame(target, it) }.sortedBy { it.line2 }.take(max)
+    fun treeDirect(t: Tree3, target: AutofillTarget, max: Int = 5, emptyUser: String = VaultAutofill3.NO_USER): List<VaultAutofill3.Candidate> =
+        VaultAutofill3.candidates(t, emptyUser).filter { treeSame(target, it) }.sortedBy { it.line2 }.take(max)
 }

@@ -2,6 +2,9 @@
 // 纯 Kotlin，有 JUnit 用例（VaultMentionRulesTest 吃 PC 夹具 mentionCases.json、VaultFindRulesTest 照抄 iOS 用例）。
 package com.geek.umbra.feature.vault
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 /** @ 引用解析出现名：回现名（调用方已经按「空标题用种类名」处理好），找不到回 null。 */
 typealias MentionResolve = (itemId: String, nodeId: String) -> String?
 
@@ -48,7 +51,7 @@ object VaultMentionRules {
     fun label(itemId: String, nodeId: String, fallback: String, resolve: MentionResolve): Pair<String, Boolean> {
         resolve(itemId, nodeId)?.let { return "@$it" to false }
         val fb = fallback.trim()
-        return "@" + (fb.ifEmpty { "未命名" }) to true
+        return "@" + (fb.ifEmpty { uiStr(R.string.vtx_unnamed) }) to true
     }
 
     /** 明文：每个引用换成 `@现名`。复制、遮罩点数、搜索都用它 —— 标记本身不该离开这台手机。 */

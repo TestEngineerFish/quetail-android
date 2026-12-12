@@ -233,17 +233,39 @@ class LocaleCopyTest {
     // 从常量或规则函数返回值写中文同样红，因为扫描不看它流向哪，只看字面量本身。
     // 迁移掉一条时基线条目自然沉寂，不需要同步删；真正再写回同样的串不报错（它与登记过的豁免一致），这是刻意放行。
 
-    /** 读 baseline TSV：每行 `文件路径<TAB>字面量原文`。文件必须在 src/test/resources 下，随测试类路径加载。 */
+    /**
+     * 豁免类别（2026-12-12 第三轮验收后登记）：每一条豁免都必须声明它为什么不显示或不该翻。
+     * wire=落库/协议值（显示走翻译函数）；dual=双语分支的中文侧（机制本身按 UiLang.english 切换）；
+     * seed=落库种子数据；demo=预览/演示注入内容；recognition=识别匹配串（不显示）；
+     * log=日志行；protocol=跨端逐字比对占位（真实显示走本地化参数）；name=产品名机制本身。
+     * 没有「ui-visible」这个类别 —— 用户可见的中文就不该出现在这份名单里。
+     */
+    private val exemptCategories = setOf("wire", "dual", "seed", "demo", "recognition", "log", "protocol", "name")
+
+    /** 读 baseline TSV：每行 `文件路径<TAB>字面量原文<TAB>豁免类别`。文件必须在 src/test/resources 下，随测试类路径加载。 */
     private fun baselineRows(): Map<String, Set<String>> {
         val url = javaClass.classLoader.getResource("locale-copy-baseline.tsv")
             ?: error("locale-copy-baseline.tsv 不在测试资源里（删基线文件等于拆掉闸门）")
         val rows = mutableMapOf<String, MutableSet<String>>()
         url.readText().lines().filter { it.contains('\t') }.forEach { line ->
-            val file = line.substringBefore('\t')
-            val lit = line.substringAfter('\t')
+            val parts = line.split('\t')
+            val file = parts[0]
+            val lit = parts.getOrElse(1) { "" }
             rows.getOrPut(file) { mutableSetOf() }.add(lit)
         }
         return rows
+    }
+
+    /** 白名单每一行都必须带合法豁免类别 —— 防止有人把用户可见文案无类别混进豁免。 */
+    @Test fun whitelistEntriesDeclareExemptCategory() {
+        val url = javaClass.classLoader.getResource("locale-copy-baseline.tsv")!!
+        val bad = mutableListOf<String>()
+        url.readText().lines().filter { it.contains('\t') }.forEach { line ->
+            val parts = line.split('\t')
+            val cat = parts.getOrElse(2) { "" }
+            if (cat !in exemptCategories) bad += "${parts[0]}: ${parts.getOrElse(1) {""}.take(50)} 类别缺失或非法 '$cat'"
+        }
+        assertTrue("白名单条目必须登记豁免类别（wire/dual/seed/demo/recognition/log/protocol/name）：\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
     /** 全仓扫描出的中文字面量必须全部落在逐条白名单里；任何一条未登记的新字面量（无论来自界面、常量还是规则函数）都红。 */
@@ -268,7 +290,7 @@ class LocaleCopyTest {
     /** 基线条目总数只减不增：防止有人往 TSV 里大批量灌水把闸门放空。 */
     @Test fun whitelistBaselineDoesNotGrow() {
         val total = baselineRows().values.sumOf { it.size }
-        assertTrue("白名单条目数 376 只许减不许增，现在 $total", total <= 376)
+        assertTrue("白名单条目数 360 只许减不许增，现在 $total", total <= 360)
     }
 
     // MARK: - 英文资源完整性：界面走了资源但英文缺失，Android 会静默回落中文——这正是 #26 的复发形态。
@@ -322,6 +344,16 @@ class LocaleCopyTest {
         return keys
     }
 
+    /** values-en 全部键（含 plurals 定义名，不管 item）。 */
+    private fun englishPluralsKeys(): Set<String> {
+        val base = file("src/main/res/values-en")
+        val keys = mutableSetOf<String>()
+        base.listFiles().orEmpty().filter { it.extension == "xml" }.forEach { xml ->
+            Regex("<plurals name=\"([^\"]+)\"").findAll(xml.readText()).forEach { keys += it.groupValues[1] }
+        }
+        return keys
+    }
+
     /** 全仓引用的 R.string 键必须在 values-en 里有值；缺一个就会在英文机上落回中文。 */
     @Test fun referencedStringKeysHaveEnglishValues() {
         val root = file("src/main/java/com/geek/umbra")
@@ -337,6 +369,25 @@ class LocaleCopyTest {
             }
         }
         assertTrue("有资源键缺英文翻译（英文机上会落回中文）：\n" + missing.joinToString("\n"), missing.isEmpty())
+    }
+
+    /**
+     * xml / manifest 里的 `@string/x` 引用同样在英文机上回落中文 —— 小组件名、桌面快捷方式、通知渠道名都走这条路，
+     * Kotlin 扫描盖不住它们（验收第三轮实锤：widget_task_name 等 6 个键就是这么漏的）。
+     */
+    @Test fun xmlReferencedStringKeysHaveEnglishValues() {
+        val en = englishKeys() + englishPluralsKeys()
+        val missing = mutableListOf<String>()
+        val refRe = Regex("@string/([A-Za-z0-9_]+)")
+        val resRoot = file("src/main/res")
+        val manifest = file("src/main/AndroidManifest.xml")
+        val xmlFiles = resRoot.walkTopDown().filter { it.extension == "xml" }.toList() + manifest
+        xmlFiles.forEach { f ->
+            refRe.findAll(f.readText()).map { it.groupValues[1] }.toSet().forEach { key ->
+                if (key !in en) missing += "${f.name}: @string/$key 在 values-en 缺值"
+            }
+        }
+        assertTrue("xml/manifest 引用的资源键缺英文翻译：\n" + missing.joinToString("\n"), missing.isEmpty())
     }
 
 
