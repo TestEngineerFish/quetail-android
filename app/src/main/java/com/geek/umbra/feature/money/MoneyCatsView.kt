@@ -847,7 +847,7 @@ private fun SwapPanel(
 ) {
     val c = UmbraTheme.colors
     Column {
-        UmbraSectionLabel(uiStr(R.string.mc_slot_for, cat.name))
+        UmbraSectionLabel(uiStr(R.string.mc_slot_for, MoneySeedNames.catDisplay(cat.slug, cat.name)))
         Spacer(Modifier.height(6.dp))
         Column(Modifier.moneyCard().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -971,7 +971,7 @@ fun MoneyAccountsView() {
                                         .padding(horizontal = 14.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text(a.name, color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(MoneySeedNames.catDisplay(a.slug, a.name), color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Spacer(Modifier.width(UmbraDimens.sp3).weight(1f))
                                     // ⚠️ 念的是**服务端给的那句**，不是端上按档位键拼的 —— 它是税口径，抄一份就是第二份真相。
                                     // 服务端没给（老服务端）就空着：空着是「这一版没有这句话」，端上自己编是「这一版说错了」。

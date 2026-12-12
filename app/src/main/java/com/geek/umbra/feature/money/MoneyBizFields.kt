@@ -220,7 +220,7 @@ fun BizAccountPicker(cats: List<MoneyCatDTO>, direction: String, value: String?,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        cat.name, color = c.text,
+                        MoneySeedNames.catDisplay(cat.slug, cat.name), color = c.text,
                         style = TextStyle(fontSize = 13.5.sp, fontWeight = if (on) UmbraType.weight560 else FontWeight.Normal),
                     )
                     Spacer(Modifier.width(8.dp).weight(1f))

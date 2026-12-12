@@ -854,7 +854,7 @@ private fun CatGrid(form: MoneyAddForm) {
                         ) {
                             UmbraIcon(MoneyCatArt.icon(cat.slug, cat.icon), moneySlotColor(cat.slot), size = 19.dp)
                             Text(
-                                cat.name, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                MoneySeedNames.catDisplay(cat.slug, cat.name), color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560),
                             )
                         }
