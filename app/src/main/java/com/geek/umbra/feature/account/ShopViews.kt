@@ -110,16 +110,16 @@ object ShopStore {
     fun checkout(p: ShopProductDTO) {
         if (buying) return
         router.confirm(UmbraAlert(
-            title = "用支付宝付 ${PayRules.amountText(p.price_cents)} 买「${p.name}」？",
-            message = "会跳到支付宝付款，付完回到这里自动更新。",
-            confirmLabel = "去支付",
+            title = uiStr(R.string.sv_alipay_q, PayRules.amountText(p.price_cents), p.name),
+            message = uiStr(R.string.sv_alipay_hint),
+            confirmLabel = uiStr(R.string.sv_pay),
         ) {
             buying = true
             AppGraph.scope.launch {
                 try {
                     when (val r = AccountApi.shopCheckout(p.key, ref())) {
                         is ApiResult.Ok -> {
-                            val url = PayRules.payUrl(r.value) ?: run { router.showToast("服务端没给出支付地址"); return@launch }
+                            val url = PayRules.payUrl(r.value) ?: run { router.showToast(uiStr(R.string.sv_no_url)); return@launch }
                             val expires = PayRules.parseIso(r.value.expires_at) ?: Instant.now().plusMillis(PayRules.FALLBACK_WAIT_MS)
                             val w = PendingPay(r.value.order_id, p.name, r.value.amount_cents, url, expires)
                             pending.value = w
@@ -138,9 +138,9 @@ object ShopStore {
         if (buying) return
         val charged = ShopRules.chargedPoints(p)
         router.confirm(UmbraAlert(
-            title = "用 $charged 积分买「${p.name}」？",
-            message = (if (charged < p.price_points) "会员价（原价 ${p.price_points} 积分）。" else "") + ShopRules.buyTail(p.kind),
-            confirmLabel = "买",
+            title = uiStr(R.string.sv_credits_q, charged, p.name),
+            message = (if (charged < p.price_points) uiStr(R.string.sv_member_price, p.price_points) else "") + ShopRules.buyTail(p.kind),
+            confirmLabel = uiStr(R.string.sv_buy),
         ) {
             buying = true
             AppGraph.scope.launch {
@@ -153,7 +153,7 @@ object ShopStore {
                             items.value = AccountApi.shopItems()?.items
                             router.showToast(ItemRules.boughtToast(stored = r.value.item != null, discount = r.value.discount, charged = r.value.charged))
                         }
-                        is ApiResult.Err -> router.showToast(r.detail?.takeIf { it.isNotEmpty() } ?: "没买成，稍后再试")
+                        is ApiResult.Err -> router.showToast(r.detail?.takeIf { it.isNotEmpty() } ?: uiStr(R.string.sv_buy_fail))
                     }
                 } finally { buying = false }
             }
@@ -165,15 +165,15 @@ object ShopStore {
         if (buying) return
         val q = membership.value?.quota?.get(i.window_kind)
         val at = PayRules.parseIso(q?.resets_at)?.let {
-            val z = it.atZone(ZoneId.systemDefault()); "${z.monthValue}月${z.dayOfMonth}日 %02d:%02d".format(z.hour, z.minute)
+            val z = it.atZone(ZoneId.systemDefault()); uiStr(R.string.sv_time, z.monthValue, z.dayOfMonth).format(z.hour, z.minute)
         } ?: "—"
-        router.confirm(UmbraAlert(title = "使用「${i.name}」？", message = ItemRules.confirmBody(i, q, at), confirmLabel = uiStr(R.string.duty_notice_confirmOk)) {
+        router.confirm(UmbraAlert(title = uiStr(R.string.sv_use_q, i.name), message = ItemRules.confirmBody(i, q, at), confirmLabel = uiStr(R.string.duty_notice_confirmOk)) {
             buying = true
             AppGraph.scope.launch {
                 try {
                     when (val r = AccountApi.shopUseItem(i.id)) {
-                        is ApiResult.Ok -> { membership.value = r.value.status; router.showToast("已使用「${i.name}」，额度已更新") }
-                        is ApiResult.Err -> router.showToast(r.detail?.takeIf { it.isNotEmpty() } ?: "没用成，稍后再试")
+                        is ApiResult.Ok -> { membership.value = r.value.status; router.showToast(uiStr(R.string.sv_used, i.name)) }
+                        is ApiResult.Err -> router.showToast(r.detail?.takeIf { it.isNotEmpty() } ?: uiStr(R.string.sv_use_fail))
                     }
                 } finally { buying = false }
                 reload()
@@ -252,11 +252,11 @@ fun ShopPage() {
 
         val s = shop
         if (s == null || s.items.isEmpty()) {
-            settingSection("goods", uiStr(R.string.shop_tabGoods), listOf(UmbraSettingRow(if (loaded) "（这台服务器还没有商城）" else uiStr(R.string.duty_loading), enabled = false)))
+            settingSection("goods", uiStr(R.string.shop_tabGoods), listOf(UmbraSettingRow(if (loaded) uiStr(R.string.shop_none) else uiStr(R.string.duty_loading), enabled = false)))
         } else {
             listOf("会员", "积分充值", "重置卡与加量包").forEach { group ->
                 val list = s.items.filter { ShopRules.group(it.kind) == group }
-                if (list.isNotEmpty()) settingSection("g-$group", group, list.map { productRow(it, s.payment_connected) })
+                if (list.isNotEmpty()) settingSection("g-$group", ShopRules.groupLabel(group), list.map { productRow(it, s.payment_connected) })
             }
         }
     }
@@ -272,7 +272,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsSection(
 ) {
     val (usable, history) = ItemRules.split(all)
     if (usable.isEmpty() && history.isEmpty()) {
-        meSection("items", uiStr(R.string.shop_tabMine), listOf(MeRow(UmbraSettingRow("还没有道具", sub = "在「重置卡与加量包」里可以用积分买。"))))
+        meSection("items", uiStr(R.string.shop_tabMine), listOf(MeRow(UmbraSettingRow(uiStr(R.string.shop_no_items), sub = uiStr(R.string.shop_items_hint)))))
         return
     }
     val rows = usable.map { i ->

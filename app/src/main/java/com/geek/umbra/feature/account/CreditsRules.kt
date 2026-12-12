@@ -3,6 +3,9 @@
 // 不 import android.*：用例在 app/src/test/.../account/CreditsRulesTest.kt（输入输出照抄 Tools/swifttests/CreditsRulesTests.swift）。
 package com.geek.umbra.feature.account
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import com.geek.umbra.model.LooseStringSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -141,13 +144,13 @@ data class StorageItemsDTO(
 object CreditsRules {
     /** 流水种类 → 显示词。认不得的退回「其它」—— 屏上是一个泛泛的词，不是空白。 */
     fun kindLabel(kind: String): String = when (kind) {
-        "recharge" -> "充值"
+        "recharge" -> uiStr(R.string.cr_kind_recharge)
         "ai" -> "AI"
-        "plugin" -> "插件"
-        "refund" -> "退积分"
-        "gift" -> "赠送"
-        "adjust" -> "调账"
-        else -> "其它"
+        "plugin" -> uiStr(R.string.cr_kind_plugin)
+        "refund" -> uiStr(R.string.cr_kind_refund)
+        "gift" -> uiStr(R.string.cr_kind_gift)
+        "adjust" -> uiStr(R.string.cr_kind_adjust)
+        else -> uiStr(R.string.cr_kind_other)
     }
 
     /** 正负带符号：+100 / -3 / 0。 */
@@ -169,11 +172,11 @@ object CreditsRules {
 object MembershipRules {
     /** 会员来源 → 显示词。认不得的退回「已付费」。 */
     fun srcLabel(src: String): String = when (src) {
-        "paid" -> "已付费"
-        "trial" -> "试用中"
-        "admin" -> "后台开通"
-        "gift" -> "赠送"
-        else -> "已付费"
+        "paid" -> uiStr(R.string.cr_src_paid)
+        "trial" -> uiStr(R.string.cr_src_trial)
+        "admin" -> uiStr(R.string.cr_src_admin)
+        "gift" -> uiStr(R.string.cr_src_gift)
+        else -> uiStr(R.string.cr_src_paid)
     }
 
     fun clampPct(v: Int): Int = max(0, min(100, v))
@@ -195,8 +198,8 @@ object MembershipRules {
 
     /** 窗口那一行右侧的字：没开过「还没用过」；开了「已用 x% · <时间> 重置」。 */
     fun windowText(pct: Int, resetsAtText: String?): String {
-        val r = resetsAtText ?: return "还没用过"
-        return "已用 ${clampPct(pct)}% · $r 重置"
+        val r = resetsAtText ?: return uiStr(R.string.cr_unused)
+        return uiStr(R.string.cr_window, clampPct(pct), r)
     }
 
     /** 商城能不能开：与充值页同一条尺子。 */
@@ -211,6 +214,13 @@ object ShopRules {
         "membership" -> "会员"
         "credits" -> "积分充值"
         else -> RESET_GROUP
+    }
+
+    /** 组键 → 显示词。group() 的中文键是内部比较用的 wire 值不能动，显示走这里。 */
+    fun groupLabel(g: String): String = when (g) {
+        "会员" -> uiStr(R.string.shop_g_membership)
+        "积分充值" -> uiStr(R.string.shop_g_credits)
+        else -> uiStr(R.string.shop_g_reset)
     }
 
     /** 「去购买」重置卡落到的那一组（PC `gotoShop({ cat: "reset_card" })`）。 */

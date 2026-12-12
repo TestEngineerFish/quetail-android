@@ -6,6 +6,9 @@
 // net/Uploads.kt 里已有一份 StorageFmt.fmt（格式化走默认 Locale）；这里的 fmt 用 Locale.ROOT，小数点在任何系统语言下都是「.」。
 package com.geek.umbra.feature.account
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -33,7 +36,7 @@ object StorageRules {
     const val SILENCE_KEY = "storage.warnBannerSilenced"
 
     /** 四组的顺序与组头。kind 就是 `GET /storage/items?kind=` 的值。 */
-    val groups: List<Pair<String, String>> = listOf("files" to "聊天与附件", "kb" to "知识库", "vault" to "保险箱", "trash" to "回收站")
+    val groups: List<Pair<String, String>> = listOf("files" to uiStr(R.string.stg_chat), "kb" to uiStr(R.string.stg_kb), "vault" to uiStr(R.string.stg_vault), "trash" to uiStr(R.string.stg_trash))
 
     // MARK: 字节 → 人话
 
@@ -88,8 +91,8 @@ object StorageRules {
     }
 
     fun tierLabel(tier: String?, overLimit: Boolean = false): String {
-        if (!isFree(tier)) return "会员"
-        return if (overLimit) "会员已到期" else "免费档"
+        if (!isFree(tier)) return uiStr(R.string.stg_member)
+        return if (overLimit) uiStr(R.string.stg_expired) else uiStr(R.string.stg_free)
     }
 
     // MARK: 四类
@@ -100,18 +103,18 @@ object StorageRules {
 
     fun vaultText(tier: String?, vault: Long): String {
         if (!isFree(tier)) return fmt(vault)
-        return if (vault > 0) fmt(vault) + " · 仍在云端，开会员后继续同步" else "0 · 附件只在本机"
+        return if (vault > 0) fmt(vault) + uiStr(R.string.stg_cloud_tail) else uiStr(R.string.stg_local_only)
     }
 
     /** 账号页那一格是两列，整句放不下：格里写短句，整句另起一行。回 (cell, note)。 */
     fun vaultCell(tier: String?, vault: Long): Pair<String, String?> {
         if (!isFree(tier)) return fmt(vault) to null
-        if (vault > 0) return (fmt(vault) + " · 仍在云端") to ("保险箱 " + vaultText(tier, vault))
-        return "0 · 只在本机" to null
+        if (vault > 0) return (fmt(vault) + uiStr(R.string.stg_cloud)) to (uiStr(R.string.stg_vault_prefix) + vaultText(tier, vault))
+        return uiStr(R.string.stg_local) to null
     }
 
     fun vaultRow(tier: String?, vault: Long): String {
-        if (!isFree(tier)) return fmt(vault) + " · 到保险箱里管理"
+        if (!isFree(tier)) return fmt(vault) + uiStr(R.string.stg_in_vault)
         return vaultText(tier, vault)
     }
 
@@ -120,32 +123,32 @@ object StorageRules {
     /** 用量格里那一行状态。免费档一律信息圆「开会员可到 1 GB」；到期超出没有（条幅已经说了）。 */
     fun statusLine(warn: StorageWarn, tier: String?, pct: Double, limit: Long, overLimit: Boolean = false): Pair<LineKind, String>? {
         if (overLimit) return null
-        if (isFree(tier)) return LineKind.Info to "开会员可到 1 GB"
+        if (isFree(tier)) return LineKind.Info to uiStr(R.string.stg_upgrade)
         return when (warn) {
-            StorageWarn.Critical -> LineKind.Warning to "已用 ${pctText(pct)}，快满了。满了之后新文件传不上去，已有的照常能看。"
-            StorageWarn.Full -> LineKind.Full to "已用满 ${fmt(limit)}。清理或升级后才能继续上传，已有的照常能看。"
+            StorageWarn.Critical -> LineKind.Warning to uiStr(R.string.stg_almost, pctText(pct))
+            StorageWarn.Full -> LineKind.Full to uiStr(R.string.stg_full, fmt(limit))
             StorageWarn.Ok, StorageWarn.Warn -> null
         }
     }
 
     fun warnBanner(warn: StorageWarn, pct: Double, used: Long, limit: Long): String? {
         if (warn != StorageWarn.Warn) return null
-        return "存储已用 ${pctText(pct)}（${fmt(used)} / ${fmt(limit)}）。满了之后新文件传不上去，已有的照常能看。"
+        return uiStr(R.string.stg_usage, pctText(pct), fmt(used), fmt(limit))
     }
 
     fun expiredBanner(limit: Long): String =
-        "会员已到期，上限回落到 ${fmt(limit)}，超出的部分不会丢，清到 ${fmt(limit)} 以下或续费后可以继续上传"
+        uiStr(R.string.stg_expired_hint, fmt(limit), fmt(limit))
 
     fun showsUpgrade(tier: String?): Boolean = isFree(tier)
 
     // MARK: 管理存储页
 
-    fun groupMeta(bytes: Long, count: Int): String? = if (count > 0) "${fmt(bytes)} · $count 项" else null
+    fun groupMeta(bytes: Long, count: Int): String? = if (count > 0) uiStr(R.string.stg_bytes_count, fmt(bytes), count) else null
 
     fun restLine(rest: StorageRestDTO?): Pair<String, String>? {
         val r = rest ?: return null
         if (r.count <= 0) return null
-        return "其余 ${r.count} 项，到对应模块里管理" to fmt(r.bytes)
+        return uiStr(R.string.stg_rest, r.count) to fmt(r.bytes)
     }
 
     fun emptyText(kind: String): String = if (kind == "trash") "回收站是空的。" else "这一类还没有东西。"
