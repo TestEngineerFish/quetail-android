@@ -1,0 +1,35 @@
+Q='app/src/main/java/com/geek/umbra/feature/chat/QuestionCard.kt'
+C='app/src/main/java/com/geek/umbra/feature/chat/ChatCards.kt'
+TABLES={
+Q:[
+('其它（自己写）','qc_other','Other (write your own)'),
+('秘书的问题 · 已答完','qc_done','Assistant’s questions · answered'),
+('秘书想问你几件事','qc_title','The assistant has a few questions for you'),
+('一步','qc_step','step'),
+('这张问答卡没有题目，等秘书补一下。','qc_empty','This question card has no questions — wait for the assistant to fill them in.'),
+('可多选','qc_multi','Multiple choice'),
+('可跳过','qc_skippable','Skippable'),
+('在这里作答','qc_answer_here','Answer here'),
+('上一题','qc_prev','Previous'),
+('提交答案','qc_submit','Submit answers'),
+('下一题','qc_next','Next'),
+('还有必答的题没答，答完才能提交。','qc_required_left','There are still unanswered required questions — answer them to submit.'),
+('这题是必答的。','qc_required','This question is required.'),
+('别的设备已经答过了','qc_answered_elsewhere','Already answered on another device'),
+('已提交，秘书这就去安排','qc_submitted','Submitted — the assistant will arrange it right away'),
+],
+C:[
+('查看结果','cc_view_result','View result'),
+('任务完成：$goal','cc_task_done','Task complete: %1$s'),
+('产出','cc_output','Output'),
+('批准','cc_approve','Approve'),
+('总是允许','cc_always','Always allow'),
+('拒绝','cc_reject','Reject'),
+('需要执行前确认','cc_need_confirm','Confirmation needed before execution'),
+('已批准，执行中…','cc_approved','Approved, executing…'),
+('已拒绝','cc_rejected','Rejected'),
+('这一轮没能完成','cc_round_fail','This round couldn’t be completed'),
+('再试一次','cc_retry','Try again'),
+('重新连接','cc_reconnect','Reconnect'),
+('正在重新连接','cc_reconnecting','Reconnecting'),
+]}

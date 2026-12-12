@@ -58,6 +58,10 @@ def ensure_imports(s):
         s=s.replace('import com.geek.umbra.R\n','import com.geek.umbra.R\nimport com.geek.umbra.app.uiStr\n',1)
     return s
 
+# const-fix: uiStr 不是编译期常量，const val 要降级成 getter
+def fix_consts(src):
+    return re.sub(r'const val (\w+) = uiStr\(R\.string\.(\w+)\)', lambda m: f'val {m.group(1)}: String get() = uiStr(R.string.{m.group(2)})', src)
+
 def main(table_path):
     spec=importlib.util.spec_from_file_location('table',table_path)
     mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
@@ -82,6 +86,7 @@ def main(table_path):
             else:
                 s=s.replace(src_lit,call)
         s=ensure_imports(s)
+        s=fix_consts(s)
         p.write_text(s)
         print('migrated',path,len(rows))
     add_resources(res_entries)

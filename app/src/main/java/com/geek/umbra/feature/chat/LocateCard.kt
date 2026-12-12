@@ -65,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraButton
 import com.geek.umbra.designsystem.UmbraButtonKind
 import com.geek.umbra.designsystem.UmbraDimens
@@ -269,9 +270,9 @@ private fun ImageWithArrow(img: ImageBitmap, onTip: (Offset?) -> Unit) {
         }
         // 右上角：箭头开关（默认开；关掉后拖动 = 移动画面）+ 缩放。放在手势层外面（兄弟层），点它不会被当成画箭头
         Row(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                ToolBtn(LocateIcons.arrowUpLeft, "画箭头", if (drawArrow) c.orange else UmbraFixedColors.scrim.copy(alpha = 0.45f), state = if (drawArrow) "已开启" else "已关闭") { drawArrow = !drawArrow }
-                ToolBtn(LocateIcons.zoomOut, "缩小", UmbraFixedColors.scrim.copy(alpha = 0.45f)) { zoom = maxOf(zoom - 0.5f, 1f); if (zoom <= 1f) pan = Offset.Zero }
-                ToolBtn(LocateIcons.zoomIn, "放大", UmbraFixedColors.scrim.copy(alpha = 0.45f)) { zoom = minOf(zoom + 0.5f, 4f) }
+                ToolBtn(LocateIcons.arrowUpLeft, uiStr(R.string.lc_arrow), if (drawArrow) c.orange else UmbraFixedColors.scrim.copy(alpha = 0.45f), state = if (drawArrow) uiStr(R.string.lc_on) else uiStr(R.string.lc_off)) { drawArrow = !drawArrow }
+                ToolBtn(LocateIcons.zoomOut, uiStr(R.string.lc_shrink), UmbraFixedColors.scrim.copy(alpha = 0.45f)) { zoom = maxOf(zoom - 0.5f, 1f); if (zoom <= 1f) pan = Offset.Zero }
+                ToolBtn(LocateIcons.zoomIn, uiStr(R.string.lc_enlarge), UmbraFixedColors.scrim.copy(alpha = 0.45f)) { zoom = minOf(zoom + 0.5f, 4f) }
         }
     }
 }

@@ -36,6 +36,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraIcon
 import com.geek.umbra.designsystem.UmbraIconPaths
@@ -51,10 +53,10 @@ fun SlashPanel(query: String, onPick: (SlashAction) -> Unit, onSendPlain: () -> 
         Column(Modifier.heightIn(max = 296.dp).verticalScroll(rememberScrollState())) {
             if (groups.isEmpty()) {
                 Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 16.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("没有叫「$query」的动作", color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
-                    Text("还没有这个能力。接入 Skill / MCP 之后它会自动出现在这张表里。", color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 20.sp))
+                    Text(uiStr(R.string.csp_no_action, query), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
+                    Text(uiStr(R.string.csp_no_cap), color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 20.sp))
                     Box(Modifier.padding(top = 2.dp).clickable(role = Role.Button, onClick = onSendPlain).padding(vertical = 11.dp)) {
-                        Text("当普通消息发", color = c.orangeText, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
+                        Text(uiStr(R.string.csp_plain), color = c.orangeText, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
                     }
                 }
             } else groups.forEach { g ->

@@ -51,6 +51,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraFixedColors
@@ -262,12 +264,12 @@ fun VoiceHoldOverlay(rec: HoldRecorder) {
             verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp6),
         ) {
             Row(verticalAlignment = Alignment.Top) {
-                DropZone(UmbraIconPaths.x, "取消", rec.zone == HoldRecorder.Zone.Cancel, c.danger, fillSoft, secondaryFg, primaryFg, tertiaryFg) { rec.cancelZone = it }
+                DropZone(UmbraIconPaths.x, uiStr(R.string.cv_cancel), rec.zone == HoldRecorder.Zone.Cancel, c.danger, fillSoft, secondaryFg, primaryFg, tertiaryFg) { rec.cancelZone = it }
                 Text(
-                    if (rec.zone == HoldRecorder.Zone.Send) "上滑到两边可以取消或转文字" else "", color = tertiaryFg, textAlign = TextAlign.Center,
+                    if (rec.zone == HoldRecorder.Zone.Send) uiStr(R.string.cv_hint) else "", color = tertiaryFg, textAlign = TextAlign.Center,
                     style = TextStyle(fontSize = 12.sp, lineHeight = 19.sp), modifier = Modifier.weight(1f).padding(top = 16.dp),
                 )
-                DropZone(UmbraIconPaths.sortLines, "转文字", rec.zone == HoldRecorder.Zone.Text, c.orange, fillSoft, secondaryFg, primaryFg, tertiaryFg) { rec.textZone = it }
+                DropZone(UmbraIconPaths.sortLines, uiStr(R.string.cv_transcribe), rec.zone == HoldRecorder.Zone.Text, c.orange, fillSoft, secondaryFg, primaryFg, tertiaryFg) { rec.textZone = it }
             }
             Row(
                 Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(if (rec.zone == HoldRecorder.Zone.Send) fillSoft else Color.Transparent),
@@ -277,7 +279,7 @@ fun VoiceHoldOverlay(rec: HoldRecorder) {
                 UmbraIcon(UmbraIconPaths.mic, fg, size = 19.dp, strokeWidth = 2f)
                 Spacer(Modifier.width(UmbraDimens.sp3))
                 Text(
-                    when (rec.zone) { HoldRecorder.Zone.Cancel -> "松开 取消"; HoldRecorder.Zone.Text -> "松开 转文字"; HoldRecorder.Zone.Send -> "松开 发送" },
+                    when (rec.zone) { HoldRecorder.Zone.Cancel -> uiStr(R.string.cv_release_cancel); HoldRecorder.Zone.Text -> uiStr(R.string.cv_release_transcribe); HoldRecorder.Zone.Send -> uiStr(R.string.cv_release_send) },
                     color = fg, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
                 )
             }

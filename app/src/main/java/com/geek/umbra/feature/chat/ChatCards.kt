@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.SubcomposeAsyncImage
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraButton
 import com.geek.umbra.designsystem.UmbraButtonKind
@@ -229,7 +230,7 @@ private fun TaskCardAction(j: ChatBlock.Task, conv: String) {
             }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 44.dp)
             is TaskCardAction.Topup -> UmbraButton(stringResource(chatKeyRes(j.failTopupKey)), { openExternal(action.url) },
                 Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 44.dp, external = true)
-            TaskCardAction.ViewResult -> UmbraButton("查看结果", { AppGraph.router.go(Route.TaskDetail(j.taskId)) },
+            TaskCardAction.ViewResult -> UmbraButton(uiStr(R.string.cc_view_result), { AppGraph.router.go(Route.TaskDetail(j.taskId)) },
                 Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 44.dp)
             null -> Unit
         }
@@ -309,7 +310,7 @@ fun DoneCard(goal: String, results: List<Map<String, String>>, onOpenImage: (Str
         Row(verticalAlignment = Alignment.Top) {
             UmbraIcon(UmbraIconPaths.check, c.success, Modifier.padding(top = 2.dp), size = 15.dp, strokeWidth = 2.2f)
             Spacer(Modifier.width(8.dp))
-            Text("任务完成：$goal", color = c.success, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 19.5.sp))
+            Text(uiStr(R.string.cc_task_done, goal), color = c.success, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 19.5.sp))
         }
         if (results.isNotEmpty()) {
             val shape = RoundedCornerShape(12.dp)
@@ -333,7 +334,7 @@ private fun looksImage(url: String): Boolean {
 private fun ResultRow(r: Map<String, String>, onOpenImage: (String, String) -> Unit) {
     val c = UmbraTheme.colors
     val url = r["url"] ?: ""
-    val name = r["title"] ?: url.ifEmpty { "产出" }
+    val name = r["title"] ?: url.ifEmpty { uiStr(R.string.cc_output) }
     val isImg = looksImage(url)
     val full = if (url.isEmpty()) null else UmbraImages.full(url)
     val meta = url.replace(Regex("^https?://[^/]+"), "")
@@ -371,10 +372,10 @@ fun ConfirmActions(confirmId: String) {
     val notConnected = stringResource(R.string.chat_notConnected)
     fun toast(sent: Boolean) { if (!sent) AppGraph.router.showToast(notConnected) }
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        UmbraButton("批准", { toast(ChatStore.handleConfirm(confirmId, true)) }, Modifier.fillMaxWidth(), height = 44.dp)
+        UmbraButton(uiStr(R.string.cc_approve), { toast(ChatStore.handleConfirm(confirmId, true)) }, Modifier.fillMaxWidth(), height = 44.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            UmbraButton("总是允许", { toast(ChatStore.handleConfirmAlways(confirmId)) }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 44.dp)
-            UmbraButton("拒绝", { toast(ChatStore.handleConfirm(confirmId, false)) }, Modifier.weight(1f), kind = UmbraButtonKind.DangerOutline, height = 44.dp)
+            UmbraButton(uiStr(R.string.cc_always), { toast(ChatStore.handleConfirmAlways(confirmId)) }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 44.dp)
+            UmbraButton(uiStr(R.string.cc_reject), { toast(ChatStore.handleConfirm(confirmId, false)) }, Modifier.weight(1f), kind = UmbraButtonKind.DangerOutline, height = 44.dp)
         }
     }
 }
@@ -384,9 +385,9 @@ fun ConfirmActions(confirmId: String) {
 fun ConfirmCard(cb: ChatBlock.Confirm) {
     val c = UmbraTheme.colors
     val (label, soft, ink, icon) = when (cb.resolved) {
-        null -> Quad("需要执行前确认", c.warningSoft, c.warningText, UmbraIconPaths.shield)
-        ConfirmStatus.Approved -> Quad("已批准，执行中…", c.orangeSoft, c.orangeText, UmbraIconPaths.spinnerArc)
-        ConfirmStatus.Denied -> Quad("已拒绝", c.dangerSoft, c.dangerText, UmbraIconPaths.xCircle)
+        null -> Quad(uiStr(R.string.cc_need_confirm), c.warningSoft, c.warningText, UmbraIconPaths.shield)
+        ConfirmStatus.Approved -> Quad(uiStr(R.string.cc_approved), c.orangeSoft, c.orangeText, UmbraIconPaths.spinnerArc)
+        ConfirmStatus.Denied -> Quad(uiStr(R.string.cc_rejected), c.dangerSoft, c.dangerText, UmbraIconPaths.xCircle)
     }
     Column(cardModifier(border = soft)) {
         Row(Modifier.fillMaxWidth().background(soft).padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -414,7 +415,7 @@ fun ErrorCard(e: ChatBlock.Error) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(UmbraIconPaths.xCircle, c.dangerText, size = 15.dp, strokeWidth = 2f)
             Spacer(Modifier.width(7.dp))
-            Text("这一轮没能完成", color = c.dangerText, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.cc_round_fail), color = c.dangerText, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold))
         }
         Text(e.text, color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.8.sp))
         when (e.kind) {
@@ -426,12 +427,12 @@ fun ErrorCard(e: ChatBlock.Error) {
                 }
             }
             ReasonKind.RateLimited, ReasonKind.UpstreamError -> if (ChatStore.turnToRetry(e.id) != null) {
-                UmbraButton("再试一次", { ChatStore.retryTurn(e.id) }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 44.dp)
+                UmbraButton(uiStr(R.string.cc_retry), { ChatStore.retryTurn(e.id) }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 44.dp)
             }
             ReasonKind.AuthFailed, ReasonKind.BadRequest, ReasonKind.Unavailable -> Unit
-            ReasonKind.Unknown, null -> UmbraButton("重新连接", {
+            ReasonKind.Unknown, null -> UmbraButton(uiStr(R.string.cc_reconnect), {
                 AppGraph.socket.reconnect()
-                AppGraph.router.showToast("正在重新连接")
+                AppGraph.router.showToast(uiStr(R.string.cc_reconnecting))
             }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 44.dp)
         }
     }
