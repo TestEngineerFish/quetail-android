@@ -6,6 +6,8 @@
 // 所以「范围」做成一份东西（MoneyExportRange），范围句、文件名、主钮上的笔数全从它推。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
 import java.util.Locale
 
@@ -50,16 +52,16 @@ data class MoneyExportRange(
     val sentence: String
         get() {
             val scope = segs.joinToString(" · ") { it.spoken }
-            var s = "要导的是：$scope · 共 $count 笔。"
+            var s = uiStr(R.string.mx_scope, scope, count)
             val r = rcpt
             if (r != null && r.truncated) {
-                s += "待补票一共 ${r.total} 笔，这里只拿到了最近的 ${r.fetched} 笔，没拿到的不在这份文件里。"
+                s += uiStr(R.string.mx_truncated, r.total, r.fetched)
             }
-            return s + "生成一个 csv，接着挑去处。"
+            return s + uiStr(R.string.mx_gen_hint)
         }
 
     /** 主操作那颗钮上的字。 */
-    val actionTitle: String get() = "导出这 $count 笔"
+    val actionTitle: String get() = uiStr(R.string.mx_action, count)
 
     /** 文件名（不含扩展名）。⚠️ 唯一会离开这个 App 的那一段字，必须跟着范围走，不能是写死的月份。 */
     val fileBase: String get() = MoneyExportKit.FILE_PREFIX + segs.joinToString("-") { MoneyExportKit.safeFileSeg(it.slug) }
@@ -78,11 +80,11 @@ object MoneyExportKit {
         rcpt: MoneyExportRcpt? = null,
     ): List<MoneyExportSeg> = when (scope) {
         // 全部那一档不带月份 —— 带了就是在文件名上说假话。
-        MoneyExportScope.All -> listOf(MoneyExportSeg("全部账目", "全部"))
+        MoneyExportScope.All -> listOf(MoneyExportSeg(uiStr(R.string.mx_all), uiStr(R.string.mx_all_short)))
         MoneyExportScope.Filtered -> {
             // ⚠️ 待补票那一筛的源跨好几个季度，写月份就是在文件名上说假话。
             val out = mutableListOf(
-                rcpt?.let { MoneyExportSeg("待补票（截至 ${it.throughSpoken}，含往季）", "待补票-截至${it.through}") }
+                rcpt?.let { MoneyExportSeg(uiStr(R.string.mx_pending_scope, it.throughSpoken), uiStr(R.string.mx_pending_file, it.through)) }
                     ?: MoneyExportSeg(ymSpoken, ym)
             )
             if (!dirLabel.isNullOrEmpty()) out.add(MoneyExportSeg(dirLabel, dirLabel))
@@ -120,7 +122,7 @@ object MoneyExportKit {
         var s = sb.toString().trim { it == '\t' || Character.getType(it) == Character.SPACE_SEPARATOR.toInt() }
         while (s.startsWith(".")) s = s.substring(1)
         if (s.codePointCount(0, s.length) > 40) s = s.substring(0, s.offsetByCodePoints(0, 40))
-        return s.ifEmpty { "未命名" }
+        return s.ifEmpty { uiStr(R.string.mx_unnamed) }
     }
 
     // ── 临时文件（台账 export-plaintext-left-in-tmp）──

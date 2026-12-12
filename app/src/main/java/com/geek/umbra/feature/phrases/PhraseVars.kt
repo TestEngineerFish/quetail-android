@@ -25,7 +25,9 @@ object PhraseVars {
     private val fieldPattern = Regex("YYYY|SSS|ddd|YY|MM|DD|HH|mm|ss")
 
     /** 星期几：java.time 的 dayOfWeek 1 = 周一 … 7 = 周日；JS getDay() 0 = 周日。 */
-    private val weekdayNames = listOf("日", "一", "二", "三", "四", "五", "六")
+    private val weekdayNames: List<String>
+        get() = if (com.geek.umbra.app.UiLang.english) listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+        else listOf("日", "一", "二", "三", "四", "五", "六")
 
     /** 按格式串格式化一个时刻（毫秒本来就是整毫秒，同 JS Date；时区由调用方给，用例才钉得住纽约 / 加德满都）。 */
     fun formatNow(fmt: String, nowMs: Long, tz: ZoneId): String {

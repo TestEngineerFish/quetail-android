@@ -1,5 +1,8 @@
 package com.geek.umbra.net
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 /**
  * 换账号 / 换服务器时本机待推数据怎么办 —— 对应 iOS Networking/AccountSwitchRules.swift（umbra-ios#89/#93）。
  * **不能静默合并两个人的数据**：有没推上去的就问（带过去 / 丢掉 / 以后再说）。比较身份时连服务器地址一起比。
@@ -21,17 +24,17 @@ object AccountSwitchRules {
     fun identity(user: String, server: String) = server + "\u0000" + user
     fun key(from: String, to: String) = from + "\u0001" + to
 
-    const val TITLE = "换了账号，本机还有上一个账号没同步上去的数据"
+    val TITLE: String get() = uiStr(R.string.asw_title)
     fun body(money: Int, insp: Int): String {
         val parts = buildList {
-            if (money > 0) add("记账 $money 条")
-            if (insp > 0) add("灵感 $insp 条")
+            if (money > 0) add(uiStr(R.string.asw_money, money))
+            if (insp > 0) add(uiStr(R.string.asw_insp, insp))
         }
-        val list = if (parts.isEmpty()) "有几条" else parts.joinToString("，")
-        return "$list。已经同步过的记账 / 灵感留在上一个账号的云端，这台设备会换成这个账号的数据。没同步的这些要带到这个账号，还是丢掉？丢掉前会在这台设备上另存一份备份。"
+        val list = if (parts.isEmpty()) uiStr(R.string.asw_some) else parts.joinToString("，")
+        return uiStr(R.string.asw_body, list)
     }
-    const val CARRY_LABEL = "带到这个账号"
-    const val DROP_LABEL = "丢掉"
-    const val LATER_LABEL = "以后再说"
-    const val LATER_NOTE = "换了账号：本机还有上一个账号没同步的数据，等你决定带过去还是丢掉"
+    val CARRY_LABEL: String get() = uiStr(R.string.asw_bring)
+    val DROP_LABEL: String get() = uiStr(R.string.asw_discard)
+    val LATER_LABEL: String get() = uiStr(R.string.asw_later)
+    val LATER_NOTE: String get() = uiStr(R.string.asw_banner)
 }

@@ -1,6 +1,8 @@
 // 秘书赋能 P2：任务详情里的委派 / 尝试行怎么写。纯 Kotlin，配 TaskDelegationRulesTest。
 package com.geek.umbra.feature.task
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.feature.engine.EngineRules
 import com.geek.umbra.model.TaskDelegation
 import com.geek.umbra.model.TaskDelegationAttempt
@@ -23,21 +25,21 @@ object TaskDelegationRules {
         val start = a.startedAtMs ?: return null
         val end = a.endedAtMs ?: return null
         val seconds = ((end - start) / 1000).coerceAtLeast(0)
-        if (seconds < 60) return "${seconds} 秒"
+        if (seconds < 60) return uiStr(R.string.td_secs, seconds)
         val minutes = seconds / 60
-        if (minutes < 60) return "${minutes} 分钟"
-        return "${minutes / 60} 小时 ${minutes % 60} 分钟"
+        if (minutes < 60) return uiStr(R.string.td_mins, minutes)
+        return uiStr(R.string.td_hrs, minutes / 60, minutes % 60)
     }
 
     /** 失败类别的人话；认不出的用服务端原值兜底。 */
     fun failureLabel(kind: String): String = when (kind) {
-        "subscription_limit" -> "额度用完"
-        "auth" -> "未登录"
-        "offline" -> "设备不在线"
-        "timeout" -> "超时"
-        "violation" -> "只读越界"
-        "unsupported" -> "不支持"
-        "crashed" -> "中断"
+        "subscription_limit" -> uiStr(R.string.td_quota)
+        "auth" -> uiStr(R.string.td_not_logged_in)
+        "offline" -> uiStr(R.string.td_offline)
+        "timeout" -> uiStr(R.string.td_timeout)
+        "violation" -> uiStr(R.string.td_readonly)
+        "unsupported" -> uiStr(R.string.td_unsupported)
+        "crashed" -> uiStr(R.string.td_interrupted)
         "" -> ""
         else -> kind
     }
@@ -55,5 +57,5 @@ object TaskDelegationRules {
     }
 
     /** 验收委派行下的提示；只在服务端明确标了同一家时出现。 */
-    fun sameRunnerHint(d: TaskDelegation): String? = if (d.sameRunner) "实施和验收是同一家" else null
+    fun sameRunnerHint(d: TaskDelegation): String? = if (d.sameRunner) uiStr(R.string.td_same_provider) else null
 }

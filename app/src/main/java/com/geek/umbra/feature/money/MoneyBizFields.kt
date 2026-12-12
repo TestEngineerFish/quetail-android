@@ -339,7 +339,7 @@ fun BizReceiptGroup(
         BizRow(uiStr(R.string.mbz_status)) {
             val all = ReceiptState.entries
             UmbraSegmentedControl(
-                segments = all.map { UmbraSegment(it.label) },
+                segments = all.map { UmbraSegment(it.displayLabel) },
                 selected = all.indexOf(state).coerceAtLeast(0),
                 onSelect = { onState(all[it]) },
             )
@@ -496,7 +496,7 @@ private fun BizTierRow(tier: DeductTier, onTier: (DeductTier) -> Unit, tierAuto:
     val c = UmbraTheme.colors
     var open by remember { mutableStateOf(false) }
     val mark = if (tier == tierAuto) BizMark(BizMarkKind.Calc, uiStr(R.string.mbz_follows, accountName.ifEmpty { "—" }))
-    else BizMark(BizMarkKind.Edited, uiStr(R.string.mbz_auto_tier, tierAuto.label), uiStr(R.string.mbz_back_auto)) { onTier(tierAuto) }
+    else BizMark(BizMarkKind.Edited, uiStr(R.string.mbz_auto_tier, tierAuto.displayLabel), uiStr(R.string.mbz_back_auto)) { onTier(tierAuto) }
     BizRow(uiStr(R.string.mbz_deduct), mark) {
         Box {
             val shape = RoundedCornerShape(8.dp) // iOS BizFields.swift:506 圆角 8
@@ -508,12 +508,12 @@ private fun BizTierRow(tier: DeductTier, onTier: (DeductTier) -> Unit, tierAuto:
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(tier.label, color = c.text, style = TextStyle(fontSize = 12.5.sp))
+                Text(tier.displayLabel, color = c.text, style = TextStyle(fontSize = 12.5.sp))
                 UmbraIcon(UmbraIconPaths.chevronDown, c.faint, size = 12.dp, strokeWidth = 1.8f)
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                 DeductTier.entries.forEach { k ->
-                    DropdownMenuItem(text = { Text(k.label, color = c.text) }, onClick = { open = false; onTier(k) })
+                    DropdownMenuItem(text = { Text(k.displayLabel, color = c.text) }, onClick = { open = false; onTier(k) })
                 }
             }
         }

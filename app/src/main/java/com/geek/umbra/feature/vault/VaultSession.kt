@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppForeground
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.navigation.isVaultSubtree
@@ -147,7 +149,7 @@ object VaultSession {
             is VaultBiometricStore.DecryptInit.Ready -> r.cipher
         }
         set { it.copy(faceState = FaceState.Scanning, faceFailure = null) }
-        VaultBiometricPrompt.authenticate(activity, "解锁密码保险箱", cipher) { res ->
+        VaultBiometricPrompt.authenticate(activity, uiStr(R.string.vsn_unlock_title), cipher) { res ->
             res.onSuccess { c ->
                 val pw = c?.let { VaultBiometricStore.open(it) }
                 if (pw == null) { fail(VaultBiometricStore.Failure.Invalidated); return@onSuccess }
@@ -162,7 +164,7 @@ object VaultSession {
         if (s.faceState == FaceState.Scanning) return
         if (!biometryAvailable) { fail(VaultBiometricStore.Failure.Unavailable); return }
         set { it.copy(faceState = FaceState.Scanning, faceFailure = null) }
-        VaultBiometricPrompt.authenticate(activity, "解锁密码保险箱", null) { res ->
+        VaultBiometricPrompt.authenticate(activity, uiStr(R.string.vsn_unlock_title), null) { res ->
             res.onSuccess { set { it.copy(faceState = FaceState.Idle, softLocked = false) }; touch() }
                 .onFailure { e -> fail((e as? VaultBiometricPrompt.FailureException)?.failure ?: VaultBiometricStore.Failure.Failed) }
         }
@@ -173,18 +175,18 @@ object VaultSession {
      */
     fun enableBiometry(activity: FragmentActivity, password: String, completion: (String?) -> Unit) {
         val name = biometryName
-        if (!biometryAvailable) { completion("这台设备没有可用的$name"); return }
+        if (!biometryAvailable) { completion(uiStr(R.string.vsn_no_bio, name)); return }
         AppGraph.scope.launch {
-            if (!VaultStore.verifyPassword(password)) { completion("主密码不对"); return@launch }
+            if (!VaultStore.verifyPassword(password)) { completion(uiStr(R.string.vsn_wrong_pw)); return@launch }
             val cipher = VaultBiometricStore.encryptCipher()
-                ?: run { completion("存不进安全硬件，检查一下这台设备有没有设锁屏密码、录没录$name"); return@launch }
-            VaultBiometricPrompt.authenticate(activity, "开启用${name}解锁保险箱", cipher) { res ->
+                ?: run { completion(uiStr(R.string.vsn_hw_fail_full, name)); return@launch }
+            VaultBiometricPrompt.authenticate(activity, uiStr(R.string.vsn_enable_bio, name), cipher) { res ->
                 res.onSuccess { c ->
                     if (c != null && VaultBiometricStore.save(c, password)) {
                         sp.edit().putBoolean(VaultPrefs.FACE_ID, true).apply()
                         set { it.copy(hasBiometricCredential = true, faceIDEnabled = true) }
                         completion(null)
-                    } else completion("存不进安全硬件，检查一下这台设备有没有设锁屏密码")
+                    } else completion(uiStr(R.string.vsn_hw_fail))
                 }.onFailure { e ->
                     completion(((e as? VaultBiometricPrompt.FailureException)?.failure ?: VaultBiometricStore.Failure.Failed).message(name))
                 }

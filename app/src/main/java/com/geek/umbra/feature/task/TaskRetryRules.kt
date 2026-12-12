@@ -7,27 +7,29 @@
 // 纯 Kotlin，配 JUnit 用例（TaskRetryRulesTest.kt，照抄 iOS Tools/swifttests/TaskRetryRulesTests.swift）。
 package com.geek.umbra.feature.task
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.net.TaskFailAction
 import com.geek.umbra.net.UmbraUrl
 
 /** 重试相关的全部字面。除了两句灰色提示，其余逐字同 PC（带参数的两句保留 PC i18n 的 `{{…}}` 占位原样）。 */
 object TaskRetryCopy {
-    const val retry = "重试任务"
-    const val retrying = "重试中…"
-    const val relaunch = "重新发起"
-    const val goneDismiss = "知道了"
+    val retry: String get() = uiStr(R.string.try_retry)
+    val retrying: String get() = uiStr(R.string.try_retrying)
+    val relaunch: String get() = uiStr(R.string.try_relaunch)
+    val goneDismiss: String get() = uiStr(R.string.try_ok)
 
-    const val missing = "这个任务已经不在了，可能在另一台设备上删掉了。"
-    const val wrongStatus = "这个任务的状态刚变过，现在不能重试。详情已经刷新。"
-    const val nothingToRetry = "这个任务的每一步都已经跑完，没有要重跑的。"
-    const val operate = "电脑操作任务不能从中间接着跑，屏幕已经变了，要从头再来一次。"
-    const val notRetryableTemplate = "这个任务不能重试：{{detail}}"
-    const val offline = "连不上服务器，重试没发出去。联网后再按一次。"
-    const val serverErrorTemplate = "服务端这次没有响应（HTTP {{code}}），过一会儿再按一次。"
+    val missing: String get() = uiStr(R.string.try_gone)
+    val wrongStatus: String get() = uiStr(R.string.try_wrong_status)
+    val nothingToRetry: String get() = uiStr(R.string.try_all_done)
+    val operate: String get() = uiStr(R.string.try_computer_restart)
+    val notRetryableTemplate: String get() = uiStr(R.string.try_cannot)
+    val offline: String get() = uiStr(R.string.try_offline)
+    val serverErrorTemplate: String get() = uiStr(R.string.try_server_err)
 
     /** 钮下的灰色提示。iOS 独有（Android 沿用），不参与两端比对。已取消的任务没有「失败的那一步」，所以分两句。 */
-    const val hintFailed = "从失败的那一步继续，已完成的里程碑不重做"
-    const val hintCancelled = "从停下的那一步继续，已完成的里程碑不重做"
+    val hintFailed: String get() = uiStr(R.string.try_from_fail)
+    val hintCancelled: String get() = uiStr(R.string.try_from_stop)
 }
 
 /** 一次 `POST /tasks/{id}/retry`（或 /resume）的回应，只留分档要用的几样。status 0 = 根本没拿到响应。 */

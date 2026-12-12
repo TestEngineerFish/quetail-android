@@ -10,6 +10,8 @@
 // ⚠️⚠️ 以后升 fmt 4 时，必须把 fmt 3 的键（nodes / links / atts）留成兼容键（方案 §三之二第 5 条），fmt 3 的客户端才「还能看」。
 package com.geek.umbra.feature.vault
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -229,8 +231,8 @@ object Fmt3 {
     const val NOTICE_ID = "fmt3-upgrade-notice"
 
     // 设计侧 296 §三第 1 条定稿；与 PC fmt3.ts（e578d9f）逐字一致 —— 这条记录写进数据里，三端必须一样，也没法跟着语言走，只写中文。
-    val NOTICE_TITLE = "先升级${Brand.productName}：保险箱已换新格式"
-    val NOTICE_BODY = "保险箱已在别的设备上升级成新格式。这台的${Brand.productName}版本太旧，还能看升级前的内容，但在这里的改动同步不上去。升级到最新版以后会自动合并，这台上的改动不会丢。"
+    val NOTICE_TITLE = uiStr(R.string.vtm_upgrade_title, Brand.productName)
+    val NOTICE_BODY: String get() = uiStr(R.string.vtm_upgrade_body, Brand.productName)
 
     /** 给旧版看的那条 fmt 2 记录：旧三端都认 `fmt: 2` 的画布记录，必填键一个不缺（PC `noticeItem()`）。 */
     fun noticeItem(): JsonObject = JsonObject(linkedMapOf(
@@ -239,7 +241,7 @@ object Fmt3 {
         "createdAt" to jn(0.0), "updatedAt" to jn(0.0), "revision" to jn(1.0), "fmt" to jn(2.0), "tags" to ja(emptyList()),
         "nodes" to ja(listOf(JsonObject(linkedMapOf(
             "id" to js("$NOTICE_ID-n"), "kind" to js("text"), "x" to jn(40.0), "y" to jn(40.0), "w" to jn(360.0), "h" to jn(180.0),
-            "title" to js("说明"), "data" to JsonObject(mapOf("body" to js(NOTICE_BODY))),
+            "title" to js(uiStr(R.string.vtm_notice_caption)), "data" to JsonObject(mapOf("body" to js(NOTICE_BODY))),
             "set" to JsonObject(linkedMapOf("masked" to jb(false), "fmt" to js("text"))),
         )))),
         "edges" to ja(emptyList()),
@@ -272,9 +274,9 @@ object Fmt3 {
 
     /** 种类的中文名（回收站「来自」、添加菜单、行上无障碍描述）。 */
     fun kindName(kind: String): String = when (kind) {
-        "cat" -> "类别"; "text" -> "文本"; "acct" -> "账号"; "multi" -> "多账号"; "table" -> "表格"; "img" -> "图片"; "file" -> "附件"
-        "entry" -> "多账号里的账号"
-        else -> "节点"
+        "cat" -> uiStr(R.string.vtm_kind_cat); "text" -> uiStr(R.string.vtm_kind_text); "acct" -> uiStr(R.string.vtm_kind_acct); "multi" -> uiStr(R.string.vtm_kind_multi); "table" -> uiStr(R.string.vtm_kind_table); "img" -> uiStr(R.string.vtm_kind_img); "file" -> uiStr(R.string.vtm_kind_file)
+        "entry" -> uiStr(R.string.vtm_kind_entry)
+        else -> uiStr(R.string.vtm_kind_node)
     }
 
     /** 回收站保留期（同 fmt 2 / 服务端，30 天）。 */
@@ -304,7 +306,7 @@ object VaultOrd {
     /** 夹在 a、b 之间的串。`a = ""` 表示开头，`b = null` 表示末尾。要求 a < b、两者都不以 "0" 结尾。 */
     fun between(a: String, b: String?): String {
         require(b == null || a < b) { "ord: $a >= $b" }
-        require(!a.endsWith(ZERO) && (b == null || !b.endsWith(ZERO))) { "ord: 以 0 结尾" }
+        require(!a.endsWith(ZERO) && (b == null || !b.endsWith(ZERO))) { uiStr(R.string.vtm_ord_zero) }
         if (b != null) {
             var n = 0
             while (n < b.length && (a.getOrNull(n) ?: ZERO) == b[n]) n++
@@ -319,7 +321,7 @@ object VaultOrd {
 
     /** 迁移用的第 i 个 ord：三位 base62 定长 + "V"。只看下标，所以哪台设备迁出来都一样。 */
     fun at(i: Int): String {
-        require(i in 0 until 62 * 62 * 62) { "ord: 下标越界 $i" }
+        require(i in 0 until 62 * 62 * 62) { uiStr(R.string.vtm_ord_range, i) }
         return "${DIGITS[i / 3844]}${DIGITS[(i / 62) % 62]}${DIGITS[i % 62]}V"
     }
 

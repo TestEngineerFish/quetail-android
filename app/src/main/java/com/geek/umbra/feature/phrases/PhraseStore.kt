@@ -10,6 +10,8 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.net.ApiResult
 import com.geek.umbra.net.BackgroundWork
@@ -37,7 +39,7 @@ object PhraseStore {
     private var tombs: List<PhraseTomb> = emptyList()
 
     /** 同步状态的一行说明。同步是后台行为，用户唯一能看到的就是这行字，所以要具体。 */
-    private val _syncNote = MutableStateFlow("还没同步过")
+    private val _syncNote = MutableStateFlow(uiStr(R.string.phr_never))
     val syncNote: StateFlow<String> = _syncNote
     private val _syncing = MutableStateFlow(false)
     val syncing: StateFlow<Boolean> = _syncing
@@ -70,7 +72,7 @@ object PhraseStore {
         }
         syncedAtMs = runCatching { (UmbraJson.parseToJsonElement(File(dir, META).readText()) as JsonObject)["syncedAt"] as JsonPrimitive }
             .getOrNull()?.longOrNull ?: 0
-        if (syncedAtMs > 0) _syncNote.value = "上次同步 " + relative(syncedAtMs)
+        if (syncedAtMs > 0) _syncNote.value = uiStr(R.string.phr_last) + relative(syncedAtMs)
     }
 
     /** 读不全的原文留一份底（只留第一份）：下一次 persist 会被「剩下的」覆盖，底稿是唯一捞得回来的地方。 */
@@ -140,7 +142,7 @@ object PhraseStore {
         if (AppGraph.guard.locked.value) return
         if (_syncing.value) return
         _syncing.value = true
-        _syncNote.value = "同步中…"
+        _syncNote.value = uiStr(R.string.phr_syncing)
         try {
             val outcome = withContext(BackgroundWork) {
                 PhraseSyncRules.run(
@@ -157,10 +159,10 @@ object PhraseStore {
                 PhraseSyncRules.Outcome.Applied -> {
                     syncedAtMs = nowMs
                     runCatching { File(dir, META).writeText(buildJsonObject { put("syncedAt", syncedAtMs) }.toString()) }
-                    _syncNote.value = "刚刚同步"
+                    _syncNote.value = uiStr(R.string.phr_just)
                 }
-                PhraseSyncRules.Outcome.Failed -> _syncNote.value = "同步失败，本地改动已留着，下次会再试"
-                PhraseSyncRules.Outcome.Deferred -> _syncNote.value = "本地还有改动没推完，下次同步会带上"
+                PhraseSyncRules.Outcome.Failed -> _syncNote.value = uiStr(R.string.phr_fail)
+                PhraseSyncRules.Outcome.Deferred -> _syncNote.value = uiStr(R.string.phr_pending)
             }
         } finally { _syncing.value = false }
     }
@@ -181,10 +183,10 @@ object PhraseStore {
     private fun relative(ms: Long): String {
         val d = (System.currentTimeMillis() - ms) / 1000
         return when {
-            d < 60 -> "刚刚"
-            d < 3600 -> "${d / 60} 分钟前"
-            d < 86400 -> "${d / 3600} 小时前"
-            else -> "${d / 86400} 天前"
+            d < 60 -> uiStr(R.string.phr_now)
+            d < 3600 -> uiStr(R.string.phr_min_ago, d / 60)
+            d < 86400 -> uiStr(R.string.phr_hour_ago, d / 3600)
+            else -> uiStr(R.string.phr_day_ago, d / 86400)
         }
     }
 }
