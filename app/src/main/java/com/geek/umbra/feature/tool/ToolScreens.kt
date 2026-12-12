@@ -97,7 +97,7 @@ fun ToolHomeScreen() {
     }
 
     val cards = listOf(
-        "记录" to listOf(
+        uiStr(R.string.tool_capture) to listOf(
             ToolCard(
                 "task", uiStr(R.string.chat_status_task),
                 ToolCardRules.taskSub(
@@ -112,7 +112,7 @@ fun ToolHomeScreen() {
                 UmbraIconPaths.bulb, needsLogin = Route.InspList.needsLogin, route = Route.InspList,
             ),
         ),
-        "账目与安全" to listOf(
+        uiStr(R.string.tool_money_sec) to listOf(
             ToolCard(
                 "money", uiStr(R.string.duty_sec_money),
                 ToolCardRules.moneySub(
@@ -124,11 +124,11 @@ fun ToolHomeScreen() {
             ),
             ToolCard("vault", uiStr(R.string.s_0b34d73b), ToolCardRules.vaultSub(vault.unlocked, vault.count, vault.exists), UmbraIconPaths.lockKeyhole, route = Route.VaultHome),
         ),
-        "输入辅助" to listOf(
+        uiStr(R.string.tool_input) to listOf(
             ToolCard("phrase", uiStr(R.string.s_a45eeaf5), ToolCardRules.phraseSub(phrases.size, phraseSyncing.let { PhraseStore.everSynced }), UmbraIconPaths.messageText, route = Route.MePhrases),
             // iOS 是「小组件与轻点背面」；Android 没有轻点背面的系统 API，改讲桌面快捷方式。
             // 页名与副标题按设计侧第 199 封答复第 11 条（答复写「我」页入口，Android 的入口实际在工具页这张卡）。
-            ToolCard("widgets", "小组件与快捷方式", "任务 + 今日提醒 · 长按图标记一笔", UmbraIconPaths.layoutGrid, route = Route.ToolWidgets),
+            ToolCard("widgets", uiStr(R.string.tool_widgets), uiStr(R.string.tool_widgets_sub), UmbraIconPaths.layoutGrid, route = Route.ToolWidgets),
         ),
     )
 

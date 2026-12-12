@@ -8,6 +8,8 @@
 // 推之前的编码（encodeForPush）刻意同步做：它和「落盘序号」「代次」必须在同一拍里，拆成异步就要再造一套锁。
 package com.geek.umbra.feature.vault
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.model.TrashList
@@ -464,7 +466,7 @@ object VaultStore {
 
     fun attName(attId: String): String =
         s.tree?.atts?.firstOrNull { it.id == attId }?.name?.ifEmpty { null }
-            ?: s.items.flatMap { it.attachments }.firstOrNull { it.id == attId }?.name ?: "文件"
+            ?: s.items.flatMap { it.attachments }.firstOrNull { it.id == attId }?.name ?: uiStr(R.string.clipboard_files)
 
     /**
      * 画布版附件：从云端 `GET /files/{fileId}` 拉那份密文、用**当前库**的 VaultKey 解开。拉不到 / 解不开 / 没解锁 → null。
@@ -551,7 +553,7 @@ object VaultStore {
             }
             val typeName = d.types.associate { it.id to it.name }
             for (it in d.items) if (isTrashed(it)) {
-                out += TrashRow(vid, it.id, it.title.ifEmpty { "（无标题）" }, typeName[it.typeId] ?: "记录", it.updatedAt, leftDays(it.updatedAt, now))
+                out += TrashRow(vid, it.id, it.title.ifEmpty { "（无标题）" }, typeName[it.typeId] ?: uiStr(R.string.chat_slashGroupRecord), it.updatedAt, leftDays(it.updatedAt, now))
             }
         }
         return out.sortedByDescending { it.deletedAtMs }

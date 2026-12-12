@@ -2,6 +2,9 @@
 // 字面照设计侧 293 §三（七种行）、§五（多账号）、§八（删除）、§九（移动端）。纯 Kotlin，VaultTreeUiRulesTest 有用例。
 package com.geek.umbra.feature.vault
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 object VaultTreeUi {
     /** fmt 3 节点给沿用 fmt 2 的渲染代码（节点卡、搜索字段）用。 */
     fun asVNode(n: Node3): VNode = VNode(n.id, n.kind, title = n.title, data = n.data, set = n.set)
@@ -14,7 +17,7 @@ object VaultTreeUi {
      * 文本 = 正文第一行（遮盖时「已遮盖」）；表格 = 「4 列 × 6 行 · 主机、IP、端口、用途」；图片 = 「2 张 · 已模糊」；附件 = 「2 个 · 1.4 MB」。
      */
     fun sub(n: Node3, t: Tree3, kids: Int): String = when (n.kind) {
-        "cat" -> n.data["sub"].vString.trim().ifEmpty { "$kids 个节点" }
+        "cat" -> n.data["sub"].vString.trim().ifEmpty { uiStr(R.string.duty_flNodesN_other, kids) }
         "acct" -> n.data["user"].vString
         "multi" -> {
             val live = n.entries.filter { it.live }
@@ -29,12 +32,12 @@ object VaultTreeUi {
         }
         "img" -> {
             val k = n.data["items"].vArray?.size ?: 0
-            "$k 张" + if (n.flag("blur", false)) " · 已模糊" else ""
+            uiStr(R.string.inspiration_attsCount, k) + if (n.flag("blur", false)) " · 已模糊" else ""
         }
         "file" -> {
             val ids = (n.data["items"].vArray ?: emptyList()).map { it.vObject?.get("attId").vString }
             val bytes = t.atts.filter { it.id in ids && !it.gone }.sumOf { it.size }
-            "${ids.size} 个" + if (bytes > 0) " · " + VaultNodeKind.sizeText(bytes) else ""
+            uiStr(R.string.workspaces_statTasksVal, ids.size) + if (bytes > 0) " · " + VaultNodeKind.sizeText(bytes) else ""
         }
         else -> "在电脑上查看"
     }
@@ -42,13 +45,13 @@ object VaultTreeUi {
     /** 删除确认的标题 + 正文（293 §八）。N = 全部后代；账号数 = 账号节点 + 多账号条数，为 0 时那半句不写。 */
     fun deleteCopy(n: Node3, impact: VaultTrash3.Impact): Pair<String, String> {
         val head = if (impact.descendants > 0) "删除后会和它下面的 ${impact.descendants} 个节点一起移入回收站，保留 30 天。恢复时整组一起回来。"
-        else "删除后会移入回收站，保留 30 天。"
+        else uiStr(R.string.tasks_deleteOneBody)
         val fill = when {
             impact.accounts == 0 -> ""
             impact.descendants == 0 && n.kind == "acct" -> "它会同时从自动填充里撤下。"
             else -> "其中 ${impact.accounts} 个账号会同时从自动填充里撤下。"
         }
-        return "删除「${title(n)}」？" to head + fill
+        return uiStr(R.string.inspiration_deleteTitle, title(n)) to head + fill
     }
 
     /** 多账号里的一条（293 §八）。 */
@@ -105,7 +108,7 @@ object VaultTreeUi {
      * 查看态 `Text` 不能指望系统普通剪贴板，所以界面按这张表逐行给复制钮，复制走敏感剪贴板。
      */
     fun copyableEntryFields(e: Entry3): List<Pair<String, String>> = buildList {
-        if (e.name.isNotEmpty()) add("名称" to e.name)
+        if (e.name.isNotEmpty()) add(uiStr(R.string.workspaces_fieldName) to e.name)
         if (e.url.isNotEmpty()) add("网址" to e.url)
         if (e.user.isNotEmpty()) add("账户" to e.user)
         if (e.note.isNotEmpty()) add("备注" to e.note)

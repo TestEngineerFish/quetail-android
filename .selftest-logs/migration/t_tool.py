@@ -1,0 +1,35 @@
+T='app/src/main/java/com/geek/umbra/feature/tool/ToolScreens.kt'
+W='app/src/main/java/com/geek/umbra/feature/tool/ToolWidgetsGuide.kt'
+TABLES={
+T:[
+('记录','tool_capture','Capture'),
+('账目与安全','tool_money_sec','Money & security'),
+('输入辅助','tool_input','Input aids'),
+('小组件与快捷方式','tool_widgets','Widgets & shortcuts'),
+('任务 + 今日提醒 · 长按图标记一笔','tool_widgets_sub','Tasks + today’s reminders · long-press icon to log expense'),
+],
+W:[
+('小组件与快捷方式','tw_title','Widgets & shortcuts'),
+('两个小组件跟着任务和提醒的事件刷新，点一下直达对应页面；数据超过 10 分钟没更新会显示「更新于」时间。','tw_intro','The two widgets refresh with task and reminder events — tap to jump straight to the page. If data hasn’t updated in over 10 minutes, an “updated at” time is shown.'),
+('两个小组件','tw_two','Two widgets'),
+('2×2，可拉宽 · 执行中任务','tw_task_size','2×2, stretchable · running tasks'),
+('进度环 + 任务名；没有执行中任务时显示今天完成数。点击直达任务详情。','tw_task_desc','Progress ring + task name; shows today’s completed count when nothing is running. Tap to open task details.'),
+('4×2，可拉高 · 今天的提醒','tw_rem_size','4×2, stretchable · today’s reminders'),
+('今天到点和已过期的提醒。圆圈只作展示，勾选要进 App —— 小组件不做写操作。','tw_rem_desc','Today’s due and overdue reminders. Circles are display-only — checking requires the app; widgets don’t write.'),
+('怎么添加','tw_how','How to add'),
+('长按桌面空白处，点「小组件」。有的手机叫「小部件」或「卡片」','tw_step1','Long-press an empty spot on the home screen, tap “Widgets”. Some phones call it “widgets” or “cards”'),
+('找到${Brand.productName}，挑「任务」或「今日提醒」，拖到想放的位置','tw_step2','Find %1$s, pick “Tasks” or “Today’s reminders”, drag it where you want'),
+('放好后长按小组件，拖边框可以调大小','tw_step3','Once placed, long-press the widget and drag its frame to resize'),
+('长按图标记一笔','tw_shortcut','Long-press icon to log expense'),
+('长按桌面上的${Brand.productName}图标，弹出「记一笔」「记灵感」，点一下直接进对应页面','tw_sc1','Long-press the %1$s icon on the home screen — “Log expense” and “Save idea” pop up; one tap goes straight to the page'),
+('按住其中一项拖到桌面，会变成一个单独的图标，以后一点就到','tw_sc2','Press and drag one of them to the home screen — it becomes a standalone icon for one-tap access'),
+('直接落在记一笔页，不用先过主屏。','tw_sc3','Lands directly on the log-expense page, skipping the home screen.'),
+('任务','tw_tasks','Tasks'),
+('竞品价格表整理','tw_demo_task','Competitor price table roundup'),
+('提醒 · 今天','tw_rem_today','Reminders · today'),
+('5 条','tw_5','5 entries'),
+('给房东转房租','tw_demo_rem1','Transfer rent to landlord'),
+('09:00 已过期','tw_demo_time','09:00 overdue'),
+('交周报','tw_demo_rem2','Submit weekly report'),
+('还有 3 条','tw_more','%1$s more'),
+]}

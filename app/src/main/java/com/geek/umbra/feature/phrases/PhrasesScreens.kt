@@ -111,9 +111,9 @@ fun PhrasesScreen() {
         if (items.isEmpty()) {
             item("empty") {
                 UmbraEmptyState(
-                    UmbraIconPaths.messageText, "还没有常用语",
-                    hint = "把经常要说的话存成一条，之后在任意端直接拿来用。",
-                    action = "新建一条", onAction = { router.go(Route.MePhraseEdit(null)) },
+                    UmbraIconPaths.messageText, uiStr(R.string.ph_empty),
+                    hint = uiStr(R.string.ph_empty_hint),
+                    action = uiStr(R.string.ph_new), onAction = { router.go(Route.MePhraseEdit(null)) },
                 )
             }
             return@UmbraScreen
@@ -122,9 +122,9 @@ fun PhrasesScreen() {
             val c = UmbraTheme.colors
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                    Text("${items.size} 条", color = c.muted, style = TextStyle(fontSize = 13.sp))
+                    Text(uiStr(R.string.ph_count, items.size), color = c.muted, style = TextStyle(fontSize = 13.sp))
                     // 失败信息不能只藏在按钮态里 —— 失败时补一行说明。
-                    if (!locked && note.startsWith("同步失败")) Text(note, color = c.warningText, style = TextStyle(fontSize = 12.sp))
+                    if (!locked && note.startsWith(uiStr(R.string.ph_sync_fail))) Text(note, color = c.warningText, style = TextStyle(fontSize = 12.sp))
                 }
                 if (!locked) SyncButton(syncing, note)
             }
@@ -230,9 +230,9 @@ private fun PhraseRow(p: Phrase) {
             UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger) {
                 // 推的是墓碑，服务端留 30 天（回收站里找得回来）—— 跟 PC phrases.deleteBody 逐字对齐。
                 router.confirm(UmbraAlert(
-                    title = "删除常用语「${p.name}」？", message = "删除后会移入回收站，保留 30 天。其它设备上的这条也会一并删掉。",
+                    title = uiStr(R.string.ph_del_q, p.name), message = uiStr(R.string.ph_del_body),
                     confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true,
-                ) { PhraseStore.delete(p.id); router.showToast("已删除「${p.name}」") })
+                ) { PhraseStore.delete(p.id); router.showToast(uiStr(R.string.ph_deleted, p.name)) })
             },
             UmbraSwipeAction(uiStr(R.string.insp_edit), UmbraExtraIcons.edit, c.muted) { router.go(Route.MePhraseEdit(p.id)) },
         ),
@@ -257,13 +257,13 @@ private fun PhraseRow(p: Phrase) {
                     val clip = PhraseHandout.copy(ctx, p)
                     copied = true
                     router.showToast(when (clip) {
-                        PhraseHandout.ClipNote.Withheld -> "已复制「${p.name}」全文；剪贴板里是保险箱的内容，{clipboard} 留空了"
-                        PhraseHandout.ClipNote.Denied -> "已复制「${p.name}」全文；没允许读剪贴板，{clipboard} 留空了"
-                        PhraseHandout.ClipNote.Ok -> "已复制「${p.name}」全文"
+                        PhraseHandout.ClipNote.Withheld -> uiStr(R.string.ph_copy_vault, p.name)
+                        PhraseHandout.ClipNote.Denied -> uiStr(R.string.ph_copy_noperm, p.name)
+                        PhraseHandout.ClipNote.Ok -> uiStr(R.string.ph_copied, p.name)
                     })
                     resetJob?.cancel()
                     resetJob = scope.launch { delay(2000); copied = false }
-                }.semantics { contentDescription = "复制「${p.name}」" },
+                }.semantics { contentDescription = uiStr(R.string.ph_copy, p.name) },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, if (copied) c.success else c.muted, size = 19.dp)
@@ -293,15 +293,15 @@ fun PhraseEditScreen(id: String?) {
 
     fun save() {
         val n = name.trim(); val c = content.trim(); val k = keyword.trim()
-        if (n.isEmpty()) { router.showToast("先给常用语起个名字"); return }
-        if (c.isEmpty()) { router.showToast("内容不能是空的"); return }
+        if (n.isEmpty()) { router.showToast(uiStr(R.string.ph_name_first)); return }
+        if (c.isEmpty()) { router.showToast(uiStr(R.string.ph_content_required)); return }
         val e = editing
         if (e != null) {
             store.update(e.copy(name = n, content = c, keyword = k.ifEmpty { null }))
             router.showToast(uiStr(R.string.duty_edit_saved))
         } else {
             store.add(n, c, k.ifEmpty { null })
-            router.showToast("已保存常用语「$n」")
+            router.showToast(uiStr(R.string.ph_saved, n))
         }
         router.back()
     }
