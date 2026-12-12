@@ -26,7 +26,13 @@ object VaultSeedNames {
      * 标题的词与 kindName 逐字同源，直接复用 vtm_kind_* 键。迁移要确定、只写中文（跨端同字节），落库不改；
      * 显示时仍是这几个默认值才翻译 —— 用户改过的标题是用户内容。
      */
+    // 注意含 fmt2 分组种子四值：迁移会把 fmt2 的 type 名（「登录」「银行卡」…）复制成 fmt3 cat 节点的标题，
+    // 节点标题等于这几个种子名的，同样是「没改过的内置种子名」，按同一原则翻译。
     internal val treeTitles = mapOf(
+        "登录" to R.string.vtseed_login,
+        "银行卡" to R.string.vtseed_bank,
+        "证件/文档" to R.string.vtseed_iddoc,
+        "安全笔记" to R.string.vtseed_note,
         "文本" to R.string.vtm_kind_text,
         "账号" to R.string.vtm_kind_acct,
         "表格" to R.string.vtm_kind_table,

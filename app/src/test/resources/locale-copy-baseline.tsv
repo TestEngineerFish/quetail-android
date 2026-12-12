@@ -383,11 +383,15 @@ com/geek/umbra/feature/vault/VaultModels.kt	银行卡	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	内容	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	图片	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	安全笔记	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	安全笔记	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	文本	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	登录	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	登录	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	表格	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	证件/文档	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	证件/文档	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	账号	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	银行卡	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	银行卡	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	附件	seed
 com/geek/umbra/feature/vault/VaultSeedNames.kt	项	seed

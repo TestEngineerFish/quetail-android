@@ -62,6 +62,10 @@ class SeedNamesTest {
             assertTrue("迁移默认标题「$zh」在 VaultSeedNames.treeTitles 里没有映射", VaultSeedNames.treeTitles.containsKey(zh))
             assertEquals(zh, VaultSeedNames.treeTitleDisplay(zh))
         }
+        // fmt2 分组种子四值也必须在：迁移会把 type 名复制成 fmt3 cat 节点标题，同样是没改过的内置种子名。
+        for ((seedName, _) in VaultDefaults.typeSeeds) {
+            assertTrue("cat 节点标题「$seedName」（fmt2 分组迁移而来）没有映射", VaultSeedNames.treeTitles.containsKey(seedName))
+        }
         assertTrue("孤儿附件标题没有映射", VaultSeedNames.treeTitles.containsKey(VaultMigrate3.ORPHAN_ATT_TITLE))
         assertEquals(VaultMigrate3.ORPHAN_ATT_TITLE, VaultSeedNames.treeTitleDisplay(VaultMigrate3.ORPHAN_ATT_TITLE))
         assertEquals("我的服务器", VaultSeedNames.treeTitleDisplay("我的服务器"))

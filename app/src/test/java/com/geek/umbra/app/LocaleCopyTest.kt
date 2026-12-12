@@ -156,7 +156,7 @@ class LocaleCopyTest {
     /** 2026-12-12 续做收尾时的逐文件基线：未豁免中文字面量（去重后）的个数。 */
     private val repoBaseline = mapOf(
         "com/geek/umbra/feature/money/MoneySeedNames.kt" to 57,
-        "com/geek/umbra/feature/vault/VaultSeedNames.kt" to 11,
+        "com/geek/umbra/feature/vault/VaultSeedNames.kt" to 15,
         "com/geek/umbra/app/Brand.kt" to 2,
         "com/geek/umbra/designsystem/UmbraPickers.kt" to 12,
         "com/geek/umbra/feature/account/CreditsRules.kt" to 3,
@@ -292,10 +292,10 @@ class LocaleCopyTest {
     /** 基线条目总数只减不增：防止有人往 TSV 里大批量灌水把闸门放空。 */
     @Test fun whitelistBaselineDoesNotGrow() {
         val total = baselineRows().values.sumOf { it.size }
-        // 428 = 360（第三轮封板）+ 68（第四轮种子显示翻译层的判定对照表：MoneySeedNames 57 / VaultSeedNames 11。
+        // 432 = 360（第三轮封板）+ 72（第四轮种子显示翻译层的判定对照表：MoneySeedNames 57 / VaultSeedNames 15。
         // 这 68 条不是界面文案而是「存储值是否还是种子原文」的比对键 —— 没有它们翻译层无法工作；
         // 它们与种子源的一致性由 SeedNamesTest 逐字钉住，种子源一改这里必须同步，否则那边先红）。
-        assertTrue("白名单条目数 428 只许减不许增，现在 $total", total <= 428)
+        assertTrue("白名单条目数 432 只许减不许增，现在 $total", total <= 432)
     }
 
     // MARK: - 英文资源完整性：界面走了资源但英文缺失，Android 会静默回落中文——这正是 #26 的复发形态。
