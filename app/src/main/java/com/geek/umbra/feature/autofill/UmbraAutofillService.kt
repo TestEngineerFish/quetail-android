@@ -28,6 +28,7 @@ import android.view.autofill.AutofillValue
 import android.widget.RemoteViews
 import com.geek.umbra.app.Brand
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.feature.vault.VaultSession
 import com.geek.umbra.feature.vault.VaultStore
 import com.geek.umbra.net.UmbraUrl
@@ -115,12 +116,12 @@ class UmbraAutofillService : AutofillService() {
             for (c in AutofillRules.treeDirect(tree, parsed.target)) datasetFor(this, parsed, c.user, c.pwd, c.line1, c.line2)?.let { b.addDataset(it) }
         } else if (open) {
             for (r in AutofillRules.directSuggestions(VaultStore.s.items, parsed.target)) {
-                datasetFor(this, parsed, r.account.user, r.account.pwd, AutofillRules.rowTitle(r), r.account.user.ifEmpty { "（没有账号）" })?.let { b.addDataset(it) }
+                datasetFor(this, parsed, r.account.user, r.account.pwd, AutofillRules.rowTitle(r), r.account.user.ifEmpty { uiStr(R.string.afs_no_account) })?.let { b.addDataset(it) }
             }
         }
         // 末尾那条：要认证的 dataset，点了拉起解锁 / 挑选面板。上锁时只出这一条（设计侧 199 答复第 12 条定稿文字）。
         val ds = Dataset.Builder(
-            if (open) presentation(this, "${Brand.productName}密码保险箱", "挑别的账号") else presentation(this, "${Brand.productName}密码保险箱", "解锁后选账号"),
+            if (open) presentation(this, uiStr(R.string.afs_vault_name, Brand.productName), uiStr(R.string.afs_pick_other)) else presentation(this, uiStr(R.string.afs_vault_name, Brand.productName), uiStr(R.string.afs_unlock_pick)),
         )
         for (id in parsed.all) ds.setValue(id, null)
         ds.setAuthentication(AutofillActivity.intentSender(this, parsed))

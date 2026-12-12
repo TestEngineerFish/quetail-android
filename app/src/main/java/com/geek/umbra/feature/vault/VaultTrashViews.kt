@@ -82,13 +82,12 @@ private fun whenText(ms: Double): String {
     val yest = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
     fun same(a: Calendar, b: Calendar) = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
     val hm = "%02d:%02d".format(d.get(Calendar.HOUR_OF_DAY), d.get(Calendar.MINUTE))
-    val s = when {
-        same(d, now) -> uiStr(R.string.vtrash_today, hm)
-        same(d, yest) -> uiStr(R.string.vtrash_yesterday, hm)
-        d.get(Calendar.YEAR) == now.get(Calendar.YEAR) -> "${d.get(Calendar.MONTH) + 1}月${d.get(Calendar.DAY_OF_MONTH)}日"
-        else -> "${d.get(Calendar.YEAR)}年${d.get(Calendar.MONTH) + 1}月${d.get(Calendar.DAY_OF_MONTH)}日"
+    return when {
+        same(d, now) -> uiStr(R.string.vtrash_when_today, hm)
+        same(d, yest) -> uiStr(R.string.vtrash_when_yesterday, hm)
+        d.get(Calendar.YEAR) == now.get(Calendar.YEAR) -> uiStr(R.string.vtrash_when_md, d.get(Calendar.MONTH) + 1, d.get(Calendar.DAY_OF_MONTH))
+        else -> uiStr(R.string.vtrash_when_ymd, d.get(Calendar.YEAR), d.get(Calendar.MONTH) + 1, d.get(Calendar.DAY_OF_MONTH))
     }
-    return s + uiStr(R.string.chat_menu_delete)
 }
 
 @Composable
@@ -171,7 +170,7 @@ internal fun VaultTrashContent() {
                 for (r in vaultRows) item("v-${r.id}") {
                     TrashCard(UmbraIconPaths.lock, r.title, "${r.from} · ${whenText(r.deletedAtMs)}", r.leftDays,
                         onRestore = {
-                            router.confirm(UmbraAlert(title = "找回「${r.title}」？", message = when {
+                            router.confirm(UmbraAlert(title = uiStr(R.string.vtrash_restore_title, r.title), message = when {
                                 // 树形库整组回来（293 §八）；组根原来的上一层不在了，就落到最上层（tree 现算生效父节点）。
                                 r.tree && r.descendants > 0 -> uiStr(R.string.vtrash_restore_tree, r.descendants)
                                 r.tree -> uiStr(R.string.vtrash_restore_pos)
@@ -181,7 +180,7 @@ internal fun VaultTrashContent() {
                             })
                         },
                         onPurge = {
-                            router.confirm(UmbraAlert(title = "彻底删除「${r.title}」？", message = uiStr(R.string.vtrash_purge_vault_body),
+                            router.confirm(UmbraAlert(title = uiStr(R.string.vtrash_purge_title, r.title), message = uiStr(R.string.vtrash_purge_vault_body),
                                 confirmLabel = uiStr(R.string.s_8c0b37b6), destructive = true) {
                                 AppGraph.scope.launch { VaultStore.purgeTrash(r.vaultId, r.itemId); router.showToast(uiStr(R.string.vtrash_purged)) }
                             })

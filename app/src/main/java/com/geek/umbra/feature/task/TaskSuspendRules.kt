@@ -18,66 +18,71 @@ import kotlinx.serialization.json.intOrNull
 
 /** 挂起两档 + 接着跑的字面。除了 iosCapabilityHint（Android 同用），全部两端同源。 */
 object TaskSuspendCopy {
+    // #26：模板改成按界面语言分支的 getter —— 中文与 PC/iOS 逐字同源（共享夹具逐字比对，不能动），
+    // 英文是按 tokens 语意的对译。JVM 单测里 UiLang.english 恒 false，夹具断言的中文输出不变。
+    // `{{…}}` 占位与 fill() 机制原样保留，只是模板本身随语言换。
+    private val english get() = com.geek.umbra.app.UiLang.english
+
     // 设备离线档
-    const val deviceTitle = "在等「{{device}}」上线"
-    const val deviceBody = "{{step}}要用这台设备上的能力，它现在不在线。上线后会问你要不要接着跑。"
-    const val deviceListMeta = "已挂起 · 等「{{device}}」上线"
-    const val deviceCard = "等「{{device}}」上线，上线后会问你要不要接着跑"
-    const val devicesMany = "{{device}} 等 {{count}} 台设备"
+    val deviceTitle: String get() = if (english) "Waiting for \"{{device}}\" to come online" else "在等「{{device}}」上线"
+    val deviceBody: String get() = if (english) "{{step} uses a capability on this device, which is offline now. Once it is back you will be asked whether to resume." else "{{step}}要用这台设备上的能力，它现在不在线。上线后会问你要不要接着跑。"
+    val deviceListMeta: String get() = if (english) "Suspended · waiting for \"{{device}}\" to come online" else "已挂起 · 等「{{device}}」上线"
+    val deviceCard: String get() = if (english) "Waiting for \"{{device}}\" to come online, then you will be asked whether to resume" else "等「{{device}}」上线，上线后会问你要不要接着跑"
+    val devicesMany: String get() = if (english) "{{device}} and {{count}} devices" else "{{device}} 等 {{count}} 台设备"
     /** 一个名字都拿不到。不念 id。填进模板时**去掉它两边的书名号**。 */
-    const val deviceUnnamed = "能做这一步的设备"
+    val deviceUnnamed: String get() = if (english) "a device that can run this step" else "能做这一步的设备"
 
     // 缺能力档
-    const val capabilityTitle = "缺能力：{{names}}"
+    val capabilityTitle: String get() = if (english) "Missing capability: {{names}}" else "缺能力：{{names}}"
     /** 超过两项：前两项 +「等 k 项」。「等」前面**没有空格**（稿原样）。 */
-    const val capabilityMany = "{{names}}等 {{count}} 项"
-    const val capabilitySeparator = "、"
-    const val capabilityBodyMany = "哪台设备上都没有这几项能力。接上以后会问你要不要接着跑。"
-    const val capabilityBodyOne = "哪台设备上都没有这项能力。接上以后会问你要不要接着跑。"
-    const val capabilityEmptyTitle = "缺一项程序或 Skill"
-    const val capabilityEmptyBody = "这一步要用的程序或 Skill 哪台设备上都没有。接上以后会问你要不要接着跑。"
-    const val capabilityCardSuffix = "，接上后会问你要不要接着跑"
+    val capabilityMany: String get() = if (english) "{{names}} and {{count}} more" else "{{names}}等 {{count}} 项"
+    val capabilitySeparator: String get() = if (english) ", " else "、"
+    val capabilityBodyMany: String get() = if (english) "No device has these capabilities. Once connected you will be asked whether to resume." else "哪台设备上都没有这几项能力。接上以后会问你要不要接着跑。"
+    val capabilityBodyOne: String get() = if (english) "No device has this capability. Once connected you will be asked whether to resume." else "哪台设备上都没有这项能力。接上以后会问你要不要接着跑。"
+    val capabilityEmptyTitle: String get() = if (english) "A program or Skill is missing" else "缺一项程序或 Skill"
+    val capabilityEmptyBody: String get() = if (english) "No device has the program or Skill this step needs. Once connected you will be asked whether to resume." else "这一步要用的程序或 Skill 哪台设备上都没有。接上以后会问你要不要接着跑。"
+    val capabilityCardSuffix: String get() = if (english) " — once connected you will be asked whether to resume" else "，接上后会问你要不要接着跑"
 
     // 两档共用
-    const val listPrefix = "已挂起 · "
-    const val stepNumbered = "第 {{n}} 步"
+    val listPrefix: String get() = if (english) "Suspended · " else "已挂起 · "
+    val stepNumbered: String get() = if (english) "step {{n}}" else "第 {{n}} 步"
     /**
      * 挂起原因 interrupted（服务器重启打断了任务，没跑完，可以接着跑），设计侧 326 a 定稿：
      * 标题不放原因（原因在正文第一句）；一律写「服务器重启」（「服务重启」用户读不懂）；不道歉。
      * 不能落进设备档：那档会说「在等「能做这一步的设备」上线」，和这件事不对题。
      */
-    const val interruptedTitle = "这个任务被打断了"
-    const val interruptedBody = "${Brand.productName}的服务器重启过一次，任务停在{{step}}，没跑完。可以从{{step}}接着跑。"
-    const val interruptedListMeta = "已挂起 · 被服务器重启打断"
+    val interruptedTitle: String get() = if (english) "This task was interrupted" else "这个任务被打断了"
+    val interruptedBody: String get() = if (english) "The ${Brand.productName} server restarted once and the task stopped at {{step}}, unfinished. You can resume from {{step}}." else "${Brand.productName}的服务器重启过一次，任务停在{{step}}，没跑完。可以从{{step}}接着跑。"
+    val interruptedListMeta: String get() = if (english) "Suspended · interrupted by a server restart" else "已挂起 · 被服务器重启打断"
     /** 能接着跑时的列表副行（330 五.6：手机没有行尾格，能做的事写进琥珀副行；窄，省掉「服务器重启」，详情里有全句）。 */
-    const val interruptedListMetaReady = "已挂起 · 被打断，可以接着跑"
+    val interruptedListMetaReady: String get() = if (english) "Suspended · interrupted, ready to resume" else "已挂起 · 被打断，可以接着跑"
     /** 聊天任务卡那一行（326 a，与 PC 同一句）。 */
-    const val interruptedCard = "被服务器重启打断了，可以接着跑"
-    const val stepUnknown = "这一步"
-    const val stop = "停止"
-    const val copyDetail = "复制详情"
+    val interruptedCard: String get() = if (english) "Interrupted by a server restart — ready to resume" else "被服务器重启打断了，可以接着跑"
+    val stepUnknown: String get() = if (english) "this step" else "这一步"
+    val stop: String get() = if (english) "Stop" else "停止"
+    val copyDetail: String get() = if (english) "Copy details" else "复制详情"
 
     /** 手机上接不了 PC 的程序，所以不出「接入能力」，改说这件事去哪做（iOS 独有那句，Android 同样适用）。 */
     // 名字两侧不留空格：中文句子里的中文名照中文排版贴着写（与 PC 共用夹具 taskSuspendCases.json 140be97 逐字一致）；
     // 原来的空格是给拉丁字母「Umbra」留的。
-    const val iosCapabilityHint = "在电脑上打开${Brand.productName}的「能力」页接上。"
+    val iosCapabilityHint: String get() = if (english) "Open the ${Brand.productName} Abilities page on your computer to connect it." else "在电脑上打开${Brand.productName}的「能力」页接上。"
 
     // 可以接着跑了（resume_ready: true，批次 224）
-    const val readyDeviceTitle = "「{{device}}」上线了，要接着跑吗？"
-    const val readyCapabilityTitle = "需要的能力接上了，要接着跑吗？"
-    const val readyBody = "按「接着跑」从{{step}}继续，已完成的里程碑不重做。不想要了就按「停止」。"
-    const val readyListMeta = "已挂起 · 可以接着跑了"
-    const val readyDeviceCard = "「{{device}}」上线了，可以接着跑了"
-    const val readyCapabilityCard = "需要的能力接上了，可以接着跑了"
-    const val resume = "接着跑"
-    const val resuming = "继续中…"
+    val readyDeviceTitle: String get() = if (english) "\"{{device}}\" is back online — resume?" else "「{{device}}」上线了，要接着跑吗？"
+    val readyCapabilityTitle: String get() = if (english) "The needed capability is connected — resume?" else "需要的能力接上了，要接着跑吗？"
+    val readyBody: String get() = if (english) "Tap \"Resume\" to continue from {{step}}; finished milestones are not redone. Tap \"Stop\" if you no longer want it." else "按「接着跑」从{{step}}继续，已完成的里程碑不重做。不想要了就按「停止」。"
+    val readyListMeta: String get() = if (english) "Suspended · ready to resume" else "已挂起 · 可以接着跑了"
+    val readyDeviceCard: String get() = if (english) "\"{{device}}\" is back online — ready to resume" else "「{{device}}」上线了，可以接着跑了"
+    val readyCapabilityCard: String get() = if (english) "The needed capability is connected — ready to resume" else "需要的能力接上了，可以接着跑了"
+    val resume: String get() = if (english) "Resume" else "接着跑"
+    val resuming: String get() = if (english) "Resuming…" else "继续中…"
 
     // 接着跑没成（写在钮下面那一行）
-    const val notReadyDevice = "「{{device}}」刚才又离线了，任务还挂着。"
-    const val notReadyCapability = "需要的能力刚才又不可用了，任务还挂着。"
-    const val wrongStatus = "这个任务的状态刚变过，现在不能接着跑。详情已经刷新。"
-    const val offline = "连不上服务器，没接上。联网后再按一次。"
-    const val serverError = "服务端这次没有响应（HTTP {{code}}），过一会儿再按一次。"
+    val notReadyDevice: String get() = if (english) "\"{{device}}\" just went offline again — the task is still suspended." else "「{{device}}」刚才又离线了，任务还挂着。"
+    val notReadyCapability: String get() = if (english) "The needed capability just became unavailable again — the task is still suspended." else "需要的能力刚才又不可用了，任务还挂着。"
+    val wrongStatus: String get() = if (english) "This task\u0027s status just changed, so it cannot resume now. Details have been refreshed." else "这个任务的状态刚变过，现在不能接着跑。详情已经刷新。"
+    val offline: String get() = if (english) "Cannot reach the server — not resumed. Try again once you are back online." else "连不上服务器，没接上。联网后再按一次。"
+    val serverError: String get() = if (english) "The server did not respond this time (HTTP {{code}}) — try again in a moment." else "服务端这次没有响应（HTTP {{code}}），过一会儿再按一次。"
     // 404 不在这里：同 222 missing，住在 TaskRetryCopy.missing，再抄一份就是两处。
 
     /** 把模板里的 `{{key}}` 换成值。只换给了的键；没给的占位原样留着（宁可露出来被看见）。 */
@@ -213,7 +218,8 @@ object TaskSuspendRules {
         val slot = devicePhrase(devices)
         val s = TaskSuspendCopy.fill(template, mapOf("device" to slot))
         if (slot != TaskSuspendCopy.deviceUnnamed) return s
-        return s.replace("「$slot」", slot)
+        // 无名设备是描述性短语不是名字，两种语言都不该带引号：中文去书名号，英文去直引号。
+        return s.replace("「$slot」", slot).replace("\"$slot\"", slot)
     }
 
     /** 念哪台设备：一台有名字 → 名字；不止一台 → 第一台有名字的 +「等 k 台设备」；一个名字都没有 →「能做这一步的设备」。不念 id。 */

@@ -4,6 +4,8 @@
 // Android 独有（iOS 是灵动岛 + 锁屏实况，没有这四个槽位），所以用例照答复与出图里的例子写，不来自 swifttests。
 package com.geek.umbra.feature.widget
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.feature.task.TaskProgress
 import com.geek.umbra.feature.task.TaskRetryButton
 import com.geek.umbra.feature.task.TaskRetryRules
@@ -56,17 +58,17 @@ object TaskLocalStops {
 object TaskNotifyRules {
     /** 已取消那一条的正文（设计侧批次 201 第 7 条定稿；步数按批次 290「已完成几步」）。步数拿不到时不编进度。 */
     fun cancelledBody(done: Int?, total: Int?): String =
-        if (done != null) TaskProgress.make(done, total)?.let { "已取消，${it.stepLine}。做完的部分留在任务详情里" } ?: "已取消。做完的部分留在任务详情里"
-        else "已取消。做完的部分留在任务详情里"
+        if (done != null) TaskProgress.make(done, total)?.let { uiStr(R.string.tnr_cancel_step, it.stepLine) } ?: uiStr(R.string.tnr_cancel)
+        else uiStr(R.string.tnr_cancel)
 
     /** 服务端找不到这条任务时的正文（同上定稿），配动作「打开任务」落任务列表。 */
-    const val NOT_FOUND_BODY = "这条任务在服务器上找不到了，可能已在别的设备上删掉。"
-    const val NOT_FOUND_ACTION = "打开任务"
+    val NOT_FOUND_BODY: String get() = uiStr(R.string.tnr_gone)
+    val NOT_FOUND_ACTION: String get() = uiStr(R.string.tnr_open)
 
     /** 需确认那一态的标题后缀（答复 #9：`任务名 · 等你确认`）。 */
-    const val AWAITING_SUFFIX = " · 等你确认"
+    val AWAITING_SUFFIX: String get() = uiStr(R.string.tnr_await_suffix)
     /** 需确认时状态栏胶囊那三个字。 */
-    const val AWAITING_CHIP = "待确认"
+    val AWAITING_CHIP: String get() = uiStr(R.string.tnr_awaiting)
 
     /** 状态 → 通知这一层的哪一态。null = 列表里已经找不到它。 */
     fun phase(status: String?): TaskNotifyPhase {
@@ -99,7 +101,7 @@ object TaskNotifyRules {
      * 全做完那一刻只剩第一行；没有步骤数就是「执行中」（不编进度）。⚠️ 原来写「第 3/8 步」（按 done+1 算），和详情的「2 / 8」对不上。
      */
     fun runningBody(done: Int, total: Int, stepTitle: String?): String {
-        val p = TaskProgress.make(done, total) ?: return "执行中"
+        val p = TaskProgress.make(done, total) ?: return uiStr(R.string.tnr_running)
         return listOfNotNull(p.stepLine, p.currentStep?.let { TaskProgress.currentLine(it, stepTitle) }).joinToString("\n")
     }
 
@@ -118,7 +120,7 @@ object TaskNotifyRules {
      * 步骤没名字写「未命名步骤」；找不到失败的那一步就是「任务失败」）。
      */
     fun failTitle(failedStep: TaskStep?): String =
-        failedStep?.let { "第 ${it.seq} 步中断：${it.title ?: "未命名步骤"}" } ?: "任务失败"
+        failedStep?.let { uiStr(R.string.tnr_step_broke, it.seq, it.title ?: uiStr(R.string.tnr_unnamed_step)) } ?: uiStr(R.string.tnr_failed)
 
     /** 失败的正文 = `任务名 · 为什么`；为什么是空的就只有任务名。 */
     fun failBody(name: String, why: String?): String {
@@ -153,15 +155,15 @@ object TaskNotifyRules {
     fun elapsedText(ms: Long): String {
         val s = (ms.coerceAtLeast(0) / 1000)
         return when {
-            s >= 3600 -> "${s / 3600}小时${(s % 3600) / 60}分"
-            s >= 60 -> "${s / 60}分${(s % 60).toString().padStart(2, '0')}秒"
-            else -> "${s}秒"
+            s >= 3600 -> uiStr(R.string.tnr_elapsed_h, s / 3600, (s % 3600) / 60)
+            s >= 60 -> uiStr(R.string.tnr_elapsed_m, s / 60, (s % 60).toString().padStart(2, '0'))
+            else -> uiStr(R.string.tnr_elapsed_s, s)
         }
     }
 
     /** 完成的正文：`全部完成 · 耗时 4分08秒`；起止时刻拿不到就只说「全部完成」（不编耗时）。 */
     fun doneBody(createdMs: Long?, updatedMs: Long?): String =
-        if (createdMs == null || updatedMs == null) "全部完成" else "全部完成 · 耗时 ${elapsedText(updatedMs - createdMs)}"
+        if (createdMs == null || updatedMs == null) uiStr(R.string.tnr_done) else uiStr(R.string.tnr_done_took, elapsedText(updatedMs - createdMs))
 
     /** 完成通知发不发：App 在前台且正停在这条任务详情时不发（页面自己会更新）。 */
     fun postsDone(foreground: Boolean, showingThisDetail: Boolean): Boolean = !(foreground && showingThisDetail)

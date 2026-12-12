@@ -6,6 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.os.Build
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.model.UploadResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -198,7 +200,7 @@ object StorageFmt {
     }
     private fun trim(s: String): String = if (!s.contains('.')) s else s.trimEnd('0').trimEnd('.')
     fun storageFullMessage(used: Long, limit: Long, incoming: Long) =
-        "存储已满：已用 ${fmt(used)} / ${fmt(limit)}，这个文件 ${fmt(incoming)} 放不下。清理或升级会员后再试。"
+        uiStr(R.string.att_storage_full, fmt(used), fmt(limit), fmt(incoming))
 }
 
 /** 一笔账 / 一条提醒最多挂 4 张图（iOS AttLimit）。 */
@@ -207,8 +209,8 @@ object AttLimit {
     fun shown(count: Int) = count >= MAX
     fun showsAddTile(count: Int) = count < MAX
     fun <T> fit(items: List<T>, count: Int): List<T> = items.take(max(0, MAX - count))
-    const val MONEY_TEXT = "这笔账已经挂了 4 张图，要加新的得先删掉一张。"
-    const val REMINDER_TEXT = "这条提醒已经挂了 4 张图，要加新的得先删掉一张。"
+    val MONEY_TEXT: String get() = uiStr(R.string.att_limit_money)
+    val REMINDER_TEXT: String get() = uiStr(R.string.att_limit_reminder)
 }
 
 /** 附件失败的主语（iOS AttachSubject）。 */

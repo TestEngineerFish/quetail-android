@@ -6,6 +6,9 @@
 // 判据的口径（认领、收尾那一句、挂起留不留）原样沿用 —— 两端对同一个任务说同一句话。
 package com.geek.umbra.feature.widget
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 object LiveActivityRules {
 
     /**
@@ -32,10 +35,10 @@ object LiveActivityRules {
      * ⚠️ 只在 [keepsAlive] 为假之后才调。
      */
     fun finalFrame(status: String?): Pair<String, Boolean> = when (status) {
-        "done" -> "任务完成" to false
-        "failed" -> "任务失败" to true
-        "cancelled" -> "任务已取消" to true
-        else -> "任务已结束" to true
+        "done" -> uiStr(R.string.la_done) to false
+        "failed" -> uiStr(R.string.la_failed) to true
+        "cancelled" -> uiStr(R.string.la_cancelled) to true
+        else -> uiStr(R.string.la_ended) to true
     }
 
     /**

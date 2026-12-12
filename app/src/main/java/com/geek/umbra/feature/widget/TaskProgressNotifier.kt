@@ -31,6 +31,7 @@ import android.os.Build
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppForeground
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.app.MainActivity
@@ -234,7 +235,7 @@ object TaskProgressNotifier {
                 val body = TaskNotifyRules.doneBody(
                     TaskTime.parse(ended?.created_at)?.toEpochMilli(), TaskTime.parse(ended?.updated_at)?.toEpochMilli(),
                 )
-                postResult(ctx, id, title, body, listOf(Pair("查看产出", openTask(ctx, id))))
+                postResult(ctx, id, title, body, listOf(Pair(uiStr(R.string.tn_view_output), openTask(ctx, id))))
             }
             // 四态之外两态（设计侧批次 201 第 7 条）：服务端找不到 / 被取消。本机点「停止」造成的取消不发。
             else -> when {
@@ -268,7 +269,7 @@ object TaskProgressNotifier {
     /** 「重试任务」没成：失败那条原地换成没成的那句话（不再挂重试钮），点本体照样进详情。 */
     fun retryFailed(ctx: Context, id: String, message: String) {
         val old = runCatching { nm(ctx).activeNotifications.firstOrNull { it.tag == TAG_DONE + id } }.getOrNull()
-        val title = old?.notification?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: "任务失败"
+        val title = old?.notification?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: uiStr(R.string.tn_failed)
         // 人在当前会话里点的「重试」：按现在这一代核（不借 sync 记下的那一代 —— 刚登回来、还没 sync 过时它是旧的）。
         postResult(ctx, id, title, message, emptyList(), gen = AppGraph.guard.generation)
     }
@@ -334,8 +335,8 @@ object TaskProgressNotifier {
         ensureChannels(ctx)
 
         val actions = buildList {
-            if (awaiting) add("去确认" to TaskNotifyIntents.activity(ctx, TaskNotifyIntents.CONFIRM, id))
-            add("停止" to TaskNotifyIntents.activity(ctx, TaskNotifyIntents.STOP, id))
+            if (awaiting) add(uiStr(R.string.tn_go_confirm) to TaskNotifyIntents.activity(ctx, TaskNotifyIntents.CONFIRM, id))
+            add(uiStr(R.string.tn_stop) to TaskNotifyIntents.activity(ctx, TaskNotifyIntents.STOP, id))
         }
         val n: Notification = if (Build.VERSION.SDK_INT >= 36) {
             // Android 16：ProgressStyle 每步一段 + 申请提升为 Live Update（状态栏胶囊放百分比 / 待确认）。
@@ -403,7 +404,7 @@ object TaskProgressNotifier {
                         TaskRetryRules.relaunchText(task.goal, task.name)),
                 )
                 is TaskNotifyFailAction.Topup -> Pair(topupLabel(ctx, err?.reason_kind), openUrl(ctx, a.url))
-                TaskNotifyFailAction.Caps -> Pair("去看能力", TaskNotifyIntents.activity(ctx, TaskNotifyIntents.CAPS, task.id))
+                TaskNotifyFailAction.Caps -> Pair(uiStr(R.string.tn_view_caps), TaskNotifyIntents.activity(ctx, TaskNotifyIntents.CAPS, task.id))
             }
         }
         // 没做成：标题「没做成：任务名」、正文只写原因（320 §5）；点了照旧开任务详情（postResult 的默认 contentIntent）。

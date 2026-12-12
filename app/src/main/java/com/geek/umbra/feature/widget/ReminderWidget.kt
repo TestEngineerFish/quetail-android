@@ -40,6 +40,7 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.feature.reminder.Reminder
 import com.geek.umbra.feature.reminder.ReminderAdvance
 import com.geek.umbra.feature.reminder.ReminderPlace
@@ -107,10 +108,10 @@ private fun ReminderWidgetContent(context: Context, shown: List<WidgetTimeRules.
     val slots = TaskNotifyRules.reminderSlots(height, PAD_V * 2, HEADER, ROW + gap)
     val (n, more) = TaskNotifyRules.reminderRows(shown.size, slots)
     Column(GlanceModifier.widgetCard().padding(horizontal = 16.dp, vertical = PAD_V.dp).clickable(deepLinkAction(context, "quetail://reminders"))) {
-        WHeader("提醒 · 今天", trailing = if (shown.isNotEmpty()) "${shown.size} 条" else null)
+        WHeader(uiStr(R.string.wg_rem_today), trailing = if (shown.isNotEmpty()) uiStr(R.string.wg_rem_count, shown.size) else null)
         if (shown.isEmpty()) {
             Spacer(GlanceModifier.defaultWeight())
-            Text("今天没有到点的提醒。", style = TextStyle(color = WTheme.muted, fontSize = 12.5.sp))
+            Text(uiStr(R.string.wg_rem_empty), style = TextStyle(color = WTheme.muted, fontSize = 12.5.sp))
             Spacer(GlanceModifier.defaultWeight())
         } else {
             shown.take(n).forEach { r ->
@@ -122,7 +123,7 @@ private fun ReminderWidgetContent(context: Context, shown: List<WidgetTimeRules.
                 // 「还有 N 条」：与正文对齐（左边空出圈的位置），12 faint。
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Spacer(GlanceModifier.width(26.dp))
-                    Text("还有 $more 条", style = TextStyle(color = WTheme.faint, fontSize = 12.sp), maxLines = 1)
+                    Text(uiStr(R.string.wg_rem_more, more), style = TextStyle(color = WTheme.faint, fontSize = 12.sp), maxLines = 1)
                 }
             }
             Spacer(GlanceModifier.defaultWeight())
@@ -149,7 +150,7 @@ private fun ReminderRow(r: WidgetTimeRules.Shown) {
         Text(r.text, style = TextStyle(color = WTheme.text, fontSize = 13.5.sp), maxLines = 1, modifier = GlanceModifier.defaultWeight())
         Spacer(GlanceModifier.width(6.dp))
         Text(
-            if (r.overdue) "${r.time} 已过期" else r.time,
+            if (r.overdue) uiStr(R.string.wg_rem_overdue, r.time) else r.time,
             style = TextStyle(color = if (r.overdue) WTheme.dangerText else WTheme.faint, fontSize = 11.5.sp),
         )
     }

@@ -223,27 +223,27 @@ fun ShopPage() {
             1 -> { shopThemesSection(); return@UmbraScreen }
             2 -> {
                 val all = items
-                if (all == null) settingSection("items", uiStr(R.string.shop_tabMine), listOf(UmbraSettingRow(if (loaded) "（这台服务器还没有道具）" else uiStr(R.string.duty_loading), enabled = false)))
+                if (all == null) settingSection("items", uiStr(R.string.shop_tabMine), listOf(UmbraSettingRow(if (loaded) uiStr(R.string.shop_no_items) else uiStr(R.string.duty_loading), enabled = false)))
                 else itemsSection(all, membership, now, c.faint, c.orangeText)
                 return@UmbraScreen
             }
         }
-        introItem("会员和积分充值用支付宝付；重置卡和加量包用积分买，买了先放进「我的道具」，需要时再用。")
+        introItem(uiStr(R.string.shop_footer))
         pending?.let { w ->
-            settingSection("wait", "等待支付", listOf(
+            settingSection("wait", uiStr(R.string.shop_pending), listOf(
                 UmbraSettingRow(w.productName, value = PayRules.amountText(w.amountCents), mono = true, valueIcon = UmbraIconPaths.spinnerArc, valueIconSpins = true),
-                UmbraSettingRow("订单号", value = w.orderId.toString(), mono = true),
-                UmbraSettingRow("我已支付", tint = c.orangeText, chevron = true, action = { AppGraph.scope.launch { ShopStore.pollOnce(w) } }),
-                UmbraSettingRow("重新打开支付页", chevron = true, action = { openWebLink(w.payUrl) }),
+                UmbraSettingRow(uiStr(R.string.shop_order_no), value = w.orderId.toString(), mono = true),
+                UmbraSettingRow(uiStr(R.string.shop_paid), tint = c.orangeText, chevron = true, action = { AppGraph.scope.launch { ShopStore.pollOnce(w) } }),
+                UmbraSettingRow(uiStr(R.string.shop_reopen_pay), chevron = true, action = { openWebLink(w.payUrl) }),
                 UmbraSettingRow(uiStr(R.string.common_cancel), tint = c.muted, action = { ShopStore.stopWaiting() }),
-            ), footer = "在支付宝付完回到这里会自动更新；没自动更新就点「我已支付」。")
+            ), footer = uiStr(R.string.shop_pending_hint))
         }
         // 头一组：手里有什么。买之前先看见余额，不用回账号页查。
         val mine = buildList {
             credits?.let { add(UmbraSettingRow(uiStr(R.string.account_credits_available), value = it.balance.toString(), mono = true)) }
             membership?.let { m ->
                 val mem = m.member
-                if (mem != null) add(UmbraSettingRow(uiStr(R.string.account_membership_section), value = "${mem.tier_name} · 剩 ${MembershipRules.daysLeft(mem.end_at, now)} 天"))
+                if (mem != null) add(UmbraSettingRow(uiStr(R.string.account_membership_section), value = uiStr(R.string.shop_mem_days_left, mem.tier_name, MembershipRules.daysLeft(mem.end_at, now))))
                 else add(UmbraSettingRow(uiStr(R.string.account_membership_section), value = uiStr(R.string.s_9647b856), valueTint = c.muted))
                 ShopRules.discountText(m.discount_pct)?.let { add(UmbraSettingRow(uiStr(R.string.account_member_shopping), value = it, mono = true)) }
             }
@@ -282,10 +282,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsSection(
         if (why != null) MeRow(UmbraSettingRow(i.name, sub = rest, value = uiStr(R.string.duty_notice_confirmOk), valueTint = faint), warn = warn)
         else MeRow(UmbraSettingRow(i.name, sub = rest, value = uiStr(R.string.duty_notice_confirmOk), valueTint = orangeText, chevron = true, action = { ShopStore.use(i) }), warn = warn)
     }.toMutableList()
-    if (history.isNotEmpty()) rows += MeRow(UmbraSettingRow("历史", value = "${history.size} 张", chevron = true, action = { router.go(Route.SetShopHistory) }))
+    if (history.isNotEmpty()) rows += MeRow(UmbraSettingRow(uiStr(R.string.shop_history), value = uiStr(R.string.shop_history_count, history.size), chevron = true, action = { router.go(Route.SetShopHistory) }))
     meSection(
-        "items", "我的道具 · ${usable.size} 张可用", rows,
-        footer = if (usable.isEmpty()) null else "重置卡和加量包买了先放在这里，等额度快用完时再点「使用」。重置卡有有效期，过期作废。",
+        "items", uiStr(R.string.shop_my_items, usable.size), rows,
+        footer = if (usable.isEmpty()) null else uiStr(R.string.shop_items_hint),
     )
 }
 
@@ -308,7 +308,7 @@ private fun productRow(p: ShopProductDTO, paymentConnected: Boolean): UmbraSetti
 fun ShopHistoryPage() {
     val items by ShopStore.items.collectAsState()
     LaunchedEffect(Unit) { ShopStore.items.value = AccountApi.shopItems()?.items ?: ShopStore.items.value }
-    UmbraScreen(title = "道具历史", onBack = { router.back() }) {
+    UmbraScreen(title = uiStr(R.string.shop_item_history), onBack = { router.back() }) {
         val all = items
         if (all == null) {
             settingSection("h", null, listOf(UmbraSettingRow(uiStr(R.string.duty_loading), enabled = false)))
@@ -316,7 +316,7 @@ fun ShopHistoryPage() {
         }
         val history = ItemRules.split(all).second
         if (history.isEmpty()) {
-            settingSection("h", null, listOf(UmbraSettingRow("还没有历史", enabled = false)))
+            settingSection("h", null, listOf(UmbraSettingRow(uiStr(R.string.shop_history_empty), enabled = false)))
             return@UmbraScreen
         }
         // 用过 / 过期 / 退款收回的道具，新到旧。每行「名字 / 时间 / 状态词」。
