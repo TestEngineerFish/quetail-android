@@ -9,6 +9,9 @@
 // iOS 的 VJSON 在这里就是 kotlinx 的 JsonElement（同样是「任意 JSON 值」，且相等比较是按值的）。
 package com.geek.umbra.feature.vault
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -108,44 +111,44 @@ object VNum {
 // MARK: - 必填 / 可选取值（解码用）
 
 private fun JsonObject.reqString(k: String): String {
-    val p = this[k] as? JsonPrimitive ?: throw VaultDecodeException("缺 $k")
-    if (!p.isString) throw VaultDecodeException("$k 不是字符串")
+    val p = this[k] as? JsonPrimitive ?: throw VaultDecodeException(uiStr(R.string.vm_missing, k))
+    if (!p.isString) throw VaultDecodeException(uiStr(R.string.vm_not_string, k))
     return p.content
 }
 
 private fun JsonObject.optString(k: String): String? {
     val e = this[k] ?: return null
     if (e is JsonNull) return null
-    val p = e as? JsonPrimitive ?: throw VaultDecodeException("$k 不是字符串")
-    if (!p.isString) throw VaultDecodeException("$k 不是字符串")
+    val p = e as? JsonPrimitive ?: throw VaultDecodeException(uiStr(R.string.vm_not_string, k))
+    if (!p.isString) throw VaultDecodeException(uiStr(R.string.vm_not_string, k))
     return p.content
 }
 
-private fun JsonObject.reqDouble(k: String): Double = this[k].vNumber ?: throw VaultDecodeException("缺 $k")
+private fun JsonObject.reqDouble(k: String): Double = this[k].vNumber ?: throw VaultDecodeException(uiStr(R.string.vm_missing, k))
 private fun JsonObject.optDouble(k: String): Double? {
     val e = this[k] ?: return null
     if (e is JsonNull) return null
-    return e.vNumber ?: throw VaultDecodeException("$k 不是数字")
+    return e.vNumber ?: throw VaultDecodeException(uiStr(R.string.vm_not_number, k))
 }
 
 private fun JsonObject.reqInt(k: String): Int {
-    val p = this[k] as? JsonPrimitive ?: throw VaultDecodeException("缺 $k")
-    if (p.isString) throw VaultDecodeException("$k 不是整数")
-    return p.intOrNull ?: throw VaultDecodeException("$k 不是整数")
+    val p = this[k] as? JsonPrimitive ?: throw VaultDecodeException(uiStr(R.string.vm_missing, k))
+    if (p.isString) throw VaultDecodeException(uiStr(R.string.vm_not_int, k))
+    return p.intOrNull ?: throw VaultDecodeException(uiStr(R.string.vm_not_int, k))
 }
 
 private fun JsonObject.optBool(k: String): Boolean? {
     val e = this[k] ?: return null
     if (e is JsonNull) return null
-    val p = e as? JsonPrimitive ?: throw VaultDecodeException("$k 不是布尔")
-    if (p.isString) throw VaultDecodeException("$k 不是布尔")
-    return p.booleanOrNull ?: throw VaultDecodeException("$k 不是布尔")
+    val p = e as? JsonPrimitive ?: throw VaultDecodeException(uiStr(R.string.vm_not_bool, k))
+    if (p.isString) throw VaultDecodeException(uiStr(R.string.vm_not_bool, k))
+    return p.booleanOrNull ?: throw VaultDecodeException(uiStr(R.string.vm_not_bool, k))
 }
 
-private fun JsonObject.reqArray(k: String): JsonArray = this[k] as? JsonArray ?: throw VaultDecodeException("缺 $k")
-private fun JsonObject.reqObject(k: String): JsonObject = this[k] as? JsonObject ?: throw VaultDecodeException("缺 $k")
+private fun JsonObject.reqArray(k: String): JsonArray = this[k] as? JsonArray ?: throw VaultDecodeException(uiStr(R.string.vm_missing, k))
+private fun JsonObject.reqObject(k: String): JsonObject = this[k] as? JsonObject ?: throw VaultDecodeException(uiStr(R.string.vm_missing, k))
 
-private fun JsonElement.asObject(what: String): JsonObject = this as? JsonObject ?: throw VaultDecodeException("$what 不是对象")
+private fun JsonElement.asObject(what: String): JsonObject = this as? JsonObject ?: throw VaultDecodeException(uiStr(R.string.vm_not_object, what))
 
 // MARK: - 控件块 / 类型 / 附件 / 库
 
@@ -157,7 +160,7 @@ data class VBlock(val id: String, val type: String, val label: String?, val data
 
     companion object {
         fun from(e: JsonElement): VBlock {
-            val o = e.asObject("控件")
+            val o = e.asObject(uiStr(R.string.vm_what_control))
             return VBlock(o.reqString("id"), o.reqString("type"), o.optString("label"), o.reqObject("data"))
         }
     }
@@ -168,7 +171,7 @@ data class VType(val id: String, val name: String, val icon: String, val order: 
 
     companion object {
         fun from(e: JsonElement): VType {
-            val o = e.asObject("类型")
+            val o = e.asObject(uiStr(R.string.vm_what_type))
             return VType(o.reqString("id"), o.reqString("name"), o.reqString("icon"), o.reqDouble("order"))
         }
     }
@@ -186,7 +189,7 @@ data class VAtt(
 
     companion object {
         fun from(e: JsonElement): VAtt {
-            val o = e.asObject("附件")
+            val o = e.asObject(uiStr(R.string.vm_what_attachment))
             return VAtt(o.reqString("id"), o.reqString("name"), o.reqString("mime"), o.reqDouble("size"), o.reqDouble("addedAt"),
                 o.optDouble("w"), o.optDouble("h"), o.optString("fileId"))
         }
@@ -200,7 +203,7 @@ data class VVaultInfo(val id: String, val name: String, val owner: String, val i
 
     companion object {
         fun from(e: JsonElement): VVaultInfo {
-            val o = e.asObject("库")
+            val o = e.asObject(uiStr(R.string.vm_what_vault))
             return VVaultInfo(o.reqString("id"), o.reqString("name"), o.reqString("owner"), o.reqString("icon"), o.reqDouble("order"), o.reqString("keyWrapped"))
         }
     }
@@ -321,11 +324,11 @@ data class VItem(
         val KNOWN_KEYS = setOf("id", "typeId", "title", "icon", "favorite", "tags", "blocks", "attachments", "createdAt", "updatedAt", "revision", "deleted")
 
         fun from(e: JsonElement): VItem {
-            val o = e.asObject("记录")
+            val o = e.asObject(uiStr(R.string.vm_what_record))
             val tags = o["tags"]?.takeIf { it !is JsonNull }?.let { t ->
-                (t as? JsonArray ?: throw VaultDecodeException("tags 不是数组")).map {
+                (t as? JsonArray ?: throw VaultDecodeException(uiStr(R.string.vm_tags_not_array))).map {
                     val p = it as? JsonPrimitive
-                    if (p == null || !p.isString) throw VaultDecodeException("tags 里有非字符串")
+                    if (p == null || !p.isString) throw VaultDecodeException(uiStr(R.string.vm_tags_bad_item))
                     p.content
                 }
             }
@@ -499,12 +502,12 @@ data class VData(
         private val FMT2_KEYS = setOf("types", "items", "attachments")
 
         fun from(e: JsonElement): VData {
-            val o = e.asObject("库数据")
+            val o = e.asObject(uiStr(R.string.vm_what_vaultdata))
             val fmt = o["fmt"].vNumber?.let { VNum.int(it) } ?: 2
             if (fmt >= 3) return VData(emptyList(), emptyList(), emptyMap(), fmt, Tree3.from(o), o.filterKeys { it !in Fmt3.DATA_KEYS })
             val atts = o.reqObject("attachments").mapValues { (k, v) ->
                 val p = v as? JsonPrimitive
-                if (p == null || !p.isString) throw VaultDecodeException("附件 $k 不是字符串")
+                if (p == null || !p.isString) throw VaultDecodeException(uiStr(R.string.vm_att_not_string, k))
                 p.content
             }
             return VData(o.reqArray("types").map { VType.from(it) }, o.reqArray("items").map { VItem.from(it) }, atts,
@@ -531,7 +534,7 @@ data class VSnapshot(val v: Int, val vaults: List<VVaultInfo>, val data: Map<Str
 
     companion object {
         fun from(e: JsonElement): VSnapshot {
-            val o = e.asObject("快照")
+            val o = e.asObject(uiStr(R.string.vm_what_snapshot))
             return VSnapshot(o.reqInt("v"), o.reqArray("vaults").map { VVaultInfo.from(it) }, o.reqObject("data").mapValues { VData.from(it.value) })
         }
 
@@ -574,7 +577,7 @@ data class VCache(val blob: String, val rev: Int, val trashCount: Int? = null, v
 
     companion object {
         fun parse(text: String): VCache? = runCatching {
-            val o = VaultJson.parseToJsonElement(text).asObject("缓存")
+            val o = VaultJson.parseToJsonElement(text).asObject(uiStr(R.string.vm_what_cache))
             val tc = o["trashCount"]?.takeIf { it !is JsonNull }?.let { (it as? JsonPrimitive)?.intOrNull ?: throw VaultDecodeException("trashCount") }
             VCache(o.reqString("blob"), o.reqInt("rev"), tc, o.optBool("pending"))
         }.getOrNull()

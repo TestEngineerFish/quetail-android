@@ -151,23 +151,23 @@ object StorageRules {
         return uiStr(R.string.stg_rest, r.count) to fmt(r.bytes)
     }
 
-    fun emptyText(kind: String): String = if (kind == "trash") "回收站是空的。" else "这一类还没有东西。"
+    fun emptyText(kind: String): String = if (kind == "trash") uiStr(R.string.stg_trash_empty) else uiStr(R.string.stg_cat_empty)
 
     fun sourceLabel(key: String): String = when (key) {
-        "chat" -> "聊天"
-        "money" -> "记账"
-        "reminder" -> "提醒"
-        "insp" -> "灵感"
-        "task" -> "任务"
-        else -> "其他"
+        "chat" -> uiStr(R.string.stg_src_chat)
+        "money" -> uiStr(R.string.stg_src_money)
+        "reminder" -> uiStr(R.string.stg_src_reminder)
+        "insp" -> uiStr(R.string.stg_src_insp)
+        "task" -> uiStr(R.string.stg_src_task)
+        else -> uiStr(R.string.stg_src_other)
     }
 
     fun subline(kind: String, item: StorageItemDTO, dateText: String): String = when (kind) {
         "trash" -> {
-            val base = "原在知识库 · ${item.source}"
-            item.left_days?.let { "$base · 还剩 $it 天" } ?: base
+            val base = uiStr(R.string.stg_from_kb, item.source)
+            item.left_days?.let { uiStr(R.string.stg_days_left, base, it) } ?: base
         }
-        "kb" -> "知识库 · ${item.source} · $dateText"
+        "kb" -> uiStr(R.string.stg_kb_line, item.source, dateText)
         else -> "${sourceLabel(item.source)} · $dateText"
     }
 
@@ -177,22 +177,22 @@ object StorageRules {
     // MARK: 四套确认弹窗
 
     fun deleteFileAlert(name: String, bytes: Long) = StorageAlertCopy(
-        "删除「$name」？", "删除后马上腾出 ${fmt(bytes)}，不能找回。引用它的聊天或账目会显示「附件已删除」。", "删除",
+        uiStr(R.string.stg_del_title, name), uiStr(R.string.stg_del_direct, fmt(bytes)), uiStr(R.string.stg_del),
     )
 
     fun deleteKbDocAlert(name: String, bytes: Long, keepDays: Int?) = StorageAlertCopy(
-        "删除「$name」？", "删除后会移入回收站，保留 ${keepDays ?: 30} 天。回收站也算在用量里，要腾出这 ${fmt(bytes)} 还得清空回收站。", "删除",
+        uiStr(R.string.stg_del_title, name), uiStr(R.string.stg_del_trash, keepDays ?: 30, fmt(bytes)), uiStr(R.string.stg_del),
     )
 
     fun purgeAlert(name: String, bytes: Long) = StorageAlertCopy(
-        "彻底删除「$name」？", "删除后不能再找回，马上腾出 ${fmt(bytes)}。", "彻底删除",
+        uiStr(R.string.stg_purge_title, name), uiStr(R.string.stg_purge_body, fmt(bytes)), uiStr(R.string.stg_purge),
     )
 
     fun clearTrashAlert(count: Int, bytes: Long) = StorageAlertCopy(
-        "清空回收站？", "清空后这 $count 项立刻删掉，不能再找回，马上腾出 ${fmt(bytes)}。", "清空",
+        uiStr(R.string.stg_empty_title), uiStr(R.string.stg_empty_body, count, fmt(bytes)), uiStr(R.string.stg_empty),
     )
 
-    fun restoredToast(name: String, kbName: String): String = "已找回「$name」，放回知识库「$kbName」"
+    fun restoredToast(name: String, kbName: String): String = uiStr(R.string.stg_restored, name, kbName)
 
     // MARK: 413 storage_full
 

@@ -10,6 +10,9 @@
 // ⚠️ 只许用 Kotlin 标准库与 kotlinx.serialization 的 JsonElement，不许 import android.*：JUnit 直接跑它。
 package com.geek.umbra.feature.theme
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -93,22 +96,22 @@ object ThemeRules {
     private fun keys(vararg w: String) = w.map { K.getValue(it) }
 
     /** 14 组对子（`contrast`）。fg 可能是锁死键（warningText / dangerText / success），所以是字符串。 */
-    val CONTRAST = listOf(
-        Pair("text", keys("bg", "card", "titlebar", "rail", "chip", "hover", "track", "userBubble", "accentSoft"), 4.5, "正文落到的每一张底"),
-        Pair("muted", keys("bg", "card", "titlebar", "rail", "chip", "hover", "track", "userBubble"), 4.5, "只压中性底；软底上的字走各族 -text"),
-        Pair("inkQuiet", keys("chip", "titlebar", "hover", "track"), 4.5, "它就是为这四张底存在的"),
-        Pair("faint", keys("bg", "card", "rail"), 2.2, "不当正文，只保证看得见"),
-        Pair("accentText", keys("bg", "card", "rail", "hover", "accentSoft"), 4.5, "链接、选中项文字"),
-        Pair("onAccent", keys("accent", "accentDeep"), 3.0, "强调色实底上的字（端上一律 ≥ 600 字重）"),
-        Pair("accent", keys("bg", "card", "rail", "track", "nav"), 3.0, "非文字指示：选中底线、进度、开关、导航指示"),
+    val CONTRAST: List<Pair> get() = listOf(
+        Pair("text", keys("bg", "card", "titlebar", "rail", "chip", "hover", "track", "userBubble", "accentSoft"), 4.5, uiStr(R.string.trw_text)),
+        Pair("muted", keys("bg", "card", "titlebar", "rail", "chip", "hover", "track", "userBubble"), 4.5, uiStr(R.string.trw_muted)),
+        Pair("inkQuiet", keys("chip", "titlebar", "hover", "track"), 4.5, uiStr(R.string.trw_inkquiet)),
+        Pair("faint", keys("bg", "card", "rail"), 2.2, uiStr(R.string.trw_faint)),
+        Pair("accentText", keys("bg", "card", "rail", "hover", "accentSoft"), 4.5, uiStr(R.string.trw_accenttext)),
+        Pair("onAccent", keys("accent", "accentDeep"), 3.0, uiStr(R.string.trw_onaccent)),
+        Pair("accent", keys("bg", "card", "rail", "track", "nav"), 3.0, uiStr(R.string.trw_accent)),
         // 设计侧 342（批次 352，插件仓 91f9c08）：描边只出现在白面上的输入框和弹出层里，只量白面；窗口底那一项删了
-        Pair("border", keys("card", "rail"), 1.15, "描边只出现在白面上的输入框和弹出层里，只量白面"),
-        Pair("borderSoft", keys("card", "rail"), 1.06, "卡内分隔"),
-        Pair("hover", keys("card", "rail"), 1.05, "悬停要看得出"),
-        Pair("accentSoft", keys("card"), 1.05, "选中底要看得出"),
-        Pair("warningText", keys("bg", "card", "chip", "hover"), 4.5, "锁死色落在主题的底上"),
-        Pair("dangerText", keys("bg", "card", "chip", "hover"), 4.5, "锁死色落在主题的底上"),
-        Pair("success", keys("bg", "card"), 4.5, "锁死色落在主题的底上"),
+        Pair("border", keys("card", "rail"), 1.15, uiStr(R.string.trw_border)),
+        Pair("borderSoft", keys("card", "rail"), 1.06, uiStr(R.string.trw_bordersoft)),
+        Pair("hover", keys("card", "rail"), 1.05, uiStr(R.string.trw_hover)),
+        Pair("accentSoft", keys("card"), 1.05, uiStr(R.string.trw_accentsoft)),
+        Pair("warningText", keys("bg", "card", "chip", "hover"), 4.5, uiStr(R.string.trw_locked)),
+        Pair("dangerText", keys("bg", "card", "chip", "hover"), 4.5, uiStr(R.string.trw_locked)),
+        Pair("success", keys("bg", "card"), 4.5, uiStr(R.string.trw_locked)),
     )
 
     /** 明暗（`lightness`）：四张主表面浅色那套 ≥ 0.5、深色那套 < 0.5；nav 两套 ≤ 0.05（导航字写死白）。 */
@@ -162,35 +165,35 @@ object ThemeRules {
 
     /** 一档（或一档平台覆盖）的形状。`required`：通用两档 20 键必填；平台覆盖只写要改的键。 */
     private fun checkMode(raw: JsonElement?, path: String, required: Boolean, out: MutableList<ThemeProblem>) {
-        val obj = raw.asObj() ?: run { out += ThemeProblem("T1", path, "不是对象"); return }
+        val obj = raw.asObj() ?: run { out += ThemeProblem("T1", path, uiStr(R.string.tr_not_obj)); return }
         for ((k, v) in obj) {
             if (k in lockedSet) continue                // 锁死键：值不校验、不生效
-            if (ThemeKey.of(k) == null) { out += ThemeProblem("T1", "$path.$k", "不认识的主题键"); continue }
-            if (!isColor(v)) out += ThemeProblem("T1", "$path.$k", "值只能是 #RRGGBB 或 #RRGGBBAA")
+            if (ThemeKey.of(k) == null) { out += ThemeProblem("T1", "$path.$k", uiStr(R.string.tr_unknown_key)); continue }
+            if (!isColor(v)) out += ThemeProblem("T1", "$path.$k", uiStr(R.string.tr_bad_color))
         }
         if (required) {
-            for (k in ThemeKey.entries) if (obj[k.wire] == null) out += ThemeProblem("T1", "$path.${k.wire}", "缺这个键（20 个键两套都必填）")
+            for (k in ThemeKey.entries) if (obj[k.wire] == null) out += ThemeProblem("T1", "$path.${k.wire}", uiStr(R.string.tr_missing_key))
         }
     }
 
     /** 只做形状：顶层只许 $schema / $comment / light / dark / platforms，light / dark 必填，平台只认 ios / android / pc，平台下只认 light / dark。 */
     fun shapeProblems(raw: JsonElement?): List<ThemeProblem> {
         val out = mutableListOf<ThemeProblem>()
-        val top = raw.asObj() ?: return listOf(ThemeProblem("T1", "$", "不是 JSON 对象"))
-        for (k in top.keys) if (k !in listOf("\$schema", "\$comment", "light", "dark", "platforms")) out += ThemeProblem("T1", "$.$k", "不认识的顶层键")
-        for (k in listOf("\$schema", "\$comment")) if (top[k] != null && top[k].asStr() == null) out += ThemeProblem("T1", "$.$k", "只能是字符串")
+        val top = raw.asObj() ?: return listOf(ThemeProblem("T1", "$", uiStr(R.string.tr_not_json_obj)))
+        for (k in top.keys) if (k !in listOf("\$schema", "\$comment", "light", "dark", "platforms")) out += ThemeProblem("T1", "$.$k", uiStr(R.string.tr_unknown_top))
+        for (k in listOf("\$schema", "\$comment")) if (top[k] != null && top[k].asStr() == null) out += ThemeProblem("T1", "$.$k", uiStr(R.string.tr_only_string))
         for (m in ThemeMode.entries) {
-            if (top[m.wire] == null) out += ThemeProblem("T1", "$.${m.wire}", "缺这一套（浅、深两套都必须有）")
+            if (top[m.wire] == null) out += ThemeProblem("T1", "$.${m.wire}", uiStr(R.string.tr_missing_set))
             else checkMode(top[m.wire], "$.${m.wire}", true, out)
         }
         top["platforms"]?.let { p ->
             val plats = p.asObj()
-            if (plats == null) { out += ThemeProblem("T1", "$.platforms", "不是对象"); return@let }
+            if (plats == null) { out += ThemeProblem("T1", "$.platforms", uiStr(R.string.tr_not_obj)); return@let }
             for ((name, block) in plats) {
-                if (name !in PLATFORMS) { out += ThemeProblem("T1", "$.platforms.$name", "不认识的平台"); continue }
-                val modes = block.asObj() ?: run { out += ThemeProblem("T1", "$.platforms.$name", "不是对象"); null } ?: continue
+                if (name !in PLATFORMS) { out += ThemeProblem("T1", "$.platforms.$name", uiStr(R.string.tr_unknown_platform)); continue }
+                val modes = block.asObj() ?: run { out += ThemeProblem("T1", "$.platforms.$name", uiStr(R.string.tr_not_obj)); null } ?: continue
                 for ((m, v) in modes) {
-                    if (ThemeMode.of(m) == null) { out += ThemeProblem("T1", "$.platforms.$name.$m", "只能是 light / dark"); continue }
+                    if (ThemeMode.of(m) == null) { out += ThemeProblem("T1", "$.platforms.$name.$m", uiStr(R.string.tr_only_ld)); continue }
                     checkMode(v, "$.platforms.$name.$m", false, out)
                 }
             }
@@ -245,7 +248,7 @@ object ThemeRules {
             for ((k, v) in set.values) parseColor(v)?.let { col[k] = it }
             var opaqueOk = true
             for (k in OPAQUE) if ((col[k.wire]?.a ?: 1.0) < 1) {
-                out += ThemeProblem("T2", "${set.path}.${k.wire}", "${set.label} · ${k.wire} 必须不透明（半透明的底量不出对比度）")
+                out += ThemeProblem("T2", "${set.path}.${k.wire}", uiStr(R.string.tr_opaque, set.label, k.wire))
                 opaqueOk = false
             }
             val base = col[COMPOSITE_BASE.wire]?.rgb
@@ -258,7 +261,7 @@ object ThemeRules {
                     val r = truncate2(contrastRatio(over(fg, bg), bg))
                     if (r < pair.min) out += ThemeProblem(
                         "T3", "${set.path}.${pair.fg}",
-                        "${set.label} · ${pair.fg} 在 ${on.wire} 上 ${fmt(2, r)}，要 ≥ ${pair.min}（${pair.why}）",
+                        uiStr(R.string.tr_contrast, set.label, pair.fg, on.wire, fmt(2, r), pair.min, pair.why),
                         "${set.label}|${pair.fg}|${on.wire}",
                     )
                 }
@@ -267,14 +270,14 @@ object ThemeRules {
             for (k in LIGHTNESS_KEYS) {
                 val l = lum(k) ?: continue
                 if (set.mode == ThemeMode.Light && !(l >= LIGHT_MIN)) {
-                    out += ThemeProblem("T4", "${set.path}.${k.wire}", "${set.label} · ${k.wire} 相对亮度 ${fmt(3, l)}，浅色那套要 ≥ $LIGHT_MIN")
+                    out += ThemeProblem("T4", "${set.path}.${k.wire}", uiStr(R.string.tr_light_min, set.label, k.wire, fmt(3, l), LIGHT_MIN))
                 }
                 if (set.mode == ThemeMode.Dark && !(l < DARK_MAX_EXCLUSIVE)) {
-                    out += ThemeProblem("T4", "${set.path}.${k.wire}", "${set.label} · ${k.wire} 相对亮度 ${fmt(3, l)}，深色那套要 < $DARK_MAX_EXCLUSIVE")
+                    out += ThemeProblem("T4", "${set.path}.${k.wire}", uiStr(R.string.tr_dark_max, set.label, k.wire, fmt(3, l), DARK_MAX_EXCLUSIVE))
                 }
             }
             lum(ThemeKey.Nav)?.let { l ->
-                if (!(l <= NAV_MAX)) out += ThemeProblem("T4", "${set.path}.nav", "${set.label} · nav 相对亮度 ${fmt(3, l)}，两套都要 ≤ $NAV_MAX（导航字写死白）")
+                if (!(l <= NAV_MAX)) out += ThemeProblem("T4", "${set.path}.nav", uiStr(R.string.tr_nav_max, set.label, fmt(3, l), NAV_MAX))
             }
         }
         if (out.isNotEmpty()) return ThemeCheck(out, notes, null)
@@ -308,7 +311,7 @@ object ThemeRules {
     /** 一句给人看的话（日志 / 提示用）：前四处，再说还有几处。 */
     fun problemsText(ps: List<ThemeProblem>): String {
         val head = ps.take(4).joinToString("；") { "${it.rule} ${it.path}：${it.why}" }
-        return if (ps.size > 4) "$head；另有 ${ps.size - 4} 处" else head
+        return if (ps.size > 4) uiStr(R.string.tr_more, head, ps.size - 4) else head
     }
 
     data class Constant(val fg: String, val bg: String, val ratio: Double, val passes45: Boolean?)
@@ -319,10 +322,10 @@ object ThemeRules {
         for (c in constants) {
             val f = parseColor(c.fg)
             val b = parseColor(c.bg)
-            if (f == null || b == null) { bad += "${c.fg} / ${c.bg} 读不出"; continue }
+            if (f == null || b == null) { bad += uiStr(R.string.trc_unreadable, c.fg, c.bg); continue }
             val r = truncate2(contrastRatio(f.rgb, b.rgb))
-            if (r != c.ratio) bad += "${c.fg} / ${c.bg} 量出 $r，应为 ${c.ratio}"
-            if (c.passes45 != null && (r >= 4.5) != c.passes45) bad += "${c.fg} / ${c.bg} 对 4.5 的判定反了"
+            if (r != c.ratio) bad += uiStr(R.string.trc_measured, c.fg, c.bg, r, c.ratio)
+            if (c.passes45 != null && (r >= 4.5) != c.passes45) bad += uiStr(R.string.trc_flipped, c.fg, c.bg)
         }
         return bad
     }

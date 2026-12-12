@@ -217,16 +217,16 @@ object VaultStore {
             // 未登录（单机）：保险箱是本地功能，没有云端可拉不是错误 —— 安静地用本机缓存，不出错误卡、不挂离线条。
             // （原来照 iOS 把请求闸的调试描述「未登录：请求 /vault/sync 在本地被拦下…」当成离线原因显示，模拟器实测。）
             is HttpResult.Blocked -> { fallBackToCache(""); set { it.copy(offline = false) } }
-            is HttpResult.Offline -> fallBackToCache("连不上服务器：${r.message}")
+            is HttpResult.Offline -> fallBackToCache(uiStr(R.string.vs_net, r.message))
             is HttpResult.Fail -> when (r.status) {
                 // 401 / 403 只剩一种成因：这台手机的登录服务端不认。出口是账号页（解锁页按「登录」二字给「去账号」）。
-                401, 403 -> set { it.copy(error = "还没登录${Brand.productName}账号，或登录已失效。去「我 › 账号」登录后再试。") }
-                404 -> fallBackToCache("服务器未部署同步接口（请更新并重启服务端）")
-                else -> fallBackToCache("服务器返回 ${r.status}")
+                401, 403 -> set { it.copy(error = uiStr(R.string.vs_not_logged_in, Brand.productName)) }
+                404 -> fallBackToCache(uiStr(R.string.vs_no_sync_api))
+                else -> fallBackToCache(uiStr(R.string.vs_status, r.status))
             }
             is HttpResult.Ok -> {
-                if (r.status != 200) { fallBackToCache("服务器返回 ${r.status}"); return }
-                val obj = parseSync(r.body) ?: run { fallBackToCache("服务器响应异常"); return }
+                if (r.status != 200) { fallBackToCache(uiStr(R.string.vs_status, r.status)); return }
+                val obj = parseSync(r.body) ?: run { fallBackToCache(uiStr(R.string.vs_bad_response)); return }
                 val exists = (obj["exists"] as? JsonPrimitive)?.booleanOrNull ?: false
                 val rev = (obj["rev"] as? JsonPrimitive)?.intOrNull ?: 0
                 noteFmt(obj)
@@ -236,7 +236,7 @@ object VaultStore {
                     if (auk != null) { refreshUnlocked(); return }
                     set { it.copy(recordExists = exists) }
                     syncRev = rev
-                    if (exists) fallBackToCache("云端数据解析失败（版本不一致？）")
+                    if (exists) fallBackToCache(uiStr(R.string.vs_parse_fail))
                     // 云端还没有、本机却有一份待推的（在这台手机上建的库还没登录推上去）→ 用本机那份解锁。
                     else if (readCache()?.pending == true) { fallBackToCache(""); set { it.copy(offline = false) } }
                     return
@@ -284,12 +284,12 @@ object VaultStore {
         try {
             if (record == null) pullRecord()
             val localRec = record ?: run {
-                if (s.error.isEmpty()) set { it.copy(error = "云端还没有数据，请先在电脑端「立即同步」一次") }
+                if (s.error.isEmpty()) set { it.copy(error = uiStr(R.string.vs_cloud_empty)) }
                 return
             }
             // 没亲手输就用存着的那把 —— **只在本机确认过的前提下**（hasSecretKey）。
             val sk = secretKey.ifEmpty { if (s.hasSecretKey) VaultKeychain.load() ?: "" else "" }
-            if (sk.isEmpty()) { set { it.copy(error = "首次在本机解锁需输入 Secret Key（电脑端 Emergency Kit）") }; return }
+            if (sk.isEmpty()) { set { it.copy(error = uiStr(R.string.vs_need_secret)) }; return }
             var localKey: ByteArray? = null
             var cloudKey: ByteArray? = null
             val pending = cloudPending
@@ -308,20 +308,20 @@ object VaultStore {
                     // 他输的是**新**主密码：说清楚两份只能留一份，再输一次新密码就以云端为准。只记 cloudPrompted。
                     cloudPrompted = true
                     set {
-                        it.copy(error = "云端的主密码已经在别的设备上换过了，而这台手机上还有一批没推上去的改动，是用旧主密码加密的，两份合不到一起。" +
-                            "输旧主密码解锁可以先看到它们；确定不要了，用新主密码再解锁一次，就以云端那份为准。")
+                        it.copy(error = uiStr(R.string.vs_conflict1) +
+                            uiStr(R.string.vs_conflict2))
                     }
                     return
                 }
-                VaultSyncRules.UnlockPick.Wrong -> { set { it.copy(error = "主密码或 Secret Key 不正确") }; return }
-                VaultSyncRules.UnlockPick.Local -> { a = localKey ?: run { set { it.copy(error = "主密码或 Secret Key 不正确") }; return }; rec = localRec }
+                VaultSyncRules.UnlockPick.Wrong -> { set { it.copy(error = uiStr(R.string.vs_bad_creds)) }; return }
+                VaultSyncRules.UnlockPick.Local -> { a = localKey ?: run { set { it.copy(error = uiStr(R.string.vs_bad_creds)) }; return }; rec = localRec }
                 VaultSyncRules.UnlockPick.Cloud -> {
-                    a = cloudKey ?: run { set { it.copy(error = "主密码或 Secret Key 不正确") }; return }
-                    rec = pending?.first ?: run { set { it.copy(error = "主密码或 Secret Key 不正确") }; return }
+                    a = cloudKey ?: run { set { it.copy(error = uiStr(R.string.vs_bad_creds)) }; return }
+                    rec = pending?.first ?: run { set { it.copy(error = uiStr(R.string.vs_bad_creds)) }; return }
                 }
             }
             val snap = withContext(Dispatchers.Default) { VaultCrypto.aesDecrypt(a, rec.enc)?.let { VSnapshot.parse(it) } }
-                ?: run { set { it.copy(error = "解密失败") }; return }
+                ?: run { set { it.copy(error = uiStr(R.string.vs_decrypt_fail)) }; return }
             auk = a
             unlockGen++
             unlockedVerifier = rec.verifier
@@ -367,7 +367,7 @@ object VaultStore {
         val vk = VaultCrypto.randomBytes(32)
         val wrapped = VaultCrypto.aesEncrypt(a, vk) ?: return null
         val vid = VaultCrypto.rid("v")
-        val info = VVaultInfo(vid, "我自己", "self", "🧑", 0.0, wrapped)
+        val info = VVaultInfo(vid, uiStr(R.string.vs_myself), "self", "🧑", 0.0, wrapped)
         val types = VaultDefaults.types(VaultDefaults.typeSeeds.map { VaultCrypto.rid("t") })
         val snap = VSnapshot(1, listOf(info), mapOf(vid to VData(types, emptyList(), emptyMap())))
         val enc = VaultCrypto.aesEncrypt(a, snap.encode().toByteArray(Charsets.UTF_8)) ?: return null
@@ -549,11 +549,11 @@ object VaultStore {
         val out = mutableListOf<TrashRow>()
         for ((vid, d) in snap.data) {
             d.tree?.let { t ->
-                for (g in VaultTrash3.groups(t, now)) out += TrashRow(vid, g.grp, g.title.ifEmpty { "（无标题）" }, Fmt3.kindName(g.rootKind), g.at, g.leftDays, true, g.descendants)
+                for (g in VaultTrash3.groups(t, now)) out += TrashRow(vid, g.grp, g.title.ifEmpty { uiStr(R.string.vs_untitled) }, Fmt3.kindName(g.rootKind), g.at, g.leftDays, true, g.descendants)
             }
             val typeName = d.types.associate { it.id to it.name }
             for (it in d.items) if (isTrashed(it)) {
-                out += TrashRow(vid, it.id, it.title.ifEmpty { "（无标题）" }, typeName[it.typeId] ?: uiStr(R.string.chat_slashGroupRecord), it.updatedAt, leftDays(it.updatedAt, now))
+                out += TrashRow(vid, it.id, it.title.ifEmpty { uiStr(R.string.vs_untitled) }, typeName[it.typeId] ?: uiStr(R.string.chat_slashGroupRecord), it.updatedAt, leftDays(it.updatedAt, now))
             }
         }
         return out.sortedByDescending { it.deletedAtMs }
@@ -661,7 +661,7 @@ object VaultStore {
     }
 
     /** 295 §四 的吐司（尝试改动时）。 */
-    val READ_ONLY_TOAST: String get() = "这台的${Brand.productName}版本太旧，改不了保险箱 · 先升级"
+    val READ_ONLY_TOAST: String get() = uiStr(R.string.vs_too_old, Brand.productName)
 
     /** 换掉当前快照里一个库的树，刷新界面、回收站数，推。 */
     private suspend fun commitTree(vid: String, t: Tree3) {
@@ -900,11 +900,11 @@ object VaultStore {
             VaultSyncRules.ProblemUpdate.UpgradeRequired -> set { it.copy(syncProblem = "") }
             VaultSyncRules.ProblemUpdate.Keep -> Unit
             VaultSyncRules.ProblemUpdate.Reunlock -> set { it.copy(needsReunlock = true, syncProblem = REUNLOCK_PROBLEM) }
-            VaultSyncRules.ProblemUpdate.CannotMerge -> set { it.copy(syncProblem = "云端有新的改动，这次没能合并进来，本次没有同步上去（本地改动还在）。") }
-            VaultSyncRules.ProblemUpdate.Rejected -> set { it.copy(syncProblem = "服务端没有接受这次同步（本地改动还在）。") }
-            VaultSyncRules.ProblemUpdate.GaveUp -> set { it.copy(syncProblem = "连着几次都和云端那份对不上，这次没推上去，下次同步会再推（本地改动还在）。") }
+            VaultSyncRules.ProblemUpdate.CannotMerge -> set { it.copy(syncProblem = uiStr(R.string.vs_merge_fail)) }
+            VaultSyncRules.ProblemUpdate.Rejected -> set { it.copy(syncProblem = uiStr(R.string.vs_rejected)) }
+            VaultSyncRules.ProblemUpdate.GaveUp -> set { it.copy(syncProblem = uiStr(R.string.vs_retry_later)) }
             VaultSyncRules.ProblemUpdate.CannotEncode -> set {
-                it.copy(syncProblem = "这次改动没能加密打包，既没存进本机缓存、也没同步上去。改动还在屏上，先别退出 App，点「重试」再试一次。")
+                it.copy(syncProblem = uiStr(R.string.vs_pack_fail))
             }
         }
     }
@@ -942,7 +942,7 @@ object VaultStore {
                 val raw = d.items.map { it.toJson() }
                 val t = VaultMigrate3.migrate(raw)
                 val bad = VaultMigrate3.selfCheck(VaultMigrate3.countsBefore(raw), VaultMigrate3.countsAfter(t))
-                check(bad.isEmpty()) { "身份库 $vid 自检没过：$bad" }
+                check(bad.isEmpty()) { uiStr(R.string.vs_integrity, vid, bad) }
                 VData(emptyList(), emptyList(), emptyMap(), 3, t, d.extra)
             }
             snap.copy(v = maxOf(snap.v, 3), data = data)
@@ -1000,7 +1000,7 @@ object VaultStore {
     }
 
     /** 「云端换过主密码」那一档的说法。两处会说它，只写一份。 */
-    const val REUNLOCK_PROBLEM = "云端的主密码 / Secret Key 在别的设备上换过了，这台手机拿着的还是旧的，这次没有推上去。锁定后用新主密码重新解锁。"
+    val REUNLOCK_PROBLEM: String get() = uiStr(R.string.vs_creds_changed)
 
     // MARK: - 通用回收站（服务端那一区：灵感 / 任务 / 提醒 / 记账 / 常用语 / 知识库 / 记忆）
     //

@@ -21,60 +21,63 @@ object VaultTreeUi {
         "acct" -> n.data["user"].vString
         "multi" -> {
             val live = n.entries.filter { it.live }
-            if (live.isEmpty()) "还没有账号"
-            else "${live.size} 个账号 · " + live.take(3).joinToString("、") { it.name } + if (live.size > 3) "…" else ""
+            if (live.isEmpty()) uiStr(R.string.vt_no_accounts)
+            else uiStr(
+                R.string.vt_accounts_line, live.size,
+                live.take(3).joinToString(uiStr(R.string.vt_name_sep)) { it.name } + if (live.size > 3) "…" else "",
+            )
         }
-        "text" -> if (n.flag("masked", false)) "已遮盖" else n.data["body"].vString.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: ""
+        "text" -> if (n.flag("masked", false)) uiStr(R.string.vt_masked) else n.data["body"].vString.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: ""
         "table" -> {
             val cols = n.data["cols"].vStrings
             val rows = n.data["rows"].vArray?.size ?: 0
-            "${cols.size} 列 × $rows 行" + if (cols.any { it.isNotBlank() }) " · " + cols.filter { it.isNotBlank() }.joinToString("、") else ""
+            uiStr(R.string.vt_grid, cols.size, rows) + if (cols.any { it.isNotBlank() }) " · " + cols.filter { it.isNotBlank() }.joinToString("、") else ""
         }
         "img" -> {
             val k = n.data["items"].vArray?.size ?: 0
-            uiStr(R.string.inspiration_attsCount, k) + if (n.flag("blur", false)) " · 已模糊" else ""
+            uiStr(R.string.inspiration_attsCount, k) + if (n.flag("blur", false)) uiStr(R.string.vt_blurred) else ""
         }
         "file" -> {
             val ids = (n.data["items"].vArray ?: emptyList()).map { it.vObject?.get("attId").vString }
             val bytes = t.atts.filter { it.id in ids && !it.gone }.sumOf { it.size }
             uiStr(R.string.workspaces_statTasksVal, ids.size) + if (bytes > 0) " · " + VaultNodeKind.sizeText(bytes) else ""
         }
-        else -> "在电脑上查看"
+        else -> uiStr(R.string.vt_view_on_pc)
     }
 
     /** 删除确认的标题 + 正文（293 §八）。N = 全部后代；账号数 = 账号节点 + 多账号条数，为 0 时那半句不写。 */
     fun deleteCopy(n: Node3, impact: VaultTrash3.Impact): Pair<String, String> {
-        val head = if (impact.descendants > 0) "删除后会和它下面的 ${impact.descendants} 个节点一起移入回收站，保留 30 天。恢复时整组一起回来。"
+        val head = if (impact.descendants > 0) uiStr(R.string.vt_del_group, impact.descendants)
         else uiStr(R.string.tasks_deleteOneBody)
         val fill = when {
             impact.accounts == 0 -> ""
-            impact.descendants == 0 && n.kind == "acct" -> "它会同时从自动填充里撤下。"
-            else -> "其中 ${impact.accounts} 个账号会同时从自动填充里撤下。"
+            impact.descendants == 0 && n.kind == "acct" -> uiStr(R.string.vt_del_af)
+            else -> uiStr(R.string.vt_del_af_n, impact.accounts)
         }
         return uiStr(R.string.inspiration_deleteTitle, title(n)) to head + fill
     }
 
     /** 多账号里的一条（293 §八）。 */
     fun deleteEntryCopy(e: Entry3): Pair<String, String> =
-        "删除账号「${e.name.ifEmpty { "未命名" }}」？" to "删除后会移入回收站，保留 30 天。它会同时从自动填充里撤下。"
+        uiStr(R.string.vt_del_account_title, e.name.ifEmpty { uiStr(R.string.vt_unnamed) }) to uiStr(R.string.vt_del_body)
 
     /** 多账号页底下那句（293 §五第 6 条，两句都照它写全；iOS 03 稿上那句是缩写）。 */
     fun multiFoot(n: Node3): String {
         val k = n.entries.count { it.live }
-        return if (!n.flag("autofill", true)) "自动填充已关：这些账号在保险箱里仍能搜到，但 iPhone 和 Android 填密码时查不到。"
-        else "这 $k 个账号都能被搜到，也会出现在 iPhone 和 Android 的密码自动填充里：先按网址匹配，没填网址的按名称匹配。"
+        return if (!n.flag("autofill", true)) uiStr(R.string.vt_af_off)
+        else uiStr(R.string.vt_af_on, k)
     }
 
     /** 单个账号页底下那句（293 §九 iOS 04）。 */
     fun entryFoot(n: Node3, e: Entry3): String {
-        if (!n.flag("autofill", true)) return "「${title(n)}」的自动填充已关，填密码时查不到这个账号。"
+        if (!n.flag("autofill", true)) return uiStr(R.string.vt_af_off_one, title(n))
         val host = VaultAutofill3.hostOf(e.url)
-        return if (host.isNotEmpty()) "参与自动填充 · 匹配 $host。网址留空时按名称「${e.name}」匹配。"
-        else "参与自动填充 · 没填网址，按名称「${e.name}」匹配。"
+        return if (host.isNotEmpty()) uiStr(R.string.vt_af_host, host, e.name)
+        else uiStr(R.string.vt_af_name, e.name)
     }
 
     /** 新建账号时名称没填（293 §五第 2 条）。 */
-    const val NAME_REQUIRED = "名称要填：搜索和自动填充都靠它认出这个账号"
+    val NAME_REQUIRED: String get() = uiStr(R.string.vt_name_required)
 
     /** 一条搜索结果：节点，或多账号里的一个账号（[entryId] 非空）。[path] = 祖先标题（不含自己），从根往下。 */
     data class Hit(val node: Node3, val entryId: String?, val title: String, val sub: String, val path: List<String>)
@@ -96,7 +99,7 @@ object VaultTreeUi {
             if (n.kind == "multi") for (e in n.entries) {
                 if (!e.live) continue
                 if (listOf(e.name, e.user, e.url, e.note).any { it.lowercase().contains(q) }) {
-                    out += Hit(n, e.id, e.name.ifEmpty { "未命名" }, "多账号里的账号 · ${e.user.ifEmpty { VaultAutofill3.NO_USER }}", path + title(n))
+                    out += Hit(n, e.id, e.name.ifEmpty { uiStr(R.string.vt_unnamed) }, uiStr(R.string.vt_multi_account_hit, e.user.ifEmpty { VaultAutofill3.NO_USER }), path + title(n))
                 }
             }
         }
@@ -109,9 +112,9 @@ object VaultTreeUi {
      */
     fun copyableEntryFields(e: Entry3): List<Pair<String, String>> = buildList {
         if (e.name.isNotEmpty()) add(uiStr(R.string.workspaces_fieldName) to e.name)
-        if (e.url.isNotEmpty()) add("网址" to e.url)
-        if (e.user.isNotEmpty()) add("账户" to e.user)
-        if (e.note.isNotEmpty()) add("备注" to e.note)
+        if (e.url.isNotEmpty()) add(uiStr(R.string.vt_url) to e.url)
+        if (e.user.isNotEmpty()) add(uiStr(R.string.vt_user) to e.user)
+        if (e.note.isNotEmpty()) add(uiStr(R.string.vt_notes) to e.note)
     }
 
     /**
