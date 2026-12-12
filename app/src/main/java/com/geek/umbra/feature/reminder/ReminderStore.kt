@@ -9,7 +9,9 @@
 package com.geek.umbra.feature.reminder
 
 import android.content.Context
+import com.geek.umbra.R
 import com.geek.umbra.app.AppGraph
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.navigation.Tab
 import com.geek.umbra.navigation.TabBadges
 import com.geek.umbra.navigation.UmbraAlert
@@ -516,11 +518,11 @@ object ReminderStore {
             val ask = _serverSwitchAsk.value ?: return@launch
             if (AppGraph.auth.revokeNotice.value) return@launch
             AppGraph.router.confirm(UmbraAlert(
-                title = "有 ${ask.count} 条提醒还没同步，要带到新服务端吗？",
-                message = "换了服务端。同步过的提醒已从这台设备上清掉，以新服务端为准；这 ${ask.count} 条是在这台设备上新建、改过或删掉，还没传上去的。带过去会照常传到新服务端，丢掉会从这台设备上删掉。",
-                cancelLabel = "带过去", confirmLabel = "丢掉", destructive = true,
-                onCancel = { carryOverToNewServer(); AppGraph.router.showToast("这 ${ask.count} 条会传到新服务端") },
-                onConfirm = { discardForNewServer(); AppGraph.router.showToast("已丢掉这 ${ask.count} 条") },
+                title = uiStr(R.string.reminder_server_switch_title, ask.count),
+                message = uiStr(R.string.reminder_server_switch_body, ask.count),
+                cancelLabel = uiStr(R.string.reminder_server_switch_carry), confirmLabel = uiStr(R.string.reminder_server_switch_discard), destructive = true,
+                onCancel = { carryOverToNewServer(); AppGraph.router.showToast(uiStr(R.string.reminder_server_switch_carry_toast, ask.count)) },
+                onConfirm = { discardForNewServer(); AppGraph.router.showToast(uiStr(R.string.reminder_server_switch_discard_toast, ask.count)) },
             ))
         }
     }

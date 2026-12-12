@@ -46,6 +46,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraButton
 import com.geek.umbra.designsystem.UmbraButtonKind
@@ -151,10 +153,10 @@ private fun CapWarningRow(w: CapWarning, c: CapCard) {
         if (w.kind == "external_content" && c.trustOffers.isNotEmpty()) {
             for (d in c.trustOffers) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(d, color = t.text, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Text("以后信任它", color = t.orangeText, style = TextStyle(fontSize = 12.5.sp),
+                Text(uiStr(R.string.ccp_trust), color = t.orangeText, style = TextStyle(fontSize = 12.5.sp),
                     modifier = Modifier.heightIn(min = 32.dp).clickable(role = Role.Button) { ChatStore.trustSite(d, c.callId) }.padding(start = 10.dp, top = 6.dp, bottom = 6.dp))
             }
-            Text("论坛、网盘、文档站这类谁都能发内容的网站，信任它就等于信任在那里写东西的每一个人。", color = ink, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp))
+            Text(uiStr(R.string.ccp_trust_hint), color = ink, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp))
         }
         // 没有域名的外来内容（文件、邮件…）逐行列，不给信任入口；和网站混着时也在同一块里、排在网站那几行后面（设计侧 326 c）。
         val t0 = c.taint
@@ -220,7 +222,7 @@ private fun CapPreviewView(p: CapPreview, full: Boolean = false) {
         if (head.isNotEmpty() || folds) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(head, color = t.faint, style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             // 超过 6 行收起；「展开全文」进全屏只读页（306 §3：手机不就地展开）。没看全文也能点允许。
-            if (folds) Text("展开全文", color = t.orangeText, style = TextStyle(fontSize = 12.sp),
+            if (folds) Text(uiStr(R.string.ccp_expand), color = t.orangeText, style = TextStyle(fontSize = 12.sp),
                 modifier = Modifier.clickable(role = Role.Button) { openFullCode(code!!) }.padding(start = 8.dp))
         }
         Box(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 9.dp, top = if (head.isEmpty()) 9.dp else 0.dp)) {
@@ -372,7 +374,7 @@ private fun FoldedFieldValue(v: String, modifier: Modifier) {
             }
         }
         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (open) "收起" else "展开全文", color = t.orangeText, style = TextStyle(fontSize = 12.sp),
+            Text(if (open) uiStr(R.string.ccp_collapse) else uiStr(R.string.ccp_expand), color = t.orangeText, style = TextStyle(fontSize = 12.sp),
                 modifier = Modifier.clickable(role = Role.Button) { open = !open })
             // 字数只在折着时写（同 PC e21f57c）
             if (!open) {
@@ -415,7 +417,7 @@ private fun CapReceiptRow(b: ChatBlock.Cap, card: CapCard) {
                 Spacer(Modifier.width(8.dp))
                 com.geek.umbra.designsystem.UmbraSpinningIcon(UmbraIconPaths.spinnerArc, t.faint, 11.dp)
                 Spacer(Modifier.width(4.dp))
-                Text("正在撤销", color = t.faint, style = TextStyle(fontSize = 12.sp), maxLines = 1)
+                Text(uiStr(R.string.ccp_undoing), color = t.faint, style = TextStyle(fontSize = 12.sp), maxLines = 1)
             } else if (CapCardRules.showsUndo(card, b.undoBlocked)) {
                 Text(CapCardRules.undoLabel(card), color = t.muted, style = TextStyle(fontSize = 12.sp), maxLines = 1,
                     modifier = Modifier.heightIn(min = 38.dp).clickable(role = Role.Button) { ChatStore.undoCap(card.callId) }

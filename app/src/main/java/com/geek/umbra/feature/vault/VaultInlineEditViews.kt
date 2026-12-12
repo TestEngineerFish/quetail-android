@@ -15,6 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraFieldLabel
@@ -147,7 +149,7 @@ internal fun InlineTextBodyEditor(
 ) {
     val node = saver.draft
     val raw = node.data["body"].vString
-    val label = if (masked) "密文" else "正文"
+    val label = if (masked) uiStr(R.string.s_05811581) else uiStr(R.string.s_a0d95bc3)
     fun startEdit() { if (VaultStore.guardWritable()) onEditingChange(true) }
     if (!editing) {
         Column(Modifier.fillMaxWidth()) {
@@ -163,7 +165,7 @@ internal fun InlineTextBodyEditor(
         VaultInput(
             raw,
             { next -> saver.edit(node.copy(data = node.data + ("body" to js(next)))) },
-            placeholder = "点这里填写正文",
+            placeholder = uiStr(R.string.vinline_tap),
             mono = mono,
             onCard = false,
             singleLine = false,

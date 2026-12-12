@@ -17,6 +17,8 @@ import coil3.fetch.Fetcher
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
 import coil3.serviceLoaderEnabled
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import kotlinx.coroutines.withContext
 import okio.Buffer
@@ -49,7 +51,7 @@ object UmbraImages {
     private class BytesFetcher(private val url: String, private val options: Options) : Fetcher {
         override suspend fun fetch(): FetchResult {
             val r = withContext(BackgroundWork) { AppGraph.http.bytes(url, followHttpsAway = true) }
-            val ok = r as? BytesResult.Ok ?: throw IOException("取图失败：$r")
+            val ok = r as? BytesResult.Ok ?: throw IOException(uiStr(R.string.ui_fetch_fail, r))
             return SourceFetchResult(
                 source = ImageSource(Buffer().write(ok.data), options.fileSystem),
                 mimeType = ok.headers["Content-Type"]?.substringBefore(';')?.trim(),

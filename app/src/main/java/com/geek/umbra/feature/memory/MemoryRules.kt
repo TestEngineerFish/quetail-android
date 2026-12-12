@@ -3,6 +3,9 @@
 // 不 import android.*；用例 app/src/test/.../memory/MemoryRulesTest.kt（照抄 Tools/swifttests/MemoryRulesTests.swift）。
 package com.geek.umbra.feature.memory
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -61,7 +64,7 @@ object MemoryRules {
     const val KEY_SENSITIVE = "memory.sensitive"
 
     /** 组的顺序与组名（与 PC 一致）。 */
-    val groups: List<Pair<String, String>> = listOf("you" to "你", "topic" to "话题", "area" to "领域", "person" to "人物")
+    val groups: List<Pair<String, String>> = listOf("you" to uiStr(R.string.mem_you), "topic" to uiStr(R.string.mem_topic), "area" to uiStr(R.string.mem_domain), "person" to uiStr(R.string.mem_people))
 
     /** 一条归哪组；认不得的类当话题。 */
     fun group(kind: String): String = when (kind) {
@@ -77,34 +80,34 @@ object MemoryRules {
             if (key == "you" || list.isNotEmpty()) label to list else null
         }
 
-    fun groupLabel(kind: String): String = groups.firstOrNull { it.first == group(kind) }?.second ?: "话题"
+    fun groupLabel(kind: String): String = groups.firstOrNull { it.first == group(kind) }?.second ?: uiStr(R.string.mem_topic)
 
     /** 详情页「最后更新 今天 09:30 / 5 天前 / 09-07」：去掉「更新」二字，今天的带时分。 */
     fun agoText(iso: String, now: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
-        val t = updatedText(iso, now, zone).replace(" 更新", "").replace("更新", "")
+        val t = updatedText(iso, now, zone).replace(uiStr(R.string.mem_updated_suffix), "").replace(uiStr(R.string.mem_updated), "")
         val d = parseIso(iso)
-        if (t != "今天" || d == null) return t
+        if (t != uiStr(R.string.mem_today) || d == null) return t
         val z = d.atZone(zone)
-        return String.format(Locale.ROOT, "今天 %02d:%02d", z.hour, z.minute)
+        return String.format(Locale.ROOT, uiStr(R.string.mem_today_at), z.hour, z.minute)
     }
 
     /** 冲突条第二段（设计侧 237：按 source 分四句，后接「现在保存会盖掉那一版。」）。 */
     fun changedText(source: String, updatedAt: String, zone: ZoneId = ZoneId.systemDefault()): String {
         val hm = parseIso(updatedAt)?.atZone(zone)?.let { String.format(Locale.ROOT, "%02d:%02d", it.hour, it.minute) } ?: ""
         val who = when (source) {
-            "chat" -> "秘书 $hm 从一段对话里改了这条。"
-            "instruct" -> "$hm 按「告诉秘书」改了这条。"
-            "import" -> "$hm 导入时改了这条。"
-            else -> "$hm 在别处改了这条。"
+            "chat" -> uiStr(R.string.mem_src_chat, hm)
+            "instruct" -> uiStr(R.string.mem_src_told, hm)
+            "import" -> uiStr(R.string.mem_src_import, hm)
+            else -> uiStr(R.string.mem_src_elsewhere, hm)
         }
-        return who + "现在保存会盖掉那一版。"
+        return who + uiStr(R.string.mem_overwrite_warn)
     }
 
     /** 固定两条：标题、一句话改不了，删除 = 清空。 */
     fun isFixed(kind: String): Boolean = kind == "preferences" || kind == "profile"
 
     /** 可新建的三类。 */
-    val freeKinds: List<Pair<String, String>> = listOf("topic" to "话题", "area" to "领域", "person" to "人物")
+    val freeKinds: List<Pair<String, String>> = listOf("topic" to uiStr(R.string.mem_topic), "area" to uiStr(R.string.mem_domain), "person" to uiStr(R.string.mem_people))
 
     /** 正文 → 要点：去掉开头的 `- ` / `* `（只剩一个「-」的行也算空），空行丢掉。 */
     fun bodyLines(body: String): List<String> = body.split("\n").mapNotNull { raw ->
@@ -126,11 +129,11 @@ object MemoryRules {
         val day = d.atZone(zone).toLocalDate()
         val today = now.atZone(zone).toLocalDate()
         val diff = ChronoUnit.DAYS.between(day, today)
-        if (diff <= 0) return "今天更新"
-        if (diff == 1L) return "昨天更新"
-        if (diff < 7) return "$diff 天前更新"
+        if (diff <= 0) return uiStr(R.string.mem_upd_today)
+        if (diff == 1L) return uiStr(R.string.mem_upd_yesterday)
+        if (diff < 7) return uiStr(R.string.mem_upd_days, diff)
         val md = String.format(Locale.ROOT, "%02d-%02d", day.monthValue, day.dayOfMonth)
-        return if (today.year == day.year) "$md 更新" else "${day.year}-$md 更新"
+        return if (today.year == day.year) uiStr(R.string.mem_upd_md, md) else uiStr(R.string.mem_upd_ymd, day.year, md)
     }
 
     private fun JsonObject.s(k: String): String = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull ?: ""
@@ -150,7 +153,7 @@ object MemoryRules {
 
     /** 一次写的结果落档。`status` null = 没连上。 */
     fun write(status: Int?, json: JsonObject?): MemoryWrite {
-        status ?: return MemoryWrite.Failed("连不上服务器")
+        status ?: return MemoryWrite.Failed(uiStr(R.string.mem_net_fail))
         if (status in 200..299) {
             val list = json?.get("changed") as? JsonArray
             val first = list?.mapNotNull { it as? JsonObject }
@@ -167,19 +170,19 @@ object MemoryRules {
             item(json["current"])?.let { return MemoryWrite.Conflict(it) }
         }
         val detail = ((json?.get("detail") as? JsonPrimitive)?.contentOrNull ?: "").trim()
-        return MemoryWrite.Failed(detail.ifEmpty { "没保存成，稍后再试" })
+        return MemoryWrite.Failed(detail.ifEmpty { uiStr(R.string.mem_save_fail) })
     }
 
     fun importedText(changed: Int?): String =
-        if ((changed ?: 0) > 0) "已导入，更新了 ${changed ?: 0} 条记忆" else "秘书觉得没什么需要改的"
+        if ((changed ?: 0) > 0) uiStr(R.string.mem_imported, changed ?: 0) else uiStr(R.string.mem_nochange)
 
     /** 记忆满了、要新建的没建成那句（设计侧 236 字面）。 */
-    const val FULL_TEXT = "没记上：记忆满了，200 条是上限。秘书只能改已有的，这句要新加一条 —— 删掉几条不用的再说一次。"
+    val FULL_TEXT: String get() = uiStr(R.string.mem_full)
 
     /** 导入碰上满 200 条那句（设计侧 238；warning 一档，局部失败不是出错）。 */
     fun importFullText(skipped: Int): String =
-        "导入了一部分：记忆满了，有 $skipped 条没建上。改已有的那几条都记上了；删掉几条不用的，再导入一次能补上。"
+        uiStr(R.string.mem_full_partial, skipped)
 
     fun toldText(changed: Int?): String =
-        if ((changed ?: 0) > 0) "已更新 ${changed ?: 0} 条记忆" else "秘书觉得没什么需要改的"
+        if ((changed ?: 0) > 0) uiStr(R.string.mem_updated_n, changed ?: 0) else uiStr(R.string.mem_nochange)
 }

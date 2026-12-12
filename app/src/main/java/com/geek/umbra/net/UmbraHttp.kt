@@ -1,5 +1,8 @@
 package com.geek.umbra.net
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -236,7 +239,7 @@ class UmbraHttp(
     ): Exchange {
         // 地址不是合法的 http(s)（空串、手抖填错）时 OkHttp 会抛 IllegalArgumentException —— 那不是 IOException，
         // 没人接就整个崩。这里当作一次失败返回，文案同 iOS NetworkError.invalidURL。
-        val fullUrl = full.toHttpUrlOrNull() ?: return Exchange.Gave(HttpResult.Fail(0, "invalid_url", "服务端地址填得不对（在「我 › 连接」里看）。"))
+        val fullUrl = full.toHttpUrlOrNull() ?: return Exchange.Gave(HttpResult.Fail(0, "invalid_url", uiStr(R.string.uh_bad_url)))
         // raw 一律当自己的服务端（地址就是拿 server 拼的），行为与拆出这一段之前完全一样；bytes 才按地址判。
         val ours = ours ?: UmbraUrl.isServer(server, fullUrl.toString())
         if (ours) {
@@ -280,7 +283,7 @@ class UmbraHttp(
                         req = req.newBuilder().url(next).removeHeader("Authorization").removeHeader(InitiatorRules.HEADER).build()
                         hops++; here = false; continue
                     }
-                    return@withContext Exchange.Gave(HttpResult.Fail(resp.code, "cross_origin_redirect", "服务端把请求转去了别的地址，已拦下"))
+                    return@withContext Exchange.Gave(HttpResult.Fail(resp.code, "cross_origin_redirect", uiStr(R.string.uh_redirect)))
                 }
                 return@withContext Exchange.Got(resp, token, here)
             }
@@ -336,11 +339,11 @@ class UmbraHttp(
             is HttpResult.Ok -> {
                 val v = if (r.body.isBlank()) runCatching { UmbraJson.decodeFromString(ser, "{}") }.getOrNull()
                 else runCatching { UmbraJson.decodeFromString(ser, r.body) }.getOrNull()
-                if (v != null) ApiResult.Ok(v) else ApiResult.Err(r.status, "decode", "回包格式认不出")
+                if (v != null) ApiResult.Ok(v) else ApiResult.Err(r.status, "decode", uiStr(R.string.uh_bad_format))
             }
             is HttpResult.Fail -> ApiResult.Err(r.status, r.code, r.detail)
             is HttpResult.Offline -> ApiResult.Err(0, "offline", r.message, offline = true)
-            is HttpResult.Blocked -> ApiResult.Err(0, "signed_out", "未登录")
+            is HttpResult.Blocked -> ApiResult.Err(0, "signed_out", uiStr(R.string.uh_unauth))
         }
     }
 

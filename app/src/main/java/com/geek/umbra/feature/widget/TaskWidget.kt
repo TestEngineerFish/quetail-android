@@ -41,6 +41,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraLight
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxWidth
@@ -94,9 +95,9 @@ private fun TaskWidgetContent(context: Context, snap: TaskWidgetSnapshot?, signe
         signedOut -> WSignedOut(card.clickable(deepLinkAction(context, "quetail://tasks")))
         snap == null -> Column(card.clickable(deepLinkAction(context, "quetail://tasks"))) {
             // 还没有任何快照（还没拉到过任务列表）：说清楚，不摆假数据。
-            WHeader("任务")
+            WHeader(uiStr(R.string.wg_task_title))
             Spacer(GlanceModifier.defaultWeight())
-            Text("打开 App 的任务页后，这里会显示执行中任务的进度。", style = TextStyle(color = WTheme.muted, fontSize = 12.sp))
+            Text(uiStr(R.string.wg_task_hint), style = TextStyle(color = WTheme.muted, fontSize = 12.sp))
         }
         snap.runningTitle != null -> {
             val open = deepLinkAction(context, "quetail://task/${snap.runningId ?: ""}")
@@ -106,7 +107,7 @@ private fun TaskWidgetContent(context: Context, snap: TaskWidgetSnapshot?, signe
                 Ring(snap, 76.dp, 6, 15.sp)
                 Spacer(GlanceModifier.width(16.dp))
                 Column(GlanceModifier.defaultWeight()) {
-                    WHeader("任务", trailing = stale)
+                    WHeader(uiStr(R.string.wg_task_title), trailing = stale)
                     Spacer(GlanceModifier.height(5.dp))
                     Text(snap.runningTitle, style = TextStyle(color = WTheme.text, fontSize = 14.sp, fontWeight = FontWeight.Medium), maxLines = 1)
                     Spacer(GlanceModifier.height(5.dp))
@@ -116,12 +117,12 @@ private fun TaskWidgetContent(context: Context, snap: TaskWidgetSnapshot?, signe
                     }
                     snap.startedAtMs?.let {
                         Spacer(GlanceModifier.height(5.dp))
-                        Text("已用 ${TaskNotifyRules.elapsedText(now - it)}", style = TextStyle(color = WTheme.faint, fontSize = 11.5.sp), maxLines = 1)
+                        Text(uiStr(R.string.wg_task_elapsed, TaskNotifyRules.elapsedText(now - it)), style = TextStyle(color = WTheme.faint, fontSize = 11.5.sp), maxLines = 1)
                     }
                 }
             } else Column(card.clickable(open)) {
                 // 2×2：顶行字标 + 任务 / 中间环 62（描边 7）/ 底行任务名 12/560 单行省略（同 iOS 小号）。
-                WHeader("任务", trailing = stale)
+                WHeader(uiStr(R.string.wg_task_title), trailing = stale)
                 Spacer(GlanceModifier.defaultWeight())
                 Box(GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Ring(snap, 62.dp, 7, 14.sp) }
                 Spacer(GlanceModifier.defaultWeight())
@@ -129,11 +130,11 @@ private fun TaskWidgetContent(context: Context, snap: TaskWidgetSnapshot?, signe
             }
         }
         else -> Column(card.clickable(deepLinkAction(context, "quetail://tasks"))) {
-            WHeader("任务", trailing = WidgetTimeRules.staleText(snap.savedAtMs, now))
+            WHeader(uiStr(R.string.wg_task_title), trailing = WidgetTimeRules.staleText(snap.savedAtMs, now))
             Spacer(GlanceModifier.defaultWeight())
             // 快照不是今天写的就是 0（umbra-ios#85）：那个数是写入那一天的。
             Text("${WidgetTimeRules.todayDone(snap, now)}", style = TextStyle(color = WTheme.text, fontSize = 34.sp, fontWeight = FontWeight.Bold))
-            Text("今天完成", style = TextStyle(color = WTheme.muted, fontSize = 12.sp))
+            Text(uiStr(R.string.wg_task_done_today), style = TextStyle(color = WTheme.muted, fontSize = 12.sp))
         }
     }
 }

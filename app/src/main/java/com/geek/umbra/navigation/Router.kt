@@ -17,8 +17,8 @@ import kotlinx.coroutines.launch
 data class UmbraAlert(
     val title: String,
     val message: String? = null,
-    val confirmLabel: String = "确定",
-    val cancelLabel: String = "取消",
+    val confirmLabel: String? = null,
+    val cancelLabel: String? = null,
     val destructive: Boolean = false,
     val onCancel: (() -> Unit)? = null,
     val onConfirm: () -> Unit,
@@ -81,9 +81,9 @@ class Router {
             JumpPlan.Replace -> replaceStack(route)
             JumpPlan.AskFirst -> confirm(
                 UmbraAlert(
-                    title = "放弃正在写的内容？",
-                    message = "前往的页面在另一处正在编辑的内容后面，过去会丢掉没保存的改动。",
-                    confirmLabel = "放弃并前往", cancelLabel = "留在这里", destructive = true,
+                    title = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_title),
+                    message = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_body),
+                    confirmLabel = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_confirm), cancelLabel = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_cancel), destructive = true,
                 ) { replaceStack(route) },
             )
         }

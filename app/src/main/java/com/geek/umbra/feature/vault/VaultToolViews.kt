@@ -42,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraButton
@@ -81,7 +83,7 @@ internal fun VaultGenContent() {
     var value by rememberSaveable { mutableStateOf("") }
     fun regen() { value = PasswordGen.make(opts) }
     LaunchedEffect(Unit) { if (value.isEmpty()) regen() }
-    UmbraScreen(title = "密码生成器", onBack = { AppGraph.router.back() }) {
+    UmbraScreen(title = uiStr(R.string.vault_gen_title), onBack = { AppGraph.router.back() }) {
         item("value") {
             VaultCardBox(padding = 16.dp) {
                 // 不给系统文本选择：系统「复制」走的是普通剪贴板。复制只走敏感入口。
@@ -91,9 +93,9 @@ internal fun VaultGenContent() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     UmbraProgressBar(st.pct / 100f, strengthColor(st.level), Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
-                    Text("强度 ${PasswordStrength.label(st.level)}", color = strengthTextColor(st.level), style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
+                    Text(uiStr(R.string.vault_gen_strength, PasswordStrength.label(st.level)), color = strengthTextColor(st.level), style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
                     Spacer(Modifier.width(8.dp))
-                    Text("换一个", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560),
+                    Text(uiStr(R.string.vault_gen_regen), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560),
                         modifier = Modifier.heightIn(min = UmbraDimens.tapMin).clickable { regen() }.padding(top = 13.dp))
                 }
             }
@@ -101,7 +103,7 @@ internal fun VaultGenContent() {
         item("len") {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    UmbraFieldLabel("长度", Modifier.weight(1f))
+                    UmbraFieldLabel(uiStr(R.string.vault_gen_length), Modifier.weight(1f))
                     Text("${opts.length}", color = c.text, style = TextStyle(fontSize = 14.sp, fontFamily = FontFamily.Monospace, fontWeight = UmbraType.weight560))
                 }
                 Slider(opts.length.toFloat(), { opts = opts.copy(length = it.toInt()); regen() }, valueRange = 8f..40f, steps = 31,
@@ -109,14 +111,14 @@ internal fun VaultGenContent() {
             }
         }
         settingSection("opts", null, listOf(
-            UmbraSettingRow("包含大写字母", toggle = opts.upper, onToggle = { opts = opts.copy(upper = it); regen() }),
-            UmbraSettingRow("包含数字", toggle = opts.digit, onToggle = { opts = opts.copy(digit = it); regen() }),
-            UmbraSettingRow("包含符号", toggle = opts.symbol, onToggle = { opts = opts.copy(symbol = it); regen() }),
-            UmbraSettingRow("避免易混字符 l 1 I O 0", toggle = opts.noAmbiguous, onToggle = { opts = opts.copy(noAmbiguous = it); regen() }),
+            UmbraSettingRow(uiStr(R.string.vault_gen_upper), toggle = opts.upper, onToggle = { opts = opts.copy(upper = it); regen() }),
+            UmbraSettingRow(uiStr(R.string.vault_gen_digit), toggle = opts.digit, onToggle = { opts = opts.copy(digit = it); regen() }),
+            UmbraSettingRow(uiStr(R.string.vault_gen_symbol), toggle = opts.symbol, onToggle = { opts = opts.copy(symbol = it); regen() }),
+            UmbraSettingRow(uiStr(R.string.vault_gen_noambig), toggle = opts.noAmbiguous, onToggle = { opts = opts.copy(noAmbiguous = it); regen() }),
         ))
-        item("note") { VaultNote("生成的密码不会自动保存。复制之后回到记录里粘进密码字段，再存一次。") }
+        item("note") { VaultNote(uiStr(R.string.vault_gen_note)) }
         item("copy") {
-            UmbraButton("复制这个密码", { VaultClipboard.copySensitive(value); AppGraph.router.showToast("已复制 · 60 秒后自动清除") }, Modifier.fillMaxWidth(), height = 52.dp)
+            UmbraButton(uiStr(R.string.vault_gen_copy), { VaultClipboard.copySensitive(value); AppGraph.router.showToast(uiStr(R.string.vault_copied_clear)) }, Modifier.fillMaxWidth(), height = 52.dp)
         }
     }
 }
@@ -128,21 +130,21 @@ internal fun VaultCheckContent() {
     val st by VaultStore.state.collectAsState()
     val c = UmbraTheme.colors
     val audit = remember(st.items) { VaultAudit(st.items) }
-    UmbraScreen(title = "安全体检", onBack = { AppGraph.router.back() }) {
+    UmbraScreen(title = uiStr(R.string.vault_audit_title), onBack = { AppGraph.router.back() }) {
         item("score") {
             VaultCardBox(padding = 16.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     VaultScoreRing(audit.score, 72.dp)
                     Spacer(Modifier.width(16.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(if (audit.total == 0) "没有发现问题" else "${audit.total} 项需要处理", color = c.text, style = UmbraType.rowTitle)
-                        Text("共 ${st.items.size} 条记录 · 只在本机计算，不上传", color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
+                        Text(if (audit.total == 0) uiStr(R.string.vault_audit_clean) else uiStr(R.string.vault_audit_issues, audit.total), color = c.text, style = UmbraType.rowTitle)
+                        Text(uiStr(R.string.vault_audit_count, st.items.size), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
                     }
                 }
             }
         }
         if (audit.groups.isEmpty()) item("ok") {
-            VaultNote(if (st.items.isEmpty()) "还没有记录，体检没什么可看的。" else "重复密码、弱密码、没开两步验证、长期未更新 —— 四项都没问题。", size = 13f)
+            VaultNote(if (st.items.isEmpty()) uiStr(R.string.vault_audit_empty) else uiStr(R.string.vault_audit_allgood), size = 13f)
         }
         for (g in audit.groups) item("g-${g.id}") {
             val (solid, ink) = when (g.tone) {
@@ -154,8 +156,8 @@ internal fun VaultCheckContent() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     UmbraIcon(g.icon, solid, size = 14.dp)
                     Spacer(Modifier.width(7.dp))
-                    Text(g.name, color = ink, style = UmbraType.fieldLabel, modifier = Modifier.weight(1f))
-                    Text("${g.findings.size} 条", color = c.faint, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace))
+                    Text(VaultSeedNames.typeDisplay(g.name), color = ink, style = UmbraType.fieldLabel, modifier = Modifier.weight(1f))
+                    Text(uiStr(R.string.vault_audit_group_count, g.findings.size), color = c.faint, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace))
                 }
                 VaultRowsCard(rows = g.findings.map { f ->
                     @Composable {
@@ -173,7 +175,7 @@ internal fun VaultCheckContent() {
                 })
             }
         }
-        item("tail") { VaultNote("体检只看密码本身的强度、重复与更新时间，不会去任何网站校验，也不查泄漏库 —— 那要把密码发出去。") }
+        item("tail") { VaultNote(uiStr(R.string.vault_audit_tail)) }
     }
 }
 
@@ -183,26 +185,26 @@ internal fun VaultCheckContent() {
 internal fun VaultGroupsContent() {
     val st by VaultStore.state.collectAsState()
     val faint = UmbraTheme.colors.faint
-    UmbraScreen(title = "分组", onBack = { AppGraph.router.back() }, refreshing = st.loading, onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } }) {
-        item("intro") { Intro("分组是记录的分类（登录、密钥、证件…）。手机上可以把记录移到别的分组里，新建、改名、删除分组要去电脑上做 —— 那会改到快照结构，风险不该由手机端承担。") }
-        settingSection("types", "共 ${st.types.size} 个",
-            if (st.types.isEmpty()) listOf(UmbraSettingRow("（还没有分组）", tint = faint))
-            else st.types.map { t -> UmbraSettingRow(t.name, value = "${st.items.count { it.typeId == t.id }} 条") },
-            footer = "在记录列表长按一条记录，选「移动到分组」就能换组。")
+    UmbraScreen(title = uiStr(R.string.vault_groups_title), onBack = { AppGraph.router.back() }, refreshing = st.loading, onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } }) {
+        item("intro") { Intro(uiStr(R.string.vault_groups_intro)) }
+        settingSection("types", uiStr(R.string.vault_groups_count, st.types.size),
+            if (st.types.isEmpty()) listOf(UmbraSettingRow(uiStr(R.string.vault_groups_empty), tint = faint))
+            else st.types.map { t -> UmbraSettingRow(VaultSeedNames.typeDisplay(t.name), value = uiStr(R.string.vault_group_items, st.items.count { it.typeId == t.id })) },
+            footer = uiStr(R.string.vault_groups_footer))
     }
 }
 
 @Composable
 internal fun VaultProfilesContent() {
     val st by VaultStore.state.collectAsState()
-    UmbraScreen(title = "身份库", onBack = { AppGraph.router.back() }, refreshing = st.loading, onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } }) {
-        item("intro") { Intro("身份库之间数据隔离，同一时刻只有一个是当前库。手机上可以切换，新建、改名、删除要去电脑上做。") }
-        settingSection("vaults", "共 ${st.vaults.size} 个", st.vaults.map { v ->
+    UmbraScreen(title = uiStr(R.string.vault_profiles_title), onBack = { AppGraph.router.back() }, refreshing = st.loading, onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } }) {
+        item("intro") { Intro(uiStr(R.string.vault_profiles_intro)) }
+        settingSection("vaults", uiStr(R.string.vault_profiles_count, st.vaults.size), st.vaults.map { v ->
             val cur = v.id == st.curVaultId
-            UmbraSettingRow(v.name, sub = if (cur) "当前库" else null, value = if (cur) "使用中" else "切到这个", chevron = !cur) {
-                if (!cur) { VaultStore.switchVault(v.id); AppGraph.router.showToast("已切到身份库「${v.name}」") }
+            UmbraSettingRow(v.name, sub = if (cur) uiStr(R.string.vault_profiles_current) else null, value = if (cur) uiStr(R.string.vault_profiles_inuse) else uiStr(R.string.vault_profiles_switch), chevron = !cur) {
+                if (!cur) { VaultStore.switchVault(v.id); AppGraph.router.showToast(uiStr(R.string.vault_profiles_switched, v.name)) }
             }
-        }, footer = "切换后列表、搜索、体检都只看当前库。")
+        }, footer = uiStr(R.string.vault_profiles_footer))
     }
 }
 
@@ -210,27 +212,27 @@ internal fun VaultProfilesContent() {
 
 @Composable
 internal fun VaultImportContent() {
-    UmbraScreen(title = "导入", onBack = { AppGraph.router.back() }) {
-        item("intro") { Intro("从浏览器导出的密码 CSV 是明文。手机上不做导入 —— 明文文件在手机里过一遍，风险远大于省下的那点事。") }
-        settingSection("how", "在电脑上怎么做", listOf(
-            UmbraSettingRow("1. 从 Chrome / Safari 导出密码 CSV"),
-            UmbraSettingRow("2. 在电脑端保险箱里选「从浏览器导入」"),
-            UmbraSettingRow("3. 导入完成后删掉那个 CSV 文件"),
-            UmbraSettingRow("4. 手机上下拉一次就同步过来了"),
+    UmbraScreen(title = uiStr(R.string.vault_import_title), onBack = { AppGraph.router.back() }) {
+        item("intro") { Intro(uiStr(R.string.vault_import_intro)) }
+        settingSection("how", uiStr(R.string.vault_howto_on_pc), listOf(
+            UmbraSettingRow(uiStr(R.string.vault_import_step1)),
+            UmbraSettingRow(uiStr(R.string.vault_import_step2)),
+            UmbraSettingRow(uiStr(R.string.vault_import_step3)),
+            UmbraSettingRow(uiStr(R.string.vault_import_step4)),
         ))
-        item("foot") { VaultNote("导出明文备份同理，只在电脑端可用。") }
+        item("foot") { VaultNote(uiStr(R.string.vault_import_tail)) }
     }
 }
 
 @Composable
 internal fun VaultPwdContent() {
-    UmbraScreen(title = "修改主密码", onBack = { AppGraph.router.back() }) {
-        item("intro") { Intro("改主密码要重新派生密钥、把整份数据重新加密、换掉校验值，再一次性推上去。中途任何一步出错，数据就再也打不开了 —— 这个风险不该由手机端承担，所以只在电脑上做。") }
-        settingSection("how", "在电脑上怎么做", listOf(
-            UmbraSettingRow("1. 打开电脑端的「保险箱 › 设置」"),
-            UmbraSettingRow("2. 选「修改主密码」，输旧密码与新密码"),
-            UmbraSettingRow("3. 等它重新加密并同步完成"),
-        ), footer = "改完之后手机这边会解锁失败，用新主密码重新解锁一次就行（Secret Key 不变）。")
+    UmbraScreen(title = uiStr(R.string.vault_pwd_title), onBack = { AppGraph.router.back() }) {
+        item("intro") { Intro(uiStr(R.string.vault_pwd_intro)) }
+        settingSection("how", uiStr(R.string.vault_howto_on_pc), listOf(
+            UmbraSettingRow(uiStr(R.string.vault_pwd_step1)),
+            UmbraSettingRow(uiStr(R.string.vault_pwd_step2)),
+            UmbraSettingRow(uiStr(R.string.vault_pwd_step3)),
+        ), footer = uiStr(R.string.vault_pwd_after_footer))
     }
 }
 
@@ -248,33 +250,33 @@ internal fun VaultCreateContent() {
     var createdKey by remember { mutableStateOf<String?>(null) }
     var revealed by remember { mutableStateOf(false) }
     val canCreate = VaultAudit.graphemeCount(password) >= 6 && password == confirm && !busy
-    UmbraScreen(title = "创建保险箱", onBack = { router.back() }) {
+    UmbraScreen(title = uiStr(R.string.vault_create_title), onBack = { router.back() }) {
         val sk = createdKey
         if (sk != null) {
             item("kit") {
                 Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp5)) {
-                    VaultNote("建好了。这是你的 Secret Key —— 和主密码一起才能解开数据，换设备、重装应用都要它，丢了服务端帮不上忙。现在抄到安全的地方。", size = 12.5f)
+                    VaultNote(uiStr(R.string.vault_create_done_note), size = 12.5f)
                     KeyCard(sk, revealed, { revealed = !revealed })
-                    UmbraButton("我已经抄好了，进保险箱", { router.back() }, Modifier.fillMaxWidth(), height = 52.dp)
+                    UmbraButton(uiStr(R.string.vault_create_enter), { router.back() }, Modifier.fillMaxWidth(), height = 52.dp)
                 }
             }
         } else {
             item("form") {
                 Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp4)) {
-                    VaultNote("设一个主密码。它不保存、不上传，忘了无法找回；主密码和 Secret Key 一起才能解开数据。建好的库先存在这台手机上，登录${Brand.productName}账号后自动同步到云端。", size = 12.5f)
-                    UmbraFieldLabel("主密码（至少 6 位）")
-                    VaultInput(password, { password = it }, placeholder = "主密码", password = true)
-                    UmbraFieldLabel("再输一遍")
-                    VaultInput(confirm, { confirm = it }, placeholder = "再输一遍", password = true, error = confirm.isNotEmpty() && confirm != password)
+                    VaultNote(uiStr(R.string.vault_create_note, Brand.displayName), size = 12.5f)
+                    UmbraFieldLabel(uiStr(R.string.vault_create_pwd_label))
+                    VaultInput(password, { password = it }, placeholder = uiStr(R.string.vault_pwd_placeholder), password = true)
+                    UmbraFieldLabel(uiStr(R.string.vault_create_confirm_label))
+                    VaultInput(confirm, { confirm = it }, placeholder = uiStr(R.string.vault_create_confirm_label), password = true, error = confirm.isNotEmpty() && confirm != password)
                     if (fail.isNotEmpty()) Text(fail, color = c.dangerText, style = TextStyle(fontSize = 12.5.sp))
-                    UmbraButton(if (busy) "创建中…" else "创建保险箱", {
+                    UmbraButton(if (busy) uiStr(R.string.vault_create_busy) else uiStr(R.string.vault_create_title), {
                         if (!canCreate) return@UmbraButton
                         busy = true; fail = ""
                         AppGraph.scope.launch {
                             // 派生 60 万轮 PBKDF2 要一两秒：在后台算（createLocal 内部切到 Default）。
                             val key = VaultStore.createLocal(password)
                             busy = false
-                            if (key == null) { fail = if (VaultStore.s.recordExists) "这台手机上已经有保险箱了" else "没建成，再试一次"; return@launch }
+                            if (key == null) { fail = if (VaultStore.s.recordExists) uiStr(R.string.vault_create_exists) else uiStr(R.string.vault_create_failed); return@launch }
                             VaultSession.markUnlocked()
                             password = ""; confirm = ""
                             createdKey = key
@@ -296,8 +298,8 @@ private fun KeyCard(sk: String, revealed: Boolean, onToggle: () -> Unit) {
         Text(if (revealed) sk else "•".repeat(20), color = c.text, style = TextStyle(fontSize = 16.sp, lineHeight = 26.sp, fontFamily = FontFamily.Monospace, fontWeight = UmbraType.weight560))
         Spacer(Modifier.height(11.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            UmbraButton(if (revealed) "遮起来" else "显示", onToggle, kind = UmbraButtonKind.Secondary, height = 40.dp)
-            UmbraButton("复制", { VaultClipboard.copySensitive(sk); AppGraph.router.showToast("已复制 Secret Key · 60 秒后自动清除") }, kind = UmbraButtonKind.Secondary, height = 40.dp)
+            UmbraButton(if (revealed) uiStr(R.string.vault_mask) else uiStr(R.string.vault_reveal), onToggle, kind = UmbraButtonKind.Secondary, height = 40.dp)
+            UmbraButton(uiStr(R.string.vault_copy), { VaultClipboard.copySensitive(sk); AppGraph.router.showToast(uiStr(R.string.vault_sk_copied)) }, kind = UmbraButtonKind.Secondary, height = 40.dp)
         }
     }
 }
@@ -320,38 +322,38 @@ internal fun VaultRecoverContent() {
     var key by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val looksValid = skPattern.matches(key.trim())
-    UmbraScreen(title = "用 Secret Key 恢复", onBack = { router.back() }) {
+    UmbraScreen(title = uiStr(R.string.vault_restore_title), onBack = { router.back() }) {
         item("form") {
             Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp5)) {
-                VaultNote("换了新设备时用。Secret Key 在电脑端的 Emergency Kit 里，和主密码一起才能解开数据 —— 两者缺一不可，服务端两样都没有。", size = 12.5f)
+                VaultNote(uiStr(R.string.vault_restore_note), size = 12.5f)
                 Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
                     UmbraFieldLabel("Secret Key")
                     VaultInput(key, { key = it }, placeholder = "A3-7KQP-XM4T-9WZR B8-2LNV-6HDC-5FYJ", mono = true, fontSize = 14f, allCaps = true,
                         borderColor = if (key.isEmpty()) null else if (looksValid) c.orange else c.danger)
-                    if (key.isNotEmpty() && !looksValid) Text("格式应该像 A3-7KQP-XM4T-9WZR B8-2LNV-6HDC-5FYJ（两段，各 4 组）。", color = c.dangerText, style = TextStyle(fontSize = 12.sp))
-                    Text("从剪贴板粘贴", color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560),
+                    if (key.isNotEmpty() && !looksValid) Text(uiStr(R.string.vault_restore_format), color = c.dangerText, style = TextStyle(fontSize = 12.sp))
+                    Text(uiStr(R.string.vault_restore_paste), color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560),
                         modifier = Modifier.heightIn(min = UmbraDimens.tapMin).clickable {
                             val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
                             cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.let { key = it }
                         }.padding(top = 13.dp))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                    UmbraFieldLabel("主密码")
-                    VaultInput(password, { password = it }, placeholder = "原来的主密码", password = true, mono = true)
+                    UmbraFieldLabel(uiStr(R.string.vault_pwd_placeholder))
+                    VaultInput(password, { password = it }, placeholder = uiStr(R.string.vault_restore_pwd), password = true, mono = true)
                 }
                 if (st.error.isNotEmpty()) Text(st.error, color = c.dangerText, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
-                UmbraButton(if (st.loading) "恢复中…" else "在这台设备上恢复", {
+                UmbraButton(if (st.loading) uiStr(R.string.vault_restore_busy) else uiStr(R.string.vault_restore_action), {
                     AppGraph.scope.launch {
                         VaultStore.unlock(password, key.trim())
                         if (VaultStore.s.unlocked) {
                             VaultSession.markUnlocked()
                             // 解锁要派生密钥 + 拉快照，好几秒；这期间人可能已经退出这一页 —— 只在眼前仍是恢复页时才退。
                             router.back(ifShowing = Route.VaultRecover)
-                            router.showToast("已在这台设备上恢复保险箱")
+                            router.showToast(uiStr(R.string.vault_restore_done))
                         }
                     }
                 }, Modifier.fillMaxWidth(), enabled = !st.loading, height = 52.dp)
-                VaultNote("恢复成功后 Secret Key 会存进这台设备的安全硬件，以后只要主密码。")
+                VaultNote(uiStr(R.string.vault_restore_tail))
             }
         }
     }
@@ -366,16 +368,16 @@ internal fun VaultKeyContent() {
     LaunchedEffect(tick) { if (revealed) { delay(8_000); revealed = false } }
     val sk = remember { VaultKeychain.load() }
     UmbraScreen(title = "Secret Key", onBack = { AppGraph.router.back() }) {
-        item("intro") { VaultNote("Secret Key 和主密码一起才能解开数据。换设备、重装应用都要用它 —— 丢了就再也进不去，服务端帮不上忙。", size = 12.5f) }
+        item("intro") { VaultNote(uiStr(R.string.vault_key_intro), size = 12.5f) }
         if (sk != null) {
             item("key") { KeyCard(sk, revealed, { revealed = !revealed; tick++ }) }
-            item("note") { VaultNote("显示 8 秒后会自动遮起来。别把它和主密码存在同一个地方 —— 那等于把两把钥匙拴在一起。") }
+            item("note") { VaultNote(uiStr(R.string.vault_key_note)) }
         } else {
             item("none") {
                 UmbraCard {
                     Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                        UmbraSectionLabel("这台设备上还没有 Secret Key")
-                        Text("解锁过一次之后它才会存进这台设备。去保险箱首页用主密码 + Secret Key 解锁一次就有了。", color = UmbraTheme.colors.text, style = UmbraType.body)
+                        UmbraSectionLabel(uiStr(R.string.vault_key_none))
+                        Text(uiStr(R.string.vault_key_none_body), color = UmbraTheme.colors.text, style = UmbraType.body)
                     }
                 }
             }
@@ -400,52 +402,52 @@ internal fun VaultSettingsContent() {
     val bioAvailable = VaultSession.biometryAvailable
 
     val lockRows = buildList {
-        add(UmbraSettingRow("自动锁定", value = "${se.autoLockMinutes} 分钟", chevron = true) {
+        add(UmbraSettingRow(uiStr(R.string.vault_autolock), value = uiStr(R.string.vault_minutes, se.autoLockMinutes), chevron = true) {
             UmbraChoice.present(
                 title = VaultLockNote.PICKER_TITLE,
                 items = listOf(1, 5, 10, 30).map { m ->
-                UmbraChoiceItem("$m 分钟", checked = se.autoLockMinutes == m) { VaultSession.setAutoLockMinutes(m) }
+                UmbraChoiceItem(uiStr(R.string.vault_minutes_choice, m), checked = se.autoLockMinutes == m) { VaultSession.setAutoLockMinutes(m) }
             },
             )
         })
         // Android 上「遮盖」落成 FLAG_SECURE：切走时任务切换器里看不到内容，也截不了屏。
-        add(UmbraSettingRow("切到后台立即遮盖", sub = "App 切走时遮住内容，也不许截屏", toggle = se.maskEnabled, onToggle = { VaultSession.setMaskEnabled(it) }))
+        add(UmbraSettingRow(uiStr(R.string.vault_mask_toggle), sub = uiStr(R.string.vault_mask_sub), toggle = se.maskEnabled, onToggle = { VaultSession.setMaskEnabled(it) }))
         if (bioAvailable) {
             val on = se.faceIDEnabled && se.hasBiometricCredential
             add(UmbraSettingRow(
                 // 标题与副标题是设计侧 199 答复第 13 条定稿
-                "用${name}解锁",
-                sub = "仍需主密码作为最终凭证",
+                uiStr(R.string.vault_bio_unlock, name),
+                sub = uiStr(R.string.vault_bio_sub),
                 toggle = on,
                 onToggle = {
                     when {
-                        on -> { VaultSession.disableBiometry(); router.showToast("已关闭，存的主密码也一并清掉了") }
+                        on -> { VaultSession.disableBiometry(); router.showToast(uiStr(R.string.vault_bio_off)) }
                         // 没解锁就没法验主密码对不对（校验值在 record 里）。
-                        !st.unlocked -> router.showToast("先解锁保险箱，再开这个开关")
+                        !st.unlocked -> router.showToast(uiStr(R.string.vault_bio_needunlock))
                         else -> presentPasswordConfirm()
                     }
                 },
             ))
         } else {
             // 不可用时不给一个点不动的开关，直接说明为什么。
-            add(UmbraSettingRow("用${name}解锁", sub = "这台手机还没录入指纹或面部", value = "去系统设置", tint = c.faint, chevron = true) {
+            add(UmbraSettingRow(uiStr(R.string.vault_bio_unlock, name), sub = uiStr(R.string.vault_bio_none), value = uiStr(R.string.vault_go_settings), tint = c.faint, chevron = true) {
                 runCatching { AppGraph.context.startActivity(android.content.Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
             })
         }
-        if (se.hasBiometricCredential) add(UmbraSettingRow("忘掉已存的主密码", tint = c.danger) {
-            VaultSession.forgetPassword(); router.showToast("已清掉，下次要用主密码解锁")
+        if (se.hasBiometricCredential) add(UmbraSettingRow(uiStr(R.string.vault_forget_pwd), tint = c.danger) {
+            VaultSession.forgetPassword(); router.showToast(uiStr(R.string.vault_forget_done))
         })
-        add(UmbraSettingRow("立即上锁", tint = c.orange) {
+        add(UmbraSettingRow(uiStr(R.string.vault_lock_now), tint = c.orange) {
             VaultStore.lock()
             // 主动上锁这一档不自动刷 —— 刚锁完就弹识别面板等于没锁。
             VaultSession.markManualLock()
             router.back()
-            router.showToast("已重新上锁")
+            router.showToast(uiStr(R.string.vault_locked_toast))
         })
     }
 
     UmbraScreen(
-        title = "保险箱设置", onBack = { router.back() }, refreshing = refreshing,
+        title = uiStr(R.string.vault_settings_title), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = {
             AppGraph.scope.launch {
                 refreshing = true
@@ -455,44 +457,44 @@ internal fun VaultSettingsContent() {
             }
         },
     ) {
-        settingSection("lock", "锁定", lockRows, footer = VaultLockNote.SETTINGS_FOOTER)
-        settingSection("org", "整理", listOf(
-            UmbraSettingRow("分组", value = "${st.types.size} 个", chevron = true) { router.go(Route.VaultGroups) },
-            UmbraSettingRow("身份库", value = "${st.vaults.size} 个", chevron = true) { router.go(Route.VaultProfiles) },
-            UmbraSettingRow("回收站", value = if (trashN > 0) "$trashN 项" else "没有", chevron = true) { router.go(Route.VaultTrash) },
+        settingSection("lock", uiStr(R.string.vault_section_lock), lockRows, footer = VaultLockNote.SETTINGS_FOOTER)
+        settingSection("org", uiStr(R.string.vault_section_org), listOf(
+            UmbraSettingRow(uiStr(R.string.vault_groups_title), value = uiStr(R.string.vault_count_ge, st.types.size), chevron = true) { router.go(Route.VaultGroups) },
+            UmbraSettingRow(uiStr(R.string.vault_profiles_title), value = uiStr(R.string.vault_count_ge2, st.vaults.size), chevron = true) { router.go(Route.VaultProfiles) },
+            UmbraSettingRow(uiStr(R.string.vault_trash), value = if (trashN > 0) uiStr(R.string.vault_trash_count, trashN) else uiStr(R.string.vault_none), chevron = true) { router.go(Route.VaultTrash) },
         ))
-        settingSection("pwd", "主密码与恢复", listOf(
-            UmbraSettingRow("修改主密码", sub = "要在电脑上做", chevron = true) { router.go(Route.VaultPwd) },
-            UmbraSettingRow("查看 Secret Key", chevron = true) { router.go(Route.VaultKey) },
-        ), footer = "主密码不保存、不上传，忘记无法找回。")
-        settingSection("io", "导入导出", listOf(
-            UmbraSettingRow("从浏览器导入", sub = "Chrome / Safari 的密码 CSV", chevron = true) { router.go(Route.VaultImport) },
-        ), footer = "导出的是明文，只在电脑上做。")
-        settingSection("fill", "系统填充", listOf(
-            UmbraSettingRow("密码自动填充", sub = "在别的 App 和浏览器里填保险箱的账号密码", chevron = true) { router.go(Route.VaultAutofill) },
-        ), footer = "真的填充由系统在别的 App 里唤起；这里说明怎么打开它。")
-        settingSection("sync", "同步与本机数据", listOf(
-            UmbraSettingRow(if (st.loading) "同步中…" else "立即同步", value = if (st.pendingPush) "有改动待推" else null, tint = c.orange) {
+        settingSection("pwd", uiStr(R.string.vault_section_pwd), listOf(
+            UmbraSettingRow(uiStr(R.string.vault_pwd_title), sub = uiStr(R.string.vault_pc_only), chevron = true) { router.go(Route.VaultPwd) },
+            UmbraSettingRow(uiStr(R.string.vault_view_sk), chevron = true) { router.go(Route.VaultKey) },
+        ), footer = uiStr(R.string.vault_pwd_never_saved))
+        settingSection("io", uiStr(R.string.vault_section_io), listOf(
+            UmbraSettingRow(uiStr(R.string.vault_import_row), sub = uiStr(R.string.vault_import_sub), chevron = true) { router.go(Route.VaultImport) },
+        ), footer = uiStr(R.string.vault_io_footer))
+        settingSection("fill", uiStr(R.string.vault_section_fill), listOf(
+            UmbraSettingRow(uiStr(R.string.vault_autofill_row), sub = uiStr(R.string.vault_autofill_sub), chevron = true) { router.go(Route.VaultAutofill) },
+        ), footer = uiStr(R.string.vault_fill_footer))
+        settingSection("sync", uiStr(R.string.vault_section_sync), listOf(
+            UmbraSettingRow(if (st.loading) uiStr(R.string.vault_syncing) else uiStr(R.string.vault_sync_now), value = if (st.pendingPush) uiStr(R.string.vault_pending_push) else null, tint = c.orange) {
                 AppGraph.scope.launch {
                     VaultStore.syncNow()
                     val now = VaultStore.s
-                    router.showToast(if (now.syncProblem.isNotEmpty()) "没推上去，原因写在保险箱首页" else if (now.pendingPush) "还是没推上去，等联网" else "已同步")
+                    router.showToast(if (now.syncProblem.isNotEmpty()) uiStr(R.string.vault_push_failed) else if (now.pendingPush) uiStr(R.string.vault_push_waiting) else uiStr(R.string.vault_synced))
                 }
             },
-            UmbraSettingRow("忘掉这台设备上的本地数据", sub = "清掉密文缓存与 Secret Key，下次要重新输一遍", tint = c.danger) {
+            UmbraSettingRow(uiStr(R.string.vault_forget_local), sub = uiStr(R.string.vault_forget_local_sub), tint = c.danger) {
                 router.confirm(UmbraAlert(
-                    title = "忘掉本机数据？",
-                    message = "清掉本机的密文缓存和 Secret Key。云端的数据不受影响，但这台设备之后要重新输主密码和 Secret Key，而且断网时打不开保险箱。",
-                    confirmLabel = "忘掉", destructive = true,
+                    title = uiStr(R.string.vault_forget_title),
+                    message = uiStr(R.string.vault_forget_body),
+                    confirmLabel = uiStr(R.string.vault_forget_action), destructive = true,
                 ) {
                     VaultStore.forgetLocalData()
                     VaultSession.forgetPassword()
                     router.back()
-                    router.showToast("已清掉本机数据")
+                    router.showToast(uiStr(R.string.vault_forget_toast))
                 })
             },
-        ), footer = if (st.offline) "当前离线，用的是本机那份密文缓存。缓存是加密的，没有主密码谁也读不懂。"
-        else "服务端只存密文，解不开也读不懂。本机也留一份同样的密文，断网时照样能开。")
+        ), footer = if (st.offline) uiStr(R.string.vault_sync_footer_offline)
+        else uiStr(R.string.vault_sync_footer))
     }
 }
 
@@ -509,18 +511,18 @@ private fun presentPasswordConfirm() {
         var busy by remember { mutableStateOf(false) }
         VaultFrame {
             Column(Modifier.fillMaxWidth().padding(horizontal = 17.dp).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                Text("先验一次主密码", color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
-                Text("确认之后会立刻验一次 $name，两关都过才把主密码存进这台设备的安全硬件。", color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
-                VaultInput(pwd, { pwd = it }, placeholder = "主密码", password = true, mono = true, center = true, height = 48.dp, onCard = false, error = err.isNotEmpty())
+                Text(uiStr(R.string.vault_verify_title), color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+                Text(uiStr(R.string.vault_verify_body, name), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
+                VaultInput(pwd, { pwd = it }, placeholder = uiStr(R.string.vault_pwd_placeholder), password = true, mono = true, center = true, height = 48.dp, onCard = false, error = err.isNotEmpty())
                 if (err.isNotEmpty()) Text(err, color = c.dangerText, style = TextStyle(fontSize = 12.5.sp, lineHeight = 19.sp), modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    UmbraButton("取消", dismiss, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 44.dp)
-                    UmbraButton(if (busy) "验证中…" else "继续", {
+                    UmbraButton(uiStr(R.string.common_cancel2), dismiss, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 44.dp)
+                    UmbraButton(if (busy) uiStr(R.string.vault_verifying) else uiStr(R.string.vault_continue), {
                         val act = VaultHostActivity.current ?: return@UmbraButton
                         busy = true; err = ""
                         VaultSession.enableBiometry(act, pwd) { e ->
                             busy = false
-                            if (e != null) err = e else { dismiss(); AppGraph.router.showToast("$name 解锁已开启") }
+                            if (e != null) err = e else { dismiss(); AppGraph.router.showToast(uiStr(R.string.vault_bio_enabled, name)) }
                         }
                     }, Modifier.weight(1f), enabled = !busy && pwd.isNotEmpty(), height = 44.dp)
                 }
@@ -546,7 +548,7 @@ internal fun VaultAutofillContent() {
         enabled = runCatching { ctx.getSystemService(AutofillManager::class.java)?.hasEnabledAutofillServices() }.getOrNull()
         onPauseOrDispose { }
     }
-    UmbraScreen(title = "自动填充", onBack = { AppGraph.router.back() }) {
+    UmbraScreen(title = uiStr(R.string.vault_autofill_title), onBack = { AppGraph.router.back() }) {
         item("status") {
             VaultCardBox {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -555,24 +557,24 @@ internal fun VaultAutofillContent() {
                         UmbraIcon(if (enabled == true) UmbraIconPaths.shieldCheck else UmbraIconPaths.key, if (enabled == true) c.success else c.muted, size = 17.dp)
                     }
                     Spacer(Modifier.width(12.dp))
-                    Text(when (enabled) { null -> "启用状态查询中…"; true -> "系统里已选${Brand.productName}作为自动填充服务"; false -> "还没在系统里选${Brand.productName}" },
+                    Text(when (enabled) { null -> uiStr(R.string.vault_af_checking); true -> uiStr(R.string.vault_af_on, Brand.displayName); false -> uiStr(R.string.vault_af_off, Brand.displayName) },
                         color = c.text, style = UmbraType.rowTitle)
                 }
             }
         }
         item("btn") {
-            UmbraButton(if (enabled == true) "去系统设置看看" else "去系统设置启用", {
+            UmbraButton(if (enabled == true) uiStr(R.string.vault_af_open) else uiStr(R.string.vault_af_enable), {
                 runCatching {
                     ctx.startActivity(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE).setData(Uri.parse("package:" + ctx.packageName)))
                 }.onFailure { runCatching { ctx.startActivity(Intent(Settings.ACTION_SETTINGS)) } }
             }, Modifier.fillMaxWidth(), height = 52.dp, external = true)
         }
-        settingSection("how", "它怎么工作", listOf(
-            UmbraSettingRow("1. 在别的 App 或浏览器里点账号 / 密码框", sub = "输入框下方会出现${Brand.productName}的建议"),
-            UmbraSettingRow("2. 同一网站 / 同一 App 的账号排在最前", sub = "按域名标签边界比，不按子串（防钓鱼）"),
-            UmbraSettingRow("3. 保险箱锁着时先解锁", sub = "主密码或已开启的生物识别；解开后直接填进去"),
-        ), footer = "填充只读这台手机上的保险箱，不联网取密码；没登录${Brand.productName}账号也能填。", footerTone = null)
-        item("tail") { VaultNote("Android 没有 iOS 那种「预先登记账号、键盘上直接建议」的系统身份库，每次由${Brand.productName}当场按网站 / App 匹配。") }
+        settingSection("how", uiStr(R.string.vault_af_how), listOf(
+            UmbraSettingRow(uiStr(R.string.vault_af_step1), sub = uiStr(R.string.vault_af_step1sub, Brand.displayName)),
+            UmbraSettingRow(uiStr(R.string.vault_af_step2), sub = uiStr(R.string.vault_af_step2sub)),
+            UmbraSettingRow(uiStr(R.string.vault_af_step3), sub = uiStr(R.string.vault_af_step3sub)),
+        ), footer = uiStr(R.string.vault_af_footer, Brand.displayName), footerTone = null)
+        item("tail") { VaultNote(uiStr(R.string.vault_af_tail, Brand.displayName)) }
     }
 }
 

@@ -8,6 +8,8 @@
 package com.geek.umbra.feature.money
 
 import android.util.Log
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.net.AccountSwitchChoice
 import com.geek.umbra.net.AccountSwitchPlan
@@ -92,7 +94,7 @@ object MoneyLocal {
         return runCatching { UmbraJson.decodeFromString(ser, text) }.getOrElse {
             val backup = file("$name.corrupt-${now() / 1000}")
             runCatching { f.copyTo(backup, overwrite = true) }
-            Log.w(TAG, "$name 读不出来，原文已留底到 ${backup.name}")
+            Log.w(TAG, uiStr(R.string.ml_read_fail, name, backup.name))
             null
         }
     }
@@ -106,7 +108,7 @@ object MoneyLocal {
                 val tmp = file("$name.tmp")
                 tmp.writeText(text)
                 if (!tmp.renameTo(file(name))) { file(name).delete(); tmp.renameTo(file(name)) }
-            }.onFailure { Log.w(TAG, "$name 写不进去：${it.message}") }
+            }.onFailure { Log.w(TAG, uiStr(R.string.ml_write_fail, name, it.message.orEmpty())) }
         }
     }
 
@@ -400,13 +402,13 @@ object MoneyLocal {
     /** 删分类 = 并进本方向的兜底分类（墓碑，拍板 I）。前置条件同服务端：没账、没子类；兜底不能删。回 null = 删了。 */
     fun deleteCat(slug: String): String? {
         ensureLoaded()
-        val c = _cats.value.firstOrNull { it.slug == slug && !MoneyLocalRules.isMerged(it) } ?: return "这个分类不存在"
-        if (c.locked) return "「${c.name}」是兜底分类，不能删"
+        val c = _cats.value.firstOrNull { it.slug == slug && !MoneyLocalRules.isMerged(it) } ?: return uiStr(R.string.ml_no_cat)
+        if (c.locked) return uiStr(R.string.ml_fallback_cat, MoneySeedNames.catDisplay(c.slug, c.name))
         val u = MoneyLocalRules.usage(slug, _cats.value, _entries.value)
-        if (u.entries > 0) return "「${c.name}」名下还有 ${u.entries} 笔账，删不掉 —— 用「合并到…」"
-        if (u.subs > 0) return "「${c.name}」还挂着 ${u.subs} 个子类，先删掉它们"
+        if (u.entries > 0) return uiStr(R.string.ml_cat_has_entries, MoneySeedNames.catDisplay(c.slug, c.name), u.entries)
+        if (u.subs > 0) return uiStr(R.string.ml_cat_has_subs, MoneySeedNames.catDisplay(c.slug, c.name), u.subs)
         val r = runCatching { MoneyLocalRules.mergeCat(_cats.value, _entries.value, slug, MoneyLocalRules.fallbackSlug(c.direction), now()) }.getOrNull()
-            ?: return "没删掉"
+            ?: return uiStr(R.string.ml_del_fail)
         _cats.value = r.cats
         commitCats()
         return null
@@ -531,7 +533,7 @@ object MoneyLocal {
         val since = if (sameSource) meta.lastSyncMs else 0L
 
         // ① 分类全量往返（先于流水：流水的 cat 要指向服务端认得的 slug）
-        val catResp = MoneyApi.syncCats(_cats.value) ?: run { _lastSyncError.value = "分类同步没成（服务端没应答）"; return }
+        val catResp = MoneyApi.syncCats(_cats.value) ?: run { _lastSyncError.value = uiStr(R.string.ml_cat_sync_fail); return }
         val applied = MoneyLocalRules.applyCatSync(_cats.value, catResp.cats, catResp.merged, _entries.value, now())
         _cats.value = applied.first; _entries.value = applied.second
         saveCats(); saveEntries()
@@ -585,12 +587,12 @@ object MoneyLocal {
         pushLocalAtts()
 
         // ④ 拉增量 → 合并 → 先存条目、再前移水位线
-        val page = MoneyApi.syncPull(since) ?: run { saveEntries(); _lastSyncError.value = "拉增量没成（服务端没应答）"; return }
+        val page = MoneyApi.syncPull(since) ?: run { saveEntries(); _lastSyncError.value = uiStr(R.string.ml_pull_fail); return }
         _entries.value = MoneyLocalRules.mergeEntries(_entries.value, page.items, page.deleted.map { MoneyTomb(it.id, it.deleted_at_ms) }, tombs)
         saveEntries()
         meta = Meta(page.synced_at_ms, server, user, meta.lastRuleSyncMs)
         saveMeta()
         _lastSyncAt.value = now()
-        _lastSyncError.value = if (failed > 0) "$failed 笔没推上去，下次再试" else ""
+        _lastSyncError.value = if (failed > 0) uiStr(R.string.ml_push_fail, failed) else ""
     }
 }

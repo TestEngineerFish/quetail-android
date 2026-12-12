@@ -23,8 +23,10 @@ object ChatTimeRules {
         val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
         val d: LocalDate = t.toLocalDate()
         if (d == today) return t.format(hm)
-        if (d == today.minusDays(1)) return "昨天"
-        return "${t.monthValue}月${t.dayOfMonth}日"
+        val en = com.geek.umbra.app.UiLang.english
+        if (d == today.minusDays(1)) return if (en) "Yesterday" else "昨天"
+        return if (en) t.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", java.util.Locale.US))
+        else "${t.monthValue}月${t.dayOfMonth}日"
     }
 
     /** 本机此刻的 ISO 串（乐观气泡 / 预览用）。 */

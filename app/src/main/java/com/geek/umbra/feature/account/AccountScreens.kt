@@ -67,6 +67,9 @@ import java.time.format.DateTimeFormatter
 
 private val router get() = AppGraph.router
 
+/** 账号页大量文案在点击回调与 LazyListScope 里组装，那里不能用 composable stringResource；统一走已按 App 内语言配置的 context。 */
+private fun str(id: Int, vararg args: Any): String = AppGraph.context.getString(id, *args)
+
 /** 注销留期（服务端 auth.DEACTIVATE_KEEP_MS 是真值；端上只用来显示）。iOS AuthConst.deactivateKeepDays。 */
 private const val DEACTIVATE_KEEP_DAYS = 30
 
@@ -130,9 +133,9 @@ fun AccountScreen() {
         // 还没问出来 / 没登录：**不在这里画一个登录表单** —— 登录屏是这条链路唯一的入口。给的只是一颗钮。
         // 2026-10-12 真机那次：钮按下去毫无反应。现在先再问一次服务端；仍不是登着就清掉本机会话、再放下单机标记，登录屏盖上来。
         val err = AppGraph.auth.lastRefreshError
-        UmbraScreen(title = "账号", onBack = { router.back() }) {
-            introItem("这台设备上还没有登录。提醒、保险箱、常用语这些本机功能照常用；聊天、任务、记账要登录。")
-            settingSection("login", "登录", listOf(
+        UmbraScreen(title = str(R.string.account_title), onBack = { router.back() }) {
+            introItem(str(R.string.account_signin_needed_body))
+            settingSection("login", str(R.string.account_signin_section), listOf(
                 UmbraSettingRow(AppGraph.context.getString(R.string.account_loginAgain), chevron = true, action = {
                     scope.launch {
                         AppGraph.auth.refresh()
@@ -156,14 +159,14 @@ fun AccountScreen() {
     }
 
     UmbraScreen(
-        title = "账号", onBack = { router.back() },
+        title = str(R.string.account_title), onBack = { router.back() },
         actions = {
             // 登出收在右上 ⋯（破坏性动作不占详情页底部）。
-            UmbraMoreMenu(listOf(UmbraMenuItem("登出这台设备", danger = true) {
+            UmbraMoreMenu(listOf(UmbraMenuItem(str(R.string.account_signout_this_device), danger = true) {
                 router.confirm(UmbraAlert(
-                    title = "要登出这台设备吗？",
-                    message = "聊天、任务这些都在服务器上，这台设备上不留副本，重新登录就都回来了。保险箱和这台设备上的其它设置都不会动。",
-                    confirmLabel = "登出", destructive = true,
+                    title = str(R.string.account_signout_confirm_title),
+                    message = str(R.string.account_signout_confirm_body),
+                    confirmLabel = str(R.string.account_signout_action), destructive = true,
                 ) { AppGraph.scope.launch { AppGraph.auth.logout() } })
             }))
         },
@@ -172,16 +175,16 @@ fun AccountScreen() {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 UmbraHeroCard(
                     UmbraIconPaths.user, user.displayName.ifEmpty { user.email },
-                    badge = if (user.deactivating) "注销留期内" else null, badgeOn = false, sub = user.email,
+                    badge = if (user.deactivating) str(R.string.account_deactivating_badge) else null, badgeOn = false, sub = user.email,
                 )
                 // 存储的条幅放内容区第一张卡（头卡之后、分组之前，234 §五）。两条互斥。
                 storage?.let { st ->
                     if (StorageRules.isOverLimit(st.tier, st.used, st.limit)) {
-                        StorageBanner(StorageRules.expiredBanner(st.limit), "续费会员", openShop)
+                        StorageBanner(StorageRules.expiredBanner(st.limit), str(R.string.account_membership_renew), openShop)
                     } else if (!warnClosed && !warnSilenced) {
                         StorageRules.warnBanner(StorageRules.warn(st.warn), st.pct, st.used, st.limit)?.let { text ->
                             // 「不再提示」是一次不可逆的隐藏，所以它必须有家：那一格的用量条和百分比一直都在。
-                            StorageBanner(text, "不再提示", { AppGraph.prefs.set(Prefs.K.storageWarnSilenced, true) }, onClose = { warnClosed = true })
+                            StorageBanner(text, str(R.string.account_dont_show_again), { AppGraph.prefs.set(Prefs.K.storageWarnSilenced, true) }, onClose = { warnClosed = true })
                         }
                     }
                 }
@@ -216,8 +219,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.beforeSections(
         val rows = mutableListOf<UmbraSettingRow>()
         val mem = m.member
         if (mem != null) {
-            rows += UmbraSettingRow("${mem.tier_name} · ${MembershipRules.srcLabel(mem.src)}", sub = "到期 ${isoMinute(mem.end_at)} · 剩 ${MembershipRules.daysLeft(mem.end_at, now)} 天")
-            for ((label, key) in listOf("5 小时额度" to "5h", "本周额度" to "week")) {
+            rows += UmbraSettingRow("${mem.tier_name} · ${MembershipRules.srcLabel(mem.src)}", sub = str(R.string.account_membership_expiry, isoMinute(mem.end_at), MembershipRules.daysLeft(mem.end_at, now)))
+            for ((label, key) in listOf(str(R.string.android_quota_win5h) to "5h", str(R.string.android_quota_winWeek) to "week")) {
                 val w = m.quota?.get(key)
                 val pct = MembershipRules.clampPct(w?.pct ?: 0)
                 val text = MembershipRules.windowText(pct, w?.resets_at?.let(::isoMinute))
@@ -233,70 +236,70 @@ private fun androidx.compose.foundation.lazy.LazyListScope.beforeSections(
                 }
             }
             // 会员购物折扣：有折才出这一行。
-            ShopRules.discountText(m.discount_pct)?.let { rows += UmbraSettingRow("会员购物", value = it, mono = true) }
-            rows += UmbraSettingRow("到期自动续费", toggle = mem.auto_renew, onToggle = { onRenew(!mem.auto_renew) })
-            MembershipRules.shopUrl(m.shop_url)?.let { url -> rows += UmbraSettingRow("续费", tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
+            ShopRules.discountText(m.discount_pct)?.let { rows += UmbraSettingRow(str(R.string.account_member_shopping), value = it, mono = true) }
+            rows += UmbraSettingRow(str(R.string.account_auto_renew), toggle = mem.auto_renew, onToggle = { onRenew(!mem.auto_renew) })
+            MembershipRules.shopUrl(m.shop_url)?.let { url -> rows += UmbraSettingRow(str(R.string.account_renew_action), tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
         } else {
-            rows += UmbraSettingRow("还没有会员", sub = if (m.trial_days > 0) "第一次用 AI 会自动送 ${m.trial_days} 天试用。" else null)
-            MembershipRules.shopUrl(m.shop_url)?.let { url -> rows += UmbraSettingRow("开会员", tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
+            rows += UmbraSettingRow(str(R.string.account_no_membership), sub = if (m.trial_days > 0) str(R.string.account_trial_days, m.trial_days) else null)
+            MembershipRules.shopUrl(m.shop_url)?.let { url -> rows += UmbraSettingRow(str(R.string.vision_openMembership), tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
         }
-        settingSection("member", "会员", rows, footer = "会员包含联网功能和服务端 AI 额度。额度按 5 小时和每周两个窗口算，用完到点自动重置。")
+        settingSection("member", str(R.string.account_membership_section), rows, footer = str(R.string.account_membership_footer))
         // 商城有自己的一页；这里只留一条门。
-        settingSection("shop", "商城", listOf(
-            UmbraSettingRow("去商城", sub = "重置卡、加量包用积分买；会员和充值收单接入后开放。", chevron = true, action = { router.go(Route.SetShop) }),
+        settingSection("shop", str(R.string.me_shop), listOf(
+            UmbraSettingRow(str(R.string.account_go_shop), sub = str(R.string.account_shop_footer), chevron = true, action = { router.go(Route.SetShop) }),
         ))
     }
     credits?.let { c ->
-        val rows = mutableListOf(UmbraSettingRow("可用积分", value = c.balance.toString(), mono = true))
-        CreditsRules.topupUrl(c.topup_url)?.let { url -> rows += UmbraSettingRow("去充值", tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
+        val rows = mutableListOf(UmbraSettingRow(str(R.string.account_credits_available), value = c.balance.toString(), mono = true))
+        CreditsRules.topupUrl(c.topup_url)?.let { url -> rows += UmbraSettingRow(str(R.string.vision_topup), tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
         c.ledger.take(5).forEach { e ->
             rows += UmbraSettingRow(CreditsRules.kindLabel(e.kind), sub = e.note.ifEmpty { null }, value = CreditsRules.deltaText(e.delta), mono = true,
                 valueTint = if (e.delta < 0) dangerTint else null)
         }
-        settingSection("credits", "积分", rows, footer = "积分用来买插件、重置卡和加量包，不扣 AI 用量。余额以服务器为准。")
+        settingSection("credits", str(R.string.account_credits_section), rows, footer = str(R.string.account_credits_footer))
     }
     // 未验证提示条**不能省**：「忘了密码」只发给验证过的邮箱，这个事实唯一能说出口的地方就是这里。已验证的什么都不显示。
     if (!user.emailVerified && !oidc) {
-        settingSection("verify", "邮箱还没验证", listOf(
-            UmbraSettingRow("重发验证信", tint = orangeTint, action = onResend),
-        ), footer = "「忘了密码」只发给验证过的邮箱 —— 现在忘了密码是找不回来的。")
+        settingSection("verify", str(R.string.account_email_unverified), listOf(
+            UmbraSettingRow(str(R.string.account_resend_verify), tint = orangeTint, action = onResend),
+        ), footer = str(R.string.account_verify_footer))
     }
-    settingSection("account", "账号", listOf(
-        UmbraSettingRow("显示名", value = user.displayName.ifEmpty { "未设置" }, chevron = true, action = { editName(user) }),
-        UmbraSettingRow("邮箱", value = user.email, mono = true),
+    settingSection("account", str(R.string.account_title), listOf(
+        UmbraSettingRow(str(R.string.account_display_name), value = user.displayName.ifEmpty { str(R.string.account_not_set) }, chevron = true, action = { editName(user) }),
+        UmbraSettingRow(str(R.string.account_email), value = user.email, mono = true),
         // ID 给真值：这一行存在的意义就是报给运维。点一下复制（组脚那句的兑现）。
-        UmbraSettingRow("账号 ID", value = user.id.toString(), mono = true, action = { copyPlainText(user.id.toString()); router.showToast("已复制") }),
-        UmbraSettingRow("注册于", value = day(user.createdAtMs)),
-        UmbraSettingRow("服务器", value = AppGraph.prefs.serverUrl, mono = true),
-    ), footer = "报障时把账号 ID 报给我们，点一下可以复制。服务器地址是这个版本写死的；连接状态在「我」页的「连接」里看。")
+        UmbraSettingRow(str(R.string.account_id), value = user.id.toString(), mono = true, action = { copyPlainText(user.id.toString()); router.showToast(str(R.string.chat_copied)) }),
+        UmbraSettingRow(str(R.string.account_created_at), value = day(user.createdAtMs)),
+        UmbraSettingRow(str(R.string.account_server), value = AppGraph.prefs.serverUrl, mono = true),
+    ), footer = str(R.string.account_footer))
 }
 
 /** 分组后半段：设备 → 密码 → 注销（OIDC 不画后两组）。 */
 private fun androidx.compose.foundation.lazy.LazyListScope.afterSections(devices: List<AuthDevice>, oidc: Boolean, dangerTint: androidx.compose.ui.graphics.Color) {
     // 「登录设备」和「执行端设备」是两个概念，不许都叫「设备」。
-    settingSection("devices", "设备", listOf(
-        UmbraSettingRow("登录设备", value = "${devices.size} 台", chevron = true, action = { router.go(Route.SetSessions) }),
-    ), footer = "有几台机器登录了这个账号。和「设备与能力」里的执行端设备不是一回事，两个数天生不相等。")
+    settingSection("devices", str(R.string.account_devices_section), listOf(
+        UmbraSettingRow(str(R.string.account_login_devices), value = str(R.string.account_device_count, devices.size), chevron = true, action = { router.go(Route.SetSessions) }),
+    ), footer = str(R.string.account_devices_footer))
     if (oidc) return
-    settingSection("password", "密码", listOf(
-        UmbraSettingRow("改登录密码", chevron = true, action = { router.go(Route.SetPassword) }),
-    ), footer = "改完之后其它设备会退出，这台不用重新登录。")
+    settingSection("password", str(R.string.account_password_section), listOf(
+        UmbraSettingRow(str(R.string.account_change_password), chevron = true, action = { router.go(Route.SetPassword) }),
+    ), footer = str(R.string.account_change_password_footer))
     // 注销在最下，单开一组，红字。**实心红只出现在注销那一屏底部的最终动作上。**
     settingSection("deactivate", null, listOf(
-        UmbraSettingRow("注销账号", tint = dangerTint, action = { router.go(Route.SetDeactivate) }),
-    ), footer = "留 $DEACTIVATE_KEEP_DAYS 天，期间用这个账号登录，注销就取消了。")
+        UmbraSettingRow(str(R.string.account_deactivate), tint = dangerTint, action = { router.go(Route.SetDeactivate) }),
+    ), footer = str(R.string.account_deactivate_footer, DEACTIVATE_KEEP_DAYS))
 }
 
 /** 改显示名（iOS alert + TextField）。**只改显示名，不碰邮箱和密码**。失败要出声（台账 deactivate-failure-silent 同形）。 */
 private fun editName(user: AuthUser) {
     UmbraPrompt.present(
-        title = "显示名", message = "可以留空，留空就显示邮箱。改这个不影响邮箱和密码。",
-        initial = user.displayName.takeIf { it != user.email }.orEmpty(), placeholder = "留空就显示邮箱",
-        confirmLabel = "保存", allowEmpty = true, cancelLabel = "取消",
+        title = str(R.string.account_display_name), message = str(R.string.account_display_name_prompt_body),
+        initial = user.displayName.takeIf { it != user.email }.orEmpty(), placeholder = str(R.string.account_display_name_placeholder),
+        confirmLabel = str(R.string.common_save), allowEmpty = true, cancelLabel = str(R.string.common_cancel),
     ) { name ->
         AppGraph.scope.launch {
             val r = AccountApi.setDisplayName(name)
-            if (r is ApiResult.Err) router.showToast(accountFailToast("显示名没改成", r))
+            if (r is ApiResult.Err) router.showToast(accountFailToast(str(R.string.account_display_name_failed), r))
         }
     }
 }
@@ -304,13 +307,13 @@ private fun editName(user: AuthUser) {
 /** 重发验证信。冷却中**明说还要等**（这一条要 Bearer，问的人就是账号本人）。回那句脚注。 */
 private suspend fun resend(): String {
     val r = AccountApi.resendVerify()
-    if (r !is ApiResult.Ok) return "这一封没发出去 —— 这台服务器的发信通道多半有问题。"
+    if (r !is ApiResult.Ok) return str(R.string.account_verify_send_failed)
     val v = r.value
     return when {
         v.already_verified -> { AppGraph.auth.refresh(); "" }
-        v.cooling -> "刚发过一封，等一分钟再点。"
-        v.sent -> "验证信已经发出去了，去邮箱点那条链接。"
-        else -> "这一封没发出去 —— 这台服务器的发信通道多半有问题。"
+        v.cooling -> str(R.string.account_verify_cooling)
+        v.sent -> str(R.string.account_verify_sent)
+        else -> str(R.string.account_verify_send_failed)
     }
 }
 
@@ -347,7 +350,7 @@ fun PasswordScreen() {
             when (val r = AccountApi.changePassword(cur, pw)) {
                 is ApiResult.Ok -> {
                     // 回执给准数：服务端回 logged_out: N。
-                    router.showToast(if (r.value > 0) "密码改好了，另外 ${r.value} 台设备已经退出登录。" else "密码改好了。没有别的设备在登录。")
+                    router.showToast(if (r.value > 0) str(R.string.account_password_changed_devices, r.value) else str(R.string.account_password_changed_none))
                     // 不用裸 back()：人可能已经自己返回了，只在眼前仍是这一页时才退（umbra-ios#38）。
                     router.back(ifShowing = Route.SetPassword)
                 }
@@ -358,37 +361,37 @@ fun PasswordScreen() {
         }
     }
 
-    UmbraScreen(title = "改登录密码", onBack = { router.back() }) {
+    UmbraScreen(title = str(R.string.account_change_password), onBack = { router.back() }) {
         item("form") {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (wrong) {
                     // 第三段那颗钮是「知道了」；正文写明邮件重置那条路改完**所有设备**都会退出。
                     UmbraErrorCard(
-                        title = "当前密码不对",
-                        body = "错的是「当前密码」那一格，令牌和登录都是好的。记不清的话走邮件重置 —— 那条路不需要当前密码，但改完之后所有设备都会退出，包括这台。",
-                        actions = listOf("知道了" to { wrong = false }),
+                        title = str(R.string.account_current_password_wrong),
+                        body = str(R.string.account_current_password_wrong_body),
+                        actions = listOf(str(R.string.common_gotIt) to { wrong = false }),
                     )
                 }
-                SecureField("当前密码", cur, { cur = it })
+                SecureField(str(R.string.account_current_password), cur, { cur = it })
                 // 新密码那格下面重复一次「和保险箱主密码是两回事」：改密码正是最容易把两把密码想成同一把的时刻。
-                SecureField("新密码", pw, { pw = it }, hint = "至少 $MIN_PASSWORD_HINT 位。它只管登录，和保险箱的主密码是两回事。")
-                SecureField("再打一遍", pw2, { pw2 = it })
-                if (mismatch) Text("两次打的不一样。", color = c.dangerText, style = TextStyle(fontSize = 12.5.sp))
+                SecureField(str(R.string.account_new_password), pw, { pw = it }, hint = str(R.string.account_new_password_hint, MIN_PASSWORD_HINT))
+                SecureField(str(R.string.account_password_repeat), pw2, { pw2 = it })
+                if (mismatch) Text(str(R.string.account_password_mismatch), color = c.dangerText, style = TextStyle(fontSize = 12.5.sp))
                 // 「改完之后」三条。② 是与重置的分歧点，刻意的。
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.track).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    UmbraFieldLabel("改完之后")
+                    UmbraFieldLabel(str(R.string.account_after_change))
                     listOf(
-                        "其它设备会退出登录，下次连上服务器时生效，离线的可能过几小时才知道。",
-                        "这台不用重新登录。",
-                        "保险箱不受影响，主密码是另一把，这里改不到它。",
+                        str(R.string.account_after_change_other_devices),
+                        str(R.string.account_after_change_this_device),
+                        str(R.string.account_after_change_vault),
                     ).forEach { Text(it, color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 21.sp)) }
                 }
-                UmbraButton("改密码", { save() }, Modifier.fillMaxWidth(), enabled = ready)
+                UmbraButton(str(R.string.account_change_password_action), { save() }, Modifier.fillMaxWidth(), enabled = ready)
                 // 「必答未答时提交键置灰并给一行原因，不弹 alert」是设计稿明写的。
-                if (!ready && !busy) Text(if (mismatch) "两次打的不一样。" else "三格都要填。", color = c.faint, style = TextStyle(fontSize = 12.sp))
+                if (!ready && !busy) Text(if (mismatch) str(R.string.account_password_mismatch) else str(R.string.account_password_all_required), color = c.faint, style = TextStyle(fontSize = 12.sp))
             }
         }
     }
@@ -417,13 +420,13 @@ fun SessionsScreen() {
     var refreshing by remember { mutableStateOf(false) }
     val devices = (login as? LoginState.SignedIn)?.devices.orEmpty()
     UmbraScreen(
-        title = "登录设备", onBack = { router.back() }, refreshing = refreshing,
+        title = str(R.string.account_login_devices), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; AppGraph.auth.refresh(); refreshing = false } },
     ) {
-        introItem("有几台机器登录了这个账号。和「设备与能力」里的执行端设备不是一回事，两个数天生不相等。")
-        val rows = if (devices.isEmpty()) listOf(UmbraSettingRow("只有这一台。", enabled = false))
-        else devices.map { d -> UmbraSettingRow(d.device.ifEmpty { "没名字的设备" }, sub = "登录于 ${minute(d.createdAtMs)} · 最后活跃 ${minute(d.lastSeenMs)}") }
-        settingSection("sessions", null, rows, footer = "这里只看，不能单独踢下线 —— 要让所有设备一起退出，走注销那条路。")
+        introItem(str(R.string.account_devices_footer))
+        val rows = if (devices.isEmpty()) listOf(UmbraSettingRow(str(R.string.account_sessions_only_this), enabled = false))
+        else devices.map { d -> UmbraSettingRow(d.device.ifEmpty { str(R.string.account_device_unnamed) }, sub = str(R.string.account_device_login_active, minute(d.createdAtMs), minute(d.lastSeenMs))) }
+        settingSection("sessions", null, rows, footer = str(R.string.account_sessions_footer))
     }
 }
 
@@ -440,36 +443,36 @@ fun DeactivateScreen() {
     // 一字不差打出邮箱（不分大小写、去首尾空白）。
     val ok = email.isNotEmpty() && typed.trim().lowercase() == email.lowercase() && !busy
 
-    UmbraScreen(title = "注销账号", onBack = { router.back() }) {
+    UmbraScreen(title = str(R.string.account_deactivate), onBack = { router.back() }) {
         item("body") {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 // 正文只写到留期为止 —— 30 天之后是删号还是只封号，口径没定。
-                Text("账号会进入注销状态，留 $DEACTIVATE_KEEP_DAYS 天。这期间用这个账号登录，注销就取消了。",
+                Text(str(R.string.account_deactivate_intro, DEACTIVATE_KEEP_DAYS),
                     color = c.text, style = TextStyle(fontSize = 14.sp, lineHeight = 24.sp))
                 listOf(
                     // 其它设备不是「立即」：鉴权路由发现账号在注销态才拒，离线的设备可能过几小时才知道。
-                    "其它设备会在下次连上服务器时退出登录 —— 不是立刻，离线的可能过几小时才知道。",
-                    "这台设备上的东西一样都不动，包括保险箱。要清得你自己来。",
+                    str(R.string.account_deactivate_other_devices),
+                    str(R.string.account_deactivate_local_data),
                     // 不写「删掉」（不准），也不写「数据还在」（会被读成能找回）。
-                    "聊天、任务、记录还在服务器上，但留期一过就没有任何入口能看到它们 —— 不是能找回，是拿不到了。邮箱会腾出来，能用同一个邮箱重新注册，但那是一个空账号。",
+                    str(R.string.account_deactivate_server_data),
                 ).forEach { Text(it, color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 21.sp)) }
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    UmbraFieldLabel("打出 $email 才能按「注销账号」")
+                    UmbraFieldLabel(str(R.string.account_deactivate_type_email, email))
                     UmbraTextField(typed, { typed = it }, mono = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false))
                 }
                 // **实心红只出现在这里** —— 这是最终动作。
-                UmbraButton("注销账号", {
+                UmbraButton(str(R.string.account_deactivate), {
                     if (!ok) return@UmbraButton
                     busy = true
                     scope.launch {
                         // 失败要出声（台账 deactivate-failure-silent）。成功时落「未登录」，登录屏接管。
                         val r = AccountApi.deactivate()
-                        if (r is ApiResult.Err) router.showToast(accountFailToast("注销没有成功", r))
+                        if (r is ApiResult.Err) router.showToast(accountFailToast(str(R.string.account_deactivate_failed), r))
                         busy = false
                     }
                 }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.DangerSolid, enabled = ok)
-                if (!ok && !busy) Text("要一字不差地打出你的邮箱。", color = c.muted, style = TextStyle(fontSize = 12.sp))
+                if (!ok && !busy) Text(str(R.string.account_deactivate_type_exact), color = c.muted, style = TextStyle(fontSize = 12.sp))
             }
         }
     }

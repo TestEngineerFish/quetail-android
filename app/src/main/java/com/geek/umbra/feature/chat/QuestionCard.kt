@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraIcon
@@ -53,7 +54,7 @@ import com.geek.umbra.feature.engine.EngineRules
 import com.geek.umbra.feature.engine.EngineStore
 import com.geek.umbra.navigation.Route
 
-private const val CUSTOM_LABEL = "其它（自己写）"
+private val CUSTOM_LABEL: String get() = uiStr(R.string.qc_other)
 
 @Composable
 fun QuestionCard(q: ChatBlock.Question) {
@@ -66,7 +67,7 @@ fun QuestionCard(q: ChatBlock.Question) {
         Row(Modifier.fillMaxWidth().background(headBg).padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(if (q.done) UmbraIconPaths.check else UmbraIconPaths.task, headFg, size = 16.dp, strokeWidth = 2f)
             Spacer(Modifier.width(8.dp))
-            Text(if (q.done) "秘书的问题 · 已答完" else "秘书想问你几件事", color = headFg, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
+            Text(if (q.done) uiStr(R.string.qc_done) else uiStr(R.string.qc_title), color = headFg, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             if (!q.done) Text("${minOf(q.at + 1, q.questions.size)} / ${q.questions.size}", color = headFg, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.alpha(0.75f))
         }
         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp4)) {
@@ -87,10 +88,10 @@ private fun PlanAssigneeRows(q: ChatBlock.Question) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.card).padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         q.planSteps.forEachIndexed { i, step ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${i + 1}. " + step.title.ifEmpty { "一步" }, color = c.text, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), modifier = Modifier.weight(1f), maxLines = 2)
+                Text("${i + 1}. " + step.title.ifEmpty { uiStr(R.string.qc_step) }, color = c.text, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), modifier = Modifier.weight(1f), maxLines = 2)
             }
             step.assignee?.let {
-                Text("交给：${it.name.ifEmpty { "Bot" }}", color = c.muted, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(start = 14.dp))
+                Text(uiStr(R.string.qc_assignee, it.name.ifEmpty { "Bot" }), color = c.muted, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(start = 14.dp))
             }
         }
         if (q.hasPlanReviewer) {
@@ -111,7 +112,7 @@ private fun Pending(q: ChatBlock.Question) {
     val cur = q.questions.getOrNull(minOf(q.at, q.questions.size - 1).coerceAtLeast(0))
     if (cur == null) {
         // 服务端给了一张没有题目的卡：如实说，不画一张空壳
-        Text("这张问答卡没有题目，等秘书补一下。", color = c.muted, style = TextStyle(fontSize = 13.sp))
+        Text(uiStr(R.string.qc_empty), color = c.muted, style = TextStyle(fontSize = 13.sp))
         return
     }
     val picked = q.picked[cur.id] ?: emptyList()
@@ -121,8 +122,8 @@ private fun Pending(q: ChatBlock.Question) {
     Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Row(verticalAlignment = Alignment.Top) {
             Text(cur.text, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560, lineHeight = 21.75.sp), modifier = Modifier.weight(1f))
-            if (cur.multi) { Spacer(Modifier.width(8.dp)); Tag("可多选", c.orangeText, c.orangeSoft) }
-            if (cur.optional) { Spacer(Modifier.width(8.dp)); Tag("可跳过", c.faint, c.chip) }
+            if (cur.multi) { Spacer(Modifier.width(8.dp)); Tag(uiStr(R.string.qc_multi), c.orangeText, c.orangeSoft) }
+            if (cur.optional) { Spacer(Modifier.width(8.dp)); Tag(uiStr(R.string.qc_skippable), c.faint, c.chip) }
         }
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
             val opts = cur.options.map { it to it } + if (cur.allowCustom) listOf(QuestionAnswerRules.CUSTOM_KEY to CUSTOM_LABEL) else emptyList()
@@ -140,7 +141,7 @@ private fun Pending(q: ChatBlock.Question) {
                 modifier = Modifier.fillMaxWidth(),
                 decorationBox = { inner ->
                     Box(Modifier.fillMaxWidth().height(44.dp).clip(shape).background(c.bg).border(1.5.dp, c.orange, shape).padding(horizontal = UmbraDimens.sp4), contentAlignment = Alignment.CenterStart) {
-                        if (value.isEmpty()) Text("在这里作答", color = c.faint, style = TextStyle(fontSize = 15.sp))
+                        if (value.isEmpty()) Text(uiStr(R.string.qc_answer_here), color = c.faint, style = TextStyle(fontSize = 15.sp))
                         inner()
                     }
                 },
@@ -153,7 +154,7 @@ private fun Pending(q: ChatBlock.Question) {
                     Modifier.height(44.dp).clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape)
                         .clickable(role = Role.Button) { ChatStore.moveQuestion(q.cardId, -1) }.padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("上一题", color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560)) }
+                ) { Text(uiStr(R.string.qc_prev), color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560)) }
             }
             val notConnected = stringResource(R.string.chat_notConnected)
             Box(
@@ -163,10 +164,10 @@ private fun Pending(q: ChatBlock.Question) {
                         else ChatStore.moveQuestion(q.cardId, 1)
                     },
                 contentAlignment = Alignment.Center,
-            ) { Text(if (isLast) "提交答案" else "下一题", color = if (canGo) c.onAccent else c.faint, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)) }
+            ) { Text(if (isLast) uiStr(R.string.qc_submit) else uiStr(R.string.qc_next), color = if (canGo) c.onAccent else c.faint, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)) }
         }
         // 置灰时必须给出原因，就一行，不弹窗
-        if (!canGo) Text(if (isLast) "还有必答的题没答，答完才能提交。" else "这题是必答的。", color = c.faint, style = TextStyle(fontSize = 12.sp, lineHeight = 18.6.sp))
+        if (!canGo) Text(if (isLast) uiStr(R.string.qc_required_left) else uiStr(R.string.qc_required), color = c.faint, style = TextStyle(fontSize = 12.sp, lineHeight = 18.6.sp))
     }
 }
 
@@ -196,7 +197,7 @@ private fun Submitted(q: ChatBlock.Question) {
             UmbraIcon(UmbraIconPaths.check, c.success, size = 15.dp, strokeWidth = 2.4f)
             Spacer(Modifier.width(7.dp))
             // 别的端答的，我们拿不到答案 —— 那就不显示，别编
-            Text(if (q.answered.isEmpty()) "别的设备已经答过了" else "已提交，秘书这就去安排", color = c.success, style = TextStyle(fontSize = 13.5.sp, fontWeight = UmbraType.weight560))
+            Text(if (q.answered.isEmpty()) uiStr(R.string.qc_answered_elsewhere) else uiStr(R.string.qc_submitted), color = c.success, style = TextStyle(fontSize = 13.5.sp, fontWeight = UmbraType.weight560))
         }
         q.answered.forEach { (qq, v) ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(c.chip).padding(horizontal = 10.dp, vertical = 8.dp)) {

@@ -3,6 +3,9 @@
 // 所以灰色、禁行圈、不给［重试任务］做主钮、不给［去看能力］。纯 Kotlin，TaskUnfinishedRulesTest 有用例。
 package com.geek.umbra.feature.task
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 /**
  * 没做成那一档的字面，中英两份（设计侧 322 §4，英文「Couldn't be done」）。照 iOS `TaskUnfinishedCopy`（3824824）逐字：
  * 一律写成带 english 的函数而不是常量 —— 调用点必须说清是哪种语言，漏传一处就编不过，不会悄悄只剩中文。
@@ -10,16 +13,16 @@ package com.geek.umbra.feature.task
  */
 object TaskUnfinishedCopy {
     /** 状态胶囊、块标题。 */
-    fun title(english: Boolean) = if (english) "Couldn't be done" else "没做成"
+    fun title(english: Boolean) = if (english) "Couldn't be done" else uiStr(R.string.tuf_failed)
     /** 详情「下一步」块的小标题。 */
-    fun nextTitle(english: Boolean) = if (english) "Next step" else "下一步"
+    fun nextTitle(english: Boolean) = if (english) "Next step" else uiStr(R.string.tuf_next)
     /** 任务卡那一行的前缀。 */
-    fun nextPrefix(english: Boolean) = if (english) "Next step: " else "下一步："
+    fun nextPrefix(english: Boolean) = if (english) "Next step: " else uiStr(R.string.tuf_next_colon)
     /** 列表副行、会话预览、通知标题的前缀。 */
-    fun listPrefix(english: Boolean) = if (english) "Couldn't be done: " else "没做成："
-    fun sayInChat(english: Boolean) = if (english) "Say this in chat" else "在聊天里说这句"
+    fun listPrefix(english: Boolean) = if (english) "Couldn't be done: " else uiStr(R.string.tuf_fail_colon)
+    fun sayInChat(english: Boolean) = if (english) "Say this in chat" else uiStr(R.string.tuf_say_in_chat)
     /** 详情信息格的标签（322 §2）。 */
-    fun stoppedLabel(english: Boolean) = if (english) "Stopped at" else "停在"
+    fun stoppedLabel(english: Boolean) = if (english) "Stopped at" else uiStr(R.string.tuf_stopped_at)
 }
 
 object TaskUnfinishedRules {
@@ -37,7 +40,7 @@ object TaskUnfinishedRules {
         var s = text?.trim().orEmpty()
         // 两层叠着（「没做成：服务器说：…」「没做成：没做成：…」）也剥干净，同 iOS reason(_:)。
         while (true) {
-            val prefix = listOf("服务器说", "没做成").firstOrNull { p -> s.startsWith(p) && s.removePrefix(p).let { it.startsWith("：") || it.startsWith(":") } } ?: break
+            val prefix = listOf(uiStr(R.string.tuf_server_says), uiStr(R.string.tuf_failed)).firstOrNull { p -> s.startsWith(p) && s.removePrefix(p).let { it.startsWith("：") || it.startsWith(":") } } ?: break
             s = s.removePrefix(prefix).substring(1).trim()
         }
         return s.ifEmpty { null }
@@ -55,13 +58,13 @@ object TaskUnfinishedRules {
         if (seq == null || seq <= 0) return null
         val t = title?.trim().orEmpty()
         if (english) return if (t.isEmpty()) "Stopped at step $seq" else "Stopped at step $seq \u201C$t\u201D"
-        return if (t.isEmpty()) "停在第 $seq 步" else "停在第 $seq 步「$t」"
+        return if (t.isEmpty()) uiStr(R.string.tuf_stopped_step, seq) else uiStr(R.string.tuf_stopped_step_t, seq, t)
     }
 
     /** 详情信息格「停在　第 N 步」的值（322 §2；不写「失败步骤 1」）。 */
     fun stoppedCell(seq: Int?, english: Boolean): String? {
         if (seq == null || seq <= 0) return null
-        return if (english) "Step $seq" else "第 $seq 步"
+        return if (english) "Step $seq" else uiStr(R.string.tuf_step_n, seq)
     }
 
     /** 「下一步」那句：服务端给了就显示，没有回 null（整块 / 整行不出，不编）。 */

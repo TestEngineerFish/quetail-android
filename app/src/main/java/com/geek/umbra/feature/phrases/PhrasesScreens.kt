@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.cardEdge
@@ -99,9 +101,9 @@ fun PhrasesScreen() {
     LaunchedEffect(Unit) { store.sync() }
 
     UmbraScreen(
-        title = "常用语",
+        title = uiStr(R.string.s_a45eeaf5),
         onBack = { router.back() },
-        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, "新建", { router.go(Route.MePhraseEdit(null)) }, tint = UmbraTheme.colors.orange) },
+        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.common_new), { router.go(Route.MePhraseEdit(null)) }, tint = UmbraTheme.colors.orange) },
         refreshing = refreshing,
         // 下拉是真同步，不是重读本地（本地数据改完界面自己就更新了）。
         onRefresh = if (items.isEmpty()) null else ({ scope.launch { refreshing = true; store.sync(); refreshing = false } }),
@@ -109,9 +111,9 @@ fun PhrasesScreen() {
         if (items.isEmpty()) {
             item("empty") {
                 UmbraEmptyState(
-                    UmbraIconPaths.messageText, "还没有常用语",
-                    hint = "把经常要说的话存成一条，之后在任意端直接拿来用。",
-                    action = "新建一条", onAction = { router.go(Route.MePhraseEdit(null)) },
+                    UmbraIconPaths.messageText, uiStr(R.string.ph_empty),
+                    hint = uiStr(R.string.ph_empty_hint),
+                    action = uiStr(R.string.ph_new), onAction = { router.go(Route.MePhraseEdit(null)) },
                 )
             }
             return@UmbraScreen
@@ -120,9 +122,9 @@ fun PhrasesScreen() {
             val c = UmbraTheme.colors
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                    Text("${items.size} 条", color = c.muted, style = TextStyle(fontSize = 13.sp))
+                    Text(uiStr(R.string.ph_count, items.size), color = c.muted, style = TextStyle(fontSize = 13.sp))
                     // 失败信息不能只藏在按钮态里 —— 失败时补一行说明。
-                    if (!locked && note.startsWith("同步失败")) Text(note, color = c.warningText, style = TextStyle(fontSize = 12.sp))
+                    if (!locked && note.startsWith(uiStr(R.string.ph_sync_fail))) Text(note, color = c.warningText, style = TextStyle(fontSize = 12.sp))
                 }
                 if (!locked) SyncButton(syncing, note)
             }
@@ -137,9 +139,9 @@ fun PhrasesScreen() {
                 ) {
                     UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
                     Spacer(Modifier.width(9.dp))
-                    Text("内容为明文存储，密钥类请放保险箱", color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560, lineHeight = 19.sp))
+                    Text(uiStr(R.string.s_3457b52f), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560, lineHeight = 19.sp))
                 }
-                Text("点复制图标复制全文，点条目改内容。", color = c.muted, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(horizontal = 2.dp))
+                Text(uiStr(R.string.s_470d336f), color = c.muted, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(horizontal = 2.dp))
             }
         }
     }
@@ -157,7 +159,7 @@ private fun SyncButton(syncing: Boolean, note: String) {
         ) {
             if (syncing) { UmbraSpinningIcon(UmbraIconPaths.spinnerArc, c.orangeText, 13.dp); Spacer(Modifier.width(6.dp)) }
             Text(
-                if (syncing) "同步中…" else if (note == "刚刚同步") "刚刚同步" else "立即同步",
+                if (syncing) uiStr(R.string.s_915d375a) else if (note == uiStr(R.string.s_be24bcd5)) uiStr(R.string.s_be24bcd5) else uiStr(R.string.s_098d06ec),
                 color = if (syncing) c.orangeText else c.text, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560),
             )
         }
@@ -225,14 +227,14 @@ private fun PhraseRow(p: Phrase) {
     val scope = rememberCoroutineScope()
     UmbraRevealSwipeRow(
         trailing = listOf(
-            UmbraSwipeAction("删除", UmbraIconPaths.trash, c.danger) {
+            UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger) {
                 // 推的是墓碑，服务端留 30 天（回收站里找得回来）—— 跟 PC phrases.deleteBody 逐字对齐。
                 router.confirm(UmbraAlert(
-                    title = "删除常用语「${p.name}」？", message = "删除后会移入回收站，保留 30 天。其它设备上的这条也会一并删掉。",
-                    confirmLabel = "删除", destructive = true,
-                ) { PhraseStore.delete(p.id); router.showToast("已删除「${p.name}」") })
+                    title = uiStr(R.string.ph_del_q, p.name), message = uiStr(R.string.ph_del_body),
+                    confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true,
+                ) { PhraseStore.delete(p.id); router.showToast(uiStr(R.string.ph_deleted, p.name)) })
             },
-            UmbraSwipeAction("编辑", UmbraExtraIcons.edit, c.muted) { router.go(Route.MePhraseEdit(p.id)) },
+            UmbraSwipeAction(uiStr(R.string.insp_edit), UmbraExtraIcons.edit, c.muted) { router.go(Route.MePhraseEdit(p.id)) },
         ),
         resetKey = p,
     ) {
@@ -255,17 +257,17 @@ private fun PhraseRow(p: Phrase) {
                     val clip = PhraseHandout.copy(ctx, p)
                     copied = true
                     router.showToast(when (clip) {
-                        PhraseHandout.ClipNote.Withheld -> "已复制「${p.name}」全文；剪贴板里是保险箱的内容，{clipboard} 留空了"
-                        PhraseHandout.ClipNote.Denied -> "已复制「${p.name}」全文；没允许读剪贴板，{clipboard} 留空了"
-                        PhraseHandout.ClipNote.Ok -> "已复制「${p.name}」全文"
+                        PhraseHandout.ClipNote.Withheld -> uiStr(R.string.ph_copy_vault, p.name)
+                        PhraseHandout.ClipNote.Denied -> uiStr(R.string.ph_copy_noperm, p.name)
+                        PhraseHandout.ClipNote.Ok -> uiStr(R.string.ph_copied, p.name)
                     })
                     resetJob?.cancel()
                     resetJob = scope.launch { delay(2000); copied = false }
-                }.semantics { contentDescription = "复制「${p.name}」" },
+                }.semantics { contentDescription = uiStr(R.string.ph_copy, p.name) },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, if (copied) c.success else c.muted, size = 19.dp)
-                if (copied) Text("已复制", color = c.success, style = TextStyle(fontSize = 9.5.sp, fontWeight = UmbraType.weight560))
+                if (copied) Text(uiStr(R.string.chat_copied), color = c.success, style = TextStyle(fontSize = 9.5.sp, fontWeight = UmbraType.weight560))
             }
         }
     }
@@ -291,41 +293,41 @@ fun PhraseEditScreen(id: String?) {
 
     fun save() {
         val n = name.trim(); val c = content.trim(); val k = keyword.trim()
-        if (n.isEmpty()) { router.showToast("先给常用语起个名字"); return }
-        if (c.isEmpty()) { router.showToast("内容不能是空的"); return }
+        if (n.isEmpty()) { router.showToast(uiStr(R.string.ph_name_first)); return }
+        if (c.isEmpty()) { router.showToast(uiStr(R.string.ph_content_required)); return }
         val e = editing
         if (e != null) {
             store.update(e.copy(name = n, content = c, keyword = k.ifEmpty { null }))
-            router.showToast("已保存")
+            router.showToast(uiStr(R.string.duty_edit_saved))
         } else {
             store.add(n, c, k.ifEmpty { null })
-            router.showToast("已保存常用语「$n」")
+            router.showToast(uiStr(R.string.ph_saved, n))
         }
         router.back()
     }
 
     UmbraScreen(
-        title = if (id == null) "新建常用语" else "编辑常用语",
+        title = if (id == null) uiStr(R.string.s_77ba9d7e) else uiStr(R.string.s_81b753ce),
         onBack = { router.back() },
-        leading = { UmbraTopBarText("取消", { router.back() }) },
-        actions = { UmbraTopBarText("保存", { save() }, strong = valid) },
+        leading = { UmbraTopBarText(uiStr(R.string.common_cancel), { router.back() }) },
+        actions = { UmbraTopBarText(uiStr(R.string.common_save), { save() }, strong = valid) },
         spacing = UmbraDimens.sp5,
     ) {
-        item("name") { Field("名称") { Input(name, { name = it }, "例如「日报模板」", single = true) } }
+        item("name") { Field(uiStr(R.string.reminder_place_name)) { Input(name, { name = it }, uiStr(R.string.s_a1da1f83), single = true) } }
         item("kw") {
-            Field("标签") {
+            Field(uiStr(R.string.s_ae0a7afe)) {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     if (existing.isNotEmpty()) {
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             existing.take(10).forEach { k -> UmbraTagPill(k, keyword == k, { keyword = if (keyword == k) "" else k }) }
                         }
                     }
-                    Input(keyword, { keyword = it }, "快捷标签，例如「日报」，可留空", single = true)
+                    Input(keyword, { keyword = it }, uiStr(R.string.s_605d4069), single = true)
                 }
             }
         }
-        item("content") { Field("内容") { Input(content, { content = it }, "秘书会把这段原文直接拿去用", single = false) } }
-        item("note") { Text("内容为明文存储，密钥类请放保险箱。", color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 20.sp)) }
+        item("content") { Field(uiStr(R.string.intent_insp_content)) { Input(content, { content = it }, uiStr(R.string.s_c1083ade), single = false) } }
+        item("note") { Text(uiStr(R.string.s_8cd1d075), color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 20.sp)) }
     }
 }
 

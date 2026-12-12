@@ -24,6 +24,7 @@
 package com.geek.umbra.feature.theme
 
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraThemePalette
 import com.geek.umbra.feature.widget.WidgetBridge
@@ -125,7 +126,7 @@ object ThemeStore {
         data class Fail(val fallback: Fallback) : Resolution
     }
 
-    private val default = Resolved(ThemeOfficial.DEFAULT_ID, "默认", null)
+    private val default = Resolved(ThemeOfficial.DEFAULT_ID, uiStr(R.string.th_default), null)
 
     private val _applied = MutableStateFlow(default)
     val applied: StateFlow<Resolved> = _applied
@@ -157,7 +158,7 @@ object ThemeStore {
     // MARK: 内置 / 显示名
 
     /** 内置主题的名字。只有「默认」。旧 `com.umbra.*` id 按别名也认（[PluginId]，prefs / 装包目录里可能还存着旧前缀）。 */
-    fun builtinName(id: String): String? = if (PluginId.same(id, ThemeOfficial.DEFAULT_ID)) "默认" else null
+    fun builtinName(id: String): String? = if (PluginId.same(id, ThemeOfficial.DEFAULT_ID)) uiStr(R.string.th_default) else null
     fun isBuiltin(id: String) = builtinName(id) != null
 
     private fun english(): Boolean = AppGraph.context.resources.configuration.locales[0]?.language == "en"
@@ -320,9 +321,9 @@ object ThemeStore {
     fun resolve(id: String): Resolution {
         builtinName(id)?.let { return Resolution.Ok(Resolved(id, it, null)) }
         val t = _installed.value.firstOrNull { PluginId.same(it.id, id) }
-            ?: return Resolution.Fail(Fallback(id, _catalog.value?.firstOrNull { PluginId.same(it.id, id) }?.name ?: id, ThemeFail(ThemeFailKind.Broken, "本机没有这个主题")))
+            ?: return Resolution.Fail(Fallback(id, _catalog.value?.firstOrNull { PluginId.same(it.id, id) }?.name ?: id, ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_missing_local))))
         t.failure?.let { return Resolution.Fail(Fallback(t.id, t.name, it, t.entitlement.until, t.entitlement.src)) }
-        val p = t.palette ?: return Resolution.Fail(Fallback(t.id, t.name, ThemeFail(ThemeFailKind.Broken, "读不出配色")))
+        val p = t.palette ?: return Resolution.Fail(Fallback(t.id, t.name, ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_unreadable))))
         return Resolution.Ok(Resolved(t.id, t.name, p))
     }
 
@@ -343,7 +344,7 @@ object ThemeStore {
     fun use(id: String): String? = when (val r = resolve(id)) {
         is Resolution.Ok -> {
             apply(r.theme)
-            router.showToast("已换成「${shownName(r.theme.id, r.theme.name)}」")
+            router.showToast(uiStr(R.string.th_switched, shownName(r.theme.id, r.theme.name)))
             null
         }
         is Resolution.Fail -> r.fallback.fail.why
@@ -418,7 +419,7 @@ object ThemeStore {
             // 拿到以后以装好的那份为准（试用时那套是临时下载的，内容一样，但以落盘验过的为准）
             val r = (resolve(t.theme.id) as? Resolution.Ok)?.theme ?: t.theme
             apply(r)
-            router.showToast("已换成「${shownName(r.id, r.name)}」")
+            router.showToast(uiStr(R.string.th_switched2, shownName(r.id, r.name)))
             return null
         }
         endTrialSilently()
@@ -449,7 +450,7 @@ object ThemeStore {
             val ent = ThemeLicense.entitlement(grants, id, now)
             val data = runCatching { File(vDir, "package.umbraplugin").readBytes() }.getOrNull()
             if (data == null) {
-                out += InstalledTheme(id, vDir.name, id, "", "", null, ThemeFail(ThemeFailKind.Broken, "主题文件不在了"), ent)
+                out += InstalledTheme(id, vDir.name, id, "", "", null, ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_files_gone)), ent)
                 continue
             }
             when (val r = ThemePackage.inspect(data, ThemePublisher.PEM)) {
@@ -468,9 +469,9 @@ object ThemeStore {
     }
 
     private fun licenseWhy(e: ThemeLicense.Entitlement) = when (e.state) {
-        ThemeLicense.State.Expired -> "使用期到了"
-        ThemeLicense.State.NotYet -> "使用期还没开始"
-        else -> "还没有它的使用授权"
+        ThemeLicense.State.Expired -> uiStr(R.string.th_expired)
+        ThemeLicense.State.NotYet -> uiStr(R.string.th_not_started)
+        else -> uiStr(R.string.th_no_license)
     }
 
     /** 校验过的包落盘（[ThemeDirs.save]）：`<id>/<version>/package.umbraplugin`，同 id 旧版本删掉，互认的另一前缀目录也删掉（#9 ①）。 */
@@ -488,9 +489,9 @@ object ThemeStore {
         if (_trial.value?.theme?.id?.let { PluginId.same(it, id) } == true) endTrial(keep = false)
         if (PluginId.same(_applied.value.id, id) || prefs[Prefs.K.themeId]?.let { PluginId.same(it, id) } == true) {
             apply(default)
-            router.showToast("已卸载「$name」，换回了「默认」")
+            router.showToast(uiStr(R.string.th_uninstalled_default, name))
         } else {
-            router.showToast("已卸载「$name」")
+            router.showToast(uiStr(R.string.th_uninstalled, name))
         }
         if (fallback.value?.id?.let { PluginId.same(it, id) } == true) fallback.value = null
     }
@@ -568,17 +569,17 @@ object ThemeStore {
     /** 下载一个包并整包检查（不落盘）。只认 https、有上限、有超时（同 PC `download`）。主题包放在 CDN，不带我们的令牌。 */
     private suspend fun fetch(e: ThemeCatalogEntry): ThemeResult<kotlin.Pair<ByteArray, InspectedTheme>> {
         val url = e.packageUrl.trim()
-        if (url.isEmpty()) return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, "发布方还没放安装包"))
-        if (!url.startsWith("https://")) return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, "主题安装包地址不是 https，不下载"))
+        if (url.isEmpty()) return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_no_package)))
+        if (!url.startsWith("https://")) return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_not_https)))
         val bytes = when (val r = AppGraph.http.bytes(url, headers = mapOf("Accept" to "application/octet-stream"), timeoutMs = DOWNLOAD_TIMEOUT_MS, maxBytes = MAX_DOWNLOAD.toLong())) {
             is BytesResult.Ok -> r.data
-            BytesResult.TooLarge -> return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, "主题安装包太大"))
-            is BytesResult.Offline -> return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, "安装包下不下来，检查网络后再试"))
-            else -> return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, "安装包下不下来"))
+            BytesResult.TooLarge -> return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_too_big)))
+            is BytesResult.Offline -> return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_dl_net)))
+            else -> return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_dl_fail)))
         }
         return when (val r = withContext(Dispatchers.Default) { ThemePackage.inspect(bytes, ThemePublisher.PEM) }) {
             is ThemeResult.Err -> r
-            is ThemeResult.Ok -> if (!PluginId.same(r.value.manifest.id, e.id)) ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, "包里的主题不是这一个"))
+            is ThemeResult.Ok -> if (!PluginId.same(r.value.manifest.id, e.id)) ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_wrong_theme)))
             else ThemeResult.Ok(bytes to r.value)
         }
     }
@@ -593,24 +594,24 @@ object ThemeStore {
         _busyId.value = e.id
         try {
             val isInstalled = _installed.value.any { PluginId.same(it.id, e.id) && it.failure?.kind != ThemeFailKind.Broken && it.failure?.kind != ThemeFailKind.Signature }
-            if (!isInstalled && e.packageUrl.isEmpty()) return "发布方还没放安装包"
+            if (!isInstalled && e.packageUrl.isEmpty()) return uiStr(R.string.th_no_package)
             var granted = refreshLicense()
             fun grantedFor() = granted?.any { PluginId.same(it, e.id) } == true   // 许可证里可能还签着旧前缀的 id
             if (!grantedFor()) {
                 if (!ThemeShopRules.mayBuy(e.price)) return str(R.string.android_theme_priceUnknown)
                 when (val r = AppGraph.http.call("POST", "/plugins/${e.id}/buy", JsonObject(emptyMap()))) {
-                    is ApiResult.Err -> return r.detail?.takeIf { it.isNotEmpty() && !r.offline } ?: if (r.offline) "连不上服务器，稍后再试" else "没买成，稍后再试"
+                    is ApiResult.Err -> return r.detail?.takeIf { it.isNotEmpty() && !r.offline } ?: if (r.offline) uiStr(R.string.th_net_fail) else uiStr(R.string.th_buy_fail)
                     is ApiResult.Ok -> Unit
                 }
                 granted = refreshLicense()
-                if (!grantedFor()) return "许可证里没有这个主题的授权"
+                if (!grantedFor()) return uiStr(R.string.th_license_missing)
             }
             if (!isInstalled) {
                 when (val r = fetch(e)) {
                     is ThemeResult.Err -> return r.fail.why
                     is ThemeResult.Ok -> {
                         val ok = withContext(Dispatchers.IO) { io.withLock { runCatching { save(r.value.first, r.value.second.manifest) }.isSuccess } }
-                        if (!ok) return "这台手机存不下这个主题"
+                        if (!ok) return uiStr(R.string.th_no_space)
                     }
                 }
             }
@@ -633,7 +634,7 @@ object ThemeStore {
                 is ThemeResult.Err -> return r.fail.why
                 is ThemeResult.Ok -> {
                     val ok = withContext(Dispatchers.IO) { io.withLock { runCatching { save(r.value.first, r.value.second.manifest) }.isSuccess } }
-                    if (!ok) return "这台手机存不下这个主题"
+                    if (!ok) return uiStr(R.string.th_no_space)
                 }
             }
             scanInstalled()
@@ -666,12 +667,12 @@ object ThemeStore {
     /** 回落那张卡上的「重新下载」：包坏了 / 验签不过时重新拿一份装上并换上。 */
     suspend fun redownload(id: String): String? {
         if (_catalog.value == null) loadCatalog()
-        val e = _catalog.value?.firstOrNull { PluginId.same(it.id, id) } ?: return "商城里找不到这个主题"
+        val e = _catalog.value?.firstOrNull { PluginId.same(it.id, id) } ?: return uiStr(R.string.th_not_in_shop)
         when (val r = fetch(e)) {
             is ThemeResult.Err -> return r.fail.why
             is ThemeResult.Ok -> {
                 val ok = withContext(Dispatchers.IO) { io.withLock { runCatching { save(r.value.first, r.value.second.manifest) }.isSuccess } }
-                if (!ok) return "这台手机存不下这个主题"
+                if (!ok) return uiStr(R.string.th_no_space)
             }
         }
         scanInstalled()

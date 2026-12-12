@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraIconPaths
 import com.geek.umbra.designsystem.UmbraTheme
@@ -54,24 +56,24 @@ private fun BizSummary(st: MoneyStatsDTO, cost: Long, notCost: Long) {
     val c = UmbraTheme.colors
     Column(Modifier.moneyCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("成本", color = c.muted, style = TextStyle(fontSize = 12.5.sp))
+            Text(uiStr(R.string.msb_cost), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
             Text(MoneyFmt.yuan(cost), color = c.text, style = TextStyle(fontSize = 34.sp, fontWeight = UmbraType.weight650))
         }
         // ⚠️ 环比那一行整块不出，换成「差在哪儿」那一句 —— 回答的是「我这个月明明花了更多，为什么成本是这个数」。
         Text(
-            if (notCost > 0) "这个月花了 ${MoneyFmt.yuan(st.expense)}，其中 ${MoneyFmt.yuan(notCost)} 无票不可扣，没进成本。"
-            else "这个月花的 ${MoneyFmt.yuan(st.expense)} 全部进了成本。",
+            if (notCost > 0) uiStr(R.string.msb_cost_part, MoneyFmt.yuan(st.expense), MoneyFmt.yuan(notCost))
+            else uiStr(R.string.msb_cost_all, MoneyFmt.yuan(st.expense)),
             color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = (13 * 1.6).sp),
         )
         Column {
             MoneyBleedSeparator(16.dp)
             Row(Modifier.padding(top = 11.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("收入", color = c.muted, style = TextStyle(fontSize = 12.sp))
+                    Text(uiStr(R.string.msb_income), color = c.muted, style = TextStyle(fontSize = 12.sp))
                     Text(MoneyFmt.yuan(st.income), color = c.success, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("利润", color = c.muted, style = TextStyle(fontSize = 12.sp))
+                    Text(uiStr(R.string.msb_profit), color = c.muted, style = TextStyle(fontSize = 12.sp))
                     // ⚠️ 利润为负**不染红**：一个月亏了是一个正常的月份，不是一个错误 —— 红色只表示危险与破坏性操作。
                     Text(MoneyFmt.yuan(st.profit ?: 0L), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
                 }
@@ -85,8 +87,8 @@ private fun BizSummary(st: MoneyStatsDTO, cost: Long, notCost: Long) {
 private fun BizByAccount(st: MoneyStatsDTO, cost: Long, catName: (String) -> String, onGoList: (String?) -> Unit) {
     val c = UmbraTheme.colors
     Column(Modifier.moneyCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("按科目", color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(bottom = 5.dp))
-        if (st.by_cat.isEmpty()) MoneyCardNoData(UmbraIconPaths.briefcase, "这个月还没有成本")
+        Text(uiStr(R.string.msb_by_subject), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(bottom = 5.dp))
+        if (st.by_cat.isEmpty()) MoneyCardNoData(UmbraIconPaths.briefcase, uiStr(R.string.msb_no_cost))
         st.by_cat.forEach { r ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { onGoList(r.cat) },
@@ -101,9 +103,9 @@ private fun BizByAccount(st: MoneyStatsDTO, cost: Long, catName: (String) -> Str
         }
         // 那句口径说明。**它不是补充，它是这一屏和生活那一屏读起来不一样的原因。**
         Text(
-            "利润 = 收入 − 成本，是税口径的算法，和「收入 − 支出」不一样。" +
-                "成本排除票据状态为「无票不可扣」的那几笔；" +
-                "待补票的仍算成本 —— 它是票还没拿到，不是这笔不能扣。",
+            uiStr(R.string.msb_profit_hint) +
+                uiStr(R.string.msb_cost_hint) +
+                uiStr(R.string.msb_cost_hint2),
             color = c.muted, style = TextStyle(fontSize = 11.5.sp, lineHeight = (11.5 * 1.65).sp),
             modifier = Modifier.padding(top = 8.dp),
         )

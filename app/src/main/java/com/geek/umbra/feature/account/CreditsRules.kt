@@ -3,6 +3,9 @@
 // 不 import android.*：用例在 app/src/test/.../account/CreditsRulesTest.kt（输入输出照抄 Tools/swifttests/CreditsRulesTests.swift）。
 package com.geek.umbra.feature.account
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import com.geek.umbra.model.LooseStringSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -141,13 +144,13 @@ data class StorageItemsDTO(
 object CreditsRules {
     /** 流水种类 → 显示词。认不得的退回「其它」—— 屏上是一个泛泛的词，不是空白。 */
     fun kindLabel(kind: String): String = when (kind) {
-        "recharge" -> "充值"
+        "recharge" -> uiStr(R.string.cr_kind_recharge)
         "ai" -> "AI"
-        "plugin" -> "插件"
-        "refund" -> "退积分"
-        "gift" -> "赠送"
-        "adjust" -> "调账"
-        else -> "其它"
+        "plugin" -> uiStr(R.string.cr_kind_plugin)
+        "refund" -> uiStr(R.string.cr_kind_refund)
+        "gift" -> uiStr(R.string.cr_kind_gift)
+        "adjust" -> uiStr(R.string.cr_kind_adjust)
+        else -> uiStr(R.string.cr_kind_other)
     }
 
     /** 正负带符号：+100 / -3 / 0。 */
@@ -169,11 +172,11 @@ object CreditsRules {
 object MembershipRules {
     /** 会员来源 → 显示词。认不得的退回「已付费」。 */
     fun srcLabel(src: String): String = when (src) {
-        "paid" -> "已付费"
-        "trial" -> "试用中"
-        "admin" -> "后台开通"
-        "gift" -> "赠送"
-        else -> "已付费"
+        "paid" -> uiStr(R.string.cr_src_paid)
+        "trial" -> uiStr(R.string.cr_src_trial)
+        "admin" -> uiStr(R.string.cr_src_admin)
+        "gift" -> uiStr(R.string.cr_src_gift)
+        else -> uiStr(R.string.cr_src_paid)
     }
 
     fun clampPct(v: Int): Int = max(0, min(100, v))
@@ -195,8 +198,8 @@ object MembershipRules {
 
     /** 窗口那一行右侧的字：没开过「还没用过」；开了「已用 x% · <时间> 重置」。 */
     fun windowText(pct: Int, resetsAtText: String?): String {
-        val r = resetsAtText ?: return "还没用过"
-        return "已用 ${clampPct(pct)}% · $r 重置"
+        val r = resetsAtText ?: return uiStr(R.string.cr_unused)
+        return uiStr(R.string.cr_window, clampPct(pct), r)
     }
 
     /** 商城能不能开：与充值页同一条尺子。 */
@@ -213,21 +216,28 @@ object ShopRules {
         else -> RESET_GROUP
     }
 
+    /** 组键 → 显示词。group() 的中文键是内部比较用的 wire 值不能动，显示走这里。 */
+    fun groupLabel(g: String): String = when (g) {
+        "会员" -> uiStr(R.string.shop_g_membership)
+        "积分充值" -> uiStr(R.string.shop_g_credits)
+        else -> uiStr(R.string.shop_g_reset)
+    }
+
     /** 「去购买」重置卡落到的那一组（PC `gotoShop({ cat: "reset_card" })`）。 */
     const val RESET_GROUP = "重置卡与加量包"
 
     /** 价格那一格：付钱「¥15.00」、付积分「50 积分」、都没有「—」。 */
     fun priceText(cents: Int, points: Int): String {
         if (cents > 0) return String.format(Locale.ROOT, "¥%.2f", cents / 100.0)
-        if (points > 0) return "$points 积分"
+        if (points > 0) return uiStr(R.string.cr_price_points, points)
         return "—"
     }
 
     fun reasonLabel(reason: String): String = when (reason) {
-        "payment_pending" -> "收单接入后开放"
-        "no_membership" -> "要先有会员"
-        "wrong_tier" -> "不是你这一档的"
-        else -> "暂不可买"
+        "payment_pending" -> uiStr(R.string.cr_pay_pending)
+        "no_membership" -> uiStr(R.string.cr_need_member)
+        "wrong_tier" -> uiStr(R.string.cr_wrong_tier)
+        else -> uiStr(R.string.cr_unavailable)
     }
 
     /**
@@ -235,8 +245,8 @@ object ShopRules {
      * 对它也说「先放进我的道具」，人会去道具里找一张永远不会出现的卡。
      */
     fun buyTail(kind: String): String =
-        if (kind == "relay_pack") "买了直接加到这个月的远程控制中继额度，月底作废；积分不退现金。"
-        else "买了先放进「我的道具」，需要时再用；积分不退现金。"
+        if (kind == "relay_pack") uiStr(R.string.cr_booster_desc)
+        else uiStr(R.string.cr_item_desc)
 
     fun canBuy(p: ShopProductDTO): Boolean = p.available && p.price_points > 0
 
@@ -251,20 +261,20 @@ object ShopRules {
     /** 带会员价的价格：「会员价 95 积分（原价 100）」，没折扣退回老价文。 */
     fun priceText(p: ShopProductDTO): String {
         val charged = chargedPoints(p)
-        if (p.price_points > 0 && charged < p.price_points) return "会员价 $charged 积分（原价 ${p.price_points}）"
+        if (p.price_points > 0 && charged < p.price_points) return uiStr(R.string.cr_member_price, charged, p.price_points)
         return priceText(p.price_cents, p.price_points)
     }
 
     /** 折扣百分比 → 「9.5 折」；null / ≥100 / ≤0 回 null（不画那一行）。 */
     fun discountText(pct: Int?): String? {
         if (pct == null || pct <= 0 || pct >= 100) return null
-        if (pct % 10 == 0) return "${pct / 10} 折"
-        return "${pct / 10}.${pct % 10} 折"
+        if (pct % 10 == 0) return uiStr(R.string.cr_discount_int, pct / 10)
+        return uiStr(R.string.cr_discount_dec, pct / 10, pct % 10)
     }
 
     fun boughtToast(discount: Int?, charged: Int?): String {
-        if (discount != null && discount > 0 && charged != null) return "买好了，已按会员价扣 $charged 积分，额度已更新"
-        return "买好了，额度已更新"
+        if (discount != null && discount > 0 && charged != null) return uiStr(R.string.cr_buy_ok_member, charged)
+        return uiStr(R.string.cr_buy_ok)
     }
 
     /**
@@ -282,13 +292,13 @@ object ItemRules {
         items.filter { it.state == "owned" } to items.filter { it.state != "owned" }
 
     fun stateLabel(state: String): String = when (state) {
-        "owned" -> "可用"
-        "expired" -> "已过期"
-        "revoked" -> "已退款"
-        else -> "已使用"
+        "owned" -> uiStr(R.string.cr_usable)
+        "expired" -> uiStr(R.string.cr_expired)
+        "revoked" -> uiStr(R.string.cr_refunded)
+        else -> uiStr(R.string.cr_used)
     }
 
-    fun windowLabel(kind: String): String = if (kind == "week") "本周额度" else "5 小时额度"
+    fun windowLabel(kind: String): String = if (kind == "week") uiStr(R.string.cr_weekly_quota) else uiStr(R.string.cr_5h_quota)
 
     /** 还剩几天过期（向上取整、最少 0）；不过期 / 解不开 = null。 */
     fun daysUntil(expiresAt: String?, now: Instant): Int? {
@@ -299,8 +309,8 @@ object ItemRules {
     fun subtitle(i: ShopItemDTO, now: Instant): String {
         val win = windowLabel(i.window_kind)
         if (i.state != "owned") return win
-        val d = daysUntil(i.expires_at, now) ?: return "$win · 不过期"
-        return "$win · $d 天后过期"
+        val d = daysUntil(i.expires_at, now) ?: return uiStr(R.string.cr_win_noexpire, win)
+        return uiStr(R.string.cr_win_expire, win, d)
     }
 
     /** 快过期：3 天内。不过期 = false。 */
@@ -311,7 +321,7 @@ object ItemRules {
 
     /** 能用那几行的小字：快过期那半句（提醒色 + 三角）+ 其余；白用的原因并进其余。回 (warn, rest)。 */
     fun rowSub(i: ShopItemDTO, now: Instant, blocker: String?): Pair<String?, String?> {
-        val exp = daysUntil(i.expires_at, now)?.let { "$it 天后过期" } ?: "不过期"
+        val exp = daysUntil(i.expires_at, now)?.let { uiStr(R.string.cr_expire_in, it) } ?: uiStr(R.string.cr_noexpire)
         if (soon(i, now)) return exp to blocker
         return null to (blocker?.let { "$exp · $it" } ?: exp)
     }
@@ -326,20 +336,20 @@ object ItemRules {
 
     /** 现在用这张白不白用（只用来灰掉、写原因；最终以服务端为准）。0% 不拦：pct 四舍五入，0% 不等于一点没用。 */
     fun blocker(i: ShopItemDTO, quota: Map<String, QuotaWindowDTO>?): String? {
-        val w = quota?.get(i.window_kind) ?: return "要先有会员"
-        return if (w.resets_at.isNullOrEmpty()) "额度还没开始用" else null
+        val w = quota?.get(i.window_kind) ?: return uiStr(R.string.cr_need_member)
+        return if (w.resets_at.isNullOrEmpty()) uiStr(R.string.cr_quota_untouched) else null
     }
 
     fun confirmBody(i: ShopItemDTO, quota: QuotaWindowDTO?, resetsText: String): String {
         val win = windowLabel(i.window_kind)
-        if (i.kind == "reset_card") return "${win}已用 ${quota?.pct ?: 0}%，使用后清零（$resetsText 照常重置）。用掉就不能退回。"
-        return "给${win}加 ${i.points} 点，到 $resetsText 窗口重置时一起作废。用掉就不能退回。"
+        if (i.kind == "reset_card") return uiStr(R.string.cr_use_reset_warn, win, quota?.pct ?: 0, resetsText)
+        return uiStr(R.string.cr_use_boost_warn, win, i.points, resetsText)
     }
 
     fun boughtToast(stored: Boolean, discount: Int?, charged: Int?): String {
         if (!stored) return ShopRules.boughtToast(discount, charged)
-        if (discount != null && discount > 0 && charged != null) return "买好了，已按会员价扣 $charged 积分，放进了「我的道具」"
-        return "买好了，已放进「我的道具」，需要时点「使用」"
+        if (discount != null && discount > 0 && charged != null) return uiStr(R.string.cr_item_ok_member, charged)
+        return uiStr(R.string.cr_item_ok)
     }
 }
 
@@ -375,16 +385,16 @@ object PayRules {
     }
 
     fun doneText(o: PayWait): String? = when (o) {
-        PayWait.Paid -> "已到账，会员和积分已更新"
-        PayWait.Closed -> "这笔订单已关闭"
-        PayWait.Expired -> "支付超时，订单已过期，请重新下单"
+        PayWait.Paid -> uiStr(R.string.cr_pay_done)
+        PayWait.Closed -> uiStr(R.string.cr_order_closed)
+        PayWait.Expired -> uiStr(R.string.cr_order_expired)
         PayWait.Pending -> null
     }
 
     /** 下单失败那句：503（收单没接 / 功能没开）要说清是服务器的事，别让人去重试。 */
     fun checkoutFailText(serverLacks: Boolean, detail: String): String {
-        if (serverLacks) return "这台服务器还没接收单，暂时付不了钱"
-        return detail.ifEmpty { "没下成单，稍后再试" }
+        if (serverLacks) return uiStr(R.string.cr_no_acquiring)
+        return detail.ifEmpty { uiStr(R.string.cr_order_fail) }
     }
 
     /**

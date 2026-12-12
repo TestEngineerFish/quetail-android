@@ -3,24 +3,27 @@
 // 「失败就留页」「失败的吐司不说成功」在屏上**失败时才看得出来**，所以写成判据钉住。纯 Kotlin，配 JUnit 用例。
 package com.geek.umbra.feature.inspiration
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 object InspWriteRules {
     /** 新建 / 编辑页按下保存、回应回来之后的去留与那一句。**失败一律不离开**：页面一走草稿就没了。 */
     data class SaveOutcome(val leave: Boolean, val toast: String)
 
-    const val saveFailed = "没存上，内容还在，稍后再点保存"
-    const val deleted = "已移入回收站 · 保留 30 天"
-    const val deleteFailed = "没删掉，稍后再试"
-    const val statusFailed = "没改成，稍后再试"
-    const val researchQueued = "已交给秘书，查完会更新到这里"
-    const val researchFailed = "没交给秘书，稍后再试"
-    const val deleteGone = "这条已经不在了，可能在别的设备上删掉了"
-    const val saveGone = "这条已在别处删除，没存上；内容还在，可以复制下来另记一条"
-    const val unchanged = "没有改动"
+    val saveFailed: String get() = uiStr(R.string.iw_save_fail)
+    val deleted: String get() = uiStr(R.string.iw_trashed)
+    val deleteFailed: String get() = uiStr(R.string.iw_del_fail)
+    val statusFailed: String get() = uiStr(R.string.iw_edit_fail)
+    val researchQueued: String get() = uiStr(R.string.iw_handed)
+    val researchFailed: String get() = uiStr(R.string.iw_hand_fail)
+    val deleteGone: String get() = uiStr(R.string.iw_gone)
+    val saveGone: String get() = uiStr(R.string.iw_gone_edit)
+    val unchanged: String get() = uiStr(R.string.iw_nochange)
 
     /** 保存之后。没填标题的话后台会补 —— 明说一句，免得回到列表看见原文当标题以为存错了。 */
     fun afterSave(ok: Boolean, research: Boolean, titleEmpty: Boolean): SaveOutcome {
         if (!ok) return SaveOutcome(false, saveFailed)
-        return SaveOutcome(true, if (research) "已记下，秘书这就去查" else if (titleEmpty) "已记下，秘书稍后补标题" else "已保存")
+        return SaveOutcome(true, if (research) uiStr(R.string.iw_noted) else if (titleEmpty) uiStr(R.string.iw_noted_title) else uiStr(R.string.iw_saved))
     }
 
     data class DeleteOutcome(val leave: Boolean, val toast: String)
@@ -125,7 +128,7 @@ object InspWriteRules {
 
     /** 编辑保存之后。**只有存上才离开**；Gone 也留页 —— 草稿是人唯一剩下的东西。 */
     fun afterUpdate(r: UpdateResult): SaveOutcome = when (r) {
-        UpdateResult.Saved -> SaveOutcome(true, "已保存")
+        UpdateResult.Saved -> SaveOutcome(true, uiStr(R.string.iw_saved))
         UpdateResult.Gone -> SaveOutcome(false, saveGone)
         UpdateResult.Failed -> SaveOutcome(false, saveFailed)
     }

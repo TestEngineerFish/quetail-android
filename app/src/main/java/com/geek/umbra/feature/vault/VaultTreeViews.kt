@@ -47,6 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.app.Brand
 import com.geek.umbra.designsystem.UmbraButton
@@ -79,7 +81,7 @@ import kotlinx.coroutines.launch
 /** 复制敏感值后的吐司（293 §五第 4 条的字面）。 */
 private fun copied(what: String, value: String) {
     VaultClipboard.copySensitive(value)
-    AppGraph.router.showToast("已复制$what · 60 秒后清空剪贴板")
+    AppGraph.router.showToast(uiStr(R.string.vtree_copied, what))
 }
 
 /** 行首图标：类别用 36 的底色方块（PC 的图标名 / 图片 / 首字），其余种类一颗弱色线条图标。 */
@@ -109,7 +111,7 @@ private fun NodeRow(n: Node3, t: Tree3, kids: Int, onClick: () -> Unit) {
     val c = UmbraTheme.colors
     val sub = VaultTreeUi.sub(n, t, kids)
     UmbraRevealSwipeRow(
-        trailing = listOf(UmbraSwipeAction("删除", UmbraIconPaths.trash, c.danger, c.onDanger) { confirmTrashNode(n, t, leaving = false) }),
+        trailing = listOf(UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { confirmTrashNode(n, t, leaving = false) }),
         resetKey = n.id, modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -153,10 +155,10 @@ private fun nodeMenu(n: Node3, t: Tree3) {
     val items = mutableListOf<UmbraChoiceItem>()
     if (n.kind == "acct") {
         val user = n.data["user"].vString; val pwd = n.data["pwd"].vString
-        if (user.isNotEmpty()) items += UmbraChoiceItem("复制账户") { copied("账户", user) }
-        if (pwd.isNotEmpty()) items += UmbraChoiceItem("复制密码") { copied("密码", pwd) }
+        if (user.isNotEmpty()) items += UmbraChoiceItem(uiStr(R.string.vtree_copy_acct)) { copied(uiStr(R.string.vtree_acct), user) }
+        if (pwd.isNotEmpty()) items += UmbraChoiceItem(uiStr(R.string.s_5675640b)) { copied(uiStr(R.string.s_c839a8ff), pwd) }
     }
-    items += UmbraChoiceItem("删除", destructive = true) { confirmTrashNode(n, t, leaving = false) }
+    items += UmbraChoiceItem(uiStr(R.string.chat_menu_delete), destructive = true) { confirmTrashNode(n, t, leaving = false) }
     UmbraChoice.present(title = VaultTreeUi.title(n), items = items)
 }
 
@@ -164,11 +166,11 @@ private fun nodeMenu(n: Node3, t: Tree3) {
 private fun confirmTrashNode(n: Node3, t: Tree3, leaving: Boolean) {
     if (!VaultStore.guardWritable()) return
     val (title, body) = VaultTreeUi.deleteCopy(n, VaultTrash3.deleteImpact(t, n.id))
-    AppGraph.router.confirm(UmbraAlert(title = title, message = body, confirmLabel = "删除", destructive = true) {
+    AppGraph.router.confirm(UmbraAlert(title = title, message = body, confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true) {
         AppGraph.scope.launch {
             if (VaultStore.trashNode(n.id)) {
                 if (leaving) AppGraph.router.back()
-                AppGraph.router.showToast("已移入回收站 · 保留 30 天")
+                AppGraph.router.showToast(uiStr(R.string.reminder_moved_to_trash))
             }
         }
     })
@@ -177,11 +179,11 @@ private fun confirmTrashNode(n: Node3, t: Tree3, leaving: Boolean) {
 private fun confirmTrashEntry(n: Node3, e: Entry3, leaving: Boolean) {
     if (!VaultStore.guardWritable()) return
     val (title, body) = VaultTreeUi.deleteEntryCopy(e)
-    AppGraph.router.confirm(UmbraAlert(title = title, message = body, confirmLabel = "删除", destructive = true) {
+    AppGraph.router.confirm(UmbraAlert(title = title, message = body, confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true) {
         AppGraph.scope.launch {
             if (VaultStore.trashEntry(n.id, e.id)) {
                 if (leaving) AppGraph.router.back()
-                AppGraph.router.showToast("已移入回收站 · 保留 30 天")
+                AppGraph.router.showToast(uiStr(R.string.reminder_moved_to_trash))
             }
         }
     })
@@ -190,10 +192,10 @@ private fun confirmTrashEntry(n: Node3, e: Entry3, leaving: Boolean) {
 /** 「+」：选种类，加到 [parent] 下（null = 最上层）。菜单第一行写明加到哪（293 §二第 7 条）。 */
 private fun addMenu(parent: Node3?) {
     if (!VaultStore.guardWritable()) return
-    val where = parent?.let { "加到「${VaultTreeUi.title(it)}」下" } ?: "加到最上层"
+    val where = parent?.let { uiStr(R.string.vtree_add_under, VaultTreeUi.title(it)) } ?: uiStr(R.string.vtree_add_top)
     UmbraChoice.present(
-        title = "添加节点",
-        subtitle = "$where。图片和附件要在电脑上加。",
+        title = uiStr(R.string.vtree_add_node),
+        subtitle = uiStr(R.string.vtree_add_note, where),
         items = VaultTreeUi.ADDABLE.map { k -> UmbraChoiceItem(Fmt3.kindName(k)) { AppGraph.router.go(Route.VaultEdit(VaultTreeUi.newId(k, parent?.id))) } },
     )
 }
@@ -209,10 +211,10 @@ internal fun VaultUpgradeBanner() {
         UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("保险箱已在别的设备上升级成新格式", color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
-            Text("这台要先升级${Brand.productName}才能改。现在只能看，不能改。", color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.sp))
+            Text(uiStr(R.string.vault_upgrade_title), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+            Text(uiStr(R.string.vtree_upgrade, Brand.displayName), color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.sp))
         }
-        UmbraStripAction("去升级", c.warningText, { openStore() })
+        UmbraStripAction(uiStr(R.string.vault_upgrade_action), c.warningText, { openStore() })
     }
 }
 
@@ -227,10 +229,10 @@ internal fun VaultMigrateFailedBanner() {
         UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("保险箱没能升级成新格式", color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
-            Text("升级前的自检没通过，数据一点没改，照常能用。下次解锁会再试一次。", color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.sp))
+            Text(uiStr(R.string.vault_migrate_failTitle), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+            Text(uiStr(R.string.vault_migrate_failBody), color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.sp))
         }
-        UmbraStripAction("再试一次", c.warningText, { AppGraph.scope.launch { VaultStore.retryMigration() } })
+        UmbraStripAction(uiStr(R.string.share_conv_tryAgain), c.warningText, { AppGraph.scope.launch { VaultStore.retryMigration() } })
     }
 }
 
@@ -286,13 +288,13 @@ internal fun VaultTreeHomeContent(st: VaultState, noteClosed: Boolean, onCloseNo
     val roots = idx[null] ?: emptyList()
     val hits = remember(t, query) { VaultTreeUi.search(t, query) }
     UmbraScreen(
-        title = "保险箱",
+        title = uiStr(R.string.s_0b34d73b),
         onBack = { router.back() },
         refreshing = st.loading,
         onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } },
         actions = {
-            UmbraTopBarIcon(UmbraIconPaths.plus, "添加节点", { addMenu(null) }, tint = c.orange)
-            UmbraTopBarIcon(UmbraExtraIcons.more, "更多", { presentMoreSheet(VaultAudit(emptyList())) }, tint = c.orange)
+            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.vtree_add_node), { addMenu(null) }, tint = c.orange)
+            UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { presentMoreSheet(VaultAudit(emptyList())) }, tint = c.orange)
         },
     ) {
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
@@ -301,18 +303,18 @@ internal fun VaultTreeHomeContent(st: VaultState, noteClosed: Boolean, onCloseNo
         }
         if ((st.offline && !signedOut) || st.syncProblem.isNotEmpty()) item("offline") { OfflineNote(st) }
         item("profile") { ProfileCard(st) { switchProfile(st) {} } }
-        item("search") { UmbraSearchField(query, { query = it }, placeholder = "搜索节点和每个账号") }
+        item("search") { UmbraSearchField(query, { query = it }, placeholder = uiStr(R.string.vtree_search)) }
         if (query.isNotBlank()) {
             if (hits.isEmpty()) item("none") {
-                UmbraEmptyState(UmbraIconPaths.filter, "没有匹配「${query.trim()}」的节点", hint = "密码和遮盖的内容不参与搜索，可以试试名称、账户或网址。",
-                    action = "清掉搜索", onAction = { query = "" })
+                UmbraEmptyState(UmbraIconPaths.filter, uiStr(R.string.vtree_no_match, query.trim()), hint = uiStr(R.string.vtree_search_hint),
+                    action = uiStr(R.string.vtree_clear_search), onAction = { query = "" })
             } else item("hits") { RowsCard(hits.map { h -> @Composable { HitRow(h, query) } }) }
             return@UmbraScreen
         }
         if (roots.isEmpty()) {
             item("empty") {
-                UmbraEmptyState(UmbraIconPaths.lockKeyhole, "保险箱里还没有节点", hint = "加一个类别、账号或多账号，会列在这里。",
-                    action = "添加节点", onAction = { addMenu(null) })
+                UmbraEmptyState(UmbraIconPaths.lockKeyhole, uiStr(R.string.vtree_empty), hint = uiStr(R.string.vtree_empty_hint),
+                    action = uiStr(R.string.vtree_add_node), onAction = { addMenu(null) })
             }
         } else item("rows") { RowsCard(roots.map { n -> @Composable { NodeRow(n, t, idx[n.id]?.size ?: 0) { openNode(n) } } }) }
     }
@@ -330,7 +332,7 @@ internal fun VaultTreeNodeContent(id: String, find: String) {
     if (n == null) {
         UmbraScreen(title = "", onBack = { router.back() }) {
             item("missing") {
-                UmbraEmptyState(UmbraIconPaths.lockKeyhole, "这个节点不在了", hint = "可能在别的设备上删掉了，回收站里能找回。", action = "回到上一层", onAction = { router.back() })
+                UmbraEmptyState(UmbraIconPaths.lockKeyhole, uiStr(R.string.vtree_gone), hint = uiStr(R.string.vtree_gone_hint), action = uiStr(R.string.vtree_back_up), onAction = { router.back() })
             }
         }
         return
@@ -359,16 +361,16 @@ private fun LevelScreen(st: VaultState, t: Tree3, n: Node3) {
         refreshing = st.loading,
         onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } },
         actions = {
-            UmbraTopBarIcon(UmbraIconPaths.plus, "添加节点", { addMenu(n) }, tint = c.orange)
-            UmbraTopBarIcon(UmbraExtraIcons.more, "更多", { moreMenu(n, t) }, tint = c.orange)
+            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.vtree_add_node), { addMenu(n) }, tint = c.orange)
+            UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { moreMenu(n, t) }, tint = c.orange)
         },
     ) {
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
         item("sub") { SubHead(n.data["sub"].vString.trim().ifEmpty { pathOf(t, n) }) }
         if (kids.isEmpty()) {
             item("empty") {
-                UmbraEmptyState(UmbraIconPaths.folder, "「${VaultTreeUi.title(n)}」下面还没有节点", hint = "加一个账号、多账号或别的节点，会列在这一栏。",
-                    action = "添加节点", onAction = { addMenu(n) })
+                UmbraEmptyState(UmbraIconPaths.folder, uiStr(R.string.vtree_empty_under, VaultTreeUi.title(n)), hint = uiStr(R.string.vtree_empty_under_hint),
+                    action = uiStr(R.string.vtree_add_node), onAction = { addMenu(n) })
             }
         } else item("rows") { RowsCard(kids.map { k -> @Composable { NodeRow(k, t, idx[k.id]?.size ?: 0) { openNode(k) } } }) }
     }
@@ -379,9 +381,9 @@ private fun moreMenu(n: Node3, t: Tree3) {
     UmbraChoice.present(
         title = VaultTreeUi.title(n),
         items = listOf(
-            UmbraChoiceItem("编辑") { if (VaultStore.guardWritable()) AppGraph.router.go(Route.VaultEdit(n.id)) },
-            UmbraChoiceItem("在下面加一个节点") { addMenu(n) },
-            UmbraChoiceItem("删除", destructive = true) { confirmTrashNode(n, t, leaving = true) },
+            UmbraChoiceItem(uiStr(R.string.insp_edit)) { if (VaultStore.guardWritable()) AppGraph.router.go(Route.VaultEdit(n.id)) },
+            UmbraChoiceItem(uiStr(R.string.vtree_add_below)) { addMenu(n) },
+            UmbraChoiceItem(uiStr(R.string.chat_menu_delete), destructive = true) { confirmTrashNode(n, t, leaving = true) },
         ),
     )
 }
@@ -391,7 +393,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.childGroup(t: Tree3, 
     val idx = VaultTreeIndex.children(t.nodes)
     val kids = idx[n.id] ?: return
     if (kids.isEmpty()) return
-    item("kidsHead") { UmbraFieldLabel("下面的节点 · ${kids.size}", Modifier.padding(horizontal = 4.dp)) }
+    item("kidsHead") { UmbraFieldLabel(uiStr(R.string.vtree_kids, kids.size), Modifier.padding(horizontal = 4.dp)) }
     item("kids") { RowsCard(kids.map { k -> @Composable { NodeRow(k, t, idx[k.id]?.size ?: 0) { openNode(k) } } }) }
 }
 
@@ -410,19 +412,19 @@ private fun MultiScreen(st: VaultState, t: Tree3, n: Node3, find: String) {
         refreshing = st.loading,
         onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } },
         actions = {
-            UmbraTopBarIcon(UmbraIconPaths.plus, "加一个账号", { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:new")) }, tint = c.orange)
-            UmbraTopBarIcon(UmbraExtraIcons.more, "更多", { moreMenu(n, t) }, tint = c.orange)
+            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.vtree_add_acct), { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:new")) }, tint = c.orange)
+            UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { moreMenu(n, t) }, tint = c.orange)
         },
     ) {
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
-        item("sub") { SubHead("多账号 · ${live.size} 个") }
-        if (live.isNotEmpty()) item("find") { UmbraSearchField(q, { q = it }, placeholder = "在 ${live.size} 个账号里查找") }
+        item("sub") { SubHead(uiStr(R.string.vtree_multi, live.size)) }
+        if (live.isNotEmpty()) item("find") { UmbraSearchField(q, { q = it }, placeholder = uiStr(R.string.vtree_search_accts, live.size)) }
         when {
             live.isEmpty() -> item("empty") {
-                UmbraEmptyState(UmbraExtraIcons.users, "「${VaultTreeUi.title(n)}」里还没有账号", hint = "名称必填，搜索和自动填充靠它认；网址可选，自动填充先按它匹配。",
-                    action = "加一个", onAction = { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:new")) })
+                UmbraEmptyState(UmbraExtraIcons.users, uiStr(R.string.vtree_no_accts, VaultTreeUi.title(n)), hint = uiStr(R.string.vtree_acct_hint),
+                    action = uiStr(R.string.vtree_add_one), onAction = { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:new")) })
             }
-            shown.isEmpty() -> item("none") { VaultNote("没有匹配「${q.trim()}」的账号。", size = 13f) }
+            shown.isEmpty() -> item("none") { VaultNote(uiStr(R.string.vtree_no_acct_match, q.trim()), size = 13f) }
             else -> item("rows") {
                 RowsCard(shown.map { e -> @Composable { EntryRow(n, e) } })
             }
@@ -437,7 +439,7 @@ private fun MultiScreen(st: VaultState, t: Tree3, n: Node3, find: String) {
 private fun EntryRow(n: Node3, e: Entry3) {
     val c = UmbraTheme.colors
     UmbraRevealSwipeRow(
-        trailing = listOf(UmbraSwipeAction("删除", UmbraIconPaths.trash, c.danger, c.onDanger) { confirmTrashEntry(n, e, leaving = false) }),
+        trailing = listOf(UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { confirmTrashEntry(n, e, leaving = false) }),
         resetKey = e.id, modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -446,9 +448,9 @@ private fun EntryRow(n: Node3, e: Entry3) {
                     onClick = { AppGraph.router.go(Route.VaultRecord("${n.id}:${e.id}")) },
                     onLongClick = {
                         UmbraChoice.present(title = e.name, items = buildList {
-                            if (e.user.isNotEmpty()) add(UmbraChoiceItem("复制账户") { copied("账户", e.user) })
-                            if (e.pwd.isNotEmpty()) add(UmbraChoiceItem("复制密码") { copied("密码", e.pwd) })
-                            add(UmbraChoiceItem("删除", destructive = true) { confirmTrashEntry(n, e, leaving = false) })
+                            if (e.user.isNotEmpty()) add(UmbraChoiceItem(uiStr(R.string.vtree_copy_acct)) { copied(uiStr(R.string.vtree_acct), e.user) })
+                            if (e.pwd.isNotEmpty()) add(UmbraChoiceItem(uiStr(R.string.s_5675640b)) { copied(uiStr(R.string.s_c839a8ff), e.pwd) })
+                            add(UmbraChoiceItem(uiStr(R.string.chat_menu_delete), destructive = true) { confirmTrashEntry(n, e, leaving = false) })
                         })
                     },
                 )
@@ -456,12 +458,12 @@ private fun EntryRow(n: Node3, e: Entry3) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(e.name.ifEmpty { "未命名" }, color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(e.user.ifEmpty { VaultAutofill3.NO_USER }, color = c.faint, style = TextStyle(fontSize = 13.sp, fontFamily = FontFamily.Monospace), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(e.name.ifEmpty { uiStr(R.string.vtree_unnamed) }, color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(e.user.ifEmpty { uiStr(R.string.af_no_account) }, color = c.faint, style = TextStyle(fontSize = 13.sp, fontFamily = FontFamily.Monospace), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (e.pwd.isNotEmpty()) {
-                Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { copied("密码", e.pwd) }, contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = "复制密码")
+                Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { copied(uiStr(R.string.s_c839a8ff), e.pwd) }, contentAlignment = Alignment.Center) {
+                    UmbraIcon(UmbraIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = uiStr(R.string.s_5675640b))
                 }
             }
             UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
@@ -480,8 +482,8 @@ private fun DetailScreen(st: VaultState, t: Tree3, n: Node3) {
         title = VaultTreeUi.title(n),
         onBack = { router.back() },
         actions = {
-            if (n.kind in VaultTreeUi.ADDABLE) UmbraTopBarText("编辑", { if (VaultStore.guardWritable()) router.go(Route.VaultEdit(n.id)) }, strong = true)
-            UmbraTopBarIcon(UmbraExtraIcons.more, "更多", { moreMenu(n, t) }, tint = c.orange)
+            if (n.kind in VaultTreeUi.ADDABLE) UmbraTopBarText(uiStr(R.string.insp_edit), { if (VaultStore.guardWritable()) router.go(Route.VaultEdit(n.id)) }, strong = true)
+            UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { moreMenu(n, t) }, tint = c.orange)
         },
     ) {
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
@@ -495,7 +497,7 @@ private fun DetailScreen(st: VaultState, t: Tree3, n: Node3) {
         val links = t.links.filter { !it.gone && (it.a == n.id || it.b == n.id) }
             .mapNotNull { l -> t.node(if (l.a == n.id) l.b else l.a)?.takeIf { it.live }?.let { it to l.label } }
         if (links.isNotEmpty()) {
-            item("linksHead") { UmbraFieldLabel("关联", Modifier.padding(horizontal = 4.dp)) }
+            item("linksHead") { UmbraFieldLabel(uiStr(R.string.vtree_relations), Modifier.padding(horizontal = 4.dp)) }
             item("links") {
                 RowsCard(links.map { (o, label) ->
                     @Composable {
@@ -513,11 +515,11 @@ private fun DetailScreen(st: VaultState, t: Tree3, n: Node3) {
         // 旧记录详情底部的「记录信息」（创建 / 更新时间）在树形详情里照样给，按这个节点自己的时间。
         item("info") {
             Column {
-                UmbraFieldLabel("节点信息", Modifier.padding(horizontal = 4.dp, vertical = 6.dp))
-                VaultRowsCard(rows = listOf({ InfoRow("创建", fmtTime(n.createdAt)) }, { InfoRow("更新", fmtTime(n.updatedAt)) }))
+                UmbraFieldLabel(uiStr(R.string.vtree_node_info), Modifier.padding(horizontal = 4.dp, vertical = 6.dp))
+                VaultRowsCard(rows = listOf({ InfoRow(uiStr(R.string.vtree_created), fmtTime(n.createdAt)) }, { InfoRow(uiStr(R.string.vtree_updated), fmtTime(n.updatedAt)) }))
             }
         }
-        item("tail") { VaultNote("敏感值显示 8 秒后会自动重新遮盖；复制出来的内容 60 秒后自动清空剪贴板。删除在右上「⋯」里。") }
+        item("tail") { VaultNote(uiStr(R.string.vtree_node_note)) }
     }
 }
 
@@ -536,12 +538,12 @@ private fun SecretRow(label: String, value: String) {
                 style = TextStyle(fontSize = 16.sp, fontFamily = FontFamily.Monospace), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (value.isNotEmpty()) {
-            if (left > 0) Text("$left 秒后遮盖", color = c.faint, style = TextStyle(fontSize = 12.sp))
+            if (left > 0) Text(uiStr(R.string.vtree_mask_in, left), color = c.faint, style = TextStyle(fontSize = 12.sp))
             Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { left = if (left > 0) 0 else 8 }, contentAlignment = Alignment.Center) {
-                UmbraIcon(if (left > 0) UmbraIconPaths.eyeOff else UmbraIconPaths.eye, c.muted, size = 19.dp, contentDescription = if (left > 0) "遮盖" else "显示")
+                UmbraIcon(if (left > 0) UmbraIconPaths.eyeOff else UmbraIconPaths.eye, c.muted, size = 19.dp, contentDescription = if (left > 0) uiStr(R.string.vtree_mask) else uiStr(R.string.s_71b6771b))
             }
             Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { copied(label, value) }, contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = "复制$label")
+                UmbraIcon(UmbraIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = uiStr(R.string.vtree_copy, label))
             }
         }
     }
@@ -563,7 +565,7 @@ private fun PlainRow(label: String, value: String, mono: Boolean = false, copy: 
         }
         if (copy && value.isNotEmpty()) {
             Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { copied(label, value) }, contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = "复制$label")
+                UmbraIcon(UmbraIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = uiStr(R.string.vtree_copy, label))
             }
         }
     }
@@ -576,10 +578,10 @@ private fun EntryScreen(st: VaultState, t: Tree3, n: Node3, entryId: String) {
     UmbraScreen(
         title = e?.name ?: "",
         onBack = { router.back() },
-        actions = { if (e != null) UmbraTopBarText("编辑", { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:${e.id}")) }, strong = true) },
+        actions = { if (e != null) UmbraTopBarText(uiStr(R.string.insp_edit), { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:${e.id}")) }, strong = true) },
     ) {
         if (e == null) {
-            item("missing") { UmbraEmptyState(UmbraExtraIcons.users, "这个账号不在了", hint = "可能在别的设备上删掉了，回收站里能找回。", action = "回到上一层", onAction = { router.back() }) }
+            item("missing") { UmbraEmptyState(UmbraExtraIcons.users, uiStr(R.string.vtree_acct_gone), hint = uiStr(R.string.vtree_gone_hint), action = uiStr(R.string.vtree_back_up), onAction = { router.back() }) }
             return@UmbraScreen
         }
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
@@ -587,13 +589,13 @@ private fun EntryScreen(st: VaultState, t: Tree3, n: Node3, entryId: String) {
         val copyable = VaultTreeUi.copyableEntryFields(e).map { it.first }.toSet()
         item("fields") {
             RowsCard(listOf(
-                { PlainRow("名称", e.name, copy = "名称" in copyable) },
-                { PlainRow("网址", e.url, mono = true, copy = "网址" in copyable) },
-                { PlainRow("账户", e.user, mono = true, copy = "账户" in copyable) },
-                { SecretRow("密码", e.pwd) },
+                { PlainRow(uiStr(R.string.reminder_place_name), e.name, copy = uiStr(R.string.reminder_place_name) in copyable) },
+                { PlainRow(uiStr(R.string.s_33fa921b), e.url, mono = true, copy = uiStr(R.string.s_33fa921b) in copyable) },
+                { PlainRow(uiStr(R.string.vtree_acct), e.user, mono = true, copy = uiStr(R.string.vtree_acct) in copyable) },
+                { SecretRow(uiStr(R.string.s_c839a8ff), e.pwd) },
             ))
         }
-        if (e.note.isNotEmpty()) item("note") { RowsCard(listOf { PlainRow("备注", e.note, multiline = true, copy = "备注" in copyable) }) }
+        if (e.note.isNotEmpty()) item("note") { RowsCard(listOf { PlainRow(uiStr(R.string.s_e0361480), e.note, multiline = true, copy = uiStr(R.string.s_e0361480) in copyable) }) }
         item("foot") { VaultNote(VaultTreeUi.entryFoot(n, e), size = 12.5f) }
     }
 }
@@ -646,36 +648,36 @@ private fun NodeEditorScreen(base: Node3, isNew: Boolean) {
     OnLeave { if (dirty && !done) { val n = draft; AppGraph.scope.launch { if (isNew) VaultStore.createNode(n.kind, n.parent, n.title.trim(), n.data, n.set) else VaultStore.saveNode(n.copy(title = n.title.trim())) } } }
 
     UmbraScreen(
-        title = if (isNew) "新建${Fmt3.kindName(draft.kind)}" else "编辑${Fmt3.kindName(draft.kind)}",
+        title = if (isNew) uiStr(R.string.vtree_new_kind, Fmt3.kindName(draft.kind)) else uiStr(R.string.vtree_edit_kind, Fmt3.kindName(draft.kind)),
         onBack = { router.back() },
-        actions = { UmbraTopBarText("完成", { AppGraph.scope.launch { if (dirty || isNew) save(); dirty = false; router.back() } }, strong = true) },
+        actions = { UmbraTopBarText(uiStr(R.string.chat_input_done), { AppGraph.scope.launch { if (dirty || isNew) save(); dirty = false; router.back() } }, strong = true) },
     ) {
         item("title") {
             Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                UmbraFieldLabel("名称")
+                UmbraFieldLabel(uiStr(R.string.reminder_place_name))
                 VaultInput(draft.title, { edit(draft.copy(title = it)) }, placeholder = Fmt3.kindName(draft.kind), onCard = false, height = 44.dp)
             }
         }
         when (draft.kind) {
             "cat" -> item("sub") {
                 Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                    UmbraFieldLabel("副标题")
-                    VaultInput(draft.data["sub"].vString, { edit(draft.copy(data = draft.data + ("sub" to js(it)))) }, placeholder = "可以空着：空着时行上写有几个节点", onCard = false, height = 44.dp)
+                    UmbraFieldLabel(uiStr(R.string.vtree_subtitle))
+                    VaultInput(draft.data["sub"].vString, { edit(draft.copy(data = draft.data + ("sub" to js(it)))) }, placeholder = uiStr(R.string.vtree_subtitle_hint), onCard = false, height = 44.dp)
                 }
             }
             "multi" -> item("autofill") {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
-                        Text("参与自动填充", color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+                        Text(uiStr(R.string.vtree_autofill_part), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
                         UmbraSwitch(draft.flag("autofill", true), { edit(draft.copy(set = draft.set + ("autofill" to jb(it)))) })
                     }
                     VaultNote(VaultTreeUi.multiFoot(draft))
                 }
             }
             "acct", "text", "table" -> item("body") { NodeEditor(VaultTreeUi.asVNode(draft)) { v -> edit(draft.copy(data = v.data, set = v.set)) } }
-            else -> item("pc") { VaultNote("这种节点的内容要在电脑上改，这里只能改名称。") }
+            else -> item("pc") { VaultNote(uiStr(R.string.vtree_pc_edit)) }
         }
-        if (isNew && draft.kind == "multi") item("hint") { VaultNote("建好以后在多账号那一屏右上「+」加账号。") }
+        if (isNew && draft.kind == "multi") item("hint") { VaultNote(uiStr(R.string.vtree_multi_hint)) }
     }
 }
 
@@ -692,35 +694,35 @@ private fun EntryEditor(n: Node3, existing: Entry3?) {
         val toSave = e.copy(name = e.name.trim(), url = e.url.trim())
         AppGraph.scope.launch { if (VaultStore.saveEntry(n.id, toSave)) router.back() }
     }
-    UmbraScreen(title = if (existing == null) "加一个账号" else "改账号", onBack = { router.back() }) {
+    UmbraScreen(title = if (existing == null) uiStr(R.string.vtree_add_acct) else uiStr(R.string.vtree_edit_acct), onBack = { router.back() }) {
         item("name") {
             Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    UmbraFieldLabel("名称")
+                    UmbraFieldLabel(uiStr(R.string.reminder_place_name))
                     Spacer(Modifier.width(8.dp))
-                    Text("必填 · 搜索和自动填充靠它认", color = c.faint, style = TextStyle(fontSize = 12.sp))
+                    Text(uiStr(R.string.vtree_name_req), color = c.faint, style = TextStyle(fontSize = 12.sp))
                 }
-                VaultInput(e.name, { set(e.copy(name = it)) }, placeholder = "例如：阿里云", onCard = false, height = 44.dp, error = showError)
+                VaultInput(e.name, { set(e.copy(name = it)) }, placeholder = uiStr(R.string.vtree_name_eg), onCard = false, height = 44.dp, error = showError)
                 if (showError) Text(VaultTreeUi.NAME_REQUIRED, color = c.dangerText, style = TextStyle(fontSize = 12.5.sp))
             }
         }
         item("url") {
             Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    UmbraFieldLabel("网址")
+                    UmbraFieldLabel(uiStr(R.string.s_33fa921b))
                     Spacer(Modifier.width(8.dp))
-                    Text("可选 · 自动填充先按它匹配", color = c.faint, style = TextStyle(fontSize = 12.sp))
+                    Text(uiStr(R.string.vtree_url_opt), color = c.faint, style = TextStyle(fontSize = 12.sp))
                 }
                 VaultInput(e.url, { set(e.copy(url = it)) }, mono = true, onCard = false, height = 44.dp)
             }
         }
-        item("user") { EditField("账户", e.user, mono = true) { set(e.copy(user = it)) } }
-        item("pwd") { EditField("密码", e.pwd, mono = true, secure = true) { set(e.copy(pwd = it)) } }
-        item("note") { EditField("备注", e.note, multiline = true) { set(e.copy(note = it)) } }
+        item("user") { EditField(uiStr(R.string.vtree_acct), e.user, mono = true) { set(e.copy(user = it)) } }
+        item("pwd") { EditField(uiStr(R.string.s_c839a8ff), e.pwd, mono = true, secure = true) { set(e.copy(pwd = it)) } }
+        item("note") { EditField(uiStr(R.string.s_e0361480), e.note, multiline = true) { set(e.copy(note = it)) } }
         item("buttons") {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                UmbraButton("放弃", { router.back() }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
-                UmbraButton("保存", { save() }, Modifier.weight(1f))
+                UmbraButton(uiStr(R.string.vtree_discard), { router.back() }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
+                UmbraButton(uiStr(R.string.common_save), { save() }, Modifier.weight(1f))
             }
         }
     }

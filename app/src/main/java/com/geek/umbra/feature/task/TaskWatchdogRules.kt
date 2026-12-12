@@ -1,5 +1,8 @@
 package com.geek.umbra.feature.task
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -75,13 +78,13 @@ object TaskWatchdogRules {
     fun line(w: TaskWatchdog, clock: (Long) -> String = ::clockText): String = when (w.reminder) {
         OVERDUE -> {
             val step = TaskSuspendRules.stepPhrase(w.step) + (w.stepName?.let { "「$it」" } ?: "")
-            step + (w.sinceMs?.let { "从 ${clock(it)} 起没动静了" } ?: "一直没动静了")
+            step + (w.sinceMs?.let { uiStr(R.string.twd_silent_since, clock(it)) } ?: uiStr(R.string.twd_silent))
         }
         SUSPENDED -> {
-            val head = w.suspendedSecs?.let { "已经挂起${durationText(it)}了" } ?: "已经挂起很久了"
+            val head = w.suspendedSecs?.let { uiStr(R.string.twd_suspended, durationText(it)) } ?: uiStr(R.string.twd_suspended_long)
             "$head：${suspendReason(w.suspend)}"
         }
-        else -> "被服务器重启打断以后还没接着跑"
+        else -> uiStr(R.string.twd_interrupted)
     }
 
     /** 挂起原因那半句：沿用本端现有的说法（列表副行去掉「已挂起 · 」）——「等「Sam 的 MacBook」上线」「缺能力：…」。 */
@@ -90,15 +93,15 @@ object TaskWatchdogRules {
 
     /** 「 40 分钟」「 3 小时」「 2 天」（前面带空格，接在「已经挂起」后面；不足一分钟按 1 分钟）。 */
     fun durationText(secs: Long): String = when {
-        secs < 3600 -> " ${(secs / 60).coerceAtLeast(1)} 分钟"
-        secs < 86400 -> " ${secs / 3600} 小时"
-        else -> " ${secs / 86400} 天"
+        secs < 3600 -> uiStr(R.string.twd_min, (secs / 60).coerceAtLeast(1))
+        secs < 86400 -> uiStr(R.string.twd_hour, secs / 3600)
+        else -> uiStr(R.string.twd_day, secs / 86400)
     }
 
     /** 今天写「14:05」，别的日子写「11月11日 14:05」。 */
     fun clockText(ms: Long): String {
         val t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
-        val pattern = if (t.toLocalDate() == LocalDate.now()) "HH:mm" else "M月d日 HH:mm"
+        val pattern = if (t.toLocalDate() == LocalDate.now()) "HH:mm" else if (com.geek.umbra.app.UiLang.english) "MMM d, HH:mm" else "M月d日 HH:mm"
         return t.format(DateTimeFormatter.ofPattern(pattern))
     }
 

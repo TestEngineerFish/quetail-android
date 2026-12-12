@@ -14,6 +14,8 @@
 // 任务那一份仍要落盘（任务没有本地持久化，进程被杀后小组件还得有东西画），见 WidgetBridge。
 package com.geek.umbra.feature.widget
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.feature.task.TaskProgress
 import com.geek.umbra.feature.task.TaskTime
 import com.geek.umbra.model.TaskItem
@@ -148,11 +150,11 @@ object WidgetTimeRules {
     fun staleText(savedAtMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): String? {
         if (nowMs - savedAtMs <= 10 * 60 * 1000) return null
         val t = hhmm(savedAtMs, zone)
-        if (sameDay(savedAtMs, nowMs, zone)) return "更新于 $t"
+        if (sameDay(savedAtMs, nowMs, zone)) return uiStr(R.string.wt_updated_at, t)
         val saved = LocalDate.ofInstant(Instant.ofEpochMilli(savedAtMs), zone)
         val today = LocalDate.ofInstant(Instant.ofEpochMilli(nowMs), zone)
-        if (saved == today.minusDays(1)) return "更新于 昨天 $t"
-        return "更新于 ${saved.monthValue}月${saved.dayOfMonth}日 $t"
+        if (saved == today.minusDays(1)) return uiStr(R.string.wt_updated_yesterday, t)
+        return uiStr(R.string.wt_updated_date, saved.monthValue, saved.dayOfMonth, t)
     }
 
     /** 「09:05」，按时区。定长格式固定 Locale.US，免得被地区设置带歪（iOS 用 en_US_POSIX）。 */
@@ -196,7 +198,7 @@ object WidgetTaskRules {
     /** 「第 3/5 步」；服务端没给步骤数就用状态词，不编进度。 */
     fun line(task: TaskItem): String {
         // 按「已完成几步」，同详情 / 通知（批次 290 §六；原来按 done+1 写「第 N/M 步」）。
-        return TaskProgress.make(task.steps_done, task.steps_total)?.stepLine ?: "执行中"
+        return TaskProgress.make(task.steps_done, task.steps_total)?.stepLine ?: uiStr(R.string.wt_running)
     }
 
     /** 「40%」。没有步骤数时给 "…"（服务端没给就不编百分比）。iOS: WidgetShared.swift `percentText`。 */

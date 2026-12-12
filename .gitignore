@@ -11,3 +11,4 @@ build/
 *.keystore
 *.jks
 keystore.properties
+.selftest-logs/

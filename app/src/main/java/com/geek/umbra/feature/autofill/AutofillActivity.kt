@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.Appearance
@@ -69,6 +70,7 @@ import com.geek.umbra.designsystem.UmbraSearchField
 import com.geek.umbra.designsystem.UmbraTagPill
 import com.geek.umbra.designsystem.UmbraTheme
 import com.geek.umbra.designsystem.UmbraType
+import com.geek.umbra.feature.vault.VaultSeedNames
 import com.geek.umbra.feature.vault.VaultBiometricPrompt
 import com.geek.umbra.feature.vault.VaultBiometricStore
 import com.geek.umbra.feature.vault.VaultFrame
@@ -163,7 +165,7 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
             is VaultBiometricStore.DecryptInit.Ready -> r.cipher
         }
         faceScanning = true
-        VaultBiometricPrompt.authenticate(activity, "解锁密码保险箱", cipher) { res ->
+        VaultBiometricPrompt.authenticate(activity, uiStr(R.string.af_title), cipher) { res ->
             faceScanning = false
             res.onSuccess { ci ->
                 val pw = ci?.let { VaultBiometricStore.open(it) }
@@ -185,43 +187,43 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
                 Text(Brand.monogram, color = c.onAccent, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight650))
             }
             Spacer(Modifier.width(10.dp))
-            Text("${Brand.productName} · 密码填充", color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
+            Text(uiStr(R.string.af_title_brand, Brand.displayName), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onCancel), contentAlignment = Alignment.Center) {
-                Text("关闭", color = c.orangeText, style = TextStyle(fontSize = 15.sp))
+                Text(uiStr(R.string.af_close), color = c.orangeText, style = TextStyle(fontSize = 15.sp))
             }
         }
         UmbraRowDivider()
         // 只有**真的有一份缓存可看**时才说「这是本机缓存的一份」。
         if (st.offline && st.recordExists) {
-            Text("离线 · 这是本机缓存的一份，可能不是最新的", color = c.warningText, style = TextStyle(fontSize = 12.sp),
+            Text(uiStr(R.string.af_offline), color = c.warningText, style = TextStyle(fontSize = 12.sp),
                 modifier = Modifier.fillMaxWidth().background(c.warningSoft).padding(horizontal = 16.dp, vertical = 7.dp))
         }
         if (!unlocked) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // 设计侧 199 答复第 12 条：解锁页那句改为这一句
-                Text(if (faceAvailable) "解锁后才能填充。生物识别通过即可，不用打开${Brand.productName}。" else "解锁后才能填充。主密码不保存、不上传 —— 填充时也一样。",
+                Text(if (faceAvailable) uiStr(R.string.af_unlock_bio, Brand.displayName) else uiStr(R.string.af_unlock_pw),
                     color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
                 if (faceAvailable) {
-                    UmbraButton(if (faceScanning) "识别中…" else "用${name}解锁", { startFace() }, Modifier.fillMaxWidth(), enabled = !faceScanning, height = 46.dp)
+                    UmbraButton(if (faceScanning) uiStr(R.string.af_detecting) else uiStr(R.string.af_unlock_with, name), { startFace() }, Modifier.fillMaxWidth(), enabled = !faceScanning, height = 46.dp)
                     if (faceNote.isNotEmpty()) Text(faceNote, color = c.warningText, style = TextStyle(fontSize = 12.5.sp, lineHeight = 19.sp))
-                    Text("或者输入主密码", color = c.faint, style = TextStyle(fontSize = 12.sp))
+                    Text(uiStr(R.string.af_or_password), color = c.faint, style = TextStyle(fontSize = 12.sp))
                 }
-                VaultInput(password, { password = it }, placeholder = "主密码", password = true, mono = true, height = 46.dp, imeDone = { unlockWith(password, secretKey) })
+                VaultInput(password, { password = it }, placeholder = uiStr(R.string.af_master_pw), password = true, mono = true, height = 46.dp, imeDone = { unlockWith(password, secretKey) })
                 if (!st.hasSecretKey) {
-                    VaultInput(secretKey, { secretKey = it }, placeholder = "Secret Key（第一次在这台设备上用要输一次）", mono = true, fontSize = 13f, height = 46.dp, allCaps = true)
+                    VaultInput(secretKey, { secretKey = it }, placeholder = uiStr(R.string.af_secret_key), mono = true, fontSize = 13f, height = 46.dp, allCaps = true)
                 }
                 if (st.error.isNotEmpty()) Text(st.error, color = c.dangerText, style = TextStyle(fontSize = 12.5.sp, lineHeight = 19.sp))
                 // 有生物识别那颗橙按钮时，这颗降成次要样式 —— 一屏一个橙实底。
-                UmbraButton(if (st.loading) "解锁中…" else "解锁并填充", { unlockWith(password, secretKey) }, Modifier.fillMaxWidth(),
+                UmbraButton(if (st.loading) uiStr(R.string.af_unlocking) else uiStr(R.string.af_unlock_fill), { unlockWith(password, secretKey) }, Modifier.fillMaxWidth(),
                     kind = if (faceAvailable) UmbraButtonKind.Secondary else UmbraButtonKind.Primary, enabled = !st.loading, height = 46.dp)
             }
             return@Column
         }
         // 树形库：一张列表，行 = 第一行账户（等宽）、第二行「名称 · 路径 › 节点」（293 §六、稿 iOS 05；没有分类芯片）。
         st.tree?.let { tree ->
-            val rows = AutofillRules.treeCandidates(tree, target, query)
+            val rows = AutofillRules.treeCandidates(tree, target, query, emptyUser = uiStr(R.string.af_no_account))
             Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                UmbraSearchField(query, { query = it }, placeholder = "搜索名称、账户或网址")
+                UmbraSearchField(query, { query = it }, placeholder = uiStr(R.string.af_search))
                 Text(AutofillRules.listCaption(query, domain, "", null), color = c.faint, style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
                 if (rows.isEmpty()) {
                     Text(AutofillRules.emptyText(VaultAutofill3.candidates(tree).isEmpty(), query, domain, ""), color = c.muted,
@@ -242,7 +244,7 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
                                         Text(r.line1, color = c.text, style = TextStyle(fontSize = 15.sp, fontFamily = FontFamily.Monospace), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Text(r.line2, color = c.muted, style = TextStyle(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
-                                    Text("填充", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560), textAlign = TextAlign.End)
+                                    Text(uiStr(R.string.af_fill), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560), textAlign = TextAlign.End)
                                 }
                             }
                         }
@@ -254,19 +256,19 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
         // 列表
         val candidates = AutofillRules.candidates(st.items, target, query, cat)
         val catItems = buildList {
-            add(Triple("", "全部", AutofillRules.matched(st.items, target, query, "").size))
+            add(Triple("", uiStr(R.string.af_all), AutofillRules.matched(st.items, target, query, "").size))
             val favs = AutofillRules.matched(st.items, target, query, "fav").size
-            if (favs > 0 || cat == "fav") add(Triple("fav", "收藏", favs))
+            if (favs > 0 || cat == "fav") add(Triple("fav", uiStr(R.string.af_fav), favs))
             for (t in st.types) {
                 val n = AutofillRules.matched(st.items, target, query, t.id).size
-                if (n > 0 || cat == t.id) add(Triple(t.id, t.name, n))
+                if (n > 0 || cat == t.id) add(Triple(t.id, VaultSeedNames.typeDisplay(t.name), n))
             }
         }
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            UmbraSearchField(query, { query = it }, placeholder = if (domain.isEmpty()) "搜名称、网址或备注" else "搜 $domain")
+            UmbraSearchField(query, { query = it }, placeholder = if (domain.isEmpty()) uiStr(R.string.af_search_hint) else uiStr(R.string.af_search_domain, domain))
             // 分类只有「全部」一项时不画 —— 一个选项的筛选器是纯占地方。
             if (catItems.size > 1) UmbraFilterChips { for ((k, l, n) in catItems) UmbraTagPill(l, cat == k, { cat = k }, count = n) }
-            Text(AutofillRules.listCaption(query, domain, cat, st.types.firstOrNull { it.id == cat }?.name), color = c.faint,
+            Text(AutofillRules.listCaption(query, domain, cat, st.types.firstOrNull { it.id == cat }?.let { VaultSeedNames.typeDisplay(it.name) }), color = c.faint,
                 style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
             if (candidates.isEmpty()) {
                 Text(AutofillRules.emptyText(st.items.isEmpty(), query, domain, cat), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp),
@@ -283,9 +285,9 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(AutofillRules.rowTitle(r), color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(r.account.user.ifEmpty { "（没有账号）" }, color = c.faint, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace), maxLines = 1)
+                                    Text(r.account.user.ifEmpty { uiStr(R.string.af_no_account) }, color = c.faint, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace), maxLines = 1)
                                 }
-                                Text("填充", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560), textAlign = TextAlign.End)
+                                Text(uiStr(R.string.af_fill), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560), textAlign = TextAlign.End)
                             }
                         }
                     }

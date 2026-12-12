@@ -1,5 +1,8 @@
 package com.geek.umbra.feature.tool
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 /**
  * 工具页卡底那一行怎么说 —— 照抄 iOS Features/Tool/ToolCardRules.swift。
  * 规矩：拉失败 / 还没拉到 / 不知道的时候**不许说成「还没有」**（台账第五轮「轮扫 Tool」）。
@@ -14,7 +17,7 @@ object ToolCardRules {
     }
 
     const val UNKNOWN = "—"
-    const val FAILED_LINE = "没拉到，下拉重试"
+    val FAILED_LINE: String get() = uiStr(R.string.tc_load_fail)
 
     fun taskSub(load: Load, total: Int, running: Int, failed: Int, resumable: Int, limit: Int): String {
         when (load) {
@@ -22,28 +25,28 @@ object ToolCardRules {
             Load.Failed -> return FAILED_LINE
             Load.Loaded -> Unit
         }
-        if (total == 0) return "还没有任务"
-        val parts = mutableListOf("$running 个执行中", "$failed 个失败")
-        if (resumable > 0) parts += "$resumable 个可接着跑"
+        if (total == 0) return uiStr(R.string.tc_no_tasks)
+        val parts = mutableListOf(uiStr(R.string.tc_running, running), uiStr(R.string.tc_failed, failed))
+        if (resumable > 0) parts += uiStr(R.string.tc_resumable, resumable)
         val body = parts.joinToString(" · ")
-        return if (total >= limit) "最近 $limit 个：$body" else body
+        return if (total >= limit) uiStr(R.string.tc_recent, limit, body) else body
     }
 
     fun inspSub(load: Load, total: Int, open: Int): String = when (load) {
         Load.Loading -> UNKNOWN
         Load.Failed -> FAILED_LINE
-        Load.Loaded -> if (total == 0) "还没有灵感" else "$total 条 · $open 条待整理"
+        Load.Loaded -> if (total == 0) uiStr(R.string.tc_no_insp) else uiStr(R.string.tc_insp, total, open)
     }
 
     fun phraseSub(count: Int, everSynced: Boolean): String = when {
-        count > 0 -> "$count 条 · 跨端同步"
-        everSynced -> "还没有常用语"
+        count > 0 -> uiStr(R.string.tc_phrases, count)
+        everSynced -> uiStr(R.string.tc_no_phrases)
         else -> UNKNOWN
     }
 
     fun vaultSub(unlocked: Boolean, count: Int, exists: Boolean): String = when {
-        unlocked -> "$count 条 · 已解锁"
-        exists -> "已锁定"
+        unlocked -> uiStr(R.string.tc_vault, count)
+        exists -> uiStr(R.string.tc_locked)
         else -> UNKNOWN
     }
 

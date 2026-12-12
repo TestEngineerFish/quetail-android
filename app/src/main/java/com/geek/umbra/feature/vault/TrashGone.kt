@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.app.Brand
 import com.geek.umbra.designsystem.UmbraDateText
@@ -33,13 +35,13 @@ object TrashGoneRules {
 object TrashGoneCopy {
     /** [noun] 中文名词（提醒 / 灵感），[nounEn] 英文单数（reminder / idea）。中文带昵称；英文不用昵称。 */
     fun title(noun: String, nounEn: String, english: Boolean) =
-        if (english) "This $nounEn is gone" else "${Brand.nickname}没找到这条$noun"
+        if (english) "This $nounEn is gone" else uiStr(R.string.tg_not_found, Brand.nickname, noun)
 
     /** 超过 30 天那一档（英文是 Android 自拟、geek-99 攒给设计侧认）。 */
     fun expiredHint(english: Boolean) =
-        if (english) "It was deleted more than 30 days ago and can't be recovered." else "它被删掉超过 30 天了，找不回来。"
+        if (english) "It was deleted more than 30 days ago and can't be recovered." else uiStr(R.string.tg_gone_body)
 
-    fun openTrash(english: Boolean) = if (english) "Open Trash" else "去回收站"
+    fun openTrash(english: Boolean) = if (english) "Open Trash" else uiStr(R.string.tg_go_trash)
 }
 
 /**

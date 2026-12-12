@@ -1,5 +1,8 @@
 package com.geek.umbra.net
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -121,13 +124,13 @@ class AuthService(
                     }
                     _login.value = LoginState.SignedIn(u, devices)
                     lastRefreshError = null
-                } else lastRefreshError = "账号信息认不出"
+                } else lastRefreshError = uiStr(R.string.auth_bad_info)
             }
             is HttpResult.Fail -> {
                 lastRefreshError = r.detail ?: "HTTP ${r.status}"
                 if (_revoked.value) _login.value = LoginState.Invalid
             }
-            is HttpResult.Offline -> lastRefreshError = "连不上服务端"
+            is HttpResult.Offline -> lastRefreshError = uiStr(R.string.auth_net)
             is HttpResult.Blocked -> Unit
         }
     }
@@ -139,7 +142,7 @@ class AuthService(
         val r = http.raw("POST", "/auth/login", body = body.toString().toRequestBodyJson(), authed = false)
         if (r !is HttpResult.Ok) return AuthFailure.of(r)
         val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
-        val token = o?.str("token") ?: return AuthFailure.Other(r.status, "回包里没有令牌")
+        val token = o?.str("token") ?: return AuthFailure.Other(r.status, uiStr(R.string.auth_no_token))
         signedInWith(token)
         return null
     }
@@ -201,8 +204,8 @@ class AuthService(
     }
 
     suspend fun finishOidc(callback: String): AuthFailure? {
-        val (p, client) = pendingPkce ?: return AuthFailure.Rejected("登录已过期，请重新点一次登录")
-        val code = OidcRules.codeFrom(callback, p.state) ?: return AuthFailure.Rejected("回调校验没通过")
+        val (p, client) = pendingPkce ?: return AuthFailure.Rejected(uiStr(R.string.auth_expired))
+        val code = OidcRules.codeFrom(callback, p.state) ?: return AuthFailure.Rejected(uiStr(R.string.auth_callback))
         pendingPkce = null
         return when (val r = tokens.exchange(client, code, p.verifier)) {
             is OidcTokens.Result.Ok -> {
@@ -211,7 +214,7 @@ class AuthService(
                 session.oidcClient = UmbraJson.encodeToString(OidcClient.serializer(), client)
                 null
             }
-            OidcTokens.Result.Rejected -> AuthFailure.Rejected("身份提供方拒绝了这次登录")
+            OidcTokens.Result.Rejected -> AuthFailure.Rejected(uiStr(R.string.auth_denied))
             OidcTokens.Result.Unreachable -> AuthFailure.Offline
         }
     }

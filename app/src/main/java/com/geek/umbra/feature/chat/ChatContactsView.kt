@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraDropdown
@@ -74,7 +75,7 @@ fun ChatContactsPage() {
     LaunchedEffect(Unit) { DevicesStore.load(); com.geek.umbra.feature.bot.BotStore.load() }
 
     UmbraScreen(
-        title = "聊天",
+        title = uiStr(R.string.tab_chat),
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); com.geek.umbra.feature.bot.BotStore.load(); refreshing = false } },
         actions = {
@@ -87,7 +88,7 @@ fun ChatContactsPage() {
         item(key = "head") {
             // 分区标题行：左「联系人」，右侧是连接状态 —— 状态不占一整行
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("联系人", color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em))
+                Text(uiStr(R.string.s_2425bd4b), color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em))
                 Spacer(Modifier.weight(1f))
                 ConnChip(ws)
             }
@@ -127,10 +128,10 @@ private fun ConnChip(ws: SocketState) {
     val c = UmbraTheme.colors
     val online = ws == SocketState.Online
     val label = when (ws) {
-        SocketState.Online -> "已连接"
-        SocketState.Connecting -> "连接中"
-        SocketState.Offline -> "未连接"
-        SocketState.Unauthorized -> "登录失效 · 去「我 › 连接」"
+        SocketState.Online -> uiStr(R.string.s_65fe35c4)
+        SocketState.Connecting -> uiStr(R.string.remote_path_connecting)
+        SocketState.Offline -> uiStr(R.string.me_conn_disconnected)
+        SocketState.Unauthorized -> uiStr(R.string.chatc_expired)
     }
     val server = remember { serverHost(AppGraph.http.server) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
@@ -188,7 +189,7 @@ private fun ContactRow(conv: String, dev: com.geek.umbra.model.KnownDevice?, pre
                     if (dev != null && dev.online) {
                         Box(Modifier.size(6.dp).clip(CircleShape).background(c.success))
                         Spacer(Modifier.width(4.dp))
-                        Text("已连接", color = c.success, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560))
+                        Text(uiStr(R.string.s_65fe35c4), color = c.success, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560))
                     } else if (dev != null) {
                         Box(Modifier.size(7.dp).clip(CircleShape).border(1.5.dp, c.faint, CircleShape))
                     }
@@ -198,7 +199,7 @@ private fun ContactRow(conv: String, dev: com.geek.umbra.model.KnownDevice?, pre
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // 预览单行：换行压成空格
                     val pv = preview?.text?.takeIf { it.isNotEmpty() }?.replace("\n", " ")
-                        ?: if (isSecretary) "你的 AI 秘书" else "还没有对话"
+                        ?: if (isSecretary) uiStr(R.string.chat_contact_secretaryDesc) else uiStr(R.string.chat_contact_empty)
                     // 「没做成：任务名」前面一枚灰禁行圈（设计侧 320 §4：13 muted，不用红 ❌）。
                     if (preview?.unfinished == true) {
                         UmbraIcon(UmbraIconPaths.ban, c.muted, size = 13.dp, strokeWidth = 2f)
@@ -216,26 +217,26 @@ private fun ContactRow(conv: String, dev: com.geek.umbra.model.KnownDevice?, pre
             }
             // S16：每行行尾「⋯」。秘书：打开 / 设置；设备：打开 / 设备详情（移除仍走左滑，两处都过确认）
             ConvRowMenu(buildList {
-                add("打开" to {
+                add(uiStr(R.string.vaulth_turn_on) to {
                     ChatStore.switchConversation(conv)
                     AppGraph.router.go(Route.ChatThread(conv))
                 })
-                if (isSecretary) add("设置" to { AppGraph.router.go(Route.MeEngines) })
-                else if (dev != null) add("设置" to { AppGraph.router.go(Route.DeviceDetail(dev.device_id)) })
+                if (isSecretary) add(uiStr(R.string.me_settings) to { AppGraph.router.go(Route.MeEngines) })
+                else if (dev != null) add(uiStr(R.string.me_settings) to { AppGraph.router.go(Route.DeviceDetail(dev.device_id)) })
             })
         }
     }
     if (dev == null) { row(); return }
     // 只有设备行能左滑：露出「移除」钮（公共件，拖到底不执行），点了再过确认（破坏性操作必过确认）。
-    val remove = UmbraSwipeAction("移除", UmbraIconPaths.minusCircle, c.danger, c.onDanger) {
+    val remove = UmbraSwipeAction(uiStr(R.string.s_2f752c00), UmbraIconPaths.minusCircle, c.danger, c.onDanger) {
         AppGraph.router.confirm(
             UmbraAlert(
-                title = "从联系人移除「${ChatStore.convLabel(conv)}」？",
-                message = "只是从列表里拿掉，设备重新连上会再次出现。",
-                confirmLabel = "移除", destructive = true,
+                title = uiStr(R.string.chatc_remove_title, ChatStore.convLabel(conv)),
+                message = uiStr(R.string.chatc_remove_body),
+                confirmLabel = uiStr(R.string.s_2f752c00), destructive = true,
             ) {
                 DevicesStore.forget(dev.device_id)
-                AppGraph.router.showToast("已移除")
+                AppGraph.router.showToast(uiStr(R.string.chatc_removed))
             },
         )
     }
@@ -271,15 +272,15 @@ private fun BotContactRow(bot: com.geek.umbra.feature.bot.Bot, preview: ConvPrev
                 if (unread || bot.unread) Box(Modifier.size(8.dp).clip(CircleShape).background(c.orange))
             }
             ConvRowMenu(listOf(
-                "打开" to {
+                uiStr(R.string.vaulth_turn_on) to {
                     ChatStore.switchConversation(conv)
                     AppGraph.router.go(Route.ChatThread(conv))
                 },
-                "设置" to {
+                uiStr(R.string.me_settings) to {
                     com.geek.umbra.feature.bot.BotDraft.start(bot)
                     AppGraph.router.go(Route.BotEdit(bot.id))
                 },
-            ), danger = "删除" to {
+            ), danger = uiStr(R.string.chat_menu_delete) to {
                 confirmDeleteBot(bot)
             })
         }

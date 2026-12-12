@@ -8,6 +8,9 @@
 // 服务端只校 direction 本身合法，「分类属于该方向」这道门就由这个选择器挡。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.UiLang
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraChoice
 import com.geek.umbra.designsystem.UmbraChoiceItem
 import com.geek.umbra.designsystem.UmbraPickers
@@ -86,6 +89,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.Instant
 import java.time.LocalDate
+import java.time.Month
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Locale
@@ -103,7 +107,7 @@ object MoneyRecurFmt {
         val m = p.getOrNull(1)?.toIntOrNull()
         val d = p.getOrNull(2)?.toIntOrNull()
         if (p.size != 3 || m == null || d == null) return s
-        return "${m}月${d}日"
+        return if (UiLang.english) "${Month.of(m).getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.US)} $d" else "${m}月${d}日"
     }
 
     /** "2026-09-05" → "2026年9月5日"。结束日期要带年 —— 它常在一年以外。 */
@@ -113,11 +117,11 @@ object MoneyRecurFmt {
         val m = p.getOrNull(1)?.toIntOrNull()
         val d = p.getOrNull(2)?.toIntOrNull()
         if (p.size != 3 || y == null || m == null || d == null) return s
-        return "${y}年${m}月${d}日"
+        return if (UiLang.english) "${Month.of(m).getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.US)} $d, $y" else "${y}年${m}月${d}日"
     }
 
     /** 0 = 周一（规则的 week_day 口径）。 */
-    val weekNames = listOf("一", "二", "三", "四", "五", "六", "日")
+    val weekNames = listOf(uiStr(R.string.duty_wd_0), uiStr(R.string.duty_wd_1), uiStr(R.string.duty_wd_2), uiStr(R.string.duty_wd_3), uiStr(R.string.duty_wd_4), uiStr(R.string.duty_wd_5), uiStr(R.string.duty_wd_6))
 
     /**
      * 规则的周期一句话："每天 08:30" / "每周一 09:00" / "每月 5 号 09:00" / "每年 3月1日 09:00"。
@@ -128,10 +132,10 @@ object MoneyRecurFmt {
         val mo = r.first_date.drop(5).take(2).toIntOrNull() ?: 1
         val n = r.every_n
         return when (r.cycle) {
-            "day" -> (if (n > 1) "每 $n 天" else "每天") + " ${r.time_hhmm}"
-            "week" -> (if (n > 1) "每 $n 周的周" else "每周") + weekNames[r.week_day.coerceIn(0, 6)] + " ${r.time_hhmm}"
-            "year" -> (if (n > 1) "每 $n 年" else "每年") + " ${mo}月${day}日 ${r.time_hhmm}"
-            else -> (if (n > 1) "每 $n 个月" else "每月") + " $day 号 ${r.time_hhmm}"
+            "day" -> if (n > 1) uiStr(R.string.mrc_day_n, n, r.time_hhmm) else uiStr(R.string.mrc_day_1, r.time_hhmm)
+            "week" -> if (n > 1) uiStr(R.string.mrc_week_n, n, weekNames[r.week_day.coerceIn(0, 6)], r.time_hhmm) else uiStr(R.string.mrc_week_1, weekNames[r.week_day.coerceIn(0, 6)], r.time_hhmm)
+            "year" -> if (n > 1) uiStr(R.string.mrc_year_n, n, mo, day, r.time_hhmm) else uiStr(R.string.mrc_year_1, mo, day, r.time_hhmm)
+            else -> if (n > 1) uiStr(R.string.mrc_month_n, n, day, r.time_hhmm) else uiStr(R.string.mrc_month_1, day, r.time_hhmm)
         }
     }
 
@@ -213,7 +217,7 @@ fun MoneyRecurListView() {
     val scope = rememberCoroutineScope()
 
     if (locked && !MoneyStore.isLocal(ledger)) {
-        UmbraScreen("周期记账", onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
+        UmbraScreen(uiStr(R.string.s_6bfdd1ac), onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
         return
     }
 
@@ -233,40 +237,40 @@ fun MoneyRecurListView() {
         MoneyStore.launch {
             val ok = MoneyStore.pauseRecur(r.id, !r.paused)
             busy = false
-            AppGraph.router.showToast(if (ok) (if (r.paused) "已重新开始" else "已停，不再自动记") else "没存上，检查网络后再试")
+            AppGraph.router.showToast(if (ok) (if (r.paused) uiStr(R.string.mr_resumed) else uiStr(R.string.mr_stopped)) else uiStr(R.string.mr_save_fail))
         }
     }
 
     /** 删除确认照稿逐句：已生成的流水**留着不动**（那些是真花过的钱），只是想停一停就用「停止」。 */
     fun confirmDelete(r: MoneyRecurDTO) {
         val body = if (r.done_count > 0) {
-            "以后不再自动记这一笔。已经记进流水的 ${r.done_count} 条留着不动 —— 那些是真花过的钱。只想暂时停一停就用「停止」。"
+            uiStr(R.string.mr_del_body, r.done_count)
         } else {
-            "以后不再自动记这一笔。只想暂时停一停就用「停止」。"
+            uiStr(R.string.mr_del_body2)
         }
         AppGraph.router.confirm(
-            UmbraAlert(title = "删除「${r.name}」这条周期记账？", message = body, confirmLabel = "删除规则", destructive = true) {
+            UmbraAlert(title = uiStr(R.string.mr_del_q, r.name), message = body, confirmLabel = uiStr(R.string.mr_del_rule), destructive = true) {
                 MoneyStore.launch {
                     val ok = MoneyStore.deleteRecur(r.id)
-                    AppGraph.router.showToast(if (ok) "已删除规则" else "没删掉，检查网络后再试")
+                    AppGraph.router.showToast(if (ok) uiStr(R.string.mr_deleted) else uiStr(R.string.mr_del_fail))
                 }
             },
         )
     }
 
     UmbraScreen(
-        title = "周期记账",
+        title = uiStr(R.string.s_6bfdd1ac),
         onBack = { AppGraph.router.back() },
-        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, "新建", { AppGraph.router.go(Route.MoneyRecurEdit(null)) }, tint = c.orange) },
+        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.common_new), { AppGraph.router.go(Route.MoneyRecurEdit(null)) }, tint = c.orange) },
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; MoneyStore.reloadRecur(); refreshing = false } },
         topContent = umbraPhaseTop(phase, live = true) { MoneyStore.launch { MoneyStore.retryRecur() } },
     ) {
-        umbraScreenPhase(phase, { MoneyStore.launch { MoneyStore.retryRecur() } }, "拿不到周期规则") {
+        umbraScreenPhase(phase, { MoneyStore.launch { MoneyStore.retryRecur() } }, uiStr(R.string.mr_load_fail)) {
             if (rules.isEmpty()) {
                 item(key = "empty") {
                     Text(
-                        "还没有周期记账。房租、保险、宽带这类固定账建一条规则，到点自动记进流水 —— 不手动停就一直跑。",
+                        uiStr(R.string.s_8f6213c1),
                         color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = (13 * 1.6).sp),
                         modifier = Modifier.moneyCard().padding(horizontal = 14.dp, vertical = 13.dp),
                     )
@@ -281,17 +285,17 @@ fun MoneyRecurListView() {
                                 UmbraRevealSwipeRow(
                                     trailing = listOf(
                                         UmbraSwipeAction(
-                                            if (r.paused) "开始" else "停止",
+                                            if (r.paused) uiStr(R.string.s_79cc871c) else uiStr(R.string.chat_stopReply),
                                             if (r.paused) UmbraIconPaths.play else UmbraIconPaths.ban,
                                             c.warning, c.onWarning,
                                         ) { toggle(r) },
-                                        UmbraSwipeAction("删除", UmbraIconPaths.trash, c.danger, c.onDanger) { confirmDelete(r) },
+                                        UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { confirmDelete(r) },
                                     ),
                                     openRow = openRow, rowKey = r.id,
                                 ) {
                                     // 分类名 / 图标在这里取：cats 变了（改名、换图标）这一层会重组，行跟着拿到新值。
                                     val k = cats.firstOrNull { it.slug == r.cat }
-                                    RuleRow(r, catName = k?.name ?: r.cat, catArt = MoneyCatArt.icon(r.cat, k?.icon))
+                                    RuleRow(r, catName = k?.let { MoneySeedNames.catDisplay(it.slug, it.name) } ?: r.cat, catArt = MoneyCatArt.icon(r.cat, k?.icon))
                                 }
                             }
                         }
@@ -302,7 +306,7 @@ fun MoneyRecurListView() {
                 // 稿的页脚原话（「不推通知」「带周期标记」都是拍板过的行为）。数「在跑」的口径同首页那张卡。
                 val live = rules.count { !it.paused && it.next_at_ms > 0 }
                 Text(
-                    "共 ${rules.size} 条 · $live 条在跑。自动记入不推通知，在流水里带「周期」标记；左滑可以停掉或删除。",
+                    uiStr(R.string.mr_summary, rules.size, live),
                     color = c.faint, style = TextStyle(fontSize = 12.sp, lineHeight = (12 * 1.65).sp),
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
@@ -363,15 +367,15 @@ private fun RuleRow(r: MoneyRecurDTO, catName: String, catArt: String) {
 
 /** 「已自动记 N 笔 · 最近 M月d日」—— 两个值都是服务端从流水现算的**真值**。 */
 private fun history(r: MoneyRecurDTO): String {
-    if (r.done_count <= 0) return "还没记过"
+    if (r.done_count <= 0) return uiStr(R.string.mr_never)
     val d = Instant.ofEpochMilli(r.last_done_ms).atZone(ZoneId.systemDefault()).toLocalDate()
-    return "已自动记 ${r.done_count} 笔 · 最近 ${d.monthValue}月${d.dayOfMonth}日"
+    return uiStr(R.string.mr_done, r.done_count, d.monthValue, d.dayOfMonth)
 }
 
 private fun nextText(r: MoneyRecurDTO): String = when {
-    r.paused -> "已停，不再自动记"
-    r.next_at_ms == 0L -> "已到结束日期"
-    else -> "下次 ${MoneyRecurFmt.shortDate(r.next_date)}"
+    r.paused -> uiStr(R.string.mr_stopped)
+    r.next_at_ms == 0L -> uiStr(R.string.mr_ended)
+    else -> uiStr(R.string.mr_next, MoneyRecurFmt.shortDate(r.next_date))
 }
 
 // MARK: - 新建 / 编辑规则（money.recur.edit）
@@ -385,7 +389,7 @@ fun MoneyRecurEditView(id: String?) {
     val cats by MoneyStore.cats.watch()
     val locked by AppGraph.guard.locked.watch()
     val ledger by MoneyStore.ledger.watch()
-    val title = if (id == null) "新建周期记账" else "编辑周期记账"
+    val title = if (id == null) uiStr(R.string.s_3d226f5b) else uiStr(R.string.s_30d3cf90)
 
     if (locked && !MoneyStore.isLocal(ledger)) {
         UmbraScreen(title, onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
@@ -449,26 +453,26 @@ fun MoneyRecurEditView(id: String?) {
         if (!endsOnDate) return@run null
         if (MoneyRecurFmt.lastOccur(cycle, firstDate, endDate, weekDay) != null) return@run null
         val f = MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(firstDate))
-        if (endDate < firstDate) return@run "结束日期早于首次日期（$f），这样一笔都不会记。"
-        "从 $f 到 ${MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(endDate))} 之间没有符合这个周期的日子，一笔都不会记。把结束日期往后挪，或者换个周期。"
+        if (endDate < firstDate) return@run uiStr(R.string.mr_end_before, f)
+        uiStr(R.string.mr_no_occur, f, MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(endDate)))
     }
 
     val canSave = name.isNotBlank() && cents != null && endBadText == null && !busy
 
     fun pickWeek() {
         UmbraChoice.present(
-            title = "每周几",
-            items = MoneyRecurFmt.weekNames.mapIndexed { i, w -> UmbraChoiceItem("周$w", checked = weekDay == i) { weekDay = i } },
+            title = uiStr(R.string.duty_edit_weekly),
+            items = MoneyRecurFmt.weekNames.mapIndexed { i, w -> UmbraChoiceItem(uiStr(R.string.mr_weekday, w), checked = weekDay == i) { weekDay = i } },
             key = "money-recur-week",
         )
     }
 
     fun pickEnd() {
         UmbraChoice.present(
-            title = "结束",
+            title = uiStr(R.string.duty_card_end),
             items = listOf(
-                UmbraChoiceItem("不设结束", checked = !endsOnDate) { endsOnDate = false },
-                UmbraChoiceItem("到某天结束", checked = endsOnDate) { endsOnDate = true },
+                UmbraChoiceItem(uiStr(R.string.mr_no_end), checked = !endsOnDate) { endsOnDate = false },
+                UmbraChoiceItem(uiStr(R.string.mr_end_day), checked = endsOnDate) { endsOnDate = true },
             ),
             key = "money-recur-end",
         )
@@ -476,10 +480,10 @@ fun MoneyRecurEditView(id: String?) {
 
     fun save() {
         val n = name.trim()
-        if (n.isEmpty()) { AppGraph.router.showToast("先给这条规则起个名字"); return }
-        val cc = cents ?: run { AppGraph.router.showToast("金额要大于 0"); return }
+        if (n.isEmpty()) { AppGraph.router.showToast(uiStr(R.string.mr_name_first)); return }
+        val cc = cents ?: run { AppGraph.router.showToast(uiStr(R.string.mr_amount_pos)); return }
         endBadText?.let { bad ->
-            AppGraph.router.showToast(if (bad.startsWith("结束日期早于")) "结束日期要晚于首次日期" else "这个区间里一笔都记不到")
+            AppGraph.router.showToast(if (bad.startsWith(uiStr(R.string.mr_end_before2))) uiStr(R.string.mr_end_after) else uiStr(R.string.mr_none_in_range))
             return
         }
         if (busy) return
@@ -497,7 +501,7 @@ fun MoneyRecurEditView(id: String?) {
             time_hhmm = timeWire, tz_offset_min = tz, end_kind = if (endsOnDate) "date" else "never", end_date = endWire,
         )
         if (runCatching { MoneyLocalRules.validateRule(probe) }.getOrNull() == null) {
-            AppGraph.router.showToast("这条规则有一项填得不对，没存")
+            AppGraph.router.showToast(uiStr(R.string.mr_invalid))
             return
         }
         busy = true
@@ -521,8 +525,8 @@ fun MoneyRecurEditView(id: String?) {
         MoneyStore.launch {
             val ok = MoneyStore.saveRecur(editing?.id, body)
             busy = false
-            if (!ok) { AppGraph.router.showToast("没存上，检查网络后再试"); return@launch }
-            AppGraph.router.showToast(if (id == null) "已建好，到点自动记" else "已保存，改动只影响以后的")
+            if (!ok) { AppGraph.router.showToast(uiStr(R.string.mr_save_fail)); return@launch }
+            AppGraph.router.showToast(if (id == null) uiStr(R.string.mr_created) else uiStr(R.string.mr_saved))
             // ⚠️ 异步回应之后不用裸 back()：请求在飞时人可能已经返回 / 切 tab 推了别的页。只在眼前仍是这一页时才退。
             AppGraph.router.back(ifShowing = Route.MoneyRecurEdit(id))
         }
@@ -531,15 +535,15 @@ fun MoneyRecurEditView(id: String?) {
     fun askDelete() {
         val r = editing ?: return
         val body = if (r.done_count > 0) {
-            "以后不再自动记这一笔。已经记进流水的留着不动 —— 那些是真花过的钱。只想暂时停一停就用列表里的「停止」。"
+            uiStr(R.string.mr_del_body3)
         } else {
-            "以后不再自动记这一笔。只想暂时停一停就用列表里的「停止」。"
+            uiStr(R.string.mr_del_body4)
         }
         AppGraph.router.confirm(
-            UmbraAlert(title = "删除「${r.name}」这条周期记账？", message = body, confirmLabel = "删除规则", destructive = true) {
+            UmbraAlert(title = uiStr(R.string.mr_del_q, r.name), message = body, confirmLabel = uiStr(R.string.mr_del_rule), destructive = true) {
                 MoneyStore.launch {
                     val ok = MoneyStore.deleteRecur(r.id)
-                    AppGraph.router.showToast(if (ok) "已删除规则" else "没删掉，检查网络后再试")
+                    AppGraph.router.showToast(if (ok) uiStr(R.string.mr_deleted) else uiStr(R.string.mr_del_fail))
                     if (ok) AppGraph.router.back(ifShowing = Route.MoneyRecurEdit(id))
                 }
             },
@@ -549,10 +553,10 @@ fun MoneyRecurEditView(id: String?) {
     UmbraScreen(
         title = title,
         onBack = { AppGraph.router.back() },
-        leading = { UmbraTopBarText("取消", { AppGraph.router.back() }) },
+        leading = { UmbraTopBarText(uiStr(R.string.common_cancel), { AppGraph.router.back() }) },
         actions = {
             // ⋯ 只装破坏性动作（iosShell.toolbar）。新建态没有可删的东西，不出这颗。
-            if (editing != null) UmbraMoreMenu(listOf(UmbraMenuItem("删除这条规则", danger = true) { askDelete() }))
+            if (editing != null) UmbraMoreMenu(listOf(UmbraMenuItem(uiStr(R.string.s_9d479661), danger = true) { askDelete() }))
         },
         contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp2, bottom = 24.dp),
         spacing = 13.dp,
@@ -560,9 +564,9 @@ fun MoneyRecurEditView(id: String?) {
             // 底部只留「保存」这一颗。「删除」被骨架 iosShell.toolbar.noDestructiveAtBottom 挪进了右上角 ⋯。
             UmbraBottomBar {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    UmbraButton(if (id == null) "建好，到点自动记" else "保存修改", { save() }, Modifier.fillMaxWidth(), enabled = canSave)
+                    UmbraButton(if (id == null) uiStr(R.string.mr_create_action) else uiStr(R.string.mr_save_action), { save() }, Modifier.fillMaxWidth(), enabled = canSave)
                     if (editing != null) {
-                        Text("改动只影响以后的 —— 已经自动记进流水的不变。", color = c.muted, style = TextStyle(fontSize = 11.5.sp))
+                        Text(uiStr(R.string.s_ea28098e), color = c.muted, style = TextStyle(fontSize = 11.5.sp))
                     }
                 }
             }
@@ -572,9 +576,9 @@ fun MoneyRecurEditView(id: String?) {
         item(key = "basic") {
             Column(Modifier.moneyCard()) {
                 // 「记在哪边」是词表定稿（记一笔、周期记账、新增分类三处同词）。
-                UmbraFieldLabel("记在哪边", Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp))
+                UmbraFieldLabel(uiStr(R.string.mr_side), Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp))
                 UmbraSegmentedControl(
-                    segments = listOf(UmbraSegment("支出"), UmbraSegment("收入")),
+                    segments = listOf(UmbraSegment(uiStr(R.string.s_eb515982)), UmbraSegment(uiStr(R.string.s_aaaf7ca1))),
                     selected = if (dir == "income") 1 else 0,
                     onSelect = { i ->
                         val d = if (i == 1) "income" else "expense"
@@ -588,15 +592,15 @@ fun MoneyRecurEditView(id: String?) {
                 )
                 if (dir == "income") {
                     Text(
-                        "收入侧的周期规则，比如工资每月 10 号自动入账。", color = c.muted,
+                        uiStr(R.string.s_1b43b04c), color = c.muted,
                         style = TextStyle(fontSize = 11.5.sp, lineHeight = (11.5 * 1.55).sp),
                         modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
                     )
                 }
                 UmbraRowDivider()
-                FieldRow("名字") { InlineField(name, { name = it }, "例如「房租」", Modifier.weight(1f)) }
+                FieldRow(uiStr(R.string.duty_edit_name)) { InlineField(name, { name = it }, uiStr(R.string.s_2f1330ef), Modifier.weight(1f)) }
                 UmbraRowDivider()
-                FieldRow("金额") {
+                FieldRow(uiStr(R.string.mr_amount)) {
                     Spacer(Modifier.weight(1f))
                     Text("¥", color = c.muted, style = TextStyle(fontSize = 14.sp))
                     InlineField(
@@ -605,7 +609,7 @@ fun MoneyRecurEditView(id: String?) {
                     )
                 }
                 UmbraRowDivider()
-                FieldRow("备注") { InlineField(merchant, { merchant = it }, "可不填", Modifier.weight(1f)) }
+                FieldRow(uiStr(R.string.s_e0361480)) { InlineField(merchant, { merchant = it }, uiStr(R.string.s_1fae0ef8), Modifier.weight(1f)) }
                 UmbraRowDivider()
                 // 分类芯片跟着「记在哪边」整组换（批次 004）：数据驱动，含兜底分类 —— 记一笔的选择器就是这个口径。
                 Row(
@@ -623,7 +627,7 @@ fun MoneyRecurEditView(id: String?) {
                                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
                                 UmbraIcon(MoneyCatArt.icon(k.slug, k.icon), if (on) c.orangeText else moneySlotColor(k.slot), size = 13.dp)
-                                Text(k.name, color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+                                Text(MoneySeedNames.catDisplay(k.slug, k.name), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
                             }
                         }
                     }
@@ -633,7 +637,7 @@ fun MoneyRecurEditView(id: String?) {
 
         // MARK: 周期
         item(key = "cycle") {
-            val cycles = listOf("day" to "每天", "week" to "每周", "month" to "每月", "year" to "每年")
+            val cycles = listOf("day" to uiStr(R.string.duty_days_everyday), "week" to uiStr(R.string.reminder_rule_weekly), "month" to uiStr(R.string.reminder_rule_monthly), "year" to uiStr(R.string.mr_yearly))
             Column(Modifier.moneyCard()) {
                 UmbraSegmentedControl(
                     segments = cycles.map { UmbraSegment(it.second) },
@@ -643,19 +647,19 @@ fun MoneyRecurEditView(id: String?) {
                 )
                 if (cycle == "week") {
                     UmbraRowDivider()
-                    ChipRow("每周几") { Chip("周${MoneyRecurFmt.weekNames[weekDay.coerceIn(0, 6)]}") { pickWeek() } }
+                    ChipRow(uiStr(R.string.duty_edit_weekly)) { Chip(uiStr(R.string.mr_weekday2, MoneyRecurFmt.weekNames[weekDay.coerceIn(0, 6)])) { pickWeek() } }
                 }
                 if (cycle == "month" || cycle == "year") {
                     UmbraRowDivider()
-                    ChipRow("从哪天开始") { Chip(MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(firstDate))) { showFirstPick = true } }
+                    ChipRow(uiStr(R.string.mr_first_day)) { Chip(MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(firstDate))) { showFirstPick = true } }
                 }
                 UmbraRowDivider()
                 // 首次日期 / 时间是两个值（改时间不动日期），各自单开（批次 007：一个值 = 一个字段）。
-                ChipRow(if (cycle == "day") "每天几点" else "时间") { Chip(MoneyRecurFmt.wireTime(time), mono = true) { showTimePick = true } }
+                ChipRow(if (cycle == "day") uiStr(R.string.mr_time) else uiStr(R.string.duty_brief_time)) { Chip(MoneyRecurFmt.wireTime(time), mono = true) { showTimePick = true } }
                 // 只有落在 29/30/31 号才解释顺延，别在别的日期上唠叨（稿原话）。
                 if (cycle == "month" && firstDate.dayOfMonth >= 29) {
                     Text(
-                        "碰到没有 ${firstDate.dayOfMonth} 号的月份（比如 2 月），顺延到当月最后一天记，不跳过。",
+                        uiStr(R.string.mr_month_edge, firstDate.dayOfMonth),
                         color = c.muted, style = TextStyle(fontSize = 11.5.sp),
                         modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 11.dp),
                     )
@@ -666,10 +670,10 @@ fun MoneyRecurEditView(id: String?) {
         // MARK: 结束
         item(key = "end") {
             Column(Modifier.moneyCard()) {
-                ChipRow("结束") { Chip(if (endsOnDate) "到某天结束" else "不设结束") { pickEnd() } }
+                ChipRow(uiStr(R.string.duty_card_end)) { Chip(if (endsOnDate) uiStr(R.string.mr_end_day) else uiStr(R.string.mr_no_end)) { pickEnd() } }
                 if (endsOnDate) {
                     UmbraRowDivider()
-                    ChipRow("结束日期") { Chip(MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(endDate))) { showEndPick = true } }
+                    ChipRow(uiStr(R.string.mr_end_date)) { Chip(MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(endDate))) { showEndPick = true } }
                     if (endBadText != null) {
                         Text(
                             endBadText, color = c.dangerText, style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560),
@@ -677,7 +681,7 @@ fun MoneyRecurEditView(id: String?) {
                         )
                     } else {
                         Text(
-                            "结束日期含当天：当天该记的那笔照记，之后不再记。", color = c.muted, style = TextStyle(fontSize = 11.5.sp),
+                            uiStr(R.string.s_046ef328), color = c.muted, style = TextStyle(fontSize = 11.5.sp),
                             modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 11.dp),
                         )
                     }
@@ -709,7 +713,7 @@ fun MoneyRecurEditView(id: String?) {
         // 结束日期带下界：早于首次日期的日子在面板里就点不动，比事后标红省一步。
         RecurDatePickerDialog(
             initial = endDate, min = firstDate,
-            minNote = "早于首次日期 ${MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(firstDate))} 的日子选不了。含当天：当天该记的那笔照记。",
+            minNote = uiStr(R.string.mr_end_pick_hint, MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(firstDate))),
             onDismiss = { showEndPick = false },
         ) { endDate = it }
     }
@@ -726,22 +730,22 @@ private fun previewText(cycle: String, weekDay: Int, firstDate: LocalDate, time:
         val lastAt = MoneyRecurFmt.lastOccur(cycle, firstDate, endDate, weekDay)
         if (lastAt != null) {
             if (lastAt == firstDate) {
-                return "只在 ${MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(firstDate))} $t 记这一笔，之后不再记。"
+                return uiStr(R.string.mr_once, MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(firstDate)), t)
             }
-            tail = "最后一笔记在 ${MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(lastAt))} $t，之后不再记。"
+            tail = uiStr(R.string.mr_last, MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(lastAt)), t)
         } else {
-            tail = "这个区间里一笔都记不到。"
+            tail = uiStr(R.string.mr_none)
         }
     } else {
-        tail = "直到你停掉。"
+        tail = uiStr(R.string.mr_until_stop)
     }
     val mo = firstDate.monthValue
     val d = firstDate.dayOfMonth
     return when (cycle) {
-        "day" -> "每天 $t 自动记一笔，$tail"
-        "week" -> "每周${MoneyRecurFmt.weekNames[weekDay.coerceIn(0, 6)]} $t 自动记一笔，$tail"
-        "year" -> "首次 ${mo}月${d}日 $t，之后每年这一天一笔，$tail"
-        else -> "首次 ${mo}月${d}日 $t，之后每月 $d 号一笔，$tail"
+        "day" -> uiStr(R.string.mr_p_day, t, tail)
+        "week" -> uiStr(R.string.mr_p_week, MoneyRecurFmt.weekNames[weekDay.coerceIn(0, 6)], t, tail)
+        "year" -> uiStr(R.string.mr_p_year, mo, d, t, tail)
+        else -> uiStr(R.string.mr_p_month, mo, d, t, d, tail)
     }
 }
 
@@ -831,7 +835,7 @@ private fun RecurDatePickerDialog(initial: LocalDate, min: LocalDate?, minNote: 
     LaunchedEffect(Unit) {
         val zone = ZoneId.systemDefault()
         UmbraPickers.presentDate(
-            "日期", initial.atStartOfDay(zone).toInstant().toEpochMilli(),
+            uiStr(R.string.reminder_sub_date), initial.atStartOfDay(zone).toInstant().toEpochMilli(),
             minDayMs = min?.atStartOfDay(zone)?.toInstant()?.toEpochMilli(), minNote = minNote,
         ) { ms -> onPick(Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()) }
         onDismiss()
@@ -844,7 +848,7 @@ private fun RecurTimePickerDialog(initial: LocalTime, onDismiss: () -> Unit, onP
     LaunchedEffect(Unit) {
         val zone = ZoneId.systemDefault()
         val ms = LocalDate.now(zone).atTime(initial).atZone(zone).toInstant().toEpochMilli()
-        UmbraPickers.presentTime("时间", ms) { picked -> onPick(Instant.ofEpochMilli(picked).atZone(zone).toLocalTime().withSecond(0).withNano(0)) }
+        UmbraPickers.presentTime(uiStr(R.string.duty_brief_time), ms) { picked -> onPick(Instant.ofEpochMilli(picked).atZone(zone).toLocalTime().withSecond(0).withNano(0)) }
         onDismiss()
     }
 }

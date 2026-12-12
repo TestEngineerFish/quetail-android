@@ -3,6 +3,8 @@
 // InitiatorRules.swift、URLRules.swift、Ledger.swift。改这里先改用例。
 package com.geek.umbra.net
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
 
 import java.net.URI
@@ -94,7 +96,7 @@ object UmbraUrl {
 
 /** 账本：凡是记账接口，统一出口自动追加 `ledger=`（漏一处会把经营账记进生活账）。 */
 enum class Ledger(val wire: String, val displayName: String) {
-    Personal("personal", "生活账本"), Business("business", "经营账本");
+    Personal("personal", uiStr(R.string.nr_life)), Business("business", uiStr(R.string.nr_biz));
 
     val other get() = if (this == Business) Personal else Business
 

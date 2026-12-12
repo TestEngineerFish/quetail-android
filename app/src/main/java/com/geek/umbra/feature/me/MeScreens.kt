@@ -68,6 +68,9 @@ import java.net.URI
 
 private val router get() = AppGraph.router
 
+/** 「我」页的文案经常在行模型工厂与回调里生成，不都在 composable 直参里；统一走按 App 内语言配置过的 context。 */
+private fun str(id: Int, vararg args: Any): String = AppGraph.context.getString(id, *args)
+
 // MARK: - 我 · 首页（iOS MeViews.swift:19）
 
 @Composable
@@ -88,64 +91,64 @@ fun MeHomeScreen() {
     // 「我」首页那一行显示谁登着。**问不出来时留空，不写「未登录」**：启动那一瞬间写死一句会闪一下假话（MeViews.swift:95）。
     val accountValue: String? = when (val s = login) {
         is LoginState.SignedIn -> s.user.displayName.ifEmpty { s.user.email }
-        LoginState.Out, LoginState.Invalid -> "未登录"
+        LoginState.Out, LoginState.Invalid -> str(R.string.me_signed_out)
         LoginState.Unknown -> null
     }
     val conn = connRow(ws, verdict, revoked)
 
     UmbraScreen(
-        title = "我",
+        title = str(R.string.me_home_title),
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); refreshing = false } },
     ) {
         item(key = "hero") {
             UmbraHeroCard(
                 UmbraIconPaths.smartphone, AppGraph.prefs.deviceName,
-                badge = "此设备", badgeOn = false, sub = serverHost(), subMono = true,
+                badge = str(R.string.me_this_device), badgeOn = false, sub = serverHost(), subMono = true,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
         // 账号排在最前：它是「我是谁」，其余是「这台设备怎么用」。它和「连接」是两节，不合并（MeViews.swift:109）。
-        settingSection("acct", "账号", listOf(
-            UmbraSettingRow("账号", tile = UmbraTile(UmbraIconPaths.user, c.c1), value = accountValue, chevron = true, action = { router.go(Route.SetAccount) }),
+        settingSection("acct", str(R.string.account_title), listOf(
+            UmbraSettingRow(str(R.string.account_title), tile = UmbraTile(UmbraIconPaths.user, c.c1), value = accountValue, chevron = true, action = { router.go(Route.SetAccount) }),
             // 商城（2026-10-11 sam：要独立入口）。联网页：未登录由路由拦截画「要登录」。
             UmbraSettingRow(AppGraph.context.getString(R.string.me_shop), tile = UmbraTile(UmbraIconPaths.star, c.c3), chevron = true, action = { router.go(Route.SetShop) }),
         ))
-        settingSection("dev", "设备", listOf(
-            UmbraSettingRow("设备与能力", tile = UmbraTile(UmbraExtraIcons.cpu, c.c7), value = if (devices.isEmpty()) null else "${devices.size} 台", chevron = true, action = { router.go(Route.MeDevices) }),
+        settingSection("dev", str(R.string.account_devices_section), listOf(
+            UmbraSettingRow(str(R.string.me_devices_capabilities), tile = UmbraTile(UmbraExtraIcons.cpu, c.c7), value = if (devices.isEmpty()) null else str(R.string.me_device_count, devices.size), chevron = true, action = { router.go(Route.MeDevices) }),
         ))
-        settingSection("assist", "助手", listOf(
-            UmbraSettingRow("记忆", tile = UmbraTile(UmbraIconPaths.memory, c.orange), chevron = true, action = { router.go(Route.MeMemory) }),
+        settingSection("assist", str(R.string.me_assistant), listOf(
+            UmbraSettingRow(str(R.string.me_memory), tile = UmbraTile(UmbraIconPaths.memory, c.orange), chevron = true, action = { router.go(Route.MeMemory) }),
             UmbraSettingRow(AppGraph.context.getString(R.string.kb_title), tile = UmbraTile(UmbraExtraIcons.book, c.c5), chevron = true, action = { router.go(Route.KbList) }),
             UmbraSettingRow(AppGraph.context.getString(R.string.duty_title), tile = UmbraTile(UmbraExtraIcons.duty, c.c1), chevron = true, action = { router.go(Route.MeDuty) }),
         ))
         // 秘书赋能 P1：只有服务端明确回 feature_disabled(engine_chains_off) 才整行隐藏；
         // 离线 / 还没问完不隐藏，进去后页面会如实显示拉取失败。
         if (engineFeature != EngineFeatureState.ChainsOff) {
-            settingSection("secretary", "秘书", listOf(
-                UmbraSettingRow("模型", tile = UmbraTile(UmbraExtraIcons.cpu, c.c4), chevron = true, action = { router.go(Route.MeEngines) }),
+            settingSection("secretary", str(R.string.chat_conv_secretary), listOf(
+                UmbraSettingRow(str(R.string.me_model), tile = UmbraTile(UmbraExtraIcons.cpu, c.c4), chevron = true, action = { router.go(Route.MeEngines) }),
             ))
         }
-        settingSection("set", "设置", listOf(
+        settingSection("set", str(R.string.me_settings), listOf(
             UmbraSettingRow(
-                "连接", tile = UmbraTile(UmbraIconPaths.link, c.c2), value = conn.text, valueIcon = conn.icon, valueIconSpins = conn.spins,
-                valueTint = if (ws == SocketState.Online && conn.text == "已连接") c.success else c.muted,
+                str(R.string.me_connection), tile = UmbraTile(UmbraIconPaths.link, c.c2), value = conn.text, valueIcon = conn.icon, valueIconSpins = conn.spins,
+                valueTint = if (conn.online) c.success else c.muted,
                 chevron = true, action = { router.go(Route.SetConn) },
             ),
-            UmbraSettingRow("通知", tile = UmbraTile(UmbraIconPaths.bell, c.c4), chevron = true, action = { router.go(Route.SetNotify) }),
-            UmbraSettingRow("通用", tile = UmbraTile(UmbraExtraIcons.sliders, c.c8), chevron = true, action = { router.go(Route.SetGeneral) }),
+            UmbraSettingRow(str(R.string.me_notifications), tile = UmbraTile(UmbraIconPaths.bell, c.c4), chevron = true, action = { router.go(Route.SetNotify) }),
+            UmbraSettingRow(str(R.string.me_general), tile = UmbraTile(UmbraExtraIcons.sliders, c.c8), chevron = true, action = { router.go(Route.SetGeneral) }),
             // 外观（主题插件化二期，iOS MeViews.swift:143）：浅 / 深 / 跟随系统 + 主题。值写「跟随系统 · 默认」这种两段，两个独立选项一眼都看得见。
-            UmbraSettingRow("外观", tile = UmbraTile(UmbraExtraIcons.palette, c.c6), value = look, chevron = true, action = { router.go(Route.SetAppearance) }),
+            UmbraSettingRow(str(R.string.theme_appearance), tile = UmbraTile(UmbraExtraIcons.palette, c.c6), value = look, chevron = true, action = { router.go(Route.SetAppearance) }),
             // 回收站的正门（原来只能从保险箱里进）。
-            UmbraSettingRow("回收站", tile = UmbraTile(UmbraIconPaths.trash, c.c8), chevron = true, action = { router.go(Route.VaultTrash) }),
-            UmbraSettingRow("关于", tile = UmbraTile(UmbraIconPaths.info, c.c8), chevron = true, action = { router.go(Route.SetAbout) }),
+            UmbraSettingRow(str(R.string.me_trash), tile = UmbraTile(UmbraIconPaths.trash, c.c8), chevron = true, action = { router.go(Route.VaultTrash) }),
+            UmbraSettingRow(str(R.string.me_about), tile = UmbraTile(UmbraIconPaths.info, c.c8), chevron = true, action = { router.go(Route.SetAbout) }),
         ))
-        footnoteItem("电脑操作授权、computer-use 这类开关是执行设备的属性，在「设备与能力」里只读查看，要改去电脑上改。")
+        footnoteItem(str(R.string.me_home_footnote))
     }
 }
 
 /** 「连接」那一行的字与图标。 */
-private data class ConnFace(val text: String, val icon: String, val spins: Boolean)
+private data class ConnFace(val text: String, val icon: String, val spins: Boolean, val online: Boolean = false)
 
 /**
  * 「连接」那一行四档（MeViews.swift:65-93，设计侧 227 §一4）：已连接 = 对勾、连接中 = 旋转弧、未连接 = 圆叉、
@@ -157,13 +160,13 @@ private data class ConnFace(val text: String, val icon: String, val spins: Boole
  */
 private fun connRow(ws: SocketState, verdict: UmbraHttp.AuthVerdict, revoked: Boolean): ConnFace {
     if (revoked || verdict == UmbraHttp.AuthVerdict.SessionInvalid || ws == SocketState.Unauthorized) {
-        return ConnFace("登录失效", UmbraIconPaths.alertTriangle, false)
+        return ConnFace(str(R.string.conn_loginNotRecognized), UmbraIconPaths.alertTriangle, false)
     }
     return when (ws) {
-        SocketState.Online -> ConnFace("已连接", UmbraIconPaths.check, false)
-        SocketState.Connecting -> ConnFace("连接中", UmbraIconPaths.spinnerArc, true)
-        SocketState.Offline -> ConnFace("未连接", UmbraIconPaths.xCircle, false)
-        SocketState.Unauthorized -> ConnFace("登录失效", UmbraIconPaths.alertTriangle, false)
+        SocketState.Online -> ConnFace(str(R.string.me_conn_connected), UmbraIconPaths.check, false, online = true)
+        SocketState.Connecting -> ConnFace(str(R.string.remote_path_connecting), UmbraIconPaths.spinnerArc, true)
+        SocketState.Offline -> ConnFace(str(R.string.me_conn_disconnected), UmbraIconPaths.xCircle, false)
+        SocketState.Unauthorized -> ConnFace(str(R.string.conn_loginNotRecognized), UmbraIconPaths.alertTriangle, false)
     }
 }
 
@@ -184,16 +187,16 @@ fun DevicesScreen() {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { DevicesStore.load() }
     UmbraScreen(
-        title = "设备与能力", onBack = { router.back() }, refreshing = refreshing,
+        title = str(R.string.me_devices_capabilities), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); refreshing = false } },
     ) {
-        introItem("装了${Brand.productName}客户端的机器就是执行设备。Android 手机不是执行设备，这里只看状态。")
-        val footer = if (devices.isEmpty()) "还没有设备注册上来。在电脑上装好${Brand.productName}客户端并填上同一个服务端地址就会出现。"
-        else "能力、授权都在设备详情里只读查看。"
+        introItem(str(R.string.me_devices_intro, Brand.displayName))
+        val footer = if (devices.isEmpty()) str(R.string.me_devices_empty, Brand.displayName)
+        else str(R.string.me_devices_footer)
         if (devices.isEmpty()) {
             item(key = "none") { MeNote(footer) }
         } else {
-            settingSection("devs", "设备", devices.map { d ->
+            settingSection("devs", str(R.string.account_devices_section), devices.map { d ->
                 UmbraSettingRow(d.device_name, sub = deviceSub(d), chevron = true, action = { router.go(Route.DeviceDetail(d.device_id)) })
             }, footer = footer)
         }
@@ -202,8 +205,8 @@ fun DevicesScreen() {
 
 /** 「平台 · 在线/离线 · 最后在线 … · N 个 provider」（MeViews.swift:178）。 */
 private fun deviceSub(d: KnownDevice): String {
-    val state = if (d.online) "在线" else "离线 · 最后在线 ${TaskTime.relative(d.last_seen)}"
-    return "${d.platform} · $state · ${d.providers.size} 个 provider"
+    val state = if (d.online) str(R.string.me_online) else str(R.string.me_device_offline_last, TaskTime.relative(d.last_seen))
+    return str(R.string.me_device_provider_count, d.platform, state, d.providers.size)
 }
 
 // MARK: - 设备详情（MeViews.swift:186）
@@ -217,8 +220,8 @@ fun DeviceDetailScreen(id: String) {
     LaunchedEffect(Unit) { DevicesStore.load() }
     val d = devices.firstOrNull { it.device_id == id }
     if (d == null) {
-        UmbraScreen(title = "设备", onBack = { router.back() }) {
-            introItem("这台设备不在列表里了，可能已经被移除。")
+        UmbraScreen(title = str(R.string.account_devices_section), onBack = { router.back() }) {
+            introItem(str(R.string.me_device_missing))
         }
         return
     }
@@ -234,15 +237,15 @@ fun DeviceDetailScreen(id: String) {
         onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); com.geek.umbra.feature.convert.ConvertCenter.refresh(); refreshing = false } },
         actions = {
             // 破坏性动作收在右上 ⋯（iosShell.toolbar.noDestructiveAtBottom）；点了仍要再过确认弹窗。
-            UmbraMoreMenu(listOf(UmbraMenuItem("从联系人列表移除", danger = true) {
+            UmbraMoreMenu(listOf(UmbraMenuItem(str(R.string.chat_device_forget), danger = true) {
                 router.confirm(UmbraAlert(
-                    title = "把「${d.device_name}」从联系人列表移除？",
-                    message = "它下次上线会重新出现，聊天记录不会删除。",
-                    confirmLabel = "移除", destructive = true,
+                    title = str(R.string.me_device_remove_title, d.device_name),
+                    message = str(R.string.me_device_remove_body),
+                    confirmLabel = str(R.string.me_remove_action), destructive = true,
                 ) {
                     DevicesStore.forget(d.device_id)
                     router.back()
-                    router.showToast("已从联系人列表移除")
+                    router.showToast(str(R.string.me_device_removed))
                 })
             }))
         },
@@ -259,8 +262,8 @@ fun DeviceDetailScreen(id: String) {
         item(key = "hero") {
             UmbraHeroCard(
                 UmbraIconPaths.monitor, d.device_name,
-                badge = if (d.online) "在线" else "离线", badgeOn = d.online,
-                sub = if (d.online) "在线中" else "最后在线 ${TaskTime.relative(d.last_seen)}",
+                badge = if (d.online) str(R.string.me_online) else str(R.string.chat_device_offline), badgeOn = d.online,
+                sub = if (d.online) str(R.string.me_online_now) else str(R.string.chat_device_lastSeen, TaskTime.relative(d.last_seen)),
             )
         }
         // 远程那一组放最前（§11.2：hero 卡下方就是入口）。远程模块的桩把入口、会话记录、中继用量画在一起。
@@ -274,38 +277,38 @@ fun DeviceDetailScreen(id: String) {
                 action = if (d.online) ({ convert.pickFile() }) else null,
             ),
         ))
-        settingSection("info", "信息", listOf(
-            UmbraSettingRow("平台", value = d.platform),
-            UmbraSettingRow("设备 ID", value = d.device_id, mono = true, action = {
-                copyPlainText(d.device_id); router.showToast("已复制设备 ID")
+        settingSection("info", str(R.string.me_info_section), listOf(
+            UmbraSettingRow(str(R.string.chat_device_platform), value = d.platform),
+            UmbraSettingRow(str(R.string.chat_device_id), value = d.device_id, mono = true, action = {
+                copyPlainText(d.device_id); router.showToast(str(R.string.me_device_id_copied))
             }),
-            UmbraSettingRow("最后在线", value = if (d.last_seen == null) "—" else TaskTime.absolute(d.last_seen)),
+            UmbraSettingRow(str(R.string.me_last_online), value = if (d.last_seen == null) "—" else TaskTime.absolute(d.last_seen)),
         ))
         capabilitySection(d)
-        settingSection("sess", "会话", listOf(
+        settingSection("sess", str(R.string.me_session_section), listOf(
             UmbraSettingRow(
-                "允许在这里直接吩咐设备", sub = "打开后设备会话底部出现输入框", toggle = allowSend,
+                str(R.string.me_allow_device_send), sub = str(R.string.me_allow_device_send_sub), toggle = allowSend,
                 onToggle = { AppGraph.prefs.allowDeviceSend = it },
             ),
-        ), footer = "关掉时设备会话是只读的 —— 秘书派下来的任务照样推进来，你只是不能在这里直接吩咐它。这个开关对所有设备生效。")
-        footnoteItem("系统授权（辅助功能、屏幕录制、computer-use 总开关）是执行设备的属性，服务端目前不上报，要看要改都去电脑上。")
+        ), footer = str(R.string.me_allow_device_send_footer))
+        footnoteItem(str(R.string.me_device_permissions_footnote))
     }
 }
 
 /** 「能力」一组（MeViews.swift:266）。 */
 private fun androidx.compose.foundation.lazy.LazyListScope.capabilitySection(d: KnownDevice) {
     if (d.providers.isEmpty()) {
-        settingSection("caps", "能力", listOf(UmbraSettingRow("（还没上报能力）", enabled = false)), footer = "这台设备还没上报任何能力。")
+        settingSection("caps", str(R.string.chat_device_capabilities), listOf(UmbraSettingRow(str(R.string.me_caps_none_row), enabled = false)), footer = str(R.string.me_caps_none_footer))
         return
     }
-    settingSection("caps", "能力", d.providers.map { p ->
+    settingSection("caps", str(R.string.chat_device_capabilities), d.providers.map { p ->
         UmbraSettingRow(
             p.display_name.ifEmpty { p.provider },
-            sub = "${p.kind} · ${p.skills.size} 个技能",
-            value = if (p.available) "已就绪" else p.unavailable_reason.ifEmpty { "不可用" },
+            sub = str(R.string.me_skill_count, p.kind, p.skills.size),
+            value = if (p.available) str(R.string.me_ready) else p.unavailable_reason.ifEmpty { str(R.string.skills_unavailable) },
             chevron = true, action = { router.go(Route.MeCaps) },
         )
-    }, footer = "要新增程序或改技能命令模板，去电脑上的「能力」页。")
+    }, footer = str(R.string.me_caps_edit_footer))
 }
 
 // MARK: - 能力（只读，MeViews.swift:289）
@@ -319,19 +322,19 @@ fun CapsScreen() {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { CapsStore.load() }
     UmbraScreen(
-        title = "能力", onBack = { router.back() }, refreshing = refreshing,
+        title = str(R.string.chat_device_capabilities), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; CapsStore.load(); refreshing = false } },
     ) {
-        introItem("设备上报的 provider 与 skill，手机上一律只读。要改这些去电脑上的「能力」页。")
+        introItem(str(R.string.me_caps_intro))
         if (caps.isEmpty()) {
             // 「读不出来」和「没有」分开说（台账 capabilities-failure-shown-empty）：拉失败时写「还没有能力上报」，
             // 人会以为电脑那边的引擎出了事，去查一个没坏的东西。
             if (failed && !loading) {
-                settingSection("caps", "能力", listOf(UmbraSettingRow("（这次没读到）", enabled = false)),
-                    footer = "连不上服务器，或者服务器这次没答上来 —— 不代表设备没有能力。下拉再读一次。")
+                settingSection("caps", str(R.string.chat_device_capabilities), listOf(UmbraSettingRow(str(R.string.me_caps_not_read), enabled = false)),
+                    footer = str(R.string.me_caps_read_failed_footer))
             } else {
-                settingSection("caps", "能力", listOf(UmbraSettingRow(if (loading) "正在读取…" else "（还没有能力上报）", enabled = false)),
-                    footer = "设备引擎未就绪或暂无 Provider 时这里会空着。")
+                settingSection("caps", str(R.string.chat_device_capabilities), listOf(UmbraSettingRow(if (loading) str(R.string.me_caps_loading) else str(R.string.me_caps_empty), enabled = false)),
+                    footer = str(R.string.me_caps_empty_footer))
             }
             return@UmbraScreen
         }
@@ -340,9 +343,9 @@ fun CapsScreen() {
             cap.providers.forEachIndexed { pi, p ->
                 settingSection(
                     "p-$ci-$pi", "${p.display_name.ifEmpty { p.provider }} · ${cap.device_name}",
-                    if (p.skills.isEmpty()) listOf(UmbraSettingRow("（这个 provider 没有技能）", enabled = false))
-                    else p.skills.map { s -> UmbraSettingRow(s.name, sub = s.description.ifEmpty { null }, value = if (p.available) "已就绪" else "不可用") },
-                    footer = if (p.available) null else p.unavailable_reason.ifEmpty { "当前不可用。" },
+                    if (p.skills.isEmpty()) listOf(UmbraSettingRow(str(R.string.me_provider_no_skills), enabled = false))
+                    else p.skills.map { s -> UmbraSettingRow(s.name, sub = s.description.ifEmpty { null }, value = if (p.available) str(R.string.me_ready) else str(R.string.skills_unavailable)) },
+                    footer = if (p.available) null else p.unavailable_reason.ifEmpty { str(R.string.me_unavailable_now) },
                 )
             }
         }
@@ -365,34 +368,34 @@ fun ConnScreen() {
     val status = when {
         badToken || sessionInvalid -> notRecognized
         else -> when (ws) {
-            SocketState.Online -> "已连接"
-            SocketState.Connecting -> "连接中"
-            SocketState.Offline -> "未连接"
+            SocketState.Online -> str(R.string.me_conn_connected)
+            SocketState.Connecting -> str(R.string.remote_path_connecting)
+            SocketState.Offline -> str(R.string.me_conn_disconnected)
             SocketState.Unauthorized -> notRecognized
         }
     }
     // 401 那一档必须分成因（MeViews.swift:422）。这两句里不许出现「上面 / 下面」，一律点组名和钮名。
     val why: String? = when {
         badToken -> stringResource(R.string.conn_loginNotRecognizedWhy)
-        sessionInvalid -> "HTTP 401 · 服务器在跑，它只是不认这台设备的登录了（多半是在别处改过密码，或者这次登录太久了）。重新登录一次就好。"
+        sessionInvalid -> str(R.string.me_conn_http401)
         ws == SocketState.Unauthorized -> stringResource(R.string.conn_wsLoginNotRecognizedWhy)
-        ws == SocketState.Offline -> "服务没跑、网络不通都会这样。"
+        ws == SocketState.Offline -> str(R.string.me_conn_offline_why)
         else -> null
     }
-    UmbraScreen(title = "连接", onBack = { router.back() }) {
+    UmbraScreen(title = str(R.string.me_connection), onBack = { router.back() }) {
         // 地址只读：不给 chevron、不给点击 —— 一个点了没反应的箭头比没有箭头更糟。留在页面上是为了报障。
-        settingSection("srv", "服务端", listOf(
-            UmbraSettingRow("服务端地址", value = AppGraph.prefs.serverUrl, mono = true),
-            UmbraSettingRow("连接状态", sub = why, value = status),
-        ), footer = "服务器地址是这个版本写死的，报障时把它一起报给我们。")
+        settingSection("srv", str(R.string.me_server_section), listOf(
+            UmbraSettingRow(str(R.string.me_serverUrl), value = AppGraph.prefs.serverUrl, mono = true),
+            UmbraSettingRow(str(R.string.me_conn_status), sub = why, value = status),
+        ), footer = str(R.string.me_conn_server_fixed_footer))
         settingSection("act", null, listOf(
             if (credentialRejected) {
                 // 凭证被拒那两档的钮是**重新登录**，不是重连（稿 062：标题、原因、钮三样一起跟着分）。
-                UmbraSettingRow("重新登录", tint = c.orangeText, action = { goToLogin() })
+                UmbraSettingRow(str(R.string.auth_sessionRevoked_ok), tint = c.orangeText, action = { goToLogin() })
             } else {
-                UmbraSettingRow("重新连接", tint = c.orangeText, action = {
+                UmbraSettingRow(str(R.string.remote_ended_retry), tint = c.orangeText, action = {
                     AppGraph.socket.reconnect()
-                    router.showToast("正在重连")
+                    router.showToast(str(R.string.me_reconnecting))
                 })
             },
         ))
@@ -431,17 +434,17 @@ fun NotifyScreen() {
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
-    UmbraScreen(title = "通知", onBack = { router.back() }) {
-        settingSection("perm", "系统权限", listOf(
+    UmbraScreen(title = str(R.string.me_notifications), onBack = { router.back() }) {
+        settingSection("perm", str(R.string.me_system_permission), listOf(
             // Android 13+ 是 POST_NOTIFICATIONS 运行时权限；12 及以下默认开、用户可在系统设置里关 —— 两种都由 areNotificationsEnabled 说了算。
-            UmbraSettingRow("通知权限", value = if (authorized) "已授权" else "未授权"),
+            UmbraSettingRow(str(R.string.me_notification_permission), value = if (authorized) str(R.string.me_authorized) else str(R.string.me_unauthorized)),
             // 没问过时写「开启通知」并当场弹授权框；问过了才跳系统设置（iOS 4bad681）
             UmbraSettingRow(
-                if (status == com.geek.umbra.app.NotificationPermission.Status.NotAsked) "开启通知" else "去系统设置",
+                if (status == com.geek.umbra.app.NotificationPermission.Status.NotAsked) str(R.string.me_enable_notifications) else str(R.string.me_open_system_settings),
                 tint = c.orangeText, chevron = true, action = { com.geek.umbra.app.NotificationPermission.enableTapped() },
             ),
-        ), footer = "推送只是提醒你一下。真正的清单以服务端为准，打开应用时会自动补齐漏掉的。")
-        footnoteItem("分类开关（提醒到点 / 任务完成 / 任务失败 / 待确认）要等服务端有推送订阅接口才能做。现在还没有，所以这里不摆一排点了不生效的开关。")
+        ), footer = str(R.string.me_notification_footer))
+        footnoteItem(str(R.string.me_notification_categories_footnote))
     }
 }
 
@@ -494,9 +497,9 @@ internal fun appearanceValue(): String {
 
 /** 外观的显示名（iOS UmbraAppearance.label）。 */
 internal fun Appearance.label() = when (this) {
-    Appearance.Light -> "浅色"
-    Appearance.Dark -> "深色"
-    Appearance.System -> "跟随系统"
+    Appearance.Light -> str(R.string.me_appearance_light)
+    Appearance.Dark -> str(R.string.me_appearance_dark)
+    Appearance.System -> str(R.string.settings_followSystem)
 }
 
 @Composable
@@ -510,27 +513,27 @@ fun GeneralScreen() {
     val look = appearanceValue()
     // 「跟随系统」要标出实际解析成了哪种 —— 只写「跟随系统」看不出现在到底是中文还是英文（MeViews.swift:549）。
     val langLabel = when (lang) {
-        AppLanguage.Chinese -> "中文"
+        AppLanguage.Chinese -> str(R.string.me_language_chinese)
         AppLanguage.English -> "English"
-        AppLanguage.System -> if (systemIsEnglish()) "跟随系统 · English" else "跟随系统 · 中文"
+        AppLanguage.System -> str(R.string.me_language_follow_system_actual, if (systemIsEnglish()) "English" else str(R.string.me_language_chinese))
     }
-    UmbraScreen(title = "通用", onBack = { router.back() }) {
-        settingSection("look", "外观与语言", listOf(
-            UmbraSettingRow("界面语言", value = langLabel, chevron = true, action = {
+    UmbraScreen(title = str(R.string.me_general), onBack = { router.back() }) {
+        settingSection("look", str(R.string.me_look_language_section), listOf(
+            UmbraSettingRow(str(R.string.me_interface_language), value = langLabel, chevron = true, action = {
                 // 设计稿只列了中文 / English，多一项「跟随系统」—— 系统本来就有这一档，藏起来等于把已有能力关掉。
                 UmbraChoice.present(
-                    title = "界面语言",
+                    title = str(R.string.me_interface_language),
                     items = listOf(
-                    UmbraChoiceItem("中文", checked = lang == AppLanguage.Chinese) { applyLanguage(AppLanguage.Chinese) },
+                    UmbraChoiceItem(str(R.string.me_language_chinese), checked = lang == AppLanguage.Chinese) { applyLanguage(AppLanguage.Chinese) },
                     UmbraChoiceItem("English", checked = lang == AppLanguage.English) { applyLanguage(AppLanguage.English) },
-                    UmbraChoiceItem("跟随系统", checked = lang == AppLanguage.System) { applyLanguage(AppLanguage.System) },
+                    UmbraChoiceItem(str(R.string.settings_followSystem), checked = lang == AppLanguage.System) { applyLanguage(AppLanguage.System) },
                 ),
-                    subtitle = "切换后立即生效。",
+                    subtitle = str(R.string.me_language_change_now),
                 )
             }),
             // 外观（含主题）挪成了一页（主题插件化二期，iOS MeViews.swift:565）：这一行推过去，不再就地弹三档。
-            UmbraSettingRow("外观", value = look, chevron = true, action = { router.go(Route.SetAppearance) }),
-        ), footer = "切换语言后立即生效；跟随系统时会随日夜自动切换。")
+            UmbraSettingRow(str(R.string.theme_appearance), value = look, chevron = true, action = { router.go(Route.SetAppearance) }),
+        ), footer = str(R.string.me_language_footer))
         // 发图画质自成一组：组尾那三句只跟它有关，挂在「外观与语言」下面会解释错上面两行（MeViews.swift:532）。
         settingSection("img", AppGraph.context.getString(R.string.imgQ_secSend), listOf(
             imageQualityRow(ImagePurpose.Chat, AppGraph.context.getString(R.string.imgQ_rowChat), settings, tiers),
@@ -545,11 +548,11 @@ fun AboutScreen() {
     // 版本号从构建配置读，**不写死** —— 写死的版本号在下一次发版时一定忘了改（MeViews.swift:619）。
     val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android"
     val name = stringResource(R.string.brand_name)
-    UmbraScreen(title = "关于", onBack = { router.back() }) {
+    UmbraScreen(title = str(R.string.me_about), onBack = { router.back() }) {
         settingSection("about", null, listOf(
             UmbraSettingRow(name, value = version),
-            UmbraSettingRow("客户端 ID", value = AppGraph.prefs.clientId, mono = true, action = {
-                copyPlainText(AppGraph.prefs.clientId); router.showToast("已复制")
+            UmbraSettingRow(str(R.string.me_client_id), value = AppGraph.prefs.clientId, mono = true, action = {
+                copyPlainText(AppGraph.prefs.clientId); router.showToast(str(R.string.chat_copied))
             }),
         ))
         // 产品介绍两句（设计侧批次 290 §五 B）：中文带昵称和名字由来；英文不用昵称。鸟的意象一页最多一处，名字由来那句就是这一处。
@@ -559,12 +562,12 @@ fun AboutScreen() {
             val c = UmbraTheme.colors
             val en = UmbraDateText.english
             Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(if (en) "${Brand.displayNameEn} is a personal AI assistant." else "${Brand.productName}是一款私人 AI 助手，也可以叫它${Brand.nickname}。",
+                Text(str(R.string.about_intro, Brand.displayName, Brand.nickname),
                     color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp))
-                Text(if (en) "The name comes from 雀 (que), Chinese for a small bird, and its long tail." else "英文名 ${Brand.productNameEn}，que 是「雀」的拼音，tail 是尾巴。",
+                Text(str(R.string.about_name_origin, Brand.productNameEn),
                     color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
             }
         }
-        footnoteItem("手机端只做「接头与随手记」：收通知、随手记、随手查、随手答一句。要坐下来配的东西在电脑上做。")
+        footnoteItem(str(R.string.about_phone_role))
     }
 }

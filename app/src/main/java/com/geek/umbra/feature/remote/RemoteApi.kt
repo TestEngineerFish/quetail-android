@@ -50,6 +50,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraGroupCard
 import com.geek.umbra.designsystem.UmbraIcon
@@ -403,7 +404,7 @@ private fun ConnectSheet(title: String, items: List<ConnectItem>, dismiss: () ->
             Modifier.padding(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp4).fillMaxWidth().height(50.dp)
                 .clip(RoundedCornerShape(50)).background(c.chip).clickable(role = Role.Button, onClick = dismiss),
             contentAlignment = Alignment.Center,
-        ) { Text("取消", color = c.text, style = UmbraRemoteType.sheetCancel) }
+        ) { Text(uiStr(R.string.ra_cancel), color = c.text, style = UmbraRemoteType.sheetCancel) }
     }
 }
 

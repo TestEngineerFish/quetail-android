@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.app.Brand
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.Appearance
 import com.geek.umbra.designsystem.UmbraButton
@@ -525,7 +526,7 @@ private fun ShopThemeCard(e: ThemeCatalogEntry, st: kotlin.Pair<String, Boolean>
                         ) {
                             UmbraIcon(UmbraIconPaths.chevronUp, c.orangeText, size = 10.dp, strokeWidth = 2.4f)
                             Spacer(Modifier.width(3.dp))
-                            Text("可更新", color = c.orangeText, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
+                            Text(uiStr(R.string.th_updatable), color = c.orangeText, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
                         }
                         Spacer(Modifier.width(6.dp))
                         Text(update, color = c.faint, style = TextStyle(fontSize = 11.5.sp, fontFeatureSettings = "tnum"))
@@ -587,7 +588,7 @@ fun ShopThemePage(id: String) {
                     }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 50.dp)
                     if (update != null) {
                         UmbraButton(
-                            if (busy == e.id) "更新中…" else "更新到 $update",
+                            if (busy == e.id) uiStr(R.string.th_updating) else uiStr(R.string.th_update_to, update),
                             { updateTheme(e) }, Modifier.weight(1f), enabled = busy != e.id, height = 50.dp,
                         )
                     } else if (isInstalled) {
@@ -621,7 +622,7 @@ fun ShopThemePage(id: String) {
             UmbraSettingRow(str(R.string.theme_specBy), value = e.author.ifEmpty { str(R.string.brand_name) }),
             UmbraSettingRow(str(R.string.theme_specHas), value = str(R.string.theme_specModes)),
             UmbraSettingRow(str(R.string.theme_specPrice), value = priceText(e)),
-        ) + (update?.let { v -> listOf(UmbraSettingRow("版本", value = v + (installed.firstOrNull { PluginId.same(it.id, e.id) }?.version?.let { "（本机 $it）" } ?: ""))) } ?: emptyList()))
+        ) + (update?.let { v -> listOf(UmbraSettingRow(uiStr(R.string.th_version), value = v + (installed.firstOrNull { PluginId.same(it.id, e.id) }?.version?.let { uiStr(R.string.th_local_ver, it) } ?: ""))) } ?: emptyList()))
         if (member) {
             // 随会员那一句：有会员「它随会员提供，你的会员 10-12 到期。」，没会员只写「它随会员提供。」（不给开会员的入口，同 193 的口径）
             val line = if (memberOn && memberUntil != null) str(R.string.theme_memberUntil, themeMonthDay(memberUntil)) else str(R.string.theme_memberOnly)
@@ -655,7 +656,7 @@ private fun updateTheme(e: ThemeCatalogEntry) {
     if (ThemeStore.busyId.value != null) return
     AppGraph.scope.launch {
         val why = ThemeStore.update(e)
-        router.showToast(if (why == null) "已更新到 ${e.version}" else "没更新成：$why")
+        router.showToast(if (why == null) uiStr(R.string.th_updated_to, e.version) else uiStr(R.string.th_update_fail, why))
     }
 }
 

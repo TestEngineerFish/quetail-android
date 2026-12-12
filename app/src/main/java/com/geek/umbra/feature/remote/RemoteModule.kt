@@ -1,5 +1,7 @@
 package com.geek.umbra.feature.remote
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.SessionGuard
 
 /**
@@ -12,6 +14,6 @@ import com.geek.umbra.app.SessionGuard
 object RemoteModule {
     fun register(guard: SessionGuard) {
         RemoteCenter.bind()
-        guard.register("远程控制", onLock = { RemoteCenter.close() }, onUnlock = {})
+        guard.register(uiStr(R.string.mod_remote), onLock = { RemoteCenter.close() }, onUnlock = {})
     }
 }

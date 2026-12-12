@@ -34,7 +34,7 @@ object BotStore {
     )
 
     private fun previewBots(): List<Bot> {
-        val wsMain = BotWorkspaceRef("w1", Brand.productName, "~/Works/" + Brand.productName)
+        val wsMain = BotWorkspaceRef("w1", Brand.displayName, "~/Works/" + Brand.displayName)
         return listOf(
             Bot(
                 id = "b1", name = "前端", roleDesc = "负责 React 界面和小型前端工具",
@@ -65,7 +65,7 @@ object BotStore {
     }
 
     private fun previewWorkspaces(): List<BotWorkspace> = listOf(
-        BotWorkspace("w1", Brand.productName, "d1", "~/Works/" + Brand.productName),
+        BotWorkspace("w1", Brand.displayName, "d1", "~/Works/" + Brand.displayName),
         BotWorkspace("w1b", "杂项", "d1", "~/Works/misc"),
         BotWorkspace("w2", "验收工作区", "d2", "~/Works/review"),
     )

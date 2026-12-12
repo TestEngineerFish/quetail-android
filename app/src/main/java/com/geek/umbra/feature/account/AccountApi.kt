@@ -2,6 +2,8 @@
 // Android 地基的 AuthService 只管登录 / 会话，这些「登录之后的账号操作」在这个包里自己走 AppGraph.http。
 package com.geek.umbra.feature.account
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.net.ApiResult
 import com.geek.umbra.net.HttpResult
@@ -128,9 +130,9 @@ object AccountApi {
  * 连不上 → 等网络；会话没了 → 去重新登录；其余带上服务端那句原话，没有就只说没成。
  */
 fun accountFailToast(what: String, err: ApiResult.Err?): String {
-    err ?: return "$what，稍后再试一次。"
-    if (err.offline) return "$what：连不上服务器，网络好了再试一次。"
-    if (err.code == "session_invalid" || err.code == "signed_out") return "$what：登录已经失效，重新登录后再试。"
+    err ?: return uiStr(R.string.aa_retry, what)
+    if (err.offline) return uiStr(R.string.aa_net, what)
+    if (err.code == "session_invalid" || err.code == "signed_out") return uiStr(R.string.auth_aa, what)
     val d = err.detail?.trim().orEmpty()
-    return if (d.isEmpty()) "$what，稍后再试一次。" else "$what：$d"
+    return if (d.isEmpty()) uiStr(R.string.aa_retry, what) else "$what：$d"
 }

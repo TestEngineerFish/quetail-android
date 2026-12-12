@@ -32,6 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
@@ -47,7 +49,7 @@ import com.geek.umbra.designsystem.UmbraTheme
 @Composable
 fun ToolWidgetsGuide() {
     UmbraScreen(
-        title = "小组件与快捷方式",
+        title = uiStr(R.string.tw_title),
         onBack = { AppGraph.router.back() },
         contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = 14.dp, bottom = 30.dp),
         spacing = 18.dp,
@@ -55,41 +57,41 @@ fun ToolWidgetsGuide() {
         item("intro") {
             // 导语沿用 iOS 原句（WidgetsGuideView.swift:18 那组的 intro，没有 iOS 专有的说法）。
             Text(
-                "两个小组件跟着任务和提醒的事件刷新，点一下直达对应页面；数据超过 10 分钟没更新会显示「更新于」时间。",
+                uiStr(R.string.tw_intro),
                 color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 21.25.sp),
             )
         }
         item("widgets") {
-            GuideGroup("两个小组件") {
+            GuideGroup(uiStr(R.string.tw_two)) {
                 GuideCard {
                     // 说明文字同 iOS（WidgetsGuideView.swift:19-23），尺寸名换成 Android 的「2×2，可拉宽」「4×2，可拉高」。
-                    WidgetItem("2×2，可拉宽 · 执行中任务", "进度环 + 任务名；没有执行中任务时显示今天完成数。点击直达任务详情。") { TaskWidgetPreview() }
+                    WidgetItem(uiStr(R.string.tw_task_size), uiStr(R.string.tw_task_desc)) { TaskWidgetPreview() }
                     GuideDivider()
-                    WidgetItem("4×2，可拉高 · 今天的提醒", "今天到点和已过期的提醒。圆圈只作展示，勾选要进 App —— 小组件不做写操作。") { ReminderWidgetPreview() }
+                    WidgetItem(uiStr(R.string.tw_rem_size), uiStr(R.string.tw_rem_desc)) { ReminderWidgetPreview() }
                 }
             }
         }
         item("add") {
-            GuideGroup("怎么添加") {
+            GuideGroup(uiStr(R.string.tw_how)) {
                 Steps(
                     listOf(
-                        "长按桌面空白处，点「小组件」。有的手机叫「小部件」或「卡片」",
-                        "找到${Brand.productName}，挑「任务」或「今日提醒」，拖到想放的位置",
-                        "放好后长按小组件，拖边框可以调大小",
+                        uiStr(R.string.tw_step1),
+                        uiStr(R.string.tw_step2, Brand.displayName),
+                        uiStr(R.string.tw_step3),
                     ),
                 )
             }
         }
         item("shortcuts") {
-            GuideGroup("长按图标记一笔") {
+            GuideGroup(uiStr(R.string.tw_shortcut)) {
                 Steps(
                     listOf(
-                        "长按桌面上的${Brand.productName}图标，弹出「记一笔」「记灵感」，点一下直接进对应页面",
-                        "按住其中一项拖到桌面，会变成一个单独的图标，以后一点就到",
+                        uiStr(R.string.tw_sc1, Brand.displayName),
+                        uiStr(R.string.tw_sc2),
                     ),
                 )
                 Text(
-                    "直接落在记一笔页，不用先过主屏。",
+                    uiStr(R.string.tw_sc3),
                     color = UmbraTheme.colors.faint, style = TextStyle(fontSize = 12.sp, lineHeight = 20.4.sp),
                 )
             }
@@ -184,7 +186,7 @@ private fun TaskWidgetPreview() {
     val c = UmbraTheme.colors
     WidgetFrame(Modifier.size(150.dp)) {
         Column(Modifier.size(122.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            PreviewHeader("任务")
+            PreviewHeader(uiStr(R.string.tw_tasks))
             Box(Modifier.size(62.dp).align(Alignment.CenterHorizontally), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(62.dp)) {
                     val unit = size.minDimension / 62f
@@ -196,7 +198,7 @@ private fun TaskWidgetPreview() {
                 }
                 Text("38%", color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight(650)))
             }
-            Text("竞品价格表整理", color = c.text, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight(560)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(uiStr(R.string.tw_demo_task), color = c.text, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight(560)), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -207,12 +209,12 @@ private fun ReminderWidgetPreview() {
     val c = UmbraTheme.colors
     WidgetFrame(Modifier.fillMaxWidth().height(150.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            PreviewHeader("提醒 · 今天", "5 条")
-            PreviewRow("给房东转房租", "09:00 已过期", overdue = true)
-            PreviewRow("交周报", "18:00", overdue = false)
+            PreviewHeader(uiStr(R.string.tw_rem_today), uiStr(R.string.tw_5))
+            PreviewRow(uiStr(R.string.tw_demo_rem1), uiStr(R.string.tw_demo_time), overdue = true)
+            PreviewRow(uiStr(R.string.tw_demo_rem2), "18:00", overdue = false)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.width(26.dp))
-                Text("还有 3 条", color = c.faint, style = TextStyle(fontSize = 12.sp))
+                Text(uiStr(R.string.tw_more), color = c.faint, style = TextStyle(fontSize = 12.sp))
             }
         }
     }

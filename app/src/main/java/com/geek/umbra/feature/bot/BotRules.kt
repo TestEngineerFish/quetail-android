@@ -1,6 +1,8 @@
 // 本机 Bot 的纯判据：会话名、创建门控、在线 / 离线列表行、离线条幅、排队小字。不 import android.*。
 package com.geek.umbra.feature.bot
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.feature.engine.EngineRules
 import com.geek.umbra.feature.engine.EngineSummary
 import kotlinx.serialization.json.JsonObject
@@ -32,7 +34,7 @@ object PlanCardRules {
         }
 
     /** 卡底一行字面：验收：{Bot 名} 或「验收：秘书」。 */
-    fun reviewerLine(reviewer: PlanAssignee?): String = "验收：" + (reviewer?.name?.takeIf { it.isNotEmpty() } ?: "秘书")
+    fun reviewerLine(reviewer: PlanAssignee?): String = uiStr(R.string.bot_accept) + (reviewer?.name?.takeIf { it.isNotEmpty() } ?: uiStr(R.string.bot_secretary))
 }
 
 object BotRules {
@@ -48,10 +50,10 @@ object BotRules {
      */
     fun missingPieces(name: String, deviceId: String?, workspaceId: String?, chainSize: Int): List<String> {
         val out = mutableListOf<String>()
-        if (name.isBlank()) out += "起个名字"
-        if (deviceId.isNullOrEmpty()) out += "选一台电脑"
-        if (workspaceId.isNullOrEmpty()) out += "选工作目录"
-        if (chainSize == 0) out += "至少一个模型"
+        if (name.isBlank()) out += uiStr(R.string.bot_name)
+        if (deviceId.isNullOrEmpty()) out += uiStr(R.string.bot_pick_computer)
+        if (workspaceId.isNullOrEmpty()) out += uiStr(R.string.bot_pick_dir)
+        if (chainSize == 0) out += uiStr(R.string.bot_pick_model)
         return out
     }
 
@@ -59,14 +61,14 @@ object BotRules {
         missingPieces(name, deviceId, workspaceId, chainSize).isEmpty()
 
     /** RowHint 一行字面：「还差：起个名字、选工作目录」。 */
-    fun missingLine(missing: List<String>): String = if (missing.isEmpty()) "" else "还差：" + missing.joinToString("、")
+    fun missingLine(missing: List<String>): String = if (missing.isEmpty()) "" else uiStr(R.string.bot_missing) + missing.joinToString("、")
 
     /** S15 列表第二行：在线 / 离线（离线后接「· 有 N 条在排队」）。device 没给当离线——不知道就是不在线。 */
     fun statusLine(bot: Bot): String {
         val online = bot.device?.online == true
-        if (online) return "在线"
+        if (online) return uiStr(R.string.bot_online)
         val q = bot.queuedCount
-        return if (q > 0) "离线 · 有 $q 条在排队" else "离线"
+        return if (q > 0) uiStr(R.string.bot_offline_q, q) else uiStr(R.string.bot_st_offline)
     }
 
     /** 状态点用在线与否；与 statusLine 同源，不另起一套判断。 */
@@ -79,11 +81,11 @@ object BotRules {
     fun offlineBanner(bot: Bot): String? {
         val d = bot.device ?: return null
         if (d.online) return null
-        return "${d.name}离线。消息会先排队，上线后按顺序处理。"
+        return uiStr(R.string.bot_offline_note, d.name)
     }
 
     /** 离线发出的消息气泡下小字（`meta.queue_state = queued` 时）：clock +「等{电脑}上线」。 */
-    fun queuedNote(bot: Bot): String = "等${bot.device?.name ?: "电脑"}上线"
+    fun queuedNote(bot: Bot): String = uiStr(R.string.bot_queued_note, bot.device?.name ?: uiStr(R.string.bot_computer))
 
     /** 「由 X 回复」小字：解析 `meta.engine`（模型 · 来源（账号））。形状不齐就不写，不编。 */
     fun replyByline(meta: JsonObject?): String? {
@@ -94,7 +96,9 @@ object BotRules {
         val src = lbl("source")
         val acc = lbl("account")
         val base = if (src.isEmpty() || src == model) model else "$src · $model"
-        return "由 " + (if (acc.isEmpty()) base else "$base（$acc）") + " 回复"
+        // 整句模板：中文「由 X（账号）回复」，英文 "Replied by X (account)" —— 语序不同，不能拼半句。
+        val who = if (acc.isEmpty()) base else uiStr(R.string.bot_by_who, base, acc)
+        return uiStr(R.string.bot_byline, who)
     }
 
     /**  queued/processing 解析：完成后服务端去掉字段，这里只认两个字面。 */
@@ -106,7 +110,7 @@ object BotRules {
 
     /** 页头的当前模型：首选；没配链如实写。 */
     fun currentModelLabel(bot: Bot): String =
-        bot.chain.firstOrNull()?.let { EngineRules.label(it) } ?: "还没指定"
+        bot.chain.firstOrNull()?.let { EngineRules.label(it) } ?: uiStr(R.string.bot_unset)
 
     /** 解析 `meta.bot_delegation`；形状不对回 null，界面不画空卡。 */
     fun delegation(meta: JsonObject?): BotDelegation? {

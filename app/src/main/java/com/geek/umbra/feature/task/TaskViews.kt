@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraButton
 import com.geek.umbra.designsystem.UmbraButtonKind
@@ -112,6 +113,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import com.geek.umbra.app.UiLang
 
 /** TaskStatusKind → 设计系统的状态徽标（图标 + 文字，不只靠颜色）。 */
 internal fun TaskStatusKind.ui(): UmbraStatus = when (this) {
@@ -167,7 +169,7 @@ fun TaskListView() {
     val isFiltered = q.isNotEmpty() || filter != null
 
     UmbraScreen(
-        title = "任务",
+        title = uiStr(R.string.chat_status_task),
         onBack = { router.back() },
         refreshing = refreshing,
         onRefresh = { AppGraph.scope.launch { TasksStore.refreshTasks() } },
@@ -176,24 +178,24 @@ fun TaskListView() {
     ) {
         when (phase) {
             UmbraScreenPhase.Skeleton -> item("skel") { UmbraSkeleton() }
-            is UmbraScreenPhase.Failed -> item("fail") { UmbraPhaseFailedCard(phase.offline, retry, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), "拿不到任务列表") }
+            is UmbraScreenPhase.Failed -> item("fail") { UmbraPhaseFailedCard(phase.offline, retry, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), uiStr(R.string.task_load_fail)) }
             is UmbraScreenPhase.Content -> {
                 item("counts") {
                     val running = TasksStore.runningCount(items)
-                    Text("共 ${items.size} 个 · $running 个执行中", color = c.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.alpha(dim))
+                    Text(uiStr(R.string.task_count, items.size, running), color = c.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.alpha(dim))
                 }
                 item("seg") {
-                    UmbraSegmentedControl(listOf(UmbraSegment("历史"), UmbraSegment("计划")), seg.ordinal, { seg = TaskSeg.entries[it] }, Modifier.alpha(dim))
+                    UmbraSegmentedControl(listOf(UmbraSegment(uiStr(R.string.task_history)), UmbraSegment(uiStr(R.string.task_plan))), seg.ordinal, { seg = TaskSeg.entries[it] }, Modifier.alpha(dim))
                 }
                 if (seg == TaskSeg.Plan) {
                     item("plan") { PlanCard() }
                 } else {
                     item("search") {
-                        CollapsingSearch("搜索任务目标或结果摘要", query, { query = it }, Modifier.alpha(dim))
+                        CollapsingSearch(uiStr(R.string.task_search), query, { query = it }, Modifier.alpha(dim))
                     }
                     item("chips") {
                         UmbraFilterChips(Modifier.alpha(dim)) {
-                            UmbraTagPill("全部", filter == null, { filter = null }, count = items.size)
+                            UmbraTagPill(uiStr(R.string.duty_log_filterAll), filter == null, { filter = null }, count = items.size)
                             // 待确认那档随旧代理状态一起删了：任务行只有服务端那六个状态。
                             for (st in listOf(TaskStatusKind.Running, TaskStatusKind.Pending, TaskStatusKind.Done, TaskStatusKind.Failed)) {
                                 val n = items.count { taskStatusOf(it.status) == st }
@@ -205,17 +207,17 @@ fun TaskListView() {
                         item("empty") {
                             // 「空」和「无结果」分家：无结果那一档要给「清掉筛选」的出口，不能只在正文里说。
                             val title = when {
-                                q.isNotEmpty() -> "没有匹配「$q」的任务"
-                                filter == null -> "暂无任务"
-                                else -> "这个筛选下暂无任务"
+                                q.isNotEmpty() -> uiStr(R.string.task_no_match, q)
+                                filter == null -> uiStr(R.string.task_empty)
+                                else -> uiStr(R.string.task_filter_empty)
                             }
                             val body = when {
-                                q.isNotEmpty() -> "换个词，或者清掉筛选试试。"
-                                filter == null -> "在聊天里描述目标，${Brand.productName}会自动建任务。"
-                                else -> "清掉筛选就能看到全部。"
+                                q.isNotEmpty() -> uiStr(R.string.task_try_other)
+                                filter == null -> uiStr(R.string.task_empty_hint, Brand.displayName)
+                                else -> uiStr(R.string.task_clear_hint)
                             }
                             if (isFiltered) {
-                                UmbraEmptyState(UmbraIconPaths.filter, title, hint = body, action = "清掉筛选", onAction = { query = ""; filter = null })
+                                UmbraEmptyState(UmbraIconPaths.filter, title, hint = body, action = uiStr(R.string.vaulth_clear_filter), onAction = { query = ""; filter = null })
                             } else if (items.isEmpty()) {
                                 // 第一次用、还从来没有任务：昵称（Brand.nickname）只进这一类闲着的空状态（设计侧批次 287 §三），后面跟一句具体的话和一颗钮。
                                 // 英文界面不用昵称，照平实的句子写。筛选后的空结果不算（用户正在找东西）。
@@ -223,9 +225,9 @@ fun TaskListView() {
                                 val en = UmbraDateText.english
                                 UmbraEmptyState(
                                     UmbraIconPaths.task,
-                                    if (en) "Nothing here yet" else "${Brand.nickname}在枝头等你",
-                                    hint = if (en) "Describe a goal in chat and ${Brand.displayNameEn} will create a task" else "在聊天里说一句目标，它会帮你建任务",
-                                    action = if (en) "Start a chat" else "开始聊天", onAction = { router.selectTab(Tab.Chat) },
+                                    if (en) "Nothing here yet" else uiStr(R.string.task_waiting, Brand.nickname),
+                                    hint = if (en) "Describe a goal in chat and ${Brand.displayNameEn} will create a task" else uiStr(R.string.task_waiting_hint),
+                                    action = if (en) "Start a chat" else uiStr(R.string.task_start_chat), onAction = { router.selectTab(Tab.Chat) },
                                 )
                             } else UmbraEmptyState(UmbraIconPaths.task, title, hint = body)
                         }
@@ -318,9 +320,9 @@ private fun PlanCard() {
     val c = UmbraTheme.colors
     UmbraCard {
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            UmbraSectionLabel("定时执行还没有接服务端")
-            Text("等服务端有了定时任务接口，这里会列出每条计划的目标设备、下次执行时间和开关。", color = c.text, style = UmbraType.body)
-            Text("定时任务在手机上只做「看 + 启停 + 立即跑一次」。新建要选工作流、配 cron、选设备，去电脑上做。", color = c.muted, style = UmbraType.rowSub)
+            UmbraSectionLabel(uiStr(R.string.task_cron_noapi))
+            Text(uiStr(R.string.s_14446a3a), color = c.text, style = UmbraType.body)
+            Text(uiStr(R.string.s_fdb6bd1a), color = c.muted, style = UmbraType.rowSub)
         }
     }
 }
@@ -418,7 +420,7 @@ fun TaskDetailView(id: String) {
                 // 话复用列表那一行 / 聊天卡上的那一句；钮写「返回」不写「返回列表」：从聊天卡 / 通知进来时退回去的是聊天。
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     TaskGoneNote(TaskRetryCopy.missing)
-                    UmbraButton("返回", { router.back() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 46.dp)
+                    UmbraButton(uiStr(R.string.common_back), { router.back() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 46.dp)
                 }
             }
             TaskDetailPhase.Failed -> item("fail") {
@@ -498,7 +500,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
         DetailSection(Modifier.padding(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    UmbraFieldLabel("总进度", Modifier.weight(1f))
+                    UmbraFieldLabel(uiStr(R.string.tasks_progress), Modifier.weight(1f))
                     val prog = progressOfDetail(d)
                     Text(prog?.stepLine ?: "0 / 0", color = c.text, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
                 }
@@ -514,18 +516,18 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
     item("stats") {
         val c = UmbraTheme.colors
         val stats = buildList {
-            add("任务 ID" to d.task.id)
-            TaskDetailRules.channelLabel(d.task.channel, false)?.let { add("来源" to it) }
-            add("创建" to TaskTime.absolute(d.task.created_at))
-            add("更新" to TaskTime.absolute(d.task.updated_at))
-            progressOfDetail(d)?.let { add("步骤" to it.stepLine) }
+            add(uiStr(R.string.task_id) to d.task.id)
+            TaskDetailRules.channelLabel(d.task.channel, UiLang.english)?.let { add(uiStr(R.string.task_source) to it) }
+            add(uiStr(R.string.task_created) to TaskTime.absolute(d.task.created_at))
+            add(uiStr(R.string.task_updated) to TaskTime.absolute(d.task.updated_at))
+            progressOfDetail(d)?.let { add(uiStr(R.string.task_steps) to it.stepLine) }
             val failed = d.steps.count { taskStatusOf(it.status) == TaskStatusKind.Failed }
             // 没做成：写停在哪一步，不写「失败步骤 1」（那个 1 看着像第 1 步，设计侧 322 §2）；普通失败照旧。
             val stopped = if (unfinished) d.steps.firstOrNull { taskStatusOf(it.status) == TaskStatusKind.Failed }?.seq?.takeIf { it > 0 } else null
             val en = uiEnglish()
             val cell = TaskUnfinishedRules.stoppedCell(stopped, en)
             if (cell != null) add(TaskUnfinishedCopy.stoppedLabel(en) to cell)
-            else if (failed > 0) add("失败步骤" to "$failed")
+            else if (failed > 0) add(uiStr(R.string.task_failed_step) to "$failed")
         }
         DetailSection(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -548,7 +550,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
         item("steps") {
             DetailSection(Modifier.padding(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    UmbraFieldLabel("步骤 · ${d.steps.size}")
+                    UmbraFieldLabel(uiStr(R.string.task_steps_count, d.steps.size))
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { d.steps.forEach { StepRow(it) } }
                 }
             }
@@ -560,7 +562,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
         item("events") {
             DetailSection(Modifier.padding(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    UmbraFieldLabel("事件时间线 · ${timeline.size}")
+                    UmbraFieldLabel(uiStr(R.string.task_timeline, timeline.size))
                     Column {
                         timeline.forEach { row ->
                             when (row) {
@@ -583,7 +585,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
             val c = UmbraTheme.colors
             DetailSection(Modifier.padding(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    UmbraFieldLabel("结果摘要")
+                    UmbraFieldLabel(uiStr(R.string.task_result))
                     SelectionContainer { Text(summary, color = c.text, style = TextStyle(fontSize = 14.5.sp, lineHeight = 23.sp)) }
                 }
             }
@@ -605,9 +607,9 @@ private fun StepRow(s: TaskStep) {
                 if (st == UmbraStatus.Running) UmbraSpinningIcon(st.icon, st.fg(), 12.dp) else UmbraIcon(st.icon, st.fg(), size = 12.dp, strokeWidth = 2.2f)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("${s.seq}. ${s.title ?: "未命名步骤"}", color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp))
+                Text("${s.seq}. ${s.title ?: uiStr(R.string.task_unnamed_step)}", color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp))
                 s.assignee?.takeIf { it.name.isNotEmpty() }?.let {
-                    Text("交给：${it.name}", color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp))
+                    Text(uiStr(R.string.task_delegate_to, it.name), color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp))
                 }
                 // 这一步的人话说明（detail），按行内 Markdown 渲染：执行轮写的结论天然带 **粗体** / [链接](url)。
                 val note = s.detail
@@ -721,11 +723,11 @@ private fun EngineExhaustedCard(row: EngineSwitchRow) {
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(UmbraIconPaths.pauseCircle, c.warningText, size = 16.dp, strokeWidth = 2.2f)
-            Text("已挂起", color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.tasks_suspended), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
         }
-        Text("你排的模型都用不了，" + (reset?.let { "最早 $it 恢复" } ?: "恢复时间还没拿到"), color = c.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp))
+        Text(uiStr(R.string.task_models_down) + (reset?.let { uiStr(R.string.task_models_earliest, it) } ?: uiStr(R.string.task_models_unknown)), color = c.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp))
         Row(Modifier.clickable { AppGraph.router.go(Route.MeEngines) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("去设置", color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.task_go_settings), color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
             Spacer(Modifier.width(4.dp))
             UmbraIcon(UmbraIconPaths.chevronRight, c.orangeText, size = 14.dp)
         }
@@ -753,8 +755,8 @@ private fun DelegationTimelineRow(d: TaskDelegation) {
                         UmbraIcon(UmbraExtraIcons.more, c.muted, size = 16.dp)
                     }
                     UmbraDropdown(menu, { menu = false }) {
-                        UmbraDropdownItem("查看结果") { menu = false; showDelegationResult(d) }
-                        UmbraDropdownItem("查看这一轮的记录") { menu = false; showDelegationAttempts(d) }
+                        UmbraDropdownItem(uiStr(R.string.task_view_result)) { menu = false; showDelegationResult(d) }
+                        UmbraDropdownItem(uiStr(R.string.task_view_run)) { menu = false; showDelegationAttempts(d) }
                     }
                 }
             }
@@ -775,7 +777,7 @@ private fun AttemptTimelineRow(a: TaskDelegationAttempt) {
         TaskDelegationRules.usageText(a.usage)?.let { add(it) }
     }
     Row(Modifier.padding(start = 18.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("第 ${a.no} 次", color = c.muted, style = TextStyle(fontSize = 12.5.sp))
+        Text(uiStr(R.string.task_attempt, a.no), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
         Spacer(Modifier.width(7.dp))
         UmbraStatusBadge(st, compact = true)
         if (extras.isNotEmpty()) {
@@ -789,7 +791,7 @@ private fun AttemptTimelineRow(a: TaskDelegationAttempt) {
 @Composable
 private fun SwitchTimelineRow(r: EngineSwitchRow) {
     val c = UmbraTheme.colors
-    val to = r.to?.let { EngineRules.label(it) } ?: "（都用不了）"
+    val to = r.to?.let { EngineRules.label(it) } ?: uiStr(R.string.task_all_down)
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         UmbraIcon(UmbraIconPaths.arrowRight, c.faint, size = 13.dp)
         Spacer(Modifier.width(6.dp))
@@ -802,12 +804,12 @@ private fun SwitchTimelineRow(r: EngineSwitchRow) {
 
 /** 委派行菜单「查看结果」：没有摘要就如实说，不编结论。 */
 private fun showDelegationResult(d: TaskDelegation) {
-    val text = d.attempts.lastOrNull { !it.summary.isNullOrBlank() }?.summary ?: "这一轮还没有结果摘要。"
+    val text = d.attempts.lastOrNull { !it.summary.isNullOrBlank() }?.summary ?: uiStr(R.string.task_no_summary)
     AppGraph.router.present(UmbraSheet("delegation-result-${d.id}") { dismiss ->
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("${TaskDelegationRules.roleLabel(d.role)}结果", color = UmbraTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.task_role_result, TaskDelegationRules.roleLabel(d.role)), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
             SelectionContainer { Text(text, color = UmbraTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp)) }
-            UmbraButton("知道了", { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+            UmbraButton(uiStr(R.string.kb_reject_ok), { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
         }
     })
 }
@@ -816,18 +818,18 @@ private fun showDelegationResult(d: TaskDelegation) {
 private fun showDelegationAttempts(d: TaskDelegation) {
     AppGraph.router.present(UmbraSheet("delegation-attempts-${d.id}") { dismiss ->
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("${TaskDelegationRules.roleLabel(d.role)}这一轮的记录", color = UmbraTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.task_role_run, TaskDelegationRules.roleLabel(d.role)), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
             d.attempts.forEach { a ->
                 val bits = buildList {
-                    add("第 ${a.no} 次")
+                    add(uiStr(R.string.task_attempt, a.no))
                     add(taskStatusOf(a.status).ui().label)
                     TaskDelegationRules.failureLabel(a.failureKind).takeIf { it.isNotEmpty() }?.let { add(it) }
                     TaskDelegationRules.durationText(a)?.let { add(it) }
                 }
                 Text(bits.joinToString(" · "), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp))
             }
-            if (d.attempts.isEmpty()) Text("还没有派出过。", color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 14.sp))
-            UmbraButton("知道了", { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+            if (d.attempts.isEmpty()) Text(uiStr(R.string.task_no_delegation), color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 14.sp))
+            UmbraButton(uiStr(R.string.kb_reject_ok), { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
         }
     })
 }
@@ -863,7 +865,7 @@ private fun EventRow(e: TaskEvent) {
 @Composable
 private fun FailBlock(d: TaskDetail, summary: String) {
     val failedStep = d.steps.firstOrNull { taskStatusOf(it.status) == TaskStatusKind.Failed }
-    val what = failedStep?.let { "第 ${it.seq} 步中断：${it.title ?: "未命名步骤"}" } ?: "任务失败"
+    val what = failedStep?.let { uiStr(R.string.task_step_interrupted, it.seq, it.title ?: uiStr(R.string.task_unnamed_step)) } ?: uiStr(R.string.task_failed)
     val err = failedStep?.error
     val why = err?.message?.takeIf { it.isNotEmpty() } ?: summary
     val fail = ReasonRules.taskFailAction(err?.reason_kind, err?.topup_url)
@@ -883,7 +885,7 @@ private fun FailBlock(d: TaskDetail, summary: String) {
     val cardLabel = if (offer.spending) stringResource(R.string.android_quota_using) else stringResource(R.string.android_quota_useCard)
     val actions = buildList<Pair<String, () -> Unit>> {
         if (showCard) add(cardLabel to { offer.useFromFailCard(window) })
-        if (fail == TaskFailAction.AsBefore) add("去看能力" to { AppGraph.router.go(Route.MeCaps) })
+        if (fail == TaskFailAction.AsBefore) add(uiStr(R.string.task_view_caps) to { AppGraph.router.go(Route.MeCaps) })
         if (fail is TaskFailAction.Topup) add(topupTitle to { openExternal(fail.url) })
     }
     UmbraErrorCard(title = what, body = why, actions = actions, raw = summary.ifEmpty { null })
@@ -925,7 +927,7 @@ private fun UnfinishedBlock(d: TaskDetail, summary: String) {
             // 主钮［在聊天里说这句］（稿 D：整宽 40 高）：有 next_action.say 才给；打开秘书聊天、填进输入框，不替他发。
             if (say != null) UmbraButton(TaskUnfinishedCopy.sayInChat(en), { com.geek.umbra.feature.chat.ChatApi.startDraft(say) }, Modifier.fillMaxWidth(), height = 40.dp)
             if (summary.isNotEmpty()) {
-                UmbraStripAction(if (showRaw) "收起原始返回" else "查看原始返回", c.faint, { showRaw = !showRaw })
+                UmbraStripAction(if (showRaw) uiStr(R.string.states_rawHide) else uiStr(R.string.task_view_raw), c.faint, { showRaw = !showRaw })
                 if (showRaw) Text(
                     summary, color = c.muted, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace),
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.track).padding(8.dp),
@@ -956,7 +958,7 @@ private fun DetailBottomBar(d: TaskDetail, ui: DetailUiState) {
     val resume = TaskSuspendRules.showsResume(st, suspendInfoOf(d, ui)) && (ui.resumeOutcome.value?.keepsResume ?: true)
     val active = TaskDetailRules.isActive(st)
     val runId = remember(d.events) { d.events.lastOrNull { !TaskEventPayload.parse(it.payload).runId.isNullOrEmpty() }?.let { TaskEventPayload.parse(it.payload).runId } }
-    val stopLabel = if (ui.stopping.value) "停止中…" else TaskSuspendCopy.stop
+    val stopLabel = if (ui.stopping.value) uiStr(R.string.task_stopping) else TaskSuspendCopy.stop
 
     Column(Modifier.fillMaxWidth().background(c.bg)) {
         Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(c.borderSoft))
@@ -983,7 +985,7 @@ private fun DetailBottomBar(d: TaskDetail, ui: DetailUiState) {
                 // 旁边有主动作时它让出宽度（主动作占满、复制详情按字宽）；独自一颗时通栏。
                 val alone = !(active || button != null)
                 UmbraButton(
-                    TaskSuspendCopy.copyDetail, { copyPlain(plainText(d)); AppGraph.router.showToast("已复制") },
+                    TaskSuspendCopy.copyDetail, { copyPlain(plainText(d)); AppGraph.router.showToast(uiStr(R.string.chat_copied)) },
                     if (alone) Modifier.weight(1f) else Modifier.width(112.dp), kind = UmbraButtonKind.Secondary,
                 )
             }
@@ -1085,15 +1087,15 @@ private fun confirmStop(d: TaskDetail, ui: DetailUiState) {
 fun confirmStopTask(taskId: String, onStart: () -> Unit = {}, after: suspend (ok: Boolean) -> Unit = {}) {
     AppGraph.router.confirm(
         UmbraAlert(
-            title = "停止这个任务？",
-            message = "已完成的步骤会保留，正在跑的那一步会被打断。",
-            confirmLabel = "停止",
+            title = uiStr(R.string.task_stop_title),
+            message = uiStr(R.string.task_stop_body),
+            confirmLabel = uiStr(R.string.chat_stopReply),
             destructive = true,
         ) {
             onStart()
             AppGraph.scope.launch {
                 val ok = TasksStore.stopTask(taskId)
-                AppGraph.router.showToast(if (ok) "已发出停止" else "没停下，检查网络后再试")
+                AppGraph.router.showToast(if (ok) uiStr(R.string.task_stop_sent) else uiStr(R.string.task_stop_fail))
                 after(ok)
             }
         },
@@ -1102,15 +1104,15 @@ fun confirmStopTask(taskId: String, onStart: () -> Unit = {}, after: suspend (ok
 
 /** 「复制详情」的全文（iOS: TaskViews.swift:1012）。 */
 private fun plainText(d: TaskDetail): String {
-    val lines = mutableListOf("任务 ${d.task.id}", d.task.title, d.task.goal, "状态：${taskStatusOf(d.task.status).ui().label}")
-    TaskDetailRules.channelLabel(d.task.channel)?.let { lines += "来源：$it" }
-    lines += "创建：${TaskTime.absolute(d.task.created_at)}"
+    val lines = mutableListOf(uiStr(R.string.task_plain_head, d.task.id), d.task.title, d.task.goal, uiStr(R.string.task_plain_status, taskStatusOf(d.task.status).ui().label))
+    TaskDetailRules.channelLabel(d.task.channel, UiLang.english)?.let { lines += uiStr(R.string.task_plain_source, it) }
+    lines += uiStr(R.string.task_plain_created, TaskTime.absolute(d.task.created_at))
     lines += ""
     for (s in d.steps) {
         lines += "${s.seq}. [${taskStatusOf(s.status).ui().label}] ${s.title ?: ""}"
-        s.error?.message?.takeIf { it.isNotEmpty() }?.let { lines += "   错误：$it" }
+        s.error?.message?.takeIf { it.isNotEmpty() }?.let { lines += uiStr(R.string.task_plain_error, it) }
     }
-    d.task.result_summary?.takeIf { it.isNotEmpty() }?.let { lines += ""; lines += "结果：$it" }
+    d.task.result_summary?.takeIf { it.isNotEmpty() }?.let { lines += ""; lines += uiStr(R.string.task_plain_result, it) }
     return lines.joinToString("\n")
 }
 

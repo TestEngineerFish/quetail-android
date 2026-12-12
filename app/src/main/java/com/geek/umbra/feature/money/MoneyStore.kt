@@ -6,6 +6,8 @@
 // 经营账本三个请求任何一个挂了整页算 error（分类挂了流水全是 slug 裸奔，统计挂了首页是空的）。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraScreenPhase
 import com.geek.umbra.net.Ledger
@@ -286,7 +288,11 @@ object MoneyStore {
     fun enabledCats(direction: String): List<MoneyCatDTO> = _cats.value.filter { it.direction == direction && it.enabled }
 
     /** 历史流水可能指向停用/未知分类，查不到时名字回退成 slug 本身，别让那行流水消失。 */
-    fun catName(slug: String): String = _cats.value.firstOrNull { it.slug == slug }?.name ?: slug
+    fun catName(slug: String): String {
+        val stored = _cats.value.firstOrNull { it.slug == slug }?.name ?: return slug
+        // 内置种子的中文名不落库改写，但显示按界面语言翻译；用户改过的名字原样（#26 第四轮）。
+        return MoneySeedNames.catDisplay(slug, stored)
+    }
 
     fun catSlot(slug: String): Int = _cats.value.firstOrNull { it.slug == slug }?.slot ?: 0
 
@@ -421,7 +427,7 @@ object MoneyStore {
         }
         return when (val r = MoneyApi.deleteCat(slug)) {
             is MoneyResult.Ok -> { _cats.value = r.value; reload(silent = true); null }
-            is MoneyResult.Failed -> r.detail.ifEmpty { "没删掉，检查网络后再试" }
+            is MoneyResult.Failed -> r.detail.ifEmpty { uiStr(R.string.ms_del_fail2) }
         }
     }
 

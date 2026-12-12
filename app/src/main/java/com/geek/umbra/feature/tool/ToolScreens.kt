@@ -38,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraCountBadge
 import com.geek.umbra.designsystem.UmbraIcon
@@ -95,9 +97,9 @@ fun ToolHomeScreen() {
     }
 
     val cards = listOf(
-        "记录" to listOf(
+        uiStr(R.string.tool_capture) to listOf(
             ToolCard(
-                "task", "任务",
+                "task", uiStr(R.string.chat_status_task),
                 ToolCardRules.taskSub(
                     ToolCardRules.load(tasksLoaded, tasksFirst), tasks.size, TasksStore.runningCount(tasks),
                     TasksStore.failedCount(tasks), TasksStore.resumableCount(tasks), TasksStore.LIST_LIMIT,
@@ -105,14 +107,14 @@ fun ToolHomeScreen() {
                 UmbraIconPaths.task, attn = TasksStore.attentionCount(tasks), needsLogin = Route.TaskList.needsLogin, route = Route.TaskList,
             ),
             ToolCard(
-                "insp", "灵感",
+                "insp", uiStr(R.string.duty_sec_inspirations),
                 ToolCardRules.inspSub(ToolCardRules.load(inspLoaded, inspFirst), insps.size, InspirationStore.openCount(insps)),
                 UmbraIconPaths.bulb, needsLogin = Route.InspList.needsLogin, route = Route.InspList,
             ),
         ),
-        "账目与安全" to listOf(
+        uiStr(R.string.tool_money_sec) to listOf(
             ToolCard(
-                "money", "记账",
+                "money", uiStr(R.string.duty_sec_money),
                 ToolCardRules.moneySub(
                     loadedLedger?.displayName,
                     stats?.takeIf { moneyLoaded }?.let { MoneyFmt.ymLabel(it.ym) },
@@ -120,18 +122,18 @@ fun ToolHomeScreen() {
                 ),
                 UmbraIconPaths.wallet, needsLogin = Route.MoneyHome.needsLogin, route = Route.MoneyHome,
             ),
-            ToolCard("vault", "保险箱", ToolCardRules.vaultSub(vault.unlocked, vault.count, vault.exists), UmbraIconPaths.lockKeyhole, route = Route.VaultHome),
+            ToolCard("vault", uiStr(R.string.s_0b34d73b), ToolCardRules.vaultSub(vault.unlocked, vault.count, vault.exists), UmbraIconPaths.lockKeyhole, route = Route.VaultHome),
         ),
-        "输入辅助" to listOf(
-            ToolCard("phrase", "常用语", ToolCardRules.phraseSub(phrases.size, phraseSyncing.let { PhraseStore.everSynced }), UmbraIconPaths.messageText, route = Route.MePhrases),
+        uiStr(R.string.tool_input) to listOf(
+            ToolCard("phrase", uiStr(R.string.s_a45eeaf5), ToolCardRules.phraseSub(phrases.size, phraseSyncing.let { PhraseStore.everSynced }), UmbraIconPaths.messageText, route = Route.MePhrases),
             // iOS 是「小组件与轻点背面」；Android 没有轻点背面的系统 API，改讲桌面快捷方式。
             // 页名与副标题按设计侧第 199 封答复第 11 条（答复写「我」页入口，Android 的入口实际在工具页这张卡）。
-            ToolCard("widgets", "小组件与快捷方式", "任务 + 今日提醒 · 长按图标记一笔", UmbraIconPaths.layoutGrid, route = Route.ToolWidgets),
+            ToolCard("widgets", uiStr(R.string.tool_widgets), uiStr(R.string.tool_widgets_sub), UmbraIconPaths.layoutGrid, route = Route.ToolWidgets),
         ),
     )
 
     UmbraScreen(
-        title = "工具",
+        title = uiStr(R.string.s_a72ef18d),
         refreshing = refreshing,
         onRefresh = {
             scope.launch {
@@ -148,7 +150,7 @@ fun ToolHomeScreen() {
         },
         spacing = 18.dp,
     ) {
-        item { Text("按类收着，每个入口一张卡", color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.padding(start = 4.dp)) }
+        item { Text(uiStr(R.string.s_eb598ad9), color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.padding(start = 4.dp)) }
         cards.forEach { (group, list) ->
             item(key = group) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {

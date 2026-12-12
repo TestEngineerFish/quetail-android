@@ -14,6 +14,9 @@
 // ⚠️ 只许用 JVM 标准库与 kotlinx.serialization，不许 import android.*：JUnit 直接跑它。
 package com.geek.umbra.feature.theme
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -349,14 +352,14 @@ object ThemePackage {
 
     /** gunzip → 保序解析 → 形状。坏了回 broken。 */
     fun decode(data: ByteArray): ThemeResult<ThemePackageFile> {
-        val raw = ThemeGzip.gunzip(data) ?: return ThemeResult.Err(broken("这不是一个 .umbraplugin 包（gzip 解不开）"))
-        val top = OJson.parse(raw) ?: return ThemeResult.Err(broken("包里不是合法 JSON"))
-        if (top !is OJson.Obj) return ThemeResult.Err(broken("包里不是对象"))
-        if (top["format"] != OJson.Num("1")) return ThemeResult.Err(broken("包格式版本认不了，这一版只认 1"))
-        val fkv = (top["files"] as? OJson.Obj)?.kv ?: return ThemeResult.Err(broken("包里没有 files"))
-        val man = top["manifest"]?.takeIf { it is OJson.Obj } ?: return ThemeResult.Err(broken("包里没有清单副本"))
+        val raw = ThemeGzip.gunzip(data) ?: return ThemeResult.Err(broken(uiStr(R.string.tp_not_gzip)))
+        val top = OJson.parse(raw) ?: return ThemeResult.Err(broken(uiStr(R.string.tp_bad_json)))
+        if (top !is OJson.Obj) return ThemeResult.Err(broken(uiStr(R.string.tp_not_obj)))
+        if (top["format"] != OJson.Num("1")) return ThemeResult.Err(broken(uiStr(R.string.tp_version)))
+        val fkv = (top["files"] as? OJson.Obj)?.kv ?: return ThemeResult.Err(broken(uiStr(R.string.tp_no_files)))
+        val man = top["manifest"]?.takeIf { it is OJson.Obj } ?: return ThemeResult.Err(broken(uiStr(R.string.tp_no_manifest_copy)))
         val files = LinkedHashMap<String, String>()
-        for ((k, v) in fkv) files[k] = v.string ?: return ThemeResult.Err(broken("包里的文件内容不是 base64 字符串"))
+        for ((k, v) in fkv) files[k] = v.string ?: return ThemeResult.Err(broken(uiStr(R.string.tp_not_base64)))
         return ThemeResult.Ok(ThemePackageFile(man, files, top["signature"]?.string))
     }
 
@@ -371,9 +374,9 @@ object ThemePackage {
     /** 验签。⚠️ 没签名就拒（App 里没有开发模式那条后门）。 */
     fun verify(pkg: ThemePackageFile, pem: String): ThemeFail? {
         val sig = pkg.signature
-        if (sig.isNullOrEmpty()) return ThemeFail(ThemeFailKind.Signature, "这个包没有签名，拒绝安装")
+        if (sig.isNullOrEmpty()) return ThemeFail(ThemeFailKind.Signature, uiStr(R.string.tp_unsigned))
         return if (ThemeSignature.verify(canonical(pkg), sig, pem)) null
-        else ThemeFail(ThemeFailKind.Signature, "签名验不过 —— 包被改过，或者不是我们签的")
+        else ThemeFail(ThemeFailKind.Signature, uiStr(R.string.tp_bad_sig))
     }
 
     private fun JsonElement?.s(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -381,18 +384,18 @@ object ThemePackage {
     /** 主题清单（正本 manifest.schema.json 的 theme 分支，同 PC `checkThemeManifest`）。 */
     fun checkManifest(raw: JsonElement?): ThemeResult<ThemeManifest> {
         fun bad(why: String) = ThemeResult.Err(broken(why))
-        val m = raw as? JsonObject ?: return bad("清单不是对象")
-        if (m["type"].s() != "theme") return bad("这不是主题包（清单 type 不是 theme）")
-        val id = m["id"].s()?.takeIf { ID_PATTERN.containsMatchIn(it) } ?: return bad("清单 id 形状不对")
-        val name = m["name"].s()?.takeIf { it.trim(' ').isNotEmpty() } ?: return bad("清单缺 name")
-        val version = m["version"].s()?.takeIf { VERSION_PATTERN.containsMatchIn(it) } ?: return bad("清单 version 形状不对")
-        val api = m["themeApi"].s()?.takeIf { API_PATTERN.containsMatchIn(it) } ?: return bad("这个主题要的主题键版本本机不认（只认 ^1）")
+        val m = raw as? JsonObject ?: return bad(uiStr(R.string.tp_manifest_not_obj))
+        if (m["type"].s() != "theme") return bad(uiStr(R.string.tp_not_theme))
+        val id = m["id"].s()?.takeIf { ID_PATTERN.containsMatchIn(it) } ?: return bad(uiStr(R.string.tp_bad_id))
+        val name = m["name"].s()?.takeIf { it.trim(' ').isNotEmpty() } ?: return bad(uiStr(R.string.tp_no_name))
+        val version = m["version"].s()?.takeIf { VERSION_PATTERN.containsMatchIn(it) } ?: return bad(uiStr(R.string.tp_bad_ver))
+        val api = m["themeApi"].s()?.takeIf { API_PATTERN.containsMatchIn(it) } ?: return bad(uiStr(R.string.tp_keys_ver))
         val modes = (m["modes"] as? JsonArray)?.map { it.s() }
         // iOS `as? [String]`：数组里混了非字符串整条不算
-        if (modes == null || modes.any { it == null } || "light" !in modes || "dark" !in modes) return bad("主题必须浅、深两档都有")
+        if (modes == null || modes.any { it == null } || "light" !in modes || "dark" !in modes) return bad(uiStr(R.string.tp_need_both))
         val tokens = m["tokens"].s()
-        if (tokens.isNullOrEmpty() || tokens.contains('\\') || tokens.startsWith("/") || ".." in tokens.split("/")) return bad("清单 tokens 路径不对")
-        for (k in PLUGIN_ONLY) if (m[k] != null) return bad("主题包里不许有 $k")
+        if (tokens.isNullOrEmpty() || tokens.contains('\\') || tokens.startsWith("/") || ".." in tokens.split("/")) return bad(uiStr(R.string.tp_tokens_path))
+        for (k in PLUGIN_ONLY) if (m[k] != null) return bad(uiStr(R.string.tp_forbidden, k))
         return ThemeResult.Ok(ThemeManifest(id, name, version, api, tokens, m["author"].s().orEmpty(), m["brief"].s().orEmpty()))
     }
 
@@ -403,27 +406,27 @@ object ThemePackage {
 
     /** 一份文件表装的是不是合格的主题：清单 → T5 只许 manifest + tokens → T6 体积 → tokens 门槛。验签由调用方先做。 */
     fun inspectFiles(files: Map<String, String>): ThemeResult<InspectedTheme> {
-        val raw = files["manifest.json"] ?: return ThemeResult.Err(broken("包里没有 manifest.json"))
-        val man = jsonOf(raw) ?: return ThemeResult.Err(broken("manifest.json 不是合法 JSON"))
+        val raw = files["manifest.json"] ?: return ThemeResult.Err(broken(uiStr(R.string.tp_no_manifest)))
+        val man = jsonOf(raw) ?: return ThemeResult.Err(broken(uiStr(R.string.tp_manifest_json)))
         val manifest = when (val r = checkManifest(man)) {
             is ThemeResult.Err -> return r
             is ThemeResult.Ok -> r.value
         }
         for (rel in files.keys) if (rel != "manifest.json" && rel != manifest.tokens) {
-            return ThemeResult.Err(broken("主题包里只许有 manifest.json 和 ${manifest.tokens}：$rel 不该在这里"))
+            return ThemeResult.Err(broken(uiStr(R.string.tp_unexpected_file, manifest.tokens, rel)))
         }
         val b64 = files.values.sumOf { it.toByteArray(Charsets.UTF_8).size }
         if (b64 > ThemeRules.MAX_PACKAGE_BASE64_BYTES) {
             val kb = String.format(java.util.Locale.ROOT, "%.1f", b64 / 1024.0)
-            return ThemeResult.Err(broken("主题包太大（$kb KB，上限 ${ThemeRules.MAX_PACKAGE_BASE64_BYTES / 1024} KB）"))
+            return ThemeResult.Err(broken(uiStr(R.string.tp_too_big, kb, ThemeRules.MAX_PACKAGE_BASE64_BYTES / 1024)))
         }
-        val tok = files[manifest.tokens] ?: return ThemeResult.Err(broken("包里没有 ${manifest.tokens}"))
-        val tokens = jsonOf(tok) ?: return ThemeResult.Err(broken("${manifest.tokens} 不是合法 JSON"))
+        val tok = files[manifest.tokens] ?: return ThemeResult.Err(broken(uiStr(R.string.tp_tokens_missing, manifest.tokens)))
+        val tokens = jsonOf(tok) ?: return ThemeResult.Err(broken(uiStr(R.string.tp_tokens_json, manifest.tokens)))
         val chk = ThemeRules.check(tokens)
         val palette = chk.palette
         if (!chk.ok || palette == null) {
             val shape = chk.problems.any { it.rule == "T1" }
-            return ThemeResult.Err(ThemeFail(if (shape) ThemeFailKind.Broken else ThemeFailKind.Contrast, "配色没过校验：${ThemeRules.problemsText(chk.problems)}"))
+            return ThemeResult.Err(ThemeFail(if (shape) ThemeFailKind.Broken else ThemeFailKind.Contrast, uiStr(R.string.tp_contrast, ThemeRules.problemsText(chk.problems))))
         }
         return ThemeResult.Ok(InspectedTheme(manifest, tokens, palette))
     }
@@ -457,15 +460,15 @@ object ThemeLicense {
      * `sub` 是 Android 比 iOS 多读的一项：许可证按账号签，本机读取时要和当前账号核对（PC #128：整机一份、不核账号，换号后照用上一个人的授权）。
      */
     fun verify(raw: String, pem: String): ThemeResult<ThemeLicenseDoc> {
-        val wrap = runCatching { Json.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return bad("许可证不是合法 JSON")
+        val wrap = runCatching { Json.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return bad(uiStr(R.string.tp_lic_json))
         val payload = wrap["payload"].s()
         val sig = wrap["signature"].s()
-        if (payload == null || sig == null) return bad("许可证缺 payload 或 signature")
-        if (!ThemeSignature.verify(payload.toByteArray(Charsets.UTF_8), sig, pem)) return bad("许可证签名验不过 —— 被改过，或者不是我们签的")
+        if (payload == null || sig == null) return bad(uiStr(R.string.tp_lic_missing))
+        if (!ThemeSignature.verify(payload.toByteArray(Charsets.UTF_8), sig, pem)) return bad(uiStr(R.string.tp_lic_sig))
         val lic = runCatching { Json.parseToJsonElement(payload) as? JsonObject }.getOrNull()
-        val grants = lic?.get("grants") as? JsonArray ?: return bad("许可证里没有 grants")
+        val grants = lic?.get("grants") as? JsonArray ?: return bad(uiStr(R.string.tp_lic_grants))
         // iOS `as? [[String: Any]]`：数组里混了非对象整条不算
-        if (grants.any { it !is JsonObject }) return bad("许可证里没有 grants")
+        if (grants.any { it !is JsonObject }) return bad(uiStr(R.string.tp_lic_grants))
         val sub = (lic["sub"] as? JsonPrimitive)?.content
         return ThemeResult.Ok(ThemeLicenseDoc(sub, grants.mapNotNull { e ->
             val g = e as JsonObject

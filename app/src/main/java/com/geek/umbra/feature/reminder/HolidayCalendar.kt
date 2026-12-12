@@ -7,6 +7,9 @@
 // 纯 Kotlin，不 import android.*。
 package com.geek.umbra.feature.reminder
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -98,7 +101,7 @@ object HolidayRules {
 
     /** 调试日志用：「2026@01a743e88cb5 2027@97d170e1550e」。 */
     fun revSummary(file: HolidayCacheFile?): String {
-        if (file == null || file.years.isEmpty()) return "无表"
+        if (file == null || file.years.isEmpty()) return uiStr(R.string.hc_no_table)
         return file.years.keys.sorted().joinToString(" ") { "$it@${file.years[it]?.rev ?: "?"}" }
     }
 

@@ -8,6 +8,8 @@
 // 3. 失败要如实说、成功才关面板：面板一关人就回到原来的 App，没有草稿可找。
 package com.geek.umbra.feature.share
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.feature.inspiration.InspCreateOutcome
 import com.geek.umbra.feature.inspiration.InspIntentGate
 import com.geek.umbra.feature.inspiration.InspIntentReply
@@ -38,7 +40,7 @@ object ShareInspRules {
      * 只有图、没有一个字时落进 raw 的那一句。服务端 raw 是 min_length=1（空正文 422），
      * 而「分享一张截图过来记一下」最常见。它是**存进数据里的字**，不随界面语言变。
      */
-    const val IMAGE_ONLY_RAW = "（分享的图片）"
+    val IMAGE_ONLY_RAW: String get() = uiStr(R.string.si_image)
 
     /**
      * 文字 + 链接 → 正文（iOS: ShareInspirationRules.swift:49）。

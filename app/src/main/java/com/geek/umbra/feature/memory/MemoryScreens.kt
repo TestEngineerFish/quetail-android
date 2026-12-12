@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.app.Brand
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraColorScheme
 import com.geek.umbra.designsystem.UmbraDimens
@@ -84,7 +85,7 @@ private val router get() = AppGraph.router
 
 /** 告诉秘书 / 看改了哪条那句吐司：有改动的第一条就带「看改了哪条」。 */
 private fun toastWithJump(msg: String, first: String?) {
-    if (first != null) router.showToast(msg, "看改了哪条") { router.go(Route.MeMemoryItem(first)) }
+    if (first != null) router.showToast(msg, uiStr(R.string.mem_diff)) { router.go(Route.MeMemoryItem(first)) }
     else router.showToast(msg)
 }
 
@@ -108,31 +109,31 @@ fun MemoryScreen() {
     val phase = UmbraScreenPhase.resolve(hasContent = items != null, loading = !failed, loadedOnce = false, offline = offline)
 
     UmbraScreen(
-        title = "记忆", onBack = { router.back() }, refreshing = refreshing,
+        title = uiStr(R.string.me_memory), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; MemoryStore.load(); refreshing = false } },
         actions = {
             // 新建走右上「+」（237：列表里不放三行「新建话题 / 领域 / 人物」）；满 200 禁用。
-            UmbraTopBarIcon(UmbraIconPaths.plus, "新建一条记忆", { router.go(Route.MeMemoryEdit(null, "topic")) }, tint = c.orangeText, enabled = count < 200)
-            if (items != null) UmbraMoreMenu(listOf(UmbraMenuItem("全部清空", danger = true) { askClearAll(count) }))
+            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.s_8b48e7ee), { router.go(Route.MeMemoryEdit(null, "topic")) }, tint = c.orangeText, enabled = count < 200)
+            if (items != null) UmbraMoreMenu(listOf(UmbraMenuItem(uiStr(R.string.mem_clear_all), danger = true) { askClearAll(count) }))
         },
     ) {
         val list = items
         if (list != null && failed) {
             // 读失败但手里有上次那份：照画，顶上说清楚这不是最新的（umbra-ios#86 ②）。
-            item("stale") { UmbraErrorStrip("没读到最新的记忆，眼前这份是上次读到的。", tone = UmbraTone.Warning, action = AppGraph.context.getString(R.string.state_retry) to retry) }
+            item("stale") { UmbraErrorStrip(uiStr(R.string.mem_stale), tone = UmbraTone.Warning, action = AppGraph.context.getString(R.string.state_retry) to retry) }
         }
         when (phase) {
             UmbraScreenPhase.Skeleton -> { item("state") { UmbraSkeleton() }; return@UmbraScreen }
-            is UmbraScreenPhase.Failed -> { item("state") { UmbraPhaseFailedCard(phase.offline, retry, title = "没读到记忆") }; return@UmbraScreen }
+            is UmbraScreenPhase.Failed -> { item("state") { UmbraPhaseFailedCard(phase.offline, retry, title = uiStr(R.string.mem_load_fail)) }; return@UmbraScreen }
             is UmbraScreenPhase.Content -> Unit
         }
         if (list == null) return@UmbraScreen
         // 第一组：让秘书去改记忆的两件事。
         val first = buildList {
             val t = telling
-            if (t != null) add(UmbraSettingRow("整理中…", sub = "「$t」", value = "", valueIcon = UmbraIconPaths.spinnerArc, valueIconSpins = true, tint = c.muted))
-            else add(UmbraSettingRow("告诉秘书要记住什么", tint = c.orangeText, action = { presentTell() }))
-            add(UmbraSettingRow("从其他 AI 导入", chevron = true, action = { router.go(Route.MeMemoryEdit(null, "import")) }))
+            if (t != null) add(UmbraSettingRow(uiStr(R.string.s_5df7401a), sub = "「$t」", value = "", valueIcon = UmbraIconPaths.spinnerArc, valueIconSpins = true, tint = c.muted))
+            else add(UmbraSettingRow(uiStr(R.string.mem_tell), tint = c.orangeText, action = { presentTell() }))
+            add(UmbraSettingRow(uiStr(R.string.mem_import), chevron = true, action = { router.go(Route.MeMemoryEdit(null, "import")) }))
         }
         when (val n = MemoryStore.fullNoteShown(list, fullNote)) {
             FullNote.Tell -> settingSection("first", null, first, footer = MemoryRules.FULL_TEXT, footerTone = UmbraTone.Danger)
@@ -141,38 +142,38 @@ fun MemoryScreen() {
         }
         switches?.let { sw ->
             fun row(key: String, label: String) = UmbraSettingRow(label, toggle = sw[key] ?: false, onToggle = {
-                AppGraph.scope.launch { if (!MemoryStore.flip(key)) router.showToast("开关没改成，稍后再试") }
+                AppGraph.scope.launch { if (!MemoryStore.flip(key)) router.showToast(uiStr(R.string.mem_toggle_fail)) }
             })
-            settingSection("switches", "生成与读取", listOf(
-                row(MemoryRules.KEY_GENERATE, "从对话生成记忆"),
-                row(MemoryRules.KEY_SEARCH_CHATS, "搜索历史对话"),
-                row(MemoryRules.KEY_SENSITIVE, "记录敏感话题"),
-            ), footer = "健康、财务、感情这类话题默认不记。打开后照常记，你随时能删。")
+            settingSection("switches", uiStr(R.string.mem_gen), listOf(
+                row(MemoryRules.KEY_GENERATE, uiStr(R.string.mem_gen_from_chat)),
+                row(MemoryRules.KEY_SEARCH_CHATS, uiStr(R.string.mem_search_history)),
+                row(MemoryRules.KEY_SENSITIVE, uiStr(R.string.mem_sensitive)),
+            ), footer = uiStr(R.string.mem_sensitive_sub))
         }
         val now = Instant.now()
         MemoryRules.grouped(list).forEach { (label, group) ->
             settingSection("g-$label", label, group.map { m ->
                 val empty = MemoryRules.isEmpty(m)
-                UmbraSettingRow(m.title, sub = if (empty) "还没有内容" else m.summary.ifEmpty { null },
+                UmbraSettingRow(m.title, sub = if (empty) uiStr(R.string.mem_empty) else m.summary.ifEmpty { null },
                     value = MemoryRules.updatedText(m.updated_at, now).ifEmpty { null }, chevron = true,
                     action = { router.go(Route.MeMemoryItem(m.id)) })
             }, headerCount = group.size)
         }
-        footnoteItem("$count / 200 条")
+        footnoteItem(uiStr(R.string.mem_count, count))
     }
 }
 
 private fun askClearAll(count: Int) {
     router.confirm(UmbraAlert(
-        title = "清空全部 $count 条记忆？",
-        message = "清空后移入回收站，保留 30 天。偏好和档案留着、内容清空，其余整条删掉。",
-        confirmLabel = "全部清空", destructive = true,
+        title = uiStr(R.string.mem_clear_title, count),
+        message = uiStr(R.string.mem_clear_body),
+        confirmLabel = uiStr(R.string.mem_clear_all), destructive = true,
     ) {
         AppGraph.scope.launch {
             val r = MemoryApi.clear()
             if (r is MemoryWrite.Failed) { router.showToast(r.say); return@launch }
             MemoryStore.absorb(r)
-            router.showToast("记忆已全部清空")
+            router.showToast(uiStr(R.string.mem_cleared))
         }
     })
 }
@@ -186,9 +187,9 @@ private fun presentTell() {
         LaunchedEffect(Unit) { delay(120); runCatching { focus.requestFocus() } }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                UmbraTopBarText("取消", dismiss)
-                Text("告诉秘书", color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f).padding(horizontal = 4.dp))
-                UmbraTopBarText("发送", {
+                UmbraTopBarText(uiStr(R.string.common_cancel), dismiss)
+                Text(uiStr(R.string.s_a1aff0a5), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f).padding(horizontal = 4.dp))
+                UmbraTopBarText(uiStr(R.string.operate_locate_sendFeedback), {
                     val t = text.trim()
                     dismiss()
                     MemoryStore.tell(t, ::toastWithJump)
@@ -197,7 +198,7 @@ private fun presentTell() {
             Spacer(Modifier.height(6.dp))
             MemoryEditor(text, { text = it }, "", c, minHeight = 150, modifier = Modifier.focusRequester(focus))
             Spacer(Modifier.height(8.dp))
-            Text("例如：列表别超过五条。秘书会自己判断改哪条、要不要新建，要几秒到几十秒。发出去这一页就关，回列表等结果。",
+            Text(uiStr(R.string.s_06062677),
                 color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp), modifier = Modifier.padding(horizontal = 4.dp))
         }
     })
@@ -214,29 +215,29 @@ fun MemoryItemScreen(id: String) {
         title = "", onBack = { router.back() },
         actions = {
             if (m != null) {
-                UmbraTopBarText("编辑", { router.go(Route.MeMemoryEdit(m.id, m.kind)) }, strong = true)
+                UmbraTopBarText(uiStr(R.string.insp_edit), { router.go(Route.MeMemoryEdit(m.id, m.kind)) }, strong = true)
                 val fixed = MemoryRules.isFixed(m.kind)
-                UmbraMoreMenu(listOf(UmbraMenuItem(if (fixed) "清空「${m.title}」" else "删除「${m.title}」", danger = true) { askDelete(m) }))
+                UmbraMoreMenu(listOf(UmbraMenuItem(if (fixed) uiStr(R.string.mem_clear_one, m.title) else uiStr(R.string.mem_delete_one, m.title), danger = true) { askDelete(m) }))
             }
         },
     ) {
         if (m == null) {
             // 被删了 / 列表还没读到：说一句，不画空架子。
-            item("gone") { Text("这条记忆已经不在了", color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(horizontal = 4.dp)) }
+            item("gone") { Text(uiStr(R.string.s_fd99ade2), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(horizontal = 4.dp)) }
             return@UmbraScreen
         }
         item("head") {
             Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(m.title, color = c.text, style = TextStyle(fontSize = 26.sp, fontWeight = UmbraType.weight650, lineHeight = 32.sp))
-                Text("${MemoryRules.groupLabel(m.kind)} · 最后更新 ${MemoryRules.agoText(m.updated_at, Instant.now())}", color = c.muted, style = TextStyle(fontSize = 13.sp))
+                Text(uiStr(R.string.mem_row_sub, MemoryRules.groupLabel(m.kind), MemoryRules.agoText(m.updated_at, Instant.now())), color = c.muted, style = TextStyle(fontSize = 13.sp))
             }
         }
         val lines = MemoryRules.bodyLines(m.body)
         // 一句话一张卡。
-        meSection("summary", null, listOf(MeRow(UmbraSettingRow(m.summary.ifEmpty { "还没有内容" }, tint = if (m.summary.isEmpty()) c.faint else null))))
+        meSection("summary", null, listOf(MeRow(UmbraSettingRow(m.summary.ifEmpty { uiStr(R.string.mem_empty) }, tint = if (m.summary.isEmpty()) c.faint else null))))
         // 「详情 · N 条」一条一行（长的折行，不截断）。
-        meSection("lines", "详情 · ${lines.size} 条",
-            if (lines.isEmpty()) listOf(MeRow(UmbraSettingRow("还没有内容。秘书会在对话里慢慢记，你也可以点「编辑」自己写。", tint = c.muted)))
+        meSection("lines", uiStr(R.string.mem_detail_count, lines.size),
+            if (lines.isEmpty()) listOf(MeRow(UmbraSettingRow(uiStr(R.string.mem_empty_hint), tint = c.muted)))
             else lines.map { MeRow(UmbraSettingRow(it)) })
     }
 }
@@ -244,9 +245,9 @@ fun MemoryItemScreen(id: String) {
 private fun askDelete(m: MemoryItemDTO) {
     val fixed = MemoryRules.isFixed(m.kind)
     router.confirm(UmbraAlert(
-        title = if (fixed) "清空「${m.title}」？" else "删除「${m.title}」？",
-        message = if (fixed) "清空后移入回收站，保留 30 天。这一条本身留着，秘书会重新开始记。" else "删除后会移入回收站，保留 30 天。",
-        confirmLabel = if (fixed) "清空" else "删除", destructive = true,
+        title = if (fixed) uiStr(R.string.mem_clear_q, m.title) else uiStr(R.string.mem_delete_q, m.title),
+        message = if (fixed) uiStr(R.string.mem_clear_one_body) else uiStr(R.string.duty_edit_deleteBody),
+        confirmLabel = if (fixed) uiStr(R.string.presence_clearOk) else uiStr(R.string.chat_menu_delete), destructive = true,
     ) {
         AppGraph.scope.launch {
             val r = MemoryApi.delete(m.id)
@@ -298,14 +299,14 @@ fun MemoryEditScreen(id: String?, kind: String) {
         id != null && base == null -> false
         else -> true
     }
-    val navTitle = if (isImport) "导入" else if (editing != null) "编辑" else "新建记忆"
+    val navTitle = if (isImport) uiStr(R.string.s_60e2bcad) else if (editing != null) uiStr(R.string.insp_edit) else uiStr(R.string.mem_new)
 
     fun submit() {
         if (!canSubmit) {
-            if (isImport && bodyText.isBlank()) router.showToast("先把其他 AI 的回答贴进来")
+            if (isImport && bodyText.isBlank()) router.showToast(uiStr(R.string.mem_import_first))
             return
         }
-        if (!isImport && !fixed && title.isBlank()) { router.showToast("标题不能为空"); return }
+        if (!isImport && !fixed && title.isBlank()) { router.showToast(uiStr(R.string.mem_title_required)); return }
         busy = true
         AppGraph.scope.launch {
             val r = when {
@@ -324,7 +325,7 @@ fun MemoryEditScreen(id: String?, kind: String) {
                         val n = r.changed
                         if (n != null && n > 0) toastWithJump(MemoryRules.importedText(n), r.firstChanged)
                         else if (!r.full) router.showToast(MemoryRules.importedText(0))
-                    } else router.showToast("已保存")
+                    } else router.showToast(uiStr(R.string.duty_edit_saved))
                 }
                 is MemoryWrite.Conflict -> conflict = r.current
                 is MemoryWrite.Failed -> router.showToast(r.say)
@@ -334,50 +335,50 @@ fun MemoryEditScreen(id: String?, kind: String) {
 
     UmbraScreen(
         title = navTitle, onBack = { router.back() },
-        actions = { UmbraTopBarText(if (busy) "整理中…" else if (isImport) "导入" else "保存", { submit() }, enabled = canSubmit, strong = true) },
+        actions = { UmbraTopBarText(if (busy) uiStr(R.string.s_5df7401a) else if (isImport) uiStr(R.string.s_60e2bcad) else uiStr(R.string.common_save), { submit() }, enabled = canSubmit, strong = true) },
     ) {
         item("form") {
             Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp5)) {
                 conflict?.let { cur ->
                     UmbraErrorCard(
-                        title = "这条记忆在你编辑期间被更新过",
+                        title = uiStr(R.string.mem_conflict),
                         body = MemoryRules.changedText(cur.source, cur.updated_at),
                         tone = UmbraTone.Warning,
                         actions = listOf(
-                            "载入新版" to { title = cur.title; summary = cur.summary; bodyText = cur.body; base = cur.updated_at; conflict = null },
-                            "覆盖保存" to {
+                            uiStr(R.string.mem_load_new) to { title = cur.title; summary = cur.summary; bodyText = cur.body; base = cur.updated_at; conflict = null },
+                            uiStr(R.string.mem_overwrite) to {
                                 router.confirm(UmbraAlert(
-                                    title = "用你这一版覆盖？", message = "秘书在你编辑期间记下的新内容会被换掉，不可恢复。",
-                                    confirmLabel = "覆盖", destructive = true,
+                                    title = uiStr(R.string.mem_overwrite_q), message = uiStr(R.string.mem_overwrite_body),
+                                    confirmLabel = uiStr(R.string.mem_overwrite_action), destructive = true,
                                 ) { base = cur.updated_at; conflict = null; submit() })
                             },
                         ),
                     )
                 }
                 if (isImport) {
-                    Note("把别的 AI 对你的了解搬过来。秘书只新增和修改，不删已有的。")
-                    Field("1 · 把这段话发给另一个 AI") {
+                    Note(uiStr(R.string.mem_import_intro))
+                    Field(uiStr(R.string.mem_import_step1)) {
                         Column(Modifier.meInputShape(c)) {
-                            Text(importPrompt ?: "正在读取提示词…", color = if (importPrompt == null) c.faint else c.text,
+                            Text(importPrompt ?: uiStr(R.string.mem_loading_prompt), color = if (importPrompt == null) c.faint else c.text,
                                 style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp), modifier = Modifier.fillMaxWidth().padding(14.dp))
                             UmbraRowDivider()
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin)
-                                    .clickable(enabled = importPrompt != null, role = Role.Button) { importPrompt?.let { copyPlainText(it); router.showToast("已复制") } },
+                                    .clickable(enabled = importPrompt != null, role = Role.Button) { importPrompt?.let { copyPlainText(it); router.showToast(uiStr(R.string.chat_copied)) } },
                                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 val tint = if (importPrompt == null) c.faint else c.orangeText
                                 UmbraIcon(UmbraIconPaths.copy, tint, size = 16.dp)
                                 Spacer(Modifier.width(6.dp))
-                                Text("复制提示词", color = tint, style = TextStyle(fontSize = 15.sp))
+                                Text(uiStr(R.string.s_57459c07), color = tint, style = TextStyle(fontSize = 15.sp))
                             }
                         }
                     }
-                    Field("2 · 把它的回答整段贴到这里") {
+                    Field(uiStr(R.string.mem_import_step2)) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MemoryEditor(bodyText, { bodyText = it }, "贴进来就行，不用整理格式", c, minHeight = 160, error = over, enabled = !busy)
+                            MemoryEditor(bodyText, { bodyText = it }, uiStr(R.string.mem_import_hint), c, minHeight = 160, error = over, enabled = !busy)
                             Row {
-                                Text(if (over) "超了 ${bodyText.length - IMPORT_MAX} 字，删掉一些再导入" else if (busy) "要几十秒。" else "",
+                                Text(if (over) uiStr(R.string.mem_too_long, bodyText.length - IMPORT_MAX) else if (busy) uiStr(R.string.s_6cf5ff9f) else "",
                                     color = if (over) c.dangerText else c.faint, style = TextStyle(fontSize = 13.sp), modifier = Modifier.weight(1f))
                                 Text("${bodyText.length} / 20,000", color = if (over) c.dangerText else c.faint,
                                     style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace))
@@ -390,18 +391,18 @@ fun MemoryEditScreen(id: String?, kind: String) {
                         UmbraSegmentedControl(MemoryRules.freeKinds.map { UmbraSegment(it.second) }, idx, { newKind = MemoryRules.freeKinds[it].first })
                     }
                     if (fixed) {
-                        Field("标题 · 一句话") {
+                        Field(uiStr(R.string.mem_title_label)) {
                             Column(Modifier.fillMaxWidth().meInputShape(c).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(title, color = c.text, style = TextStyle(fontSize = 15.sp))
                                 Text(summary, color = c.muted, style = TextStyle(fontSize = 13.sp))
                             }
                         }
-                        Note("固定的一条，标题和一句话不能改")
+                        Note(uiStr(R.string.mem_pinned))
                     } else {
-                        Field("标题") { MemoryLine(title, { title = it }, "例如：${Brand.productName}设计稿", c) }
-                        Field("一句话 · 是什么，什么时候读") { MemoryLine(summary, { summary = it }, "例如：项目的批次往来。聊到设计稿或批次号时读。", c) }
+                        Field(uiStr(R.string.mem_title)) { MemoryLine(title, { title = it }, uiStr(R.string.mem_title_eg, Brand.displayName), c) }
+                        Field(uiStr(R.string.mem_oneline)) { MemoryLine(summary, { summary = it }, uiStr(R.string.s_9965f7dc), c) }
                     }
-                    Field("详情 · 一行一条") { MemoryEditor(bodyText, { bodyText = it }, "一行写一条要点", c, minHeight = 180, enabled = !busy) }
+                    Field(uiStr(R.string.mem_details_label)) { MemoryEditor(bodyText, { bodyText = it }, uiStr(R.string.mem_details_hint), c, minHeight = 180, enabled = !busy) }
                 }
             }
         }

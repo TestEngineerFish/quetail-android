@@ -4,6 +4,8 @@
 // 「接入的能力」组故意不在：稿里的翻译 / 压视频只是示例，没有真实的 Skill / MCP 接入，摆假动作等于骗人点。
 package com.geek.umbra.feature.chat
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
 import com.geek.umbra.designsystem.UmbraIconPaths
 
@@ -14,13 +16,13 @@ data class SlashGroup(val name: String, val items: List<SlashAction>)
 
 object SlashCatalog {
     val groups: List<SlashGroup> = listOf(
-        SlashGroup("记录", listOf(
-            SlashAction("money", "记一笔", "金额、分类，几秒记完", "金额 分类 备注", UmbraIconPaths.wallet),
-            SlashAction("insp", "记灵感", "先存下来，标题和标签秘书补", "想到什么就写什么", UmbraIconPaths.bulb),
-            SlashAction("rem", "建提醒", "时间 + 要提醒你做什么", "时间 要提醒你做什么", UmbraIconPaths.bell),
+        SlashGroup(uiStr(R.string.sl_group_record), listOf(
+            SlashAction("money", uiStr(R.string.sl_money), uiStr(R.string.sl_money_desc), uiStr(R.string.sl_money_params), UmbraIconPaths.wallet),
+            SlashAction("insp", uiStr(R.string.sl_insp), uiStr(R.string.sl_insp_desc), uiStr(R.string.sl_insp_params), UmbraIconPaths.bulb),
+            SlashAction("rem", uiStr(R.string.sl_rem), uiStr(R.string.sl_rem_desc), uiStr(R.string.sl_rem_params), UmbraIconPaths.bell),
         )),
-        SlashGroup("任务", listOf(
-            SlashAction("task", "创建任务", "描述目标，${Brand.productName}拆步骤去做", "要它做什么", UmbraIconPaths.task),
+        SlashGroup(uiStr(R.string.sl_group_task), listOf(
+            SlashAction("task", uiStr(R.string.sl_task), uiStr(R.string.sl_task_desc, Brand.displayName), uiStr(R.string.sl_task_params), UmbraIconPaths.task),
         )),
     )
 

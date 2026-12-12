@@ -10,6 +10,9 @@
 // 等价于 iOS synthesized Codable 的 encodeIfPresent。**生活账本那一路因此一个经营字段都不会传上去。**
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.Serializable
 
 /** 一个分类。slug 是稳定标识**永不变**（流水里存的是它），name 可改。iOS: MoneyModels.swift:10 */
@@ -273,6 +276,14 @@ enum class ReceiptState(val wire: String, val label: String) {
     Pending("pending", "待补票"),
     NoReceipt("none", "无票不可扣");
 
+    /** 显示名：按界面语言取（enum 构造的 label 是固定的中文键，不要在界面上直接用）。 */
+    val displayLabel: String
+        get() = when (this) {
+            Has -> uiStr(R.string.mm_receipt_has)
+            Pending -> uiStr(R.string.mm_receipt_pending)
+            NoReceipt -> uiStr(R.string.mm_receipt_none)
+        }
+
     companion object {
         fun of(s: String?): ReceiptState? = entries.firstOrNull { it.wire == s }
 
@@ -293,6 +304,15 @@ enum class DeductTier(val wire: String, val label: String) {
     Entertain("entertain", "60% 且不超营收 5‰"),
     Mixed("mixed", "按 40% 扣除"),
     None("none", "不可扣除");
+
+    /** 显示名：按界面语言取（同上，label 只是固定的中文键）。 */
+    val displayLabel: String
+        get() = when (this) {
+            Full -> uiStr(R.string.mm_tier_full)
+            Entertain -> uiStr(R.string.mm_tier_entertain)
+            Mixed -> uiStr(R.string.mm_tier_mixed)
+            None -> uiStr(R.string.mm_tier_none)
+        }
 
     companion object {
         fun of(s: String?): DeductTier? = entries.firstOrNull { it.wire == s }

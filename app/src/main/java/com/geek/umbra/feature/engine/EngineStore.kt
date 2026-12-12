@@ -2,6 +2,8 @@
 // P2 起目录与模型链按岗位分桶（secretary / coding / review），秘书页、岗位页、选择器各取自己那一桶。
 package com.geek.umbra.feature.engine
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.net.ApiResult
 import com.geek.umbra.net.HttpResult
 import kotlinx.coroutines.async
@@ -47,7 +49,7 @@ object EngineStore {
         _chains.value = _chains.value + (role to EngineChain(role = role, version = 1, items = listOf(previewEngine)))
         _catalogs.value = _catalogs.value + (role to EngineCatalog(
             role = role, channels = listOf("api", "local_agent"),
-            platform = listOf(previewEngine.copy(key = "api:platform/qwen4-max@platform", account = EngineAccount(kind = "platform", label = null), payer = "platform", model = EngineModel("qwen4-max", "qwen4-max"), source = EngineSource("platform", com.geek.umbra.app.Brand.productName), admission = EngineAdmission("passed", 1765000000000))),
+            platform = listOf(previewEngine.copy(key = "api:platform/qwen4-max@platform", account = EngineAccount(kind = "platform", label = null), payer = "platform", model = EngineModel("qwen4-max", "qwen4-max"), source = EngineSource("platform", com.geek.umbra.app.Brand.displayName), admission = EngineAdmission("passed", 1765000000000))),
             keys = listOf(EngineCatalogKey(id = "k1", source = "deepseek", label = "工作用", last4 = "a1b2", status = "ok", models = listOf(previewEngine))),
             // S1 修正的预览面：无列模型命令的程序第一项是「程序默认」（id 为空串 = 不传模型参数）；
             // 编辑器版程序（Grok Build）报「已安装 · 不支持后台接活」，置灰但保留——不再报未登录。
@@ -90,7 +92,7 @@ object EngineStore {
 
     /** 保存顺序。409 时调用方重拉后再提示；这里不猜服务端版本。 */
     suspend fun saveChain(keys: List<String>, role: String = "secretary"): ApiResult<EngineChain> {
-        val cur = _chains.value[role] ?: return ApiResult.Err(0, "not_loaded", "模型顺序还没拉到")
+        val cur = _chains.value[role] ?: return ApiResult.Err(0, "not_loaded", uiStr(R.string.es_chains_not_loaded))
         val r = EngineApi.saveChain(keys, cur.version, role)
         if (r is ApiResult.Ok) _chains.value = _chains.value + (role to r.value)
         return r
@@ -109,8 +111,8 @@ object EngineStore {
 
     fun failureText(err: HttpResult): String = when (err) {
         is HttpResult.Fail -> err.detail ?: err.code ?: "HTTP ${err.status}"
-        is HttpResult.Offline -> "连不上服务端"
-        is HttpResult.Blocked -> "未登录"
+        is HttpResult.Offline -> uiStr(R.string.es_offline2)
+        is HttpResult.Blocked -> uiStr(R.string.es_not_signed_in)
         is HttpResult.Ok -> ""
     }
 

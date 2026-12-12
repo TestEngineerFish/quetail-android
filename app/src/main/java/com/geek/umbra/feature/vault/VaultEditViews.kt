@@ -45,6 +45,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraChoice
 import com.geek.umbra.designsystem.UmbraChoiceItem
@@ -145,10 +147,10 @@ internal fun VaultEditContent(id: String?) {
     }
 
     UmbraScreen(
-        title = if (id == null) "存一条新的" else "编辑记录",
+        title = if (id == null) uiStr(R.string.s_aad72177) else uiStr(R.string.s_a9c73c0a),
         onBack = { router.back() },
         // 「保存」留着但降为次级（字重 400）：返回本身就是一次写入，这颗只是「现在就存」。
-        actions = { UmbraTopBarText("保存", { AppGraph.scope.launch { flush() } }) },
+        actions = { UmbraTopBarText(uiStr(R.string.common_save), { AppGraph.scope.launch { flush() } }) },
     ) {
         item("title") {
             // 标题是**一行大标题，不是一个字段**：19/650、无边框、占位「未命名记录」。
@@ -165,7 +167,7 @@ internal fun VaultEditContent(id: String?) {
         if (d.canvas) {
             item("fav") {
                 Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
-                    Text("收藏", color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+                    Text(uiStr(R.string.s_d07cee78), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
                     UmbraSwitch(d.favorite, { d.favorite = it; touchDraft() })
                 }
             }
@@ -175,14 +177,14 @@ internal fun VaultEditContent(id: String?) {
                 }
             }
             // 节点的增删、尺寸位置、关联线不在手机上做。
-            item("canvasNote") { VaultNote("节点布局在电脑上调整。") }
+            item("canvasNote") { VaultNote(uiStr(R.string.s_b0f83eeb)) }
         } else {
             item("group") {
                 VaultRowsCard(rows = listOf {
                     Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.rowMinH).clickable { pickGroup(d.typeId) { d.typeId = it; touchDraft() } }.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text("分组", color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
-                        Text(st.types.firstOrNull { it.id == d.typeId }?.name ?: "未分组", color = c.muted, style = TextStyle(fontSize = 14.sp))
+                        Text(uiStr(R.string.vault_groups_title), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+                        Text(st.types.firstOrNull { it.id == d.typeId }?.let { VaultSeedNames.typeDisplay(it.name) } ?: uiStr(R.string.vaulth_ungrouped), color = c.muted, style = TextStyle(fontSize = 14.sp))
                         Spacer(Modifier.width(6.dp))
                         UmbraIcon(com.geek.umbra.designsystem.UmbraIconPaths.chevronRight, c.faint, size = 16.dp)
                     }
@@ -200,17 +202,17 @@ internal fun VaultEditContent(id: String?) {
                 val shape = RoundedCornerShape(11.dp)
                 Box(Modifier.fillMaxWidth().height(48.dp).clip(shape).border(1.dp, c.border, shape).clickable {
                     UmbraChoice.present(
-                        title = "添加控件",
+                        title = uiStr(R.string.s_4e9017ca),
                         items = VaultBlockKind.all.map { (t, n) ->
                         UmbraChoiceItem(n) { d.blocks = d.blocks + VaultBlockKind.make(t); touchDraft() }
                     },
-                        subtitle = "图片与文件只能在电脑上添加，这里加了也是空的。",
+                        subtitle = uiStr(R.string.vedit_att_note),
                     )
                 }, contentAlignment = Alignment.Center) {
-                    Text("添加控件", color = c.orangeText, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560))
+                    Text(uiStr(R.string.s_4e9017ca), color = c.orangeText, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560))
                 }
             }
-            item("attNote") { VaultNote("图片与文件附件要在电脑上添加 —— 手机端只做查看。") }
+            item("attNote") { VaultNote(uiStr(R.string.s_90af0e69)) }
         }
         // 删除在**页底**（设计侧 214：「破坏性操作不占详情页底部」说的是详情页，不是编辑页）。
         if (existing != null) {
@@ -218,13 +220,13 @@ internal fun VaultEditContent(id: String?) {
                 val shape = RoundedCornerShape(11.dp)
                 Box(Modifier.fillMaxWidth().height(48.dp).clip(shape).border(UmbraDimens.borderW, c.danger, shape).clickable {
                     router.confirm(UmbraAlert(
-                        title = "删除「${existing.title}」？", message = VaultRecordCopy.DELETE_BODY,
+                        title = uiStr(R.string.vedit_delete_title, existing.title), message = VaultRecordCopy.DELETE_BODY,
                         confirmLabel = VaultRecordCopy.DELETE_LABEL, destructive = true,
                     ) {
                         d.sv = VaultSaveState.Saved   // 删了就别在离开时再落一笔把它写回来
                         AppGraph.scope.launch { VaultStore.deleteItem(existing.id) }
                         router.back()
-                        router.showToast("已移入回收站 · 保留 30 天")
+                        router.showToast(uiStr(R.string.reminder_moved_to_trash))
                     })
                 }, contentAlignment = Alignment.Center) {
                     Text(VaultRecordCopy.DELETE_LABEL, color = c.dangerText, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560))
@@ -235,7 +237,7 @@ internal fun VaultEditContent(id: String?) {
 }
 
 private fun pickGroup(cur: String, onPick: (String) -> Unit) {
-    UmbraChoice.present(title = "分组", items = VaultStore.s.types.map { t -> UmbraChoiceItem(t.name, checked = t.id == cur) { onPick(t.id) } })
+    UmbraChoice.present(title = uiStr(R.string.vault_groups_title), items = VaultStore.s.types.map { t -> UmbraChoiceItem(VaultSeedNames.typeDisplay(t.name), checked = t.id == cur) { onPick(t.id) } })
 }
 
 /** ⒠ 那一个槽：四态共用这一格；「现在就存」/「重试」只在真有未写入的改动（或没存上）时出现。 */
@@ -284,10 +286,10 @@ private fun BlockEditor(b: VBlock, idx: Int, count: Int, onChange: (VBlock) -> U
         Row(verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(VaultBlockKind.icon(b.type), c.faint, size = 14.dp)
             Spacer(Modifier.width(7.dp))
-            UmbraFieldLabel(b.label ?: VaultBlockKind.name(b.type), Modifier.weight(1f))
+            UmbraFieldLabel(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: VaultBlockKind.name(b.type), Modifier.weight(1f))
             Box {
                 Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { menu = true }, contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraExtraIcons.more, c.faint, size = 18.dp, contentDescription = "更多")
+                    UmbraIcon(UmbraExtraIcons.more, c.faint, size = 18.dp, contentDescription = uiStr(R.string.common_more))
                 }
                 DropdownMenu(menu, { menu = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                     DropdownMenuItem({ Text(VaultRecordCopy.BLOCK_MENU[0], color = if (idx > 0) c.text else c.faint) }, { menu = false; onMove(-1) }, enabled = idx > 0)
@@ -300,20 +302,20 @@ private fun BlockEditor(b: VBlock, idx: Int, count: Int, onChange: (VBlock) -> U
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 when (b.type) {
                     "account" -> {
-                        EditField("账号", str("username"), mono = true) { setStr("username", it) }
-                        EditField("密码", str("password"), mono = true, secure = true) { setStr("password", it) }
-                        EditField("网址", str("url"), mono = true) { setStr("url", it) }
+                        EditField(uiStr(R.string.s_90138491), str("username"), mono = true) { setStr("username", it) }
+                        EditField(uiStr(R.string.s_c839a8ff), str("password"), mono = true, secure = true) { setStr("password", it) }
+                        EditField(uiStr(R.string.s_33fa921b), str("url"), mono = true) { setStr("url", it) }
                         Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
-                            Text("含两步验证 (2FA)", color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
+                            Text(uiStr(R.string.s_2b08e656), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
                             UmbraSwitch(b.data["otp"].vBool, { onChange(b.copy(data = b.data + ("otp" to jb(it)))) })
                         }
                     }
                     "images", "files" -> {
                         val n = b.data["atts"].vStrings.size
-                        Text(if (n == 0) "还没有附件。附件要在电脑上添加。" else "有 $n 个附件，在详情页查看。附件要在电脑上增删。", color = c.muted, style = TextStyle(fontSize = 13.sp))
+                        Text(if (n == 0) uiStr(R.string.s_71a8e7de) else uiStr(R.string.vedit_atts, n), color = c.muted, style = TextStyle(fontSize = 13.sp))
                     }
-                    "text" -> EditField(b.label ?: "文本", str("value"), multiline = true) { setStr("value", it) }
-                    else -> EditField(b.label ?: VaultBlockKind.name(b.type), str("value"), mono = b.type == "secret", secure = b.type == "secret") { setStr("value", it) }
+                    "text" -> EditField(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: uiStr(R.string.s_f1926e9b), str("value"), multiline = true) { setStr("value", it) }
+                    else -> EditField(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: VaultBlockKind.name(b.type), str("value"), mono = b.type == "secret", secure = b.type == "secret") { setStr("value", it) }
                 }
             }
         }
@@ -333,20 +335,20 @@ internal fun NodeEditor(node: VNode, onChange: (VNode) -> Unit) {
                     val body = str("body")
                     val fmt = node.set["fmt"].vString
                     // 含 @ 引用的正文在手机上**只读**：编辑框里只能放原始标记，人一改就容易改坏。
-                    if (VaultMentionRules.hasMention(body)) MentionLocked("正文", body)
-                    else EditField("正文", body, mono = fmt == "code" || fmt == "json", multiline = true) { setStr("body", it) }
+                    if (VaultMentionRules.hasMention(body)) MentionLocked(uiStr(R.string.s_a0d95bc3), body)
+                    else EditField(uiStr(R.string.s_a0d95bc3), body, mono = fmt == "code" || fmt == "json", multiline = true) { setStr("body", it) }
                 }
                 "acct" -> {
-                    EditField("账号", str("user"), mono = true) { setStr("user", it) }
-                    EditField("密码", str("pwd"), mono = true, secure = true) { setStr("pwd", it) }
-                    EditField("两步验证密钥", str("seed"), mono = true) { setStr("seed", it) }
-                    EditField("网址", str("url"), mono = true) { setStr("url", it) }
-                    EditField("备注", str("note"), multiline = true) { setStr("note", it) }
+                    EditField(uiStr(R.string.s_90138491), str("user"), mono = true) { setStr("user", it) }
+                    EditField(uiStr(R.string.s_c839a8ff), str("pwd"), mono = true, secure = true) { setStr("pwd", it) }
+                    EditField(uiStr(R.string.vedit_2fa_key), str("seed"), mono = true) { setStr("seed", it) }
+                    EditField(uiStr(R.string.s_33fa921b), str("url"), mono = true) { setStr("url", it) }
+                    EditField(uiStr(R.string.s_e0361480), str("note"), multiline = true) { setStr("note", it) }
                 }
                 "table" -> TableEditor(node, onChange)
-                "img" -> Text("图片要在电脑上增删，这里只能看。", color = c.muted, style = TextStyle(fontSize = 13.sp))
-                "file" -> Text("附件要在电脑上增删，这里只能看。", color = c.muted, style = TextStyle(fontSize = 13.sp))
-                else -> Text("这种节点要在电脑上改。", color = c.muted, style = TextStyle(fontSize = 13.sp))
+                "img" -> Text(uiStr(R.string.s_562f1594), color = c.muted, style = TextStyle(fontSize = 13.sp))
+                "file" -> Text(uiStr(R.string.s_f3f98a04), color = c.muted, style = TextStyle(fontSize = 13.sp))
+                else -> Text(uiStr(R.string.vedit_pc_only), color = c.muted, style = TextStyle(fontSize = 13.sp))
             }
         }
     }
@@ -359,7 +361,7 @@ private fun MentionLocked(label: String, raw: String) {
         UmbraFieldLabel(label)
         Text(VaultMentionRules.plainTextOffline(raw), color = c.muted, style = TextStyle(fontSize = 15.sp),
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.bg).padding(10.dp))
-        Text("里面有 @ 引用，要在电脑上改。", color = c.faint, style = TextStyle(fontSize = 12.sp))
+        Text(uiStr(R.string.s_d49bd24b), color = c.faint, style = TextStyle(fontSize = 12.sp))
     }
 }
 
@@ -368,20 +370,20 @@ private fun MentionLocked(label: String, raw: String) {
 internal fun TableEditor(node: VNode, onChange: (VNode) -> Unit, focusCell: Pair<Int, Int>? = null) {
     val c = UmbraTheme.colors
     val cols = node.data["cols"].vStrings
-    if (cols.isEmpty()) { Text("空表格。行列要在电脑上加。", color = c.muted, style = TextStyle(fontSize = 13.sp)); return }
+    if (cols.isEmpty()) { Text(uiStr(R.string.s_76ffb3d9), color = c.muted, style = TextStyle(fontSize = 13.sp)); return }
     val rows = VaultInlineEditRules.paddedRows((node.data["rows"].vArray ?: emptyList()).map { it.vStrings }, cols.size)
     // 编辑态的密文格（列 / maskCells）：照常显示内容，格底换 track、锁 12 muted 垂直居中靠右（设计侧 306 Q6 `mobileCellMask.edit`；
     // 原来 chip 底 + 右上 9 的锁太弱，chip 叠在输入框上看不出来）。锁放在输入框的 trailing 槽里，文字自然让出锁的位置。这里只改格子的字，set 原样带回。
     val mask = VaultTableMask.of(node)
     val lock: @Composable () -> Unit = {
         UmbraIcon(com.geek.umbra.designsystem.UmbraIconPaths.lock, c.muted, size = 12.dp, strokeWidth = 2f,
-            modifier = Modifier.padding(start = 6.dp), contentDescription = "密文格")
+            modifier = Modifier.padding(start = 6.dp), contentDescription = uiStr(R.string.vedit_secret_cell))
     }
     // 查看态双击哪一格进来，焦点就落在哪一格；从卡头小笔进来时不抢焦。
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(focusCell) { if (focusCell != null) runCatching { focusRequester.requestFocus() } }
     Column(Modifier.horizontalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (col in cols) UmbraFieldLabel(col, Modifier.width(140.dp)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (col in cols) UmbraFieldLabel(VaultSeedNames.tableColDisplay(col), Modifier.width(140.dp)) }
         rows.forEachIndexed { ri, row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { ci, v ->
@@ -404,7 +406,7 @@ internal fun TableEditor(node: VNode, onChange: (VNode) -> Unit, focusCell: Pair
                 }
             }
         }
-        Text(if (rows.any { r -> r.any { VaultMentionRules.hasMention(it) } }) "加行 / 加列、列宽，以及带 @ 引用的格子，在电脑上改。" else "加行 / 加列、列宽在电脑上调。",
+        Text(if (rows.any { r -> r.any { VaultMentionRules.hasMention(it) } }) uiStr(R.string.s_65499984) else uiStr(R.string.s_526695d4),
             color = c.faint, style = TextStyle(fontSize = 12.sp))
     }
 }

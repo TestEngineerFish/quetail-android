@@ -91,6 +91,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
+/** 附件区 toast、弹层和无障碍文案会在回调里生成；统一走按 App 内语言配置过的 context。 */
+private fun str(id: Int, vararg args: Any): String = AppGraph.context.getString(id, *args)
+
 /**
  * 新建 / 编辑时先攒在本地、还没上传的一张图。label 存**来源**（相册图片 / 拍的照片 / 文件图片 —— 批次 007：
  * 文件名截成「IMG_2026…」没有信息量）；filename 只给上传带扩展名用。
@@ -176,27 +179,26 @@ fun ReminderAttsSection(
         scope.launch {
             when (val got = withContext(Dispatchers.IO) { readImport(ctx, uri) }) {
                 is ImportRead.Ok -> take(got.data, label, filename.ifEmpty { got.name })
-                ImportRead.TooBig -> router.showToast("这张图太大了（超过 $IMPORT_MAX_MB MB），换一张试试")
-                ImportRead.Unreadable -> router.showToast("这张图读不出来，换一张试试")
+                ImportRead.TooBig -> router.showToast(str(R.string.reminder_att_too_large, IMPORT_MAX_MB))
+                ImportRead.Unreadable -> router.showToast(str(R.string.reminder_att_unreadable))
             }
         }
     }
 
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) readUri(uri, "相册图片") }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) readUri(uri, str(R.string.reminder_att_library_label)) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val f = cameraFile
         cameraFile = null
         if (ok && f != null) scope.launch {
             val d = withContext(Dispatchers.IO) { runCatching { f.readBytes() }.getOrNull().also { f.delete() } }
-            if (d != null) take(d, "拍的照片") else router.showToast("这张图读不出来，换一张试试")
+            if (d != null) take(d, str(R.string.reminder_att_camera_label)) else router.showToast(str(R.string.reminder_att_unreadable))
         } else f?.delete()
     }
-    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) readUri(uri, "文件图片") }
+    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) readUri(uri, str(R.string.reminder_att_file_label)) }
 
     fun askAdd() {
         if (!AttLimit.showsAddTile(count)) return
-        val english = reminderEnglish
-        val subtitle = if (english) "Up to ${Reminder.maxAtts} per reminder, saved with it." else "一条最多 ${Reminder.maxAtts} 张，跟提醒一起存。"
+        val subtitle = str(R.string.reminder_att_add_subtitle, Reminder.maxAtts)
         router.present(UmbraSheet("rem-add-att") { dismiss ->
             Column(Modifier.fillMaxWidth().padding(horizontal = UmbraDimens.pagePadX, vertical = 8.dp)) {
                 Text(ctx.getString(R.string.reminder_atts_add), color = c.text, style = UmbraType.sectionTitle)
@@ -207,14 +209,14 @@ fun ReminderAttsSection(
                 SheetItem(ctx.getString(R.string.reminder_atts_takePhoto)) {
                     dismiss()
                     // 没有相机的设备直说，不给一个点了没反应的入口。
-                    if (!ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) { router.showToast("这台设备没有可用的相机"); return@SheetItem }
+                    if (!ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) { router.showToast(str(R.string.reminder_no_camera)); return@SheetItem }
                     val dir = File(ctx.cacheDir, "reminder-camera").also { it.mkdirs() }
                     val f = File(dir, "shot-${System.currentTimeMillis()}.jpg")
                     cameraFile = f
                     runCatching { camera.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".reminderfiles", f)) }
-                        .onFailure { router.showToast("这台设备没有可用的相机") }
+                        .onFailure { router.showToast(str(R.string.reminder_no_camera)) }
                 }
-                SheetItem(if (english) "Choose from Files" else "从「文件」选择") { dismiss(); files.launch(arrayOf("image/*")) }
+                SheetItem(str(R.string.reminder_choose_files)) { dismiss(); files.launch(arrayOf("image/*")) }
             }
         })
     }
@@ -258,22 +260,22 @@ fun ReminderAttsSection(
             // 永远说话，说法按空不空分（设计侧 140 §一）；英文一律「N / 4」。
             Text(
                 if (reminderEnglish) stringResource(R.string.reminder_atts_counter, count, Reminder.maxAtts)
-                else if (count > 0) "$count / ${Reminder.maxAtts}" else "最多 ${Reminder.maxAtts} 张",
+                else if (count > 0) "$count / ${Reminder.maxAtts}" else str(R.string.reminder_atts_limit, Reminder.maxAtts),
                 color = c.faint, style = TextStyle(fontSize = 11.sp),
             )
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             atts.forEach { a ->
-                Thumb(label = a.label.ifEmpty { "图片" }, removeLabel = "移除这张附件", onRemove = {
+                Thumb(label = a.label.ifEmpty { str(R.string.reminder_image) }, removeLabel = str(R.string.reminder_remove_att), onRemove = {
                     router.confirm(UmbraAlert(
-                        title = "移除这张附件？", message = "保存后这张图会从这条提醒上摘掉，服务端的文件也一起清。",
-                        confirmLabel = "移除", destructive = true,
+                        title = str(R.string.reminder_remove_att_title), message = str(R.string.reminder_remove_att_body),
+                        confirmLabel = str(R.string.me_remove_action), destructive = true,
                     ) { onAtts(atts.filter { it.fileId != a.fileId }) })
                 }) { ReminderRemoteImage(a.fileId, 78.dp, 13.dp) }
             }
             pending.forEach { p ->
                 val failed = fails.any { it.id == p.id }
-                Thumb(label = "待上传 · ${p.label}", removeLabel = "撤掉这张", onRemove = { drop(p.id) }, failed = failed) {
+                Thumb(label = str(R.string.reminder_pending_upload, p.label), removeLabel = str(R.string.reminder_remove_pending), onRemove = { drop(p.id) }, failed = failed) {
                     val bmp = remember(p.id) { runCatching { BitmapFactory.decodeByteArray(p.data, 0, p.data.size)?.asImageBitmap() }.getOrNull() }
                     val s = RoundedCornerShape(13.dp)
                     Box(Modifier.size(78.dp).clip(s).background(c.chip).border(if (failed) 2.dp else UmbraDimens.borderW, if (failed) c.danger else c.border, s), contentAlignment = Alignment.Center) {
@@ -328,7 +330,7 @@ private fun Thumb(label: String, removeLabel: String, onRemove: () -> Unit, fail
         Box {
             image()
             if (failed) {
-                Box(Modifier.padding(3.dp).size(18.dp).clip(CircleShape).background(c.danger).semantics { contentDescription = "这张没传上" }, contentAlignment = Alignment.Center) {
+                Box(Modifier.padding(3.dp).size(18.dp).clip(CircleShape).background(c.danger).semantics { contentDescription = str(R.string.reminder_upload_failed_badge) }, contentAlignment = Alignment.Center) {
                     Text("!", color = Color.White, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
                 }
             }
@@ -354,13 +356,13 @@ fun ReminderAttsPreviewRow(atts: List<ReminderAtt>) {
     var viewing by remember { mutableStateOf<ReminderAtt?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraFieldLabel("附件")
+            UmbraFieldLabel(str(R.string.reminder_field_atts))
             Spacer8()
-            Text("${atts.size} 张", color = c.faint, style = TextStyle(fontSize = 11.sp))
+            Text(AppGraph.context.resources.getQuantityString(R.plurals.reminder_att_count, atts.size, atts.size), color = c.faint, style = TextStyle(fontSize = 11.sp))
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             atts.forEach { a ->
-                ReminderRemoteImage(a.fileId, 64.dp, 12.dp, Modifier.clickable { viewing = a }.semantics { contentDescription = a.label.ifEmpty { "附件图片" } })
+                ReminderRemoteImage(a.fileId, 64.dp, 12.dp, Modifier.clickable { viewing = a }.semantics { contentDescription = a.label.ifEmpty { str(R.string.reminder_att_image) } })
             }
         }
     }
@@ -368,7 +370,7 @@ fun ReminderAttsPreviewRow(atts: List<ReminderAtt>) {
         Dialog(onDismissRequest = { viewing = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Box(Modifier.fillMaxSize().background(UmbraFixedColors.viewerBg).clickable { viewing = null }, contentAlignment = Alignment.Center) {
                 SubcomposeAsyncImage(
-                    model = UmbraImages.fileUrl(a.fileId), imageLoader = UmbraImages.loader, contentDescription = a.label.ifEmpty { "图片" },
+                    model = UmbraImages.fileUrl(a.fileId), imageLoader = UmbraImages.loader, contentDescription = a.label.ifEmpty { str(R.string.reminder_image) },
                     contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize(),
                     error = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.common_attGone), color = Color.White) } },
                 )

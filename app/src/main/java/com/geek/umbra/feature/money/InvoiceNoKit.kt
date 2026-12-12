@@ -4,6 +4,9 @@
 // > 重复不是一个错误的值，它是两个各自正确的值之间的关系。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -36,7 +39,7 @@ object InvoiceNoKit {
     }
 
     /** 那一句话。两端逐字同源；必须带日期 —— 少了日期，人只能一条一条翻。 */
-    fun dupText(month: Int, day: Int): String = "这个号 $month 月 $day 日已经用过"
+    fun dupText(month: Int, day: Int): String = uiStr(R.string.ink_used, month, day)
 
     /**
      * ⚠️⚠️ 重号不拦保存（sam 2026-09-16 推翻了「只拦保存」：一张发票分摊成两笔是合法用法，

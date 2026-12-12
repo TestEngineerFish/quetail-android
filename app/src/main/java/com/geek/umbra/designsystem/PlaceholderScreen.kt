@@ -1,6 +1,8 @@
 package com.geek.umbra.designsystem
 
 import androidx.compose.runtime.Composable
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.navigation.Tab
 
@@ -10,6 +12,6 @@ fun PlaceholderScreen(title: String) {
     val router = AppGraph.router
     val isRoot = router.stack().isEmpty() && Tab.entries.any { it.root == router.top }
     UmbraScreen(title = title, onBack = if (isRoot) null else ({ router.back() })) {
-        item { UmbraEmptyState(UmbraIconPaths.wrench, "这一页还在移植", hint = "Android 端正在对照 iOS 补齐。") }
+        item { UmbraEmptyState(UmbraIconPaths.wrench, uiStr(R.string.ph_title), hint = uiStr(R.string.ph_body)) }
     }
 }

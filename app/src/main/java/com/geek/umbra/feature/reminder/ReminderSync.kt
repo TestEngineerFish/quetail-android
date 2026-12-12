@@ -7,6 +7,8 @@
 //   3. **本地缓存是缓存不是真相**：断网时读它、写它并排队，联网后按 updated_at_ms 合并。提醒不能因为断网就不能用。
 package com.geek.umbra.feature.reminder
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.net.UmbraJson
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -339,7 +341,7 @@ object ReminderDraftMerge {
 object ReminderRejectCopy {
     fun said(why: ReminderPushRejection?): String {
         if (why == null) return ""
-        why.detail?.let { return "服务端说：「$it」" }
-        return "（HTTP ${why.status}）"
+        why.detail?.let { return uiStr(R.string.rr_said, it) }
+        return uiStr(R.string.rr_http, why.status)
     }
 }

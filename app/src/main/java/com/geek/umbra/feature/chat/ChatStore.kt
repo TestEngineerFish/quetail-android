@@ -6,6 +6,7 @@
 package com.geek.umbra.feature.chat
 
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.feature.me.DevicesStore
 import com.geek.umbra.feature.task.TaskDetailRules
@@ -319,10 +320,10 @@ object ChatStore {
                                 else cur.copy(deciding = false, card = cur.card.copy(phase = "result", outcome = "expired", buttons = emptyList()))
                             }
                         }
-                        else -> { updateCap(callId) { it.copy(deciding = false) }; AppGraph.router.showToast(r.detail?.takeIf { it.isNotBlank() } ?: "没发出去，稍后再点一次。") }
+                        else -> { updateCap(callId) { it.copy(deciding = false) }; AppGraph.router.showToast(r.detail?.takeIf { it.isNotBlank() } ?: uiStr(R.string.cs_send_fail)) }
                     }
                 }
-                else -> { updateCap(callId) { it.copy(deciding = false) }; AppGraph.router.showToast("没发出去，稍后再点一次。") }
+                else -> { updateCap(callId) { it.copy(deciding = false) }; AppGraph.router.showToast(uiStr(R.string.cs_send_fail)) }
             }
         }
     }
@@ -348,7 +349,7 @@ object ChatStore {
                     val out = CapCardRules.undoOutcome(r.status, state, r.detail, b.card)
                     if (out == null) {
                         updateCap(callId) { it.copy(undoing = false) }
-                        AppGraph.router.showToast(r.detail?.takeIf { it.isNotBlank() } ?: "没发出去，稍后再点一次。")
+                        AppGraph.router.showToast(r.detail?.takeIf { it.isNotBlank() } ?: uiStr(R.string.cs_send_fail))
                     } else updateCap(callId) { cur ->
                         cur.copy(
                             undoing = false, undoNote = out.note, undoBlocked = out.blocked,
@@ -356,7 +357,7 @@ object ChatStore {
                         )
                     }
                 }
-                else -> { updateCap(callId) { it.copy(undoing = false) }; AppGraph.router.showToast("没发出去，稍后再点一次。") }
+                else -> { updateCap(callId) { it.copy(undoing = false) }; AppGraph.router.showToast(uiStr(R.string.cs_send_fail)) }
             }
         }
     }
@@ -366,9 +367,9 @@ object ChatStore {
         AppGraph.scope.launch {
             val body = buildJsonObject { put("domain", JsonPrimitive(domain)); put("call_id", JsonPrimitive(callId)) }.toString().toRequestBody(UmbraHttp.JSON)
             when (val r = AppGraph.http.raw("POST", "/cap/trust", body = body, headers = capHeaders)) {
-                is HttpResult.Ok -> AppGraph.router.showToast("以后读到 $domain 不算外来内容了。这张卡还是只能允许一次。")
-                is HttpResult.Fail -> AppGraph.router.showToast(r.detail?.takeIf { it.isNotBlank() } ?: "没能加进信任列表，稍后再试。")
-                else -> AppGraph.router.showToast("没能加进信任列表，稍后再试。")
+                is HttpResult.Ok -> AppGraph.router.showToast(uiStr(R.string.cs_trusted, domain))
+                is HttpResult.Fail -> AppGraph.router.showToast(r.detail?.takeIf { it.isNotBlank() } ?: uiStr(R.string.cs_trust_fail))
+                else -> AppGraph.router.showToast(uiStr(R.string.cs_trust_fail))
             }
         }
     }
@@ -1183,12 +1184,12 @@ object ChatStore {
     /** 上传失败 → 给人看的那一句（iOS: ChatViewModel.swift:1011 + NetworkError.message）。 */
     fun uploadFailText(err: UploadError?, bytes: Int): String = when (err) {
         null, UploadError.Offline -> str(R.string.chat_uploadFailed)
-        UploadError.FileTooLarge -> "这张图 ${"%.1f".format(bytes / 1024.0 / 1024.0)} MB，超过单张 ${Uploads.LIMIT_MB} MB 上限。"
-        UploadError.Unauthorized -> "登录已经失效了"
-        UploadError.SessionInvalid -> "登录已经失效了（多半是在别的设备上改过密码），重新登录一次。"
-        UploadError.BodyTooLarge -> "整个请求太大了，这多半是这台设备上出了别的问题。"
+        UploadError.FileTooLarge -> uiStr(R.string.cs_img_too_big, "%.1f".format(bytes / 1024.0 / 1024.0), Uploads.LIMIT_MB)
+        UploadError.Unauthorized -> uiStr(R.string.cs_auth_dead)
+        UploadError.SessionInvalid -> uiStr(R.string.cs_auth_dead_hint)
+        UploadError.BodyTooLarge -> uiStr(R.string.cs_too_big)
         is UploadError.StorageFull -> StorageFmt.storageFullMessage(err.used, err.limit, err.incoming)
-        UploadError.Server -> "服务器没能处理这个请求。"
+        UploadError.Server -> uiStr(R.string.cs_server_fail)
     }
 
     /** 「取消上传」：掐掉任务、撤掉这条，把本地那几张图原样交还（放回待发条）。 */
@@ -1490,7 +1491,7 @@ object ChatStore {
             for (item in q.questions) {
                 val vals = QuestionAnswerRules.values(q.picked[item.id] ?: emptyList(), q.custom[item.id])
                 put(item.id, buildJsonArray { vals.forEach { add(JsonPrimitive(it)) } })
-                pairs += item.text to (if (vals.isEmpty()) "（跳过）" else vals.joinToString("、"))
+                pairs += item.text to (if (vals.isEmpty()) uiStr(R.string.cs_skipped) else vals.joinToString("、"))
             }
         }
         if (!AppGraph.socket.send(buildJsonObject { put("type", "question_answer"); put("card_id", cardId); put("answers", payload) })) return false
@@ -1782,7 +1783,7 @@ object ChatStore {
                         val planReviewer = com.geek.umbra.feature.bot.PlanCardRules.assignee(msg.obj("reviewer"))
                         s.blocks += ChatBlock.Question(cardId = cardId, title = title, questions = items, source = source, showsEngineRoles = plan && source != "agent_pick" && source != "duty",
                             planSteps = planSteps, planReviewer = planReviewer, hasPlanReviewer = hasReviewer)
-                        setPreview(conv, title.ifEmpty { "有几个问题要确认" }, ChatTimeRules.nowIso())
+                        setPreview(conv, title.ifEmpty { uiStr(R.string.cs_questions) }, ChatTimeRules.nowIso())
                         reflect(conv)
                     }
                     ChatCardResend.Merge.Reopen -> {
@@ -1804,7 +1805,7 @@ object ChatStore {
                 s.oldestId = null; s.hasMoreHistory = false; s.loaded = true
                 _previews.value = _previews.value - conv
                 // 本端自己清的也会收到这条广播：拿 by 跟本端 clientId 比，不是自己清的才留一行说明
-                if (msg.str("by") != AppGraph.prefs.clientId) s.blocks += ChatBlock.Note(text = "其它端清空了这段聊天历史")
+                if (msg.str("by") != AppGraph.prefs.clientId) s.blocks += ChatBlock.Note(text = uiStr(R.string.cs_cleared))
                 reflect(conv)
             }
 
@@ -2096,7 +2097,7 @@ object ChatStore {
             TaskRetryResponse(r.status, o?.str("code"), o?.str("state"), o?.str("detail")?.takeIf { it.isNotEmpty() } ?: "HTTP ${r.status}")
         }
         is HttpResult.Offline -> TaskRetryResponse(0, null, null, r.message)
-        is HttpResult.Blocked -> TaskRetryResponse(0, null, null, "未登录")
+        is HttpResult.Blocked -> TaskRetryResponse(0, null, null, uiStr(R.string.cs_logged_out))
     }
 
     /** 卡上「重试任务」：就地调接口、不跳详情。防连点的闸在这里（读的是现值）。null = 被闸掉了。 */

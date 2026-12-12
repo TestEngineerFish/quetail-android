@@ -2,6 +2,9 @@
 // 对照 iOS Networking/EngineRules.swift；不 import android.*，JUnit 直接执行。
 package com.geek.umbra.feature.engine
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -78,7 +81,7 @@ object EngineRules {
     /** 验收岗位的本机程序是只读检查，完整显示名末尾标出；账号括号已经在里面，标记不能再塞回账号里。 */
     fun positionalLabel(e: EngineSummary, role: String): String {
         val base = label(e)
-        return if (role == "review" && e.channel == "local_agent" && !base.endsWith("（只读）")) "$base（只读）" else base
+        return if (role == "review" && e.channel == "local_agent" && !base.endsWith(uiStr(R.string.er_readonly))) uiStr(R.string.er_base_readonly, base) else base
     }
 
     /** 备用模型的短显示名：省账号括号，但验收本机程序的只读标记不能省。 */
@@ -86,7 +89,7 @@ object EngineRules {
         val source = e.source.label.ifEmpty { e.source.id }
         val model = e.model.label.ifEmpty { e.model.id }
         val base = label(source, model)
-        return if (role == "review" && e.channel == "local_agent" && !base.endsWith("（只读）")) "$base（只读）" else base
+        return if (role == "review" && e.channel == "local_agent" && !base.endsWith(uiStr(R.string.er_readonly))) uiStr(R.string.er_base_readonly, base) else base
     }
 
     /**
@@ -106,10 +109,10 @@ object EngineRules {
                     add(item)
                 } else {
                     val reason = o.str("unavailableReason") ?: o.str("reason") ?: when {
-                        (o["installed"] as? JsonPrimitive)?.content == "false" -> "未安装"
-                        (o["logged_in"] as? JsonPrimitive)?.content == "false" -> "未登录"
-                        (o["loggedIn"] as? JsonPrimitive)?.content == "false" -> "未登录"
-                        (o["online"] as? JsonPrimitive)?.content == "false" -> "设备不在线"
+                        (o["installed"] as? JsonPrimitive)?.content == "false" -> uiStr(R.string.er_not_installed)
+                        (o["logged_in"] as? JsonPrimitive)?.content == "false" -> uiStr(R.string.er_not_logged_in)
+                        (o["loggedIn"] as? JsonPrimitive)?.content == "false" -> uiStr(R.string.er_not_logged_in)
+                        (o["online"] as? JsonPrimitive)?.content == "false" -> uiStr(R.string.er_device_offline)
                         else -> ""
                     }
                     val groupUnavailable = reason.isNotEmpty()
@@ -152,21 +155,21 @@ object EngineRules {
 
     /** 岗位名的界面字面；认不出的岗位原样显示，不编。 */
     fun roleTitle(role: String): String = when (role) {
-        "secretary" -> "秘书"
-        "coding" -> "编码"
-        "review" -> "验收"
-        "research" -> "调研"
+        "secretary" -> uiStr(R.string.er_role_secretary)
+        "coding" -> uiStr(R.string.er_role_coding)
+        "review" -> uiStr(R.string.er_role_review)
+        "research" -> uiStr(R.string.er_role_research)
         else -> role
     }
 
     /** S2 组名：秘书那组沿用 P1 字面，岗位页换成「<岗位>用的模型」。 */
-    fun chainGroupTitle(role: String): String = if (role == "secretary") "秘书用的模型" else "${roleTitle(role)}用的模型"
+    fun chainGroupTitle(role: String): String = if (role == "secretary") uiStr(R.string.er_secretary_model) else uiStr(R.string.er_role_model, roleTitle(role))
 
     /** S2 组尾两句。秘书沿用 P1；编码 / 验收按 P2 派活单逐字。 */
     fun chainFooters(role: String): Pair<String, String> = when (role) {
-        "coding" -> "秘书派编码活时按这个顺序用；前一个额度用完自动换下一个" to ""
-        "review" -> "做完后另找一家只读检查；缺省挑和编码不同的那一家" to ""
-        else -> "前一个额度不够时，按这个顺序自动换下一个，只在聊天里提示一行，不打断。都用不了时任务会暂停，额度恢复后可以接着跑。" to "没加备用、也没选指定时，秘书用默认模型。"
+        "coding" -> uiStr(R.string.er_coding_order_hint) to ""
+        "review" -> uiStr(R.string.er_review_hint) to ""
+        else -> uiStr(R.string.er_fallback_hint) to uiStr(R.string.er_default_hint)
     }
 
     /** 这个角色能不能直接选用：准入置灰只卡秘书位置；编码 / 验收看服务端给的可用状态。 */
@@ -175,14 +178,14 @@ object EngineRules {
 
     /** S1「能担任」一行。本机程序按设计稿的固定组合；API 按服务端角色矩阵写死的能力边界。 */
     fun capabilityCopy(channel: String): String = if (channel == "local_agent") {
-        "✓ 编码   ✓ 验收（只读）   ✓ 讨论发言（只读）   ✕ 秘书"
+        uiStr(R.string.er_caps_ro_nosec)
     } else {
-        "✓ 秘书   ✓ 验收   ✓ 讨论发言   ✕ 编码"
+        uiStr(R.string.er_caps_full)
     }
 
     /** 当前位置被拒时的解释；设计稿只给了本机程序不能当秘书那一句。 */
     fun capabilityHint(channel: String, role: String, productName: String): String? =
-        if (channel == "local_agent" && role == "secretary") "秘书要在手机上也能用，并调用${productName}自己的工具，本机程序做不到。" else null
+        if (channel == "local_agent" && role == "secretary") uiStr(R.string.er_secretary_req, productName) else null
 
     /** 本机程序目录按「设备 + 程序」分组。一组里只要有一个可用模型就算可用；原因取第一条不可用说明。 */
     fun localGroups(items: List<EngineSummary>): List<EngineLocalGroup> {
@@ -212,28 +215,28 @@ object EngineRules {
     fun admissionCopy(state: String, checkedAtMs: Long?): String = when (state) {
         "passed" -> {
             val day = checkedAtMs?.let {
-                java.text.SimpleDateFormat("M 月 d 日", java.util.Locale.getDefault()).format(java.util.Date(it))
+                java.text.SimpleDateFormat(if (com.geek.umbra.app.UiLang.english) "MMM d" else "M 月 d 日", java.util.Locale.getDefault()).format(java.util.Date(it))
             }
-            if (day == null) "✓ 已通过" else "✓ 已通过（$day）"
+            if (day == null) uiStr(R.string.er_passed) else uiStr(R.string.er_passed_on, day)
         }
-        "failed" -> "✕ 未通过"
-        else -> "◷ 未验证"
+        "failed" -> uiStr(R.string.er_failed)
+        else -> uiStr(R.string.er_unverified)
     }
 
     /** 服务端切换原因归到 S3 的三句话里；新类别先按暂时连不上说，不让系统行消失。 */
     fun switchCopy(reasonKind: String, from: String, to: String, english: Boolean): String = when (reasonKind) {
-        "quota", "window" -> if (english) "$from ran out of quota. Switched to $to, as you ordered." else "${from}额度用完，已按你排的顺序换到$to"
-        "auth" -> if (english) "The key for $from stopped working. Switched to $to, as you ordered." else "${from}的 key 失效了，已按你排的顺序换到$to"
-        else -> if (english) "$from is unreachable right now. Switched to $to, as you ordered." else "${from}暂时连不上，已按你排的顺序换到$to"
+        "quota", "window" -> if (english) "$from ran out of quota. Switched to $to, as you ordered." else uiStr(R.string.er_sw_quota, from, to)
+        "auth" -> if (english) "The key for $from stopped working. Switched to $to, as you ordered." else uiStr(R.string.er_sw_key, from, to)
+        else -> if (english) "$from is unreachable right now. Switched to $to, as you ordered." else uiStr(R.string.er_sw_net, from, to)
     }
 
     /** 切换记录原因胶囊的中文。认不出的类别交给调用方用服务端 reason_text 兜底。 */
     fun reasonLabel(kind: String): String? = when (kind) {
-        "quota", "window" -> "额度用完"
-        "rate_limited", "server" -> "暂时连不上"
-        "auth" -> "key 失效"
-        "returned" -> "回到指定"
-        "exhausted" -> "暂停任务"
+        "quota", "window" -> uiStr(R.string.er_quota_out)
+        "rate_limited", "server" -> uiStr(R.string.er_unreachable)
+        "auth" -> uiStr(R.string.er_key_bad)
+        "returned" -> uiStr(R.string.er_back_pinned)
+        "exhausted" -> uiStr(R.string.er_pause_task)
         else -> null
     }
 

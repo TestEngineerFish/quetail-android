@@ -13,6 +13,8 @@
 // WebRTC 本身（`org.webrtc.PeerConnection`）只在 `RemoteClient.kt` 里碰。
 package com.geek.umbra.feature.remote
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.net.UmbraUrl
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -1374,7 +1376,7 @@ object RemoteBytes {
     fun format(n: Long, binary: Boolean): String {
         val base = if (binary) 1024.0 else 1000.0
         val units = listOf("KB", "MB", "GB", "TB")
-        if (abs(n.toDouble()) < base) return "$n 字节"
+        if (abs(n.toDouble()) < base) return uiStr(R.string.rr_bytes, n)
         var v = n.toDouble() / base
         var i = 0
         while (abs(v) >= base && i < units.lastIndex) { v /= base; i++ }

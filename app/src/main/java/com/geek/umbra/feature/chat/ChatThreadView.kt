@@ -93,6 +93,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.geek.umbra.app.Brand
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraIcon
@@ -125,7 +126,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 private val STOP_D = 32.dp
 
 /** 「这台手机没有系统语音识别服务」—— 国行无 GMS 机型的说明（Android 独有）。 */
-private const val NO_SPEECH = "这台手机没有系统语音识别服务"
+private val NO_SPEECH: String get() = uiStr(R.string.chat_no_speech)
 
 @Composable
 fun ChatThreadPage(conv: String) {
@@ -181,7 +182,7 @@ fun ChatThreadPage(conv: String) {
     // MARK: 权限与选图
     fun hasMic() = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) router.showToast("麦克风或语音识别不可用，去系统设置里开一下")
+        if (!granted) router.showToast(uiStr(R.string.chat_mic_unavailable))
     }
 
     fun takeImages(datas: List<ByteArray>) {
@@ -207,7 +208,7 @@ fun ChatThreadPage(conv: String) {
         val act = afterStorageGrant
         afterStorageGrant = null
         // iOS 那句指向「设置 › Umbra › 照片」，Android 的入口不同，这里换成 Android 的路径说法
-        if (granted) act?.invoke() else router.showToast("没有存储写入权限，去「设置 › 应用 › ${Brand.productName} › 权限」里开一下")
+        if (granted) act?.invoke() else router.showToast(uiStr(R.string.chat_storage_perm, Brand.displayName))
     }
 
     // 「+」：相册 / 拍照 / 文件三个入口
@@ -281,8 +282,8 @@ fun ChatThreadPage(conv: String) {
             is HoldRecorder.Result.Send -> { ChatStore.setDraft(r.text); if (!sendPending()) voiceMode = false }
             is HoldRecorder.Result.ToText -> { ChatStore.setDraft(r.text); voiceMode = false }
             HoldRecorder.Result.Cancel -> Unit
-            HoldRecorder.Result.TooShort -> router.showToast("说话时间太短，没听清")
-            HoldRecorder.Result.Unavailable -> router.showToast("麦克风或语音识别不可用，去系统设置里开一下")
+            HoldRecorder.Result.TooShort -> router.showToast(uiStr(R.string.chat_voice_short))
+            HoldRecorder.Result.Unavailable -> router.showToast(uiStr(R.string.chat_mic_unavailable))
         }
     }
     LaunchedEffect(rec) { rec.onAutoFinish = { finishRecording(it) } }
@@ -452,13 +453,13 @@ fun ChatThreadPage(conv: String) {
     }
     fun transcript(): String = shown.mapNotNull { b ->
         when (b) {
-            is ChatBlock.User -> "我：${b.text}"
-            is ChatBlock.Assistant -> if (b.text.isEmpty()) null else "秘书：${b.text}"
+            is ChatBlock.User -> uiStr(R.string.chat_a11y_me, b.text)
+            is ChatBlock.Assistant -> if (b.text.isEmpty()) null else uiStr(R.string.chat_a11y_bot, b.text)
             is ChatBlock.Image -> "${ctx.getString(R.string.chat_quoteMe)}：${ctx.getString(R.string.chat_quoteImage, b.count)}"
             is ChatBlock.Device -> "$title：${b.text}"
             is ChatBlock.Note -> b.text
-            is ChatBlock.Cap -> "秘书：" + CapCardRules.subject(b.card)
-            is ChatBlock.CapNotice -> "秘书：${b.notice.title}。${b.notice.body}"
+            is ChatBlock.Cap -> uiStr(R.string.chat_a11y_bot2) + CapCardRules.subject(b.card)
+            is ChatBlock.CapNotice -> uiStr(R.string.chat_a11y_notice, b.notice.title, b.notice.body)
             else -> null
         }
     }.joinToString("\n\n")
@@ -490,28 +491,28 @@ fun ChatThreadPage(conv: String) {
             actions = {
                 if (isAssistant) {
                     UmbraMoreMenu(listOf(
-                        UmbraMenuItem("设置") { router.go(Route.MeEngines) },
+                        UmbraMenuItem(uiStr(R.string.me_settings)) { router.go(Route.MeEngines) },
                         // 离线时 /new 出不去，本地历史也就不该清
-                        UmbraMenuItem("新会话") { router.showToast(if (ChatStore.newSession()) "已开始新会话" else notConnected) },
-                        UmbraMenuItem("复制聊天") { ChatFiles.copyText(transcript()); router.showToast("已复制") },
-                        UmbraMenuItem("清空聊天", danger = true) {
+                        UmbraMenuItem(uiStr(R.string.s_db44360c)) { router.showToast(if (ChatStore.newSession()) uiStr(R.string.chat_new_conv) else notConnected) },
+                        UmbraMenuItem(uiStr(R.string.s_11a96e40)) { ChatFiles.copyText(transcript()); router.showToast(uiStr(R.string.chat_copied)) },
+                        UmbraMenuItem(uiStr(R.string.chat_clear_title), danger = true) {
                             router.confirm(UmbraAlert(
-                                title = "确认清空与秘书的聊天历史？",
+                                title = uiStr(R.string.chat_clear_title2),
                                 // 这一端的回收站没有聊天那一类：句子带上路（说清在哪儿找），设计侧 227 §一1
-                                message = "清空后移入回收站，保留 30 天，可在电脑端找回（设备会话不受影响）。",
-                                confirmLabel = "清空", destructive = true,
-                            ) { ChatStore.clearActiveHistory(); router.showToast("聊天历史已清空") })
+                                message = uiStr(R.string.chat_clear_body2),
+                                confirmLabel = uiStr(R.string.presence_clearOk), destructive = true,
+                            ) { ChatStore.clearActiveHistory(); router.showToast(uiStr(R.string.chat_cleared)) })
                         },
                     ))
                 } else if (bot != null) {
                     UmbraMoreMenu(listOf(
-                        UmbraMenuItem("设置") {
+                        UmbraMenuItem(uiStr(R.string.me_settings)) {
                             com.geek.umbra.feature.bot.BotDraft.start(bot)
                             router.go(Route.BotEdit(bot.id))
                         },
                     ))
                 } else if (device != null) {
-                    UmbraTopBarText("设备详情", { router.go(Route.DeviceDetail(device.device_id)) })
+                    UmbraTopBarText(uiStr(R.string.s_050563c4), { router.go(Route.DeviceDetail(device.device_id)) })
                     RemoteDeviceMenu(device)
                 }
             },
@@ -530,7 +531,7 @@ fun ChatThreadPage(conv: String) {
                     Row(Modifier.fillMaxWidth().background(c.warningSoft).padding(horizontal = UmbraDimens.pagePadX, vertical = UmbraDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
                         UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f)
                         Spacer(Modifier.width(8.dp))
-                        Text("这台设备当前离线，端侧任务无法执行", color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+                        Text(uiStr(R.string.chat_device_offlineHint), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
                     }
                 }
                 // 对话一块白面（342）：灰底托白面；输入栏也落在面里
@@ -617,11 +618,11 @@ private fun HistoryRow(h: HistoryRowState) {
             h.loading -> Row(verticalAlignment = Alignment.CenterVertically) {
                 UmbraSpinningIcon(UmbraIconPaths.spinnerArc, c.faint, 12.dp)
                 Spacer(Modifier.width(6.dp))
-                Text("正在取更早的消息…", color = c.faint, style = TextStyle(fontSize = 12.5.sp))
+                Text(uiStr(R.string.s_b11c6ca5), color = c.faint, style = TextStyle(fontSize = 12.5.sp))
             }
-            h.exhausted && !h.failed -> Text("没有更早的消息了", color = c.faint, style = TextStyle(fontSize = 12.5.sp))
+            h.exhausted && !h.failed -> Text(uiStr(R.string.s_19328693), color = c.faint, style = TextStyle(fontSize = 12.5.sp))
             else -> {
-                val label = if (h.failed) "加载失败 · 重试" else "查看更早的消息"
+                val label = if (h.failed) uiStr(R.string.s_dadbf4c4) else uiStr(R.string.s_fe03ef9f)
                 // 胶囊仍 28，热区撑到 44 而不改行高
                 Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) {
                     if (h.failed) ChatStore.retryHistory() else scope.launch { ChatStore.loadOlderHistory() }
@@ -647,14 +648,14 @@ private fun EmptyState(isAssistant: Boolean, title: String, onChip: (String) -> 
     Column(Modifier.fillMaxWidth().padding(vertical = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 250.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val head = when {
-                !isAssistant -> "直接吩咐「$title」做事"
+                !isAssistant -> uiStr(R.string.chat_ask_directly, title)
                 en -> "What do you want to do?"
-                else -> "${Brand.nickname}在枝头等你"
+                else -> uiStr(R.string.chat_waiting, Brand.nickname)
             }
             val sub = when {
-                !isAssistant -> "秘书会把任务派给这台设备。"
+                !isAssistant -> uiStr(R.string.s_4f7e6d8f)
                 en -> "Say it in a sentence and ${Brand.displayNameEn} will take it from there."
-                else -> "说一句你想做的事，它会接着办。"
+                else -> uiStr(R.string.s_17a0a0f3)
             }
             Text(head, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560), textAlign = TextAlign.Center)
             Text(sub, color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.8.sp), textAlign = TextAlign.Center)
@@ -707,7 +708,7 @@ private fun BlockRow(
         is ChatBlock.User -> UserBubble(b, contentW, flash, myMenu(b), onJump, isAssistant, title, queuedNote = if (b.queueState == "queued") queuedNote else null)
         is ChatBlock.Assistant -> Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             // 设备会话里左侧会同时出现秘书和设备两方的话，秘书这边也要标明身份
-            if (!isAssistant && com.geek.umbra.feature.bot.BotRules.botId(conv) == null && (b.text.isNotEmpty() || b.streaming)) SenderHeader(UmbraIconPaths.robot, "秘书", c.orange)
+            if (!isAssistant && com.geek.umbra.feature.bot.BotRules.botId(conv) == null && (b.text.isNotEmpty() || b.streaming)) SenderHeader(UmbraIconPaths.robot, uiStr(R.string.chat_conv_secretary), c.orange)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (b.trace.isNotEmpty()) TraceCard(b)
                 val duty = b.duty
@@ -733,9 +734,9 @@ private fun BlockRow(
                                 .clickable { AppGraph.router.go(Route.TaskDetail(d.taskId)) }
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                         ) {
-                            Text("秘书派来的活", color = c.muted, style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold))
+                            Text(uiStr(R.string.chat_from_secretary), color = c.muted, style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold))
                             Spacer(Modifier.height(3.dp))
-                            Text(d.goal.ifEmpty { "查看任务" }, color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(d.goal.ifEmpty { uiStr(R.string.chat_view_task) }, color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(d.status, color = c.faint, style = TextStyle(fontSize = 11.5.sp))
                         }
                     }
@@ -772,8 +773,8 @@ private fun BlockRow(
                     Text(b.failReason.ifEmpty { stringResource(R.string.chat_uploadFailed) }, color = c.dangerText, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.weight(1f, fill = false))
                     // 钮跟着成因走：401 / 会话失效重发必然再失败 → 重新登录；存储满 → 去清理；其余重新发送
                     when (b.failKind) {
-                        UploadError.Unauthorized, UploadError.SessionInvalid -> FailedAction("重新登录", FontWeight.SemiBold, c.danger) { AppGraph.router.jump(Route.MeHome) }
-                        is UploadError.StorageFull -> FailedAction("去清理", FontWeight.SemiBold, c.danger) { AppGraph.router.go(Route.SetStorage) }
+                        UploadError.Unauthorized, UploadError.SessionInvalid -> FailedAction(uiStr(R.string.auth_sessionRevoked_ok), FontWeight.SemiBold, c.danger) { AppGraph.router.jump(Route.MeHome) }
+                        is UploadError.StorageFull -> FailedAction(uiStr(R.string.chat_go_clean), FontWeight.SemiBold, c.danger) { AppGraph.router.go(Route.SetStorage) }
                         else -> FailedAction(stringResource(R.string.chat_menu_resend), FontWeight.SemiBold, c.danger) { ChatStore.retryImages(b.id) }
                     }
                 }
@@ -812,7 +813,7 @@ private fun BlockRow(
                 if (sw != null) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (UmbraDateText.english) "Switch log" else "切换记录", color = c.muted,
+                        if (UmbraDateText.english) "Switch log" else uiStr(R.string.chat_switch_record), color = c.muted,
                         style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(role = Role.Button) {
                             AppGraph.router.go(com.geek.umbra.navigation.Route.EngineSwitches(sw.id))
@@ -952,10 +953,10 @@ private fun ReadOnlyBar(deviceId: String?) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp4, bottom = UmbraDimens.sp5), verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(UmbraIconPaths.lock, c.faint, size = 16.dp)
             Spacer(Modifier.width(10.dp))
-            Text("这个设备会话只读。任务进度照样推进来。", color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 19.4.sp), modifier = Modifier.weight(1f))
+            Text(uiStr(R.string.s_69a57ea8), color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 19.4.sp), modifier = Modifier.weight(1f))
             Spacer(Modifier.width(10.dp))
             Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { deviceId?.let { AppGraph.router.go(Route.DeviceDetail(it)) } }, contentAlignment = Alignment.Center) {
-                Text("去打开", color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+                Text(uiStr(R.string.s_93daa7df), color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
             }
         }
     }
@@ -987,7 +988,7 @@ private fun Composer(
                     Spacer(Modifier.width(8.dp))
                     Text(banner, color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), modifier = Modifier.weight(1f))
                     Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { ChatStore.ideaBanner.value = null }.padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                        Text("知道了", color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold))
+                        Text(uiStr(R.string.kb_reject_ok), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }
@@ -1044,7 +1045,7 @@ private fun Composer(
                 }
             }
             // 挂芯片的瞬时态：一行说明灰字占位是什么、芯片怎么删
-            if (chip != null && !voiceMode) Text("灰字是要说清的东西，敲字即替换。点芯片去掉它。", color = c.muted, style = TextStyle(fontSize = 11.5.sp), modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 7.dp))
+            if (chip != null && !voiceMode) Text(uiStr(R.string.s_1d26270f), color = c.muted, style = TextStyle(fontSize = 11.5.sp), modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 7.dp))
         }
     }
 }
@@ -1078,7 +1079,7 @@ private fun QuoteBar(q: ChatQuote, quoteWho: (String) -> String) {
 private fun InputField(isAssistant: Boolean, title: String, draft: String, chip: SlashAction?, focus: FocusRequester, onFocusChanged: (Boolean) -> Unit) {
     val c = UmbraTheme.colors
     val shape = RoundedCornerShape(18.dp)
-    val placeholder = chip?.params ?: if (isAssistant) "说点什么，敲 / 用快捷动作" else "对「$title」说点什么，敲 / 用快捷动作"
+    val placeholder = chip?.params ?: if (isAssistant) uiStr(R.string.chat_input_hint) else uiStr(R.string.chat_input_hint_title, title)
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 36.dp).clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape)
             .padding(start = UmbraDimens.sp4, end = 6.dp, top = 5.dp, bottom = 5.dp),
@@ -1134,7 +1135,7 @@ private fun HoldBar(rec: HoldRecorder, speechOk: Boolean, canRecord: () -> Boole
     ) {
         UmbraIcon(UmbraIconPaths.mic, fg, size = 16.dp)
         Spacer(Modifier.width(7.dp))
-        Text(if (rec.active) "正在说话…" else if (speechOk) "按住 说话" else NO_SPEECH, color = fg, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
+        Text(if (rec.active) uiStr(R.string.s_87daa4d1) else if (speechOk) uiStr(R.string.s_087e83cf) else NO_SPEECH, color = fg, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
     }
 }
 
@@ -1146,7 +1147,7 @@ private fun RightButton(voiceMode: Boolean, hasDraft: Boolean, speechOk: Boolean
     val bg = if (voiceMode) c.orangeSoft else if (hasDraft) c.orange else c.chip
     val fg = if (voiceMode) c.orangeText else if (hasDraft) c.onAccent else if (speechOk) c.muted else c.faint
     val bc = if (voiceMode || hasDraft) c.orange else c.border
-    val label = if (voiceMode) "打字输入" else if (hasDraft) "发送" else "语音输入"
+    val label = if (voiceMode) uiStr(R.string.s_d397f1ad) else if (hasDraft) uiStr(R.string.operate_locate_sendFeedback) else uiStr(R.string.chat_attach_voice)
     Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.BottomCenter) {
         Box(Modifier.size(36.dp).clip(CircleShape).background(bg).border(UmbraDimens.borderW, bc, CircleShape), contentAlignment = Alignment.Center) {
             UmbraIcon(icon, fg, size = 19.dp, strokeWidth = if (hasDraft && !voiceMode) 2.4f else 1.9f)

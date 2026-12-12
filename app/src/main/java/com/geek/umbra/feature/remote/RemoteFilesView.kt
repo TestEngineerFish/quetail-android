@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import com.geek.umbra.designsystem.UmbraRemoteDimens
 import androidx.core.content.FileProvider
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraGroupCard
 import com.geek.umbra.designsystem.UmbraIcon
@@ -169,7 +170,7 @@ private fun SaveFailStrip(f: SaveFailure) {
             Modifier.clip(RoundedCornerShape(50)).background(UmbraTheme.colors.toastGlass).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("没存进「下载」：${f.reason}", color = UmbraRemoteColors.fg, style = UmbraRemoteType.toast, modifier = Modifier.weight(1f, fill = false))
+            Text(uiStr(R.string.rf_save_fail, f.reason), color = UmbraRemoteColors.fg, style = UmbraRemoteType.toast, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.width(10.dp))
             Box(
                 Modifier.defaultMinSize(minHeight = UmbraDimens.tapMin).clickable(role = Role.Button) { saveFailure = null; share(ctx, f.file) },
@@ -178,7 +179,7 @@ private fun SaveFailStrip(f: SaveFailure) {
                 Box(
                     Modifier.height(30.dp).clip(RoundedCornerShape(50)).border(1.dp, UmbraRemoteColors.fg.copy(alpha = 0.25f), RoundedCornerShape(50)).padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("改用分享", color = UmbraRemoteColors.fg, style = UmbraRemoteType.toast.copy(fontWeight = FontWeight.SemiBold)) }
+                ) { Text(uiStr(R.string.rf_share_instead), color = UmbraRemoteColors.fg, style = UmbraRemoteType.toast.copy(fontWeight = FontWeight.SemiBold)) }
             }
         }
     }
@@ -301,20 +302,20 @@ private fun TransferRow(client: RemoteClient, t: RemoteTransfer) {
                             Row(Modifier.padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 UmbraIcon(UmbraIconPaths.check, c.muted, size = 12.dp, strokeWidth = 2f)
                                 Spacer(Modifier.width(4.dp))
-                                Text("已存到「下载」", color = c.muted, style = UmbraRemoteType.small)
+                                Text(uiStr(R.string.rf_saved), color = c.muted, style = UmbraRemoteType.small)
                             }
                         } else Box {
                             // 9 及以下菜单只剩「分享…」一项，不弹，直接分享（批次 202 ②）。走分享之后行尾仍是［存储］—— 拿不到对方 App 存没存。
                             RowAction(stringResource(R.string.remote_files_save)) { if (Build.VERSION.SDK_INT >= 29) menu = true else share(ctx, file) }
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                                 DropdownMenuItem(
-                                    text = { Text("分享…", color = c.text) },
+                                    text = { Text(uiStr(R.string.rf_share), color = c.text) },
                                     leadingIcon = { UmbraIcon(UmbraIconPaths.shareUp, c.text, size = 18.dp) },
                                     onClick = { menu = false; share(ctx, file) },
                                 )
                                 if (Build.VERSION.SDK_INT >= 29) {
                                     DropdownMenuItem(
-                                        text = { Text("存到「下载」", color = c.text) },
+                                        text = { Text(uiStr(R.string.rf_save), color = c.text) },
                                         leadingIcon = { UmbraIcon(RemoteIcons.download, c.text, size = 18.dp) },
                                         onClick = {
                                             menu = false
@@ -405,7 +406,7 @@ private fun share(ctx: android.content.Context, file: File) {
  * 空间先用 StatFs 估一次（写到一半才满会留半个文件再删，体验差）；估过了写时仍可能满，ENOSPC 也归到空间那句。
  */
 private suspend fun saveToDownloads(ctx: android.content.Context, file: File, displayName: String): String? = withContext(Dispatchers.IO) {
-    if (Build.VERSION.SDK_INT < 29) return@withContext "这台手机不支持直接存"
+    if (Build.VERSION.SDK_INT < 29) return@withContext uiStr(R.string.rf_no_direct)
     @Suppress("DEPRECATION")
     val free = runCatching { StatFs(Environment.getExternalStorageDirectory().path).availableBytes }.getOrDefault(Long.MAX_VALUE)
     if (free < file.length()) return@withContext NO_SPACE
@@ -416,7 +417,7 @@ private suspend fun saveToDownloads(ctx: android.content.Context, file: File, di
         put(MediaStore.Downloads.IS_PENDING, 1)
     }
     val uri = runCatching { cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) }.getOrNull()
-        ?: return@withContext "系统暂时不让写入「下载」文件夹"
+        ?: return@withContext uiStr(R.string.rf_no_perm)
     val err = runCatching {
         cr.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } ?: error("no stream")
     }.exceptionOrNull()
@@ -427,9 +428,9 @@ private suspend fun saveToDownloads(ctx: android.content.Context, file: File, di
     } else {
         // 写了一半的条目删掉，不在「下载」里留坏文件；删不掉也照旧报这句（批次 203）。
         runCatching { cr.delete(uri, null, null) }
-        if (generateSequence(err) { it.cause }.any { it.message?.contains("ENOSPC") == true }) NO_SPACE else "写到一半中断了，文件没存全"
+        if (generateSequence(err) { it.cause }.any { it.message?.contains("ENOSPC") == true }) NO_SPACE else uiStr(R.string.rf_interrupted)
     }
 }
 
 /** 设计侧给定的那一句（批次 202 ③）。 */
-private const val NO_SPACE = "手机剩余空间不够"
+private val NO_SPACE: String get() = uiStr(R.string.rf_no_space)

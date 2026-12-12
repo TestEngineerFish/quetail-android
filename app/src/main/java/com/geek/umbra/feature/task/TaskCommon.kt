@@ -3,6 +3,8 @@
 // 合并时宜挪进 designsystem（见交回报告）。
 package com.geek.umbra.feature.task
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.designsystem.UmbraDimens
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -88,7 +90,7 @@ fun CollapsingSearch(placeholder: String, text: String, onText: (String) -> Unit
                 if (!expanded) { expanded = true; wantFocus = true }
             },
             contentAlignment = Alignment.Center,
-        ) { UmbraIcon(UmbraIconPaths.search, c.faint, size = 16.dp, strokeWidth = 2f, contentDescription = "搜索") }
+        ) { UmbraIcon(UmbraIconPaths.search, c.faint, size = 16.dp, strokeWidth = 2f, contentDescription = uiStr(R.string.tc_search)) }
         if (expanded) {
             BasicTextField(
                 value = text, onValueChange = onText, singleLine = true,
@@ -105,7 +107,7 @@ fun CollapsingSearch(placeholder: String, text: String, onText: (String) -> Unit
             )
             if (text.isNotEmpty()) {
                 Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { onText("") }, contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.xCircle, c.faint, size = 16.dp, contentDescription = "清空搜索")
+                    UmbraIcon(UmbraIconPaths.xCircle, c.faint, size = 16.dp, contentDescription = uiStr(R.string.tc_clear_search))
                 }
             } else if (trailingNote != null) {
                 Text(trailingNote, color = c.faint, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(end = 12.dp))

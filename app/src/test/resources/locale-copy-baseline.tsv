@@ -1,0 +1,436 @@
+com/geek/umbra/app/Brand.kt	长尾雀	name
+com/geek/umbra/app/Brand.kt	雀雀	name
+com/geek/umbra/designsystem/UmbraPickers.kt	${shownMonth.year}年${shownMonth.monthValue}月	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	%02d 分	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	%02d 时	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	M月d日 EEE	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	yyyy年M月d日 EEE	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	一	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	三	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	二	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	五	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	六	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	四	dual
+com/geek/umbra/designsystem/UmbraPickers.kt	日	dual
+com/geek/umbra/feature/account/CreditsRules.kt	会员	wire
+com/geek/umbra/feature/account/CreditsRules.kt	积分充值	wire
+com/geek/umbra/feature/account/CreditsRules.kt	重置卡与加量包	wire
+com/geek/umbra/feature/account/ShopViews.kt	会员	wire
+com/geek/umbra/feature/account/ShopViews.kt	积分充值	wire
+com/geek/umbra/feature/account/ShopViews.kt	重置卡与加量包	wire
+com/geek/umbra/feature/autofill/UmbraAutofillService.kt	密码	recognition
+com/geek/umbra/feature/autofill/UmbraAutofillService.kt	帐号	recognition
+com/geek/umbra/feature/autofill/UmbraAutofillService.kt	手机	recognition
+com/geek/umbra/feature/autofill/UmbraAutofillService.kt	用户	recognition
+com/geek/umbra/feature/autofill/UmbraAutofillService.kt	账号	recognition
+com/geek/umbra/feature/autofill/UmbraAutofillService.kt	邮箱	recognition
+com/geek/umbra/feature/bot/BotStore.kt	$programLabel 及其模型提供方	demo
+com/geek/umbra/feature/bot/BotStore.kt	公司电脑	demo
+com/geek/umbra/feature/bot/BotStore.kt	前端	demo
+com/geek/umbra/feature/bot/BotStore.kt	只读检查别人做完的活，列出缺口	demo
+com/geek/umbra/feature/bot/BotStore.kt	家里电脑	demo
+com/geek/umbra/feature/bot/BotStore.kt	工作用	demo
+com/geek/umbra/feature/bot/BotStore.kt	杂项	demo
+com/geek/umbra/feature/bot/BotStore.kt	查资料、读文档、给结论	demo
+com/geek/umbra/feature/bot/BotStore.kt	调研	demo
+com/geek/umbra/feature/bot/BotStore.kt	负责 React 界面和小型前端工具	demo
+com/geek/umbra/feature/bot/BotStore.kt	验收	demo
+com/geek/umbra/feature/bot/BotStore.kt	验收工作区	demo
+com/geek/umbra/feature/chat/ChatStore.kt	上一轮界面的验收做完了吗	demo
+com/geek/umbra/feature/chat/ChatStore.kt	先只改登录页	demo
+com/geek/umbra/feature/chat/ChatStore.kt	公司电脑	demo
+com/geek/umbra/feature/chat/ChatStore.kt	再改改	demo
+com/geek/umbra/feature/chat/ChatStore.kt	写纯判据与用例	demo
+com/geek/umbra/feature/chat/ChatStore.kt	列出来直接发我	demo
+com/geek/umbra/feature/chat/ChatStore.kt	前端	demo
+com/geek/umbra/feature/chat/ChatStore.kt	好，范围收在登录页：先看它的布局文件，改动限在两个文件里。	demo
+com/geek/umbra/feature/chat/ChatStore.kt	实施方案	demo
+com/geek/umbra/feature/chat/ChatStore.kt	实现界面与规则	demo
+com/geek/umbra/feature/chat/ChatStore.kt	工作用	demo
+com/geek/umbra/feature/chat/ChatStore.kt	帮我做个棋牌小程序的前端	demo
+com/geek/umbra/feature/chat/ChatStore.kt	帮我看看棋牌小程序的前端界面	demo
+com/geek/umbra/feature/chat/ChatStore.kt	开工	demo
+com/geek/umbra/feature/chat/ChatStore.kt	我会先看 React 组件边界，再给你一个最小改动方案。	demo
+com/geek/umbra/feature/chat/ChatStore.kt	我先拆了个方案，你确认后开工。界面部分我打算交给「前端」，验收交给「验收」。	demo
+com/geek/umbra/feature/chat/ChatStore.kt	按这个方案开工？	demo
+com/geek/umbra/feature/chat/ChatStore.kt	搭界面骨架	demo
+com/geek/umbra/feature/chat/ChatStore.kt	整体验收	demo
+com/geek/umbra/feature/chat/ChatStore.kt	界面结构看了一遍，还差两处对齐没核。等我把对比列出来。	demo
+com/geek/umbra/feature/chat/ChatStore.kt	验收	demo
+com/geek/umbra/feature/chat/ChatThreadView.kt	整理这周的会议纪要	dual
+com/geek/umbra/feature/chat/ChatThreadView.kt	记一句话	dual
+com/geek/umbra/feature/chat/ChatTimeRules.kt	${t.monthValue}月${t.dayOfMonth}日	dual
+com/geek/umbra/feature/chat/ChatTimeRules.kt	昨天	dual
+com/geek/umbra/feature/chat/QuestionAnswerRules.kt	实施步骤	recognition
+com/geek/umbra/feature/chat/QuestionAnswerRules.kt	开工	recognition
+com/geek/umbra/feature/chat/QuestionAnswerRules.kt	方案	recognition
+com/geek/umbra/feature/chat/QuestionAnswerRules.kt	验收标准	recognition
+com/geek/umbra/feature/convert/ConvertRules.kt	^(.+) 是 Intel 版$	recognition
+com/geek/umbra/feature/engine/EngineRules.kt	M 月 d 日	dual
+com/geek/umbra/feature/engine/EngineStore.kt	Cursor 及其模型提供方	demo
+com/geek/umbra/feature/engine/EngineStore.kt	不在线	demo
+com/geek/umbra/feature/engine/EngineStore.kt	公司电脑	demo
+com/geek/umbra/feature/engine/EngineStore.kt	家里电脑	demo
+com/geek/umbra/feature/engine/EngineStore.kt	工作用	demo
+com/geek/umbra/feature/engine/EngineStore.kt	已安装 · 不支持后台接活	demo
+com/geek/umbra/feature/engine/EngineStore.kt	程序默认	demo
+com/geek/umbra/feature/money/MoneyExportKit.kt	${Brand.productName}-账目-	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	umbra-账目-	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	二级分类	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	分类	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	商家/备注	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	方向	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	日期时间	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	流水ID	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	订单号	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	金额（元）	wire
+com/geek/umbra/feature/money/MoneyExportKit.kt	附件	wire
+com/geek/umbra/feature/money/MoneyFormat.kt	周期	dual
+com/geek/umbra/feature/money/MoneyFormat.kt	导入	dual
+com/geek/umbra/feature/money/MoneyFormat.kt	截图	dual
+com/geek/umbra/feature/money/MoneyFormat.kt	秘书	dual
+com/geek/umbra/feature/money/MoneyListView.kt	M月d日 EEE	dual
+com/geek/umbra/feature/money/MoneyLocalRules.kt	书籍	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	交通	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	人情	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	体检	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	保险	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	停车	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	公交地铁	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	其他	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	兼职	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	办公	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	加油	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	医疗	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	午餐	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	咖啡奶茶	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	外卖	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	奖金	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	娱乐	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	学习	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	宠物	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	家居	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	宽带	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	居住	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	工资	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	差旅	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	年终	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	房租房贷	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	打车	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	报销	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	数码	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	旅行	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	日用	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	早餐	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	晚餐	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	月薪	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	服饰	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	机票	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	母婴	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	水电燃气	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	游戏	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	火车高铁	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	物业	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	理财	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	生活用品	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	礼物	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	红包	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	美妆	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	药品	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	观影演出	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	订阅会员	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	请客	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	请客送礼	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	课程	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	购物	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	软件工具	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	退款	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	门诊	seed
+com/geek/umbra/feature/money/MoneyLocalRules.kt	餐饮	seed
+com/geek/umbra/feature/money/MoneyModels.kt	60% 且不超营收 5‰	wire
+com/geek/umbra/feature/money/MoneyModels.kt	不可扣除	wire
+com/geek/umbra/feature/money/MoneyModels.kt	全额扣除	wire
+com/geek/umbra/feature/money/MoneyModels.kt	待补票	wire
+com/geek/umbra/feature/money/MoneyModels.kt	按 40% 扣除	wire
+com/geek/umbra/feature/money/MoneyModels.kt	无票不可扣	wire
+com/geek/umbra/feature/money/MoneyModels.kt	有票	wire
+com/geek/umbra/feature/money/MoneyRecurViews.kt	${m}月${d}日	dual
+com/geek/umbra/feature/money/MoneyRecurViews.kt	${y}年${m}月${d}日	dual
+com/geek/umbra/feature/money/MoneySeedNames.kt	书籍	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	交通	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	人情	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	体检	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	保险	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	停车	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	公交地铁	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	其他	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	兼职	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	办公	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	加油	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	医疗	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	午餐	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	咖啡奶茶	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	外卖	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	奖金	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	娱乐	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	学习	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	宠物	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	家居	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	宽带	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	居住	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	工资	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	差旅	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	年终	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	房租房贷	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	打车	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	报销	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	数码	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	旅行	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	日用	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	早餐	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	晚餐	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	月薪	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	服饰	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	机票	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	母婴	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	水电燃气	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	游戏	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	火车高铁	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	物业	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	理财	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	生活用品	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	礼物	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	红包	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	美妆	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	药品	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	观影演出	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	订阅会员	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	请客	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	请客送礼	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	课程	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	购物	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	软件工具	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	退款	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	门诊	seed
+com/geek/umbra/feature/money/MoneySeedNames.kt	餐饮	seed
+com/geek/umbra/feature/phrases/PhraseVars.kt	一	dual
+com/geek/umbra/feature/phrases/PhraseVars.kt	三	dual
+com/geek/umbra/feature/phrases/PhraseVars.kt	二	dual
+com/geek/umbra/feature/phrases/PhraseVars.kt	五	dual
+com/geek/umbra/feature/phrases/PhraseVars.kt	六	dual
+com/geek/umbra/feature/phrases/PhraseVars.kt	四	dual
+com/geek/umbra/feature/phrases/PhraseVars.kt	日	dual
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	不重复	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	周	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	天	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	小时	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	工作日	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	年	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	月	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	每 $k $freq	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	每$freq	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	每周	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	每周一至日	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	每天	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	每月	wire
+com/geek/umbra/feature/reminder/ReminderAdvance.kt	自定义	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	M月d日	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	M月d日 HH:mm	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	yyyy年M月d日	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	yyyy年M月d日 HH:mm	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	不重复	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	今天	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	到地方时	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	周	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	天	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	小时	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	工作日	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	已完成	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	已结束重复	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	已过期	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	年	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	手动添加	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	指定日期	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	明天	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	更远	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	月	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	本周	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	每周	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	每天	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	每月	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	永不	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	聊天	wire
+com/geek/umbra/feature/reminder/ReminderDisplay.kt	自定义	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	 $n 时	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	 · 在手机上提醒	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	 公里	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	 米	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	$minutes 分钟	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	${minutes / 1440} 天	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	${minutes / 60} 小时	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	1 天	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	1 小时	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	15 分钟	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	5 分钟	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	一	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	三	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	不重复	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	二	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	五	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	六	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	到达	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	周	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	四	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	天	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	小时	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	工作日	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	年	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	手动添加	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	指定地点	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	无	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	日	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	月	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	每周	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	每天	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	每年	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	每月	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	离开	wire
+com/geek/umbra/feature/reminder/ReminderModel.kt	自定义	wire
+com/geek/umbra/feature/reminder/ReminderNotifier.kt	不重复	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	不重复	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	今天	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	到地方时	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	已完成	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	已结束重复	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	已过期	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	手动添加	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	指定日期	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	明天	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	更远	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	本周	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	每周	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	永不	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	聊天	wire
+com/geek/umbra/feature/reminder/ReminderScreens.kt	自定义	wire
+com/geek/umbra/feature/reminder/ReminderStore.kt	今天	wire
+com/geek/umbra/feature/reminder/ReminderStore.kt	已过期	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	不重复	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	任务	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	周	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	天	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	小时	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	工作日	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	年	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	手动添加	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	月	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	每周	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	每天	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	每月	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	聊天	wire
+com/geek/umbra/feature/reminder/ReminderSync.kt	自定义	wire
+com/geek/umbra/feature/task/TaskDetailRules.kt	Android 手机	dual
+com/geek/umbra/feature/task/TaskDetailRules.kt	来自$label	dual
+com/geek/umbra/feature/task/TaskDetailRules.kt	电脑	dual
+com/geek/umbra/feature/task/TaskDetailRules.kt	网页	dual
+com/geek/umbra/feature/task/TaskDetailRules.kt	飞书	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	${Brand.displayName}的服务器重启过一次，任务停在{{step}}，没跑完。可以从{{step}}接着跑。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	{{device}} 等 {{count}} 台设备	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	{{names}}等 {{count}} 项	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	{{step}}要用这台设备上的能力，它现在不在线。上线后会问你要不要接着跑。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	「{{device}}」上线了，可以接着跑了	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	「{{device}}」上线了，要接着跑吗？	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	「{{device}}」刚才又离线了，任务还挂着。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	停止	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	哪台设备上都没有这几项能力。接上以后会问你要不要接着跑。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	哪台设备上都没有这项能力。接上以后会问你要不要接着跑。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	在电脑上打开${Brand.displayName}的「能力」页接上。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	在等「{{device}}」上线	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	复制详情	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	已挂起 · 	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	已挂起 · 可以接着跑了	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	已挂起 · 等「{{device}}」上线	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	已挂起 · 被打断，可以接着跑	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	已挂起 · 被服务器重启打断	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	按「接着跑」从{{step}}继续，已完成的里程碑不重做。不想要了就按「停止」。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	接着跑	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	服务端这次没有响应（HTTP {{code}}），过一会儿再按一次。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	第 {{n}} 步	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	等「{{device}}」上线，上线后会问你要不要接着跑	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	继续中…	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	缺一项程序或 Skill	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	缺能力：{{names}}	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	能做这一步的设备	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	被服务器重启打断了，可以接着跑	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	这一步	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	这一步要用的程序或 Skill 哪台设备上都没有。接上以后会问你要不要接着跑。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	这个任务的状态刚变过，现在不能接着跑。详情已经刷新。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	这个任务被打断了	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	连不上服务器，没接上。联网后再按一次。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	需要的能力刚才又不可用了，任务还挂着。	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	需要的能力接上了，可以接着跑了	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	需要的能力接上了，要接着跑吗？	dual
+com/geek/umbra/feature/task/TaskSuspendRules.kt	，接上后会问你要不要接着跑	dual
+com/geek/umbra/feature/task/TaskTime.kt	M月d日	dual
+com/geek/umbra/feature/task/TaskTime.kt	M月d日 HH:mm	dual
+com/geek/umbra/feature/task/TaskTime.kt	yyyy年M月d日 HH:mm	dual
+com/geek/umbra/feature/task/TaskTime.kt	昨天	dual
+com/geek/umbra/feature/task/TaskWatchdogRules.kt	M月d日 HH:mm	dual
+com/geek/umbra/feature/vault/VaultModels.kt	安全笔记	seed
+com/geek/umbra/feature/vault/VaultModels.kt	登录	seed
+com/geek/umbra/feature/vault/VaultModels.kt	证件/文档	seed
+com/geek/umbra/feature/vault/VaultModels.kt	账号	seed
+com/geek/umbra/feature/vault/VaultModels.kt	银行卡	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	内容	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	图片	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	字段	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	安全笔记	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	安全笔记	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	密文	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	文件	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	文本	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	未知控件	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	登录	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	登录	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	表格	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	证件/文档	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	证件/文档	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	账号	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	银行卡	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	银行卡	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	附件	seed
+com/geek/umbra/feature/vault/VaultSeedNames.kt	项	seed
+com/geek/umbra/feature/vault/VaultStore.kt	fmt 3 迁移没完成：${next.exceptionOrNull()?.message ?: 	log
+com/geek/umbra/feature/vault/VaultTreeAutofill.kt	（没有账号）	protocol
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	内容	seed
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	升级时找回的附件	seed
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	图片	seed
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	密文	seed
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	文本	seed
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	未知控件	seed
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	表格	seed
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	账号	seed
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	附件	seed
+com/geek/umbra/feature/vault/VaultTreeMigrate.kt	项	seed
+com/geek/umbra/feature/widget/ReminderWidget.kt	不重复	wire
+com/geek/umbra/net/AuthModels.kt	发信	recognition
+com/geek/umbra/net/Uploads.kt	$count 张${s.noun}没传上：上传到一半连接断了	dual
+com/geek/umbra/net/Uploads.kt	$count 张${s.noun}没传上：存储已满	dual
+com/geek/umbra/net/Uploads.kt	$count 张${s.noun}没传上：登录已经失效了	dual
+com/geek/umbra/net/Uploads.kt	$count 张${s.noun}没传上：这张 $mb MB，超过单张 ${Uploads.LIMIT_MB} MB 上限	dual
+com/geek/umbra/net/Uploads.kt	${s.record}已经存上了，不受影响。图还留着，可以就地重发。	dual
+com/geek/umbra/net/Uploads.kt	${s.record}的${s.noun}画质是「原尺寸」—— 不缩放，原图多大就传多大。用「清晰」重发会缩到长边 $clearPx，${s.bigWhyTail}	dual
+com/geek/umbra/net/Uploads.kt	其余几张重试也会是同样的结果 —— 先去「我 › 连接」重新登录。	dual
+com/geek/umbra/net/Uploads.kt	其余几张重试也会是同样的结果 —— 登录已经失效了，重新登录一次。	dual
+com/geek/umbra/net/Uploads.kt	凭证	dual
+com/geek/umbra/net/Uploads.kt	到点看提醒时够看了。	dual
+com/geek/umbra/net/Uploads.kt	去清理	dual
+com/geek/umbra/net/Uploads.kt	小票上那行小字照样读得清。	dual
+com/geek/umbra/net/Uploads.kt	已用 ${StorageFmt.fmt(err.used)} / ${StorageFmt.fmt(err.limit)}，这个文件 ${StorageFmt.fmt(err.incoming)} 放不下。清理或升级会员后再试，${s.record}已经存上了，不受影响。	dual
+com/geek/umbra/net/Uploads.kt	换一张	dual
+com/geek/umbra/net/Uploads.kt	用清晰重发	dual
+com/geek/umbra/net/Uploads.kt	这一笔	dual
+com/geek/umbra/net/Uploads.kt	这张图缩不动（动图，或者读不出尺寸），所以按原样传，撞上了上限。换一张吧。	dual
+com/geek/umbra/net/Uploads.kt	这条提醒	dual
+com/geek/umbra/net/Uploads.kt	重新发送	dual
+com/geek/umbra/net/Uploads.kt	重新登录	dual
+com/geek/umbra/net/Uploads.kt	附件	dual

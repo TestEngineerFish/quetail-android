@@ -6,6 +6,9 @@
 // InvoiceFields 已在 MoneyModels.kt（DTO 要解它）。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import java.util.Locale
 
 /** 一次扫描的结果，连同它的来源文件。missing 是服务端给的没读出来的字段名。iOS: InvoicePdfKit.swift:26 */
@@ -32,10 +35,10 @@ object InvoicePdfKit {
 
     /** 字段在屏上的名字。 */
     fun fieldLabel(key: String): String = when (key) {
-        "invoice_no" -> "发票号码"
-        "invoice_date" -> "开票日期"
-        "total_cents" -> "价税合计"
-        else -> "税率"
+        "invoice_no" -> uiStr(R.string.ipf_number)
+        "invoice_date" -> uiStr(R.string.ipf_date)
+        "total_cents" -> uiStr(R.string.ipf_total)
+        else -> uiStr(R.string.ipf_tax_rate)
     }
 
     /** 读出来几个。文件行那句「读出 N 个字段」用它。 */
@@ -43,7 +46,7 @@ object InvoicePdfKit {
         maxOf(0, fieldKeys.size - scan.missing.count { it in fieldKeys })
 
     /** 文件行那一句。 */
-    fun readLine(scan: InvoiceScan): String = "读出 ${readCount(scan)} 个字段：号码、开票日期、价税合计、税率"
+    fun readLine(scan: InvoiceScan): String = uiStr(R.string.ipf_read_line, readCount(scan))
 
     /**
      * 哪几格该被填上。⚠️⚠️ 只填空着的那几格，不覆盖人已经填过的：
@@ -85,20 +88,18 @@ object InvoicePdfKit {
     fun photos(atts: List<MoneyAttDTO>): List<MoneyAttDTO> = atts.filter { it.kind != "invoice" }
 
     /** 附件区底下那一句（稿明写）。只在经营账本上出。 */
-    const val NOT_AN_ATTACHMENT_HINT = "发票 PDF 不占这四张，它在票据那一组里。"
+    val NOT_AN_ATTACHMENT_HINT: String get() = uiStr(R.string.ipf_not_in_four)
 
     /** 「看解析结果」面板里，一格没读出来时说的话。 */
-    const val MISSING_TEXT = "没读出来"
+    val MISSING_TEXT: String get() = uiStr(R.string.ipf_unread)
 
     /** 已填过的格子没被动过 —— 这一句是那个面板的重点。 */
-    const val ONLY_EMPTY_HINT = "只填了原本空着的格子 —— 你已经填过的没有被改动。"
+    val ONLY_EMPTY_HINT: String get() = uiStr(R.string.ipf_only_empty)
 
     /** 三步各有各的失败，说出来的是哪一步失败了：一句把可重试和不可重试合并的错误，会让人一直重试下去。 */
-    const val UPLOAD_FAIL_TEXT = "这份 PDF 没传上去 —— 可以再试一次。"
-    const val PARSE_FAIL_TEXT =
-        "这份 PDF 读不出字段：它可能是扫描件（只有图，没有文字层），或者不是发票。手填也一样能记。"
+    val UPLOAD_FAIL_TEXT: String get() = uiStr(R.string.ipf_upload_fail)
+    val PARSE_FAIL_TEXT: String get() = uiStr(R.string.ipf_scanned)
 
     /** 第四种失败：读出来了、字段也填上了，但 PDF 没挂到这笔账上（台账 2026-10-01 Money e）。重试得动。 */
-    const val ATTACH_FAIL_TEXT =
-        "字段已经填上了，但这份 PDF 没挂到这笔账上 —— 联网后再扫一次同一份就能挂上。"
+    val ATTACH_FAIL_TEXT: String get() = uiStr(R.string.ipf_attach_fail)
 }

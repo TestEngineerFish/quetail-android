@@ -1,6 +1,8 @@
 // 记一笔那一屏的纯判据 + 字面（设计侧批次 219）—— 照抄 iOS Features/Money/MoneyAddRules.swift。纯 Kotlin。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.net.Ledger
 
 /**
@@ -10,15 +12,15 @@ import com.geek.umbra.net.Ledger
  */
 object MoneySaveFail {
     /** 第一段：发生了什么。新增 / 编辑两档相同。 */
-    const val TITLE = "没存上：服务端没有响应"
+    val TITLE: String get() = uiStr(R.string.ma_save_noresponse)
 
     /** 第二段：账本里现在是什么状态 + 下一步。 */
     fun reason(editing: Boolean): String =
-        if (editing) "账本里还是改之前那一版。改过的内容都还在，联网后再点一次就行。"
-        else "这一笔还没进账本。填好的内容都还在，联网后再点一次就行。"
+        if (editing) uiStr(R.string.ma_edit_fail_body)
+        else uiStr(R.string.ma_add_fail_body)
 
     /** 第三段那颗钮。⚠️ 与 PC（念「重试」）不同、是有意的：它离它重试的动作隔着整张表单（219 §四4 豁免）。 */
-    const val ACTION_LABEL = "重试保存"
+    val ACTION_LABEL: String get() = uiStr(R.string.ma_retry)
 }
 
 /**
@@ -48,7 +50,7 @@ sealed interface MoneyPutFail {
 
         /** 撞上这一档时那一句（吐司）。说清改动没存上；不说「再试一次」：重试永远是同一个 409。 */
         fun movedAwayText(to: Ledger?): String =
-            "这笔已被挪到${to?.displayName ?: "另一个账本"}，这次的改动没存上"
+            uiStr(R.string.ma_moved_away, to?.displayName ?: uiStr(R.string.ma_other_ledger))
     }
 }
 

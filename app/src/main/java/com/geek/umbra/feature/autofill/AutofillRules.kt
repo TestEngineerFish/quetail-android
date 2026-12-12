@@ -3,6 +3,8 @@
 // 纯 Kotlin，AutofillRulesTest 有用例。
 package com.geek.umbra.feature.autofill
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.feature.vault.VAccount
 import com.geek.umbra.feature.vault.Tree3
 import com.geek.umbra.feature.vault.VItem
@@ -104,19 +106,19 @@ object AutofillRules {
 
     /** 列表小标题：跟着当前筛选走。 */
     fun listCaption(query: String, domain: String, cat: String, typeName: String?): String {
-        if (typedQuery(query, domain).isNotEmpty()) return "搜索结果"
-        if (cat == "fav") return "收藏"
+        if (typedQuery(query, domain).isNotEmpty()) return uiStr(R.string.afr_search_results)
+        if (cat == "fav") return uiStr(R.string.afr_fav)
         if (typeName != null) return typeName
-        return if (domainScoped(query, domain)) "「$domain」的匹配项" else "全部可填充的记录"
+        return if (domainScoped(query, domain)) uiStr(R.string.afr_domain_matches, domain) else uiStr(R.string.afr_all_fillable)
     }
 
     /** 空态文案分几种情况说清楚，别一句「没有记录」打发。 */
     fun emptyText(itemsEmpty: Boolean, query: String, domain: String, cat: String): String {
-        if (itemsEmpty) return "这个身份库里还没有记录。"
-        if (typedQuery(query, domain).isNotEmpty()) return "没有匹配的记录。换个词，或者清空搜索看全部。"
-        if (domainScoped(query, domain)) return "没有属于「$domain」的记录。清空搜索框（点框里的 ×）可以看全部 —— 但那时列表里的记录不是这个站的。"
-        if (cat.isNotEmpty()) return "这个分类下没有可填充的记录。点「全部」看看别的。"
-        return "没有带账号的记录 —— 只有含账号控件的记录才能用来填充。"
+        if (itemsEmpty) return uiStr(R.string.afr_empty_vault)
+        if (typedQuery(query, domain).isNotEmpty()) return uiStr(R.string.afr_no_match)
+        if (domainScoped(query, domain)) return uiStr(R.string.afr_no_domain, domain)
+        if (cat.isNotEmpty()) return uiStr(R.string.afr_none_in_cat)
+        return uiStr(R.string.afr_no_accounted)
     }
 
     // MARK: 树形库（fmt 3，方案 §五第 4 条；293 §六）
@@ -135,9 +137,9 @@ object AutofillRules {
     }
 
     /** 选账号页的命中与分数：+2 同站 / 同 App，+1 用户自己打的字命中名称、网址、账户、备注、第二行（子串）。筛选口径同 [matched]。 */
-    fun treeMatched(t: Tree3, target: AutofillTarget, query: String): List<Pair<VaultAutofill3.Candidate, Int>> {
+    fun treeMatched(t: Tree3, target: AutofillTarget, query: String, emptyUser: String = VaultAutofill3.NO_USER): List<Pair<VaultAutofill3.Candidate, Int>> {
         val q = typedQuery(query, target.domain)
-        val scored = VaultAutofill3.candidates(t).map { c ->
+        val scored = VaultAutofill3.candidates(t, emptyUser).map { c ->
             var score = 0
             if (treeSame(target, c)) score += 2
             if (q.isNotEmpty() && listOf(c.name, c.url, c.user, c.note, c.line2).any { it.lowercase().contains(q) }) score += 1
@@ -148,10 +150,10 @@ object AutofillRules {
     }
 
     /** 选账号页的行：先按分数，同分保持树的前序（稳定排序）。 */
-    fun treeCandidates(t: Tree3, target: AutofillTarget, query: String): List<VaultAutofill3.Candidate> =
-        treeMatched(t, target, query).sortedByDescending { it.second }.map { it.first }
+    fun treeCandidates(t: Tree3, target: AutofillTarget, query: String, emptyUser: String = VaultAutofill3.NO_USER): List<VaultAutofill3.Candidate> =
+        treeMatched(t, target, query, emptyUser).sortedByDescending { it.second }.map { it.first }
 
     /** 输入框下面直接给的那几条：只给同站 / 同 App 的，**按第二行排**、最多 5 条（方案 §五第 4 条）。 */
-    fun treeDirect(t: Tree3, target: AutofillTarget, max: Int = 5): List<VaultAutofill3.Candidate> =
-        VaultAutofill3.candidates(t).filter { treeSame(target, it) }.sortedBy { it.line2 }.take(max)
+    fun treeDirect(t: Tree3, target: AutofillTarget, max: Int = 5, emptyUser: String = VaultAutofill3.NO_USER): List<VaultAutofill3.Candidate> =
+        VaultAutofill3.candidates(t, emptyUser).filter { treeSame(target, it) }.sortedBy { it.line2 }.take(max)
 }

@@ -4,6 +4,9 @@
 // 这里只放「算什么」和「有哪几档」，不放「长什么样」。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import java.util.Locale
 
 /**
@@ -11,7 +14,7 @@ import java.util.Locale
  */
 object MoneyCopy {
     /** 挪进经营之后科目是空的，那一格自己说出它空着（C9 / 设计侧 215 §四⒝）。不新造徽章。 */
-    const val CAT_MISSING = "缺科目"
+    val CAT_MISSING: String get() = uiStr(R.string.biz_cat_missing)
 }
 
 /**
@@ -105,7 +108,7 @@ object MoneyBiz {
         val auto = netOf(cents, rateBp) ?: return null
         val diff = Math.abs(auto - netCents)
         if (diff <= 1) return null
-        return "不含税差 ${String.format(Locale.ROOT, "%.2f", diff.toDouble() / 100)}，保存时照你填的存。"
+        return uiStr(R.string.biz_tax_diff, String.format(Locale.ROOT, "%.2f", diff.toDouble() / 100))
     }
 
     /**

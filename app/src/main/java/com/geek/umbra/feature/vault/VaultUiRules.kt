@@ -4,6 +4,9 @@
 // 纯 Kotlin，配 JUnit 用例（输入输出照抄 iOS Tools/swifttests 对应文件）。
 package com.geek.umbra.feature.vault
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 // MARK: - 自动上锁
 
 /**
@@ -62,22 +65,22 @@ object VaultSaveSlot {
     const val IDLE_MS = 900L
 
     /** 加密库那句失败的后半段 —— 把「看起来像整个库出事」的信号缩回它真正的范围。与 PC 逐字同源。 */
-    const val FAIL_TEXT = "没保存上 · 这台电脑上的改动还在，库没被动过"
+    val FAIL_TEXT: String get() = uiStr(R.string.vu_save_fail)
 
     fun line(state: VaultSaveState, savedAtMs: Long?, nowMs: Long): VaultSlot = when (state) {
-        VaultSaveState.Saving -> VaultSlot("正在保存…", VaultSlotTone.Muted, null)
-        VaultSaveState.Dirty -> VaultSlot("改了还没写进去", VaultSlotTone.Muted, VaultSlotAction("现在就存", false))
-        VaultSaveState.Fail -> VaultSlot(FAIL_TEXT, VaultSlotTone.Fail, VaultSlotAction("重试", true))
-        VaultSaveState.Saved -> VaultSlot("已保存 · ${ago(savedAtMs, nowMs)}", VaultSlotTone.Ok, null)
+        VaultSaveState.Saving -> VaultSlot(uiStr(R.string.vu_saving), VaultSlotTone.Muted, null)
+        VaultSaveState.Dirty -> VaultSlot(uiStr(R.string.vu_dirty), VaultSlotTone.Muted, VaultSlotAction(uiStr(R.string.vu_save_now), false))
+        VaultSaveState.Fail -> VaultSlot(FAIL_TEXT, VaultSlotTone.Fail, VaultSlotAction(uiStr(R.string.common_retry), true))
+        VaultSaveState.Saved -> VaultSlot(uiStr(R.string.vu_saved, ago(savedAtMs, nowMs)), VaultSlotTone.Ok, null)
     }
 
     /** 「刚刚」要自己会老。 */
     fun ago(atMs: Long?, nowMs: Long): String {
-        if (atMs == null) return "刚刚"
+        if (atMs == null) return uiStr(R.string.engines_justNow)
         val s = ((nowMs - atMs) / 1000).toInt()
-        if (s < 60) return "刚刚"
-        if (s < 3600) return "${s / 60} 分钟前"
-        return "${s / 3600} 小时前"
+        if (s < 60) return uiStr(R.string.engines_justNow)
+        if (s < 3600) return uiStr(R.string.engines_minutesAgo, s / 60)
+        return uiStr(R.string.vu_hours_ago, s / 3600)
     }
 
     /** 离开之前要不要先落一笔。`Fail` 也要再试一次 —— 在「没保存上」旁边退出去的人，要的是它存上。 */
@@ -88,23 +91,23 @@ object VaultSaveSlot {
 
 object VaultLockNote {
     /** 与 PC **逐字同源**的那半句。 */
-    const val SHARED = "分钟后保险箱会自己上锁 —— 再进来要重新输主密码。"
+    val SHARED: String get() = uiStr(R.string.vu_lock_tail)
 
     /** 末句指的入口（两端只差这一句）。 */
-    const val WHERE = "这个时间在「保险箱设置」里可以改。"
+    val WHERE: String get() = uiStr(R.string.vu_lock_setting)
 
-    fun text(minutes: Int): String = "没用保险箱的话，$minutes $SHARED$WHERE"
+    fun text(minutes: Int): String = uiStr(R.string.vu_idle_full, minutes)
 
-    const val IDLE_PHRASE = "没用保险箱"
+    val IDLE_PHRASE: String get() = uiStr(R.string.vu_idle_of)
 
     /** 锁屏那一句（自动锁上之后），与 PC `lockedLine` 逐字。 */
-    fun lockedLine(minutes: Int): String = "已自动锁定 · $minutes 分钟没用保险箱"
+    fun lockedLine(minutes: Int): String = uiStr(R.string.vu_autolocked, minutes)
 
     /** 锁屏标题。自动锁上与手动锁上同一个标题。 */
-    const val LOCKED_TITLE = "保险箱已上锁"
+    val LOCKED_TITLE: String get() = uiStr(R.string.vu_locked)
 
-    const val SETTINGS_FOOTER = "切到后台时内容立刻遮盖；超过设定时长${IDLE_PHRASE}就要重新验证。"
-    const val PICKER_TITLE = "多久${IDLE_PHRASE}就自动锁定"
+    val SETTINGS_FOOTER: String get() = uiStr(R.string.vu_settings_footer)
+    val PICKER_TITLE: String get() = uiStr(R.string.vu_picker_title)
 
     /** `minutes == 0` 时整条不出（「不自动锁定」是一个设置值，不是一条消息）；「×」与「不再提示」是两件事。 */
     fun shows(minutes: Int, closed: Boolean, silenced: Boolean): Boolean {
@@ -191,10 +194,10 @@ object SensitiveClip {
 // MARK: - 编辑页两端逐字同源的几句
 
 object VaultRecordCopy {
-    const val DELETE_BODY = "删除后会移入回收站，保留 30 天。所有已同步的设备上都会一起进回收站。"
-    const val DELETE_LABEL = "删除记录"
-    const val TITLE_PLACEHOLDER = "未命名记录"
-    val BLOCK_MENU = listOf("上移", "下移", "删除这个控件")
+    val DELETE_BODY: String get() = uiStr(R.string.vu_del_body)
+    val DELETE_LABEL: String get() = uiStr(R.string.notify_fileWhich_tombs)
+    val TITLE_PLACEHOLDER: String get() = uiStr(R.string.vu_unnamed)
+    val BLOCK_MENU = listOf(uiStr(R.string.phrases_moveUp), uiStr(R.string.phrases_moveDown), uiStr(R.string.vu_del_field))
 }
 
 // MARK: - 安全体检（全部在本机算，不上传、不联网）
@@ -232,7 +235,7 @@ class VaultAudit(items: List<VItem>, nowMs: Long = System.currentTimeMillis()) {
         for (group in byPassword.values) if (group.size > 1) for (it in group) {
             val others = group.filter { o -> o.id != it.id }.map { o -> o.title }
             val names = others.take(2).joinToString("、")
-            val why = if (others.size > 2) "和另外 ${others.size} 条用了同一个密码" else "与「$names」重复"
+            val why = if (others.size > 2) uiStr(R.string.vu_reuse, others.size) else uiStr(R.string.settings_keyStateDup, names)
             dup += Finding(it.id + ".dup", it, why)
         }
 
@@ -242,14 +245,14 @@ class VaultAudit(items: List<VItem>, nowMs: Long = System.currentTimeMillis()) {
             if (p.isNullOrEmpty() || !PasswordStrength.of(p).isWeak) return@mapNotNull null
             val count = graphemeCount(p)
             val why = if (p.codePointCount(0, p.length) >= 8)
-                "$count 位，但多是常见词 / 日期 / 键盘序列 / 重复，强度 ${PasswordStrength.label(0)}"
-            else "$count 位，强度 ${PasswordStrength.label(0)}"
+                uiStr(R.string.vu_weak2, count, PasswordStrength.label(0))
+            else uiStr(R.string.vu_weak, count, PasswordStrength.label(0))
             Finding(it.id + ".weak", it, why)
         }
 
         // 没开两步验证：只看有账号控件的记录。
         val no2fa = items.mapNotNull { it ->
-            if (it.accounts.isEmpty() || it.id in has2FA) null else Finding(it.id + ".2fa", it, "支持两步验证但没开")
+            if (it.accounts.isEmpty() || it.id in has2FA) null else Finding(it.id + ".2fa", it, uiStr(R.string.vu_2fa))
         }
 
         // 长期未更新：90 天以上没动过，且它是有密码的记录。离谱的值（远古 / 远未来）装不进整型时：远古算「很久」、远未来算「刚动过」。
@@ -257,15 +260,15 @@ class VaultAudit(items: List<VItem>, nowMs: Long = System.currentTimeMillis()) {
             if (pwOf[it.id] == null) return@mapNotNull null
             val rawDays = (nowMs - it.updatedAt) / 86_400_000
             val days = VNum.int(rawDays) ?: (if (rawDays > 0) Int.MAX_VALUE else 0)
-            if (days < 90) null else Finding(it.id + ".old", it, "$days 天没动过")
+            if (days < 90) null else Finding(it.id + ".old", it, uiStr(R.string.vu_stale, days))
         }
 
         val out = mutableListOf<Group>()
         val P = com.geek.umbra.designsystem.UmbraIconPaths
-        if (dup.isNotEmpty()) out += Group("dup", "重复使用", P.xCircle, Tone.Danger, dup)
-        if (weak.isNotEmpty()) out += Group("weak", "弱密码", P.alertTriangle, Tone.Danger, weak)
-        if (no2fa.isNotEmpty()) out += Group("2fa", "没开两步验证", P.shield, Tone.Warning, no2fa)
-        if (stale.isNotEmpty()) out += Group("old", "长期未更新", P.clock, Tone.Muted, stale)
+        if (dup.isNotEmpty()) out += Group("dup", uiStr(R.string.vu_reuse_tag), P.xCircle, Tone.Danger, dup)
+        if (weak.isNotEmpty()) out += Group("weak", uiStr(R.string.vu_weak_tag), P.alertTriangle, Tone.Danger, weak)
+        if (no2fa.isNotEmpty()) out += Group("2fa", uiStr(R.string.vu_2fa_tag), P.shield, Tone.Warning, no2fa)
+        if (stale.isNotEmpty()) out += Group("old", uiStr(R.string.vu_stale_tag), P.clock, Tone.Muted, stale)
         groups = out
 
         // 分数：按「有问题的记录占比」扣分，重复和弱各扣得更狠。公式没有权威依据，所以界面上不写「安全等级 A」。
