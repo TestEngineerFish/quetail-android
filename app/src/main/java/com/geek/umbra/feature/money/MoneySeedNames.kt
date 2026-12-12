@@ -8,7 +8,7 @@ import com.geek.umbra.app.uiStr
 
 object MoneySeedNames {
     /** slug → (种子中文名, 资源键)。与 MoneyLocalRules.seedCats() 的种子表一一对应。 */
-    private val cats = mapOf(
+    internal val cats = mapOf(
         "food" to ("餐饮" to R.string.mcseed_food),
         "transport" to ("交通" to R.string.mcseed_transport),
         "shopping" to ("购物" to R.string.mcseed_shopping),
@@ -30,7 +30,7 @@ object MoneySeedNames {
     )
 
     /** 种子子分类中文名 → 资源键（跨分类去重，「红包」这类重名共享一个键）。 */
-    private val subs = mapOf(
+    internal val subs = mapOf(
         "早餐" to R.string.msub_breakfast,
         "午餐" to R.string.msub_lunch,
         "晚餐" to R.string.msub_dinner,

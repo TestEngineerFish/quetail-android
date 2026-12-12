@@ -8,7 +8,7 @@ import com.geek.umbra.app.uiStr
 
 object VaultSeedNames {
     /** 种子中文名 → 资源键。与 VaultDefaults.typeSeeds 一一对应（顺序无关，按名比对）。 */
-    private val seeds = mapOf(
+    internal val typeSeedsMap = mapOf(
         "登录" to R.string.vtseed_login,
         "银行卡" to R.string.vtseed_bank,
         "证件/文档" to R.string.vtseed_iddoc,
@@ -17,7 +17,7 @@ object VaultSeedNames {
 
     /** 分组显示名：仍是内置种子中文名 → 按界面语言取资源；用户改过的/自定义的原样。 */
     fun typeDisplay(storedName: String): String {
-        val key = seeds[storedName] ?: return storedName
+        val key = typeSeedsMap[storedName] ?: return storedName
         return uiStr(key)
     }
 
@@ -26,7 +26,7 @@ object VaultSeedNames {
      * 标题的词与 kindName 逐字同源，直接复用 vtm_kind_* 键。迁移要确定、只写中文（跨端同字节），落库不改；
      * 显示时仍是这几个默认值才翻译 —— 用户改过的标题是用户内容。
      */
-    private val treeTitles = mapOf(
+    internal val treeTitles = mapOf(
         "文本" to R.string.vtm_kind_text,
         "账号" to R.string.vtm_kind_acct,
         "表格" to R.string.vtm_kind_table,
@@ -42,7 +42,7 @@ object VaultSeedNames {
     }
 
     /** 表格种子列头（「项」「内容」）→ 资源键。列头是用户可改的表格数据，只有仍是种子默认值才翻译。 */
-    private val tableCols = mapOf(
+    internal val tableCols = mapOf(
         "项" to R.string.vtseed_col_item,
         "内容" to R.string.vtseed_col_content,
     )
