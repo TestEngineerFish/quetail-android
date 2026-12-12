@@ -147,4 +147,144 @@ class LocaleCopyTest {
             assertTrue("values-en 缺 $key", !value("values-en", key).isNullOrBlank())
         }
     }
+
+    // MARK: - 全仓棘轮（#26 续）：扫描所有 Kotlin 源码里的中文字符串字面量，按文件钉住当前计数。
+    // 计数只许减不许加：迁移掉一处就少一处，新写硬编码或把已迁移的改回去都会当场红。
+    // 计数里**包含**三类本就不用翻的：落库 wire 值 / 协议解析串、演示种子内容、`if (UiLang.english)` 双语分支的中文侧——
+    // 棘轮不分辨它们，因为分辨不是它的职责；它管的是「总数不再涨」。逐文件的语义分类见 PR 说明。
+
+    /** 2026-12-12 续做收尾时的逐文件基线：未豁免中文字面量（去重后）的个数。 */
+    private val repoBaseline = mapOf(
+        "com/geek/umbra/app/Brand.kt" to 2,
+        "com/geek/umbra/designsystem/PlaceholderScreen.kt" to 2,
+        "com/geek/umbra/designsystem/UmbraPickers.kt" to 12,
+        "com/geek/umbra/feature/account/AccountApi.kt" to 3,
+        "com/geek/umbra/feature/account/CreditsRules.kt" to 35,
+        "com/geek/umbra/feature/account/ResetCardOffer.kt" to 4,
+        "com/geek/umbra/feature/account/ShopViews.kt" to 17,
+        "com/geek/umbra/feature/account/StorageRules.kt" to 23,
+        "com/geek/umbra/feature/account/StorageViews.kt" to 4,
+        "com/geek/umbra/feature/autofill/AutofillActivity.kt" to 20,
+        "com/geek/umbra/feature/autofill/AutofillRules.kt" to 9,
+        "com/geek/umbra/feature/autofill/UmbraAutofillService.kt" to 10,
+        "com/geek/umbra/feature/bot/BotRules.kt" to 16,
+        "com/geek/umbra/feature/bot/BotStore.kt" to 12,
+        "com/geek/umbra/feature/chat/ChatModule.kt" to 1,
+        "com/geek/umbra/feature/chat/ChatSlashPanel.kt" to 1,
+        "com/geek/umbra/feature/chat/ChatStore.kt" to 21,
+        "com/geek/umbra/feature/chat/ChatThreadView.kt" to 2,
+        "com/geek/umbra/feature/chat/ChatTimeRules.kt" to 2,
+        "com/geek/umbra/feature/chat/QuestionAnswerRules.kt" to 4,
+        "com/geek/umbra/feature/convert/ConvertRules.kt" to 1,
+        "com/geek/umbra/feature/duty/DutyKit.kt" to 2,
+        "com/geek/umbra/feature/duty/DutyModels.kt" to 1,
+        "com/geek/umbra/feature/duty/DutyModule.kt" to 1,
+        "com/geek/umbra/feature/duty/DutyProposalsCard.kt" to 1,
+        "com/geek/umbra/feature/engine/EngineRules.kt" to 31,
+        "com/geek/umbra/feature/engine/EngineStore.kt" to 10,
+        "com/geek/umbra/feature/inspiration/InspirationWriteRules.kt" to 12,
+        "com/geek/umbra/feature/knowledge/KbNet.kt" to 1,
+        "com/geek/umbra/feature/memory/MemoryRules.kt" to 25,
+        "com/geek/umbra/feature/money/BizKit.kt" to 3,
+        "com/geek/umbra/feature/money/InvoiceNoKit.kt" to 1,
+        "com/geek/umbra/feature/money/InvoicePdfKit.kt" to 11,
+        "com/geek/umbra/feature/money/MoneyAddRules.kt" to 6,
+        "com/geek/umbra/feature/money/MoneyExportKit.kt" to 20,
+        "com/geek/umbra/feature/money/MoneyFormat.kt" to 13,
+        "com/geek/umbra/feature/money/MoneyListView.kt" to 1,
+        "com/geek/umbra/feature/money/MoneyLocal.kt" to 10,
+        "com/geek/umbra/feature/money/MoneyLocalRules.kt" to 65,
+        "com/geek/umbra/feature/money/MoneyModels.kt" to 7,
+        "com/geek/umbra/feature/money/MoneyModule.kt" to 1,
+        "com/geek/umbra/feature/money/MoneyRecurViews.kt" to 2,
+        "com/geek/umbra/feature/money/MoneyStore.kt" to 1,
+        "com/geek/umbra/feature/money/MoneyTrendKit.kt" to 1,
+        "com/geek/umbra/feature/money/ReceiptKit.kt" to 5,
+        "com/geek/umbra/feature/phrases/PhraseStore.kt" to 10,
+        "com/geek/umbra/feature/phrases/PhraseVars.kt" to 7,
+        "com/geek/umbra/feature/reminder/HolidayCalendar.kt" to 1,
+        "com/geek/umbra/feature/reminder/ReminderAdvance.kt" to 14,
+        "com/geek/umbra/feature/reminder/ReminderDisplay.kt" to 27,
+        "com/geek/umbra/feature/reminder/ReminderModel.kt" to 35,
+        "com/geek/umbra/feature/reminder/ReminderNotifier.kt" to 1,
+        "com/geek/umbra/feature/reminder/ReminderScreens.kt" to 15,
+        "com/geek/umbra/feature/reminder/ReminderStore.kt" to 2,
+        "com/geek/umbra/feature/reminder/ReminderSync.kt" to 15,
+        "com/geek/umbra/feature/remote/RemoteApi.kt" to 1,
+        "com/geek/umbra/feature/remote/RemoteFilesView.kt" to 9,
+        "com/geek/umbra/feature/remote/RemoteModule.kt" to 1,
+        "com/geek/umbra/feature/remote/RemoteRules.kt" to 1,
+        "com/geek/umbra/feature/share/ShareInspRules.kt" to 1,
+        "com/geek/umbra/feature/task/TaskCommon.kt" to 2,
+        "com/geek/umbra/feature/task/TaskDelegationRules.kt" to 11,
+        "com/geek/umbra/feature/task/TaskDetailRules.kt" to 5,
+        "com/geek/umbra/feature/task/TaskProgressRules.kt" to 2,
+        "com/geek/umbra/feature/task/TaskRetryRules.kt" to 13,
+        "com/geek/umbra/feature/task/TaskSuspendRules.kt" to 37,
+        "com/geek/umbra/feature/task/TaskTime.kt" to 4,
+        "com/geek/umbra/feature/task/TaskUnfinishedRules.kt" to 10,
+        "com/geek/umbra/feature/task/TaskWatchdogRules.kt" to 9,
+        "com/geek/umbra/feature/task/TasksStore.kt" to 1,
+        "com/geek/umbra/feature/theme/ThemeDirs.kt" to 2,
+        "com/geek/umbra/feature/theme/ThemePackage.kt" to 29,
+        "com/geek/umbra/feature/theme/ThemeRules.kt" to 31,
+        "com/geek/umbra/feature/theme/ThemeStore.kt" to 22,
+        "com/geek/umbra/feature/theme/ThemeViews.kt" to 7,
+        "com/geek/umbra/feature/vault/PasswordStrength.kt" to 3,
+        "com/geek/umbra/feature/vault/TrashGone.kt" to 3,
+        "com/geek/umbra/feature/vault/VaultHomeViews.kt" to 4,
+        "com/geek/umbra/feature/vault/VaultModels.kt" to 22,
+        "com/geek/umbra/feature/vault/VaultPlatform.kt" to 11,
+        "com/geek/umbra/feature/vault/VaultSession.kt" to 6,
+        "com/geek/umbra/feature/vault/VaultStore.kt" to 22,
+        "com/geek/umbra/feature/vault/VaultTextRules.kt" to 1,
+        "com/geek/umbra/feature/vault/VaultTrashViews.kt" to 4,
+        "com/geek/umbra/feature/vault/VaultTreeAutofill.kt" to 1,
+        "com/geek/umbra/feature/vault/VaultTreeMerge.kt" to 2,
+        "com/geek/umbra/feature/vault/VaultTreeMigrate.kt" to 10,
+        "com/geek/umbra/feature/vault/VaultTreeModel.kt" to 14,
+        "com/geek/umbra/feature/vault/VaultTreeUiRules.kt" to 22,
+        "com/geek/umbra/feature/widget/LiveActivityRules.kt" to 4,
+        "com/geek/umbra/feature/widget/ReminderWidget.kt" to 6,
+        "com/geek/umbra/feature/widget/TaskNotifyRules.kt" to 14,
+        "com/geek/umbra/feature/widget/TaskProgressNotifier.kt" to 5,
+        "com/geek/umbra/feature/widget/TaskWidget.kt" to 4,
+        "com/geek/umbra/feature/widget/WidgetTheme.kt" to 1,
+        "com/geek/umbra/feature/widget/WidgetTimeRules.kt" to 4,
+        "com/geek/umbra/net/AccountSwitch.kt" to 9,
+        "com/geek/umbra/net/AuthModels.kt" to 1,
+        "com/geek/umbra/net/AuthService.kt" to 6,
+        "com/geek/umbra/net/NetRules.kt" to 2,
+        "com/geek/umbra/net/ReasonRules.kt" to 4,
+        "com/geek/umbra/net/UmbraHttp.kt" to 4,
+        "com/geek/umbra/net/UmbraImages.kt" to 1,
+        "com/geek/umbra/net/Uploads.kt" to 24,
+    )
+
+    /** 复用上面的逐字符扫描器（正则会在大文件上回溯爆栈，实测 StackOverflowError）：含 CJK 的字面量去重计数。 */
+    private fun countCjkLiterals(f: File): Int =
+        literals(f).map { it.text }.filter { cjk.containsMatchIn(it) }.toSet().size
+
+    /** 全仓每个 Kotlin 文件的中文字面量数不许超过基线；基线外的文件（新文件或原来零命中）必须保持零。 */
+    @Test fun repoChineseLiteralsDoNotIncrease() {
+        val root = file("src/main/java/com/geek/umbra")
+        val offenders = mutableListOf<String>()
+        root.walkTopDown().filter { it.extension == "kt" }.forEach { f ->
+            val rel = f.relativeTo(root).path.replace(File.separatorChar, '/')
+            val key = "com/geek/umbra/" + rel
+            val n = countCjkLiterals(f)
+            val base = repoBaseline[key] ?: 0
+            if (n > base) offenders += "$key 基线 $base 现在 $n"
+        }
+        // 反向：基线里有的文件不许整文件消失（文件被删要连基线一起删，否则棘轮钻空子）。
+        val missing = repoBaseline.keys.filter { key ->
+            !File(root, key.removePrefix("com/geek/umbra/")).exists()
+        }
+        assertTrue(
+            "中文字面量计数上涨（迁移是只减不增的）：\n" + offenders.joinToString("\n") +
+                if (missing.isNotEmpty()) "\n基线文件消失（删文件要同步删基线）：\n" + missing.joinToString("\n") else "",
+            offenders.isEmpty() && missing.isEmpty(),
+        )
+    }
+
 }
