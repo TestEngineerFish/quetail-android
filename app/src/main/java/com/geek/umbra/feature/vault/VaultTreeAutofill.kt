@@ -51,7 +51,7 @@ object VaultAutofill3 {
             val path = VaultTreeIndex.ancestors(t.nodes, n.id).map { it.title }
             if (n.kind == "acct") {
                 val user = n.data["user"].vString; val url = n.data["url"].vString
-                val titleShown = VaultSeedNames.treeTitleDisplay(n.title)
+                val titleShown = VaultSeedNames.treeTitleDisplay(n.title, n.kind)
                 out += Candidate(
                     line1 = user.ifEmpty { emptyUser },
                     line2 = if (path.isNotEmpty()) "$titleShown · ${pathLabel(path.map { VaultSeedNames.treeTitleDisplay(it) })}" else titleShown,
@@ -61,7 +61,7 @@ object VaultAutofill3 {
                 continue
             }
             if (!n.flag("autofill", true)) continue
-            val where = VaultSeedNames.treeTitleDisplay(n.title).let { tShown -> if (path.isNotEmpty()) pathLabel(path.map { VaultSeedNames.treeTitleDisplay(it) }) + SEP + tShown else tShown }
+            val where = VaultSeedNames.treeTitleDisplay(n.title, n.kind).let { tShown -> if (path.isNotEmpty()) pathLabel(path.map { VaultSeedNames.treeTitleDisplay(it) }) + SEP + tShown else tShown }
             for (e in n.entries) {
                 if (!e.live) continue
                 out += Candidate(

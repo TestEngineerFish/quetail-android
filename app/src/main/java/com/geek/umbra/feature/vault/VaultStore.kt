@@ -550,7 +550,7 @@ object VaultStore {
         for ((vid, d) in snap.data) {
             d.tree?.let { t ->
                 // 标题只在显示层翻译：仍是迁移默认种子中文名才译，用户改过的标题原样；落库值不动（#26 第五轮）。
-                for (g in VaultTrash3.groups(t, now)) out += TrashRow(vid, g.grp, VaultSeedNames.treeTitleDisplay(g.title).ifEmpty { uiStr(R.string.vs_untitled) }, Fmt3.kindName(g.rootKind), g.at, g.leftDays, true, g.descendants)
+                for (g in VaultTrash3.groups(t, now)) out += TrashRow(vid, g.grp, VaultSeedNames.treeTitleDisplay(g.title, g.rootKind).ifEmpty { uiStr(R.string.vs_untitled) }, Fmt3.kindName(g.rootKind), g.at, g.leftDays, true, g.descendants)
             }
             val typeName = d.types.associate { it.id to it.name }
             for (it in d.items) if (isTrashed(it)) {

@@ -55,12 +55,18 @@ class SeedNamesTest {
         }
     }
 
-    /** 迁移默认节点标题：TITLES 五个值 + 孤儿附件标题都必须在映射表里；普通标题原样。 */
+    /** 迁移默认节点标题：TITLES 五个值 + 孤儿附件标题都必须在映射表里；普通标题原样。
+     *  「附件」自第八轮起在 kind 限定表 treeAttTitles（只在 img/file 节点认，防其他种类上的用户同名标题被误判）。 */
     @Test
     fun vaultTreeTitlesAllMapped() {
-        for ((_, zh) in VaultNodeDefaults.TITLES) {
-            assertTrue("迁移默认标题「$zh」在 VaultSeedNames.treeTitles 里没有映射", VaultSeedNames.treeTitles.containsKey(zh))
-            assertEquals(zh, VaultSeedNames.treeTitleDisplay(zh))
+        for ((kind, zh) in VaultNodeDefaults.TITLES) {
+            if (zh == "附件") {
+                assertTrue("「附件」应在 kind 限定表 treeAttTitles", VaultSeedNames.treeAttTitles.containsKey(zh))
+                assertEquals(zh, VaultSeedNames.treeTitleDisplay(zh, kind))
+            } else {
+                assertTrue("迁移默认标题「$zh」在 VaultSeedNames.treeTitles 里没有映射", VaultSeedNames.treeTitles.containsKey(zh))
+                assertEquals(zh, VaultSeedNames.treeTitleDisplay(zh, kind))
+            }
         }
         // fmt2 分组种子四值也必须在：迁移会把 type 名复制成 fmt3 cat 节点标题，同样是没改过的内置种子名。
         for ((seedName, _) in VaultDefaults.typeSeeds) {
@@ -72,6 +78,34 @@ class SeedNamesTest {
         assertTrue("迁移默认标题「未知控件」没有映射", VaultSeedNames.treeTitles.containsKey("未知控件"))
         assertEquals(VaultMigrate3.ORPHAN_ATT_TITLE, VaultSeedNames.treeTitleDisplay(VaultMigrate3.ORPHAN_ATT_TITLE))
         assertEquals("我的服务器", VaultSeedNames.treeTitleDisplay("我的服务器"))
+    }
+
+    /**
+     * 迁移后节点标题的旧控件默认名双向识别（#26 第八轮）：label 是建控件当时界面语言的种类名，
+     * 中英两份都算默认名。英文默认输入在 JVM 中文回落下必须产出中文——可区分翻译与原样。
+     */
+    @Test
+    fun vaultTreeTitleBlockDefaultsBilingual() {
+        // 英文默认名 → 译（JVM 中文回落产出中文种类名）。
+        assertEquals("账号", VaultSeedNames.treeTitleDisplay("Username", "acct"))
+        assertEquals("密文", VaultSeedNames.treeTitleDisplay("Secret", "text"))
+        assertEquals("字段", VaultSeedNames.treeTitleDisplay("Fields", "text"))
+        assertEquals("文本", VaultSeedNames.treeTitleDisplay("Text", "text"))
+        assertEquals("图片", VaultSeedNames.treeTitleDisplay("Image", "img"))
+        assertEquals("文件", VaultSeedNames.treeTitleDisplay("File", "file"))
+        // 中文默认名补全：「字段」「文件」此前不在表。
+        assertEquals("字段", VaultSeedNames.treeTitleDisplay("字段", "text"))
+        assertEquals("文件", VaultSeedNames.treeTitleDisplay("文件", "file"))
+        // 附件 kind 限定：img/file 译（英文 Attachments 输入产出中文可区分）；其他 kind 与无 kind 原样。
+        assertEquals("附件", VaultSeedNames.treeTitleDisplay("Attachments", "file"))
+        assertEquals("附件", VaultSeedNames.treeTitleDisplay("Attachments", "img"))
+        assertEquals("Attachments", VaultSeedNames.treeTitleDisplay("Attachments", "text"))
+        assertEquals("Attachments", VaultSeedNames.treeTitleDisplay("Attachments", "acct"))
+        assertEquals("Attachments", VaultSeedNames.treeTitleDisplay("Attachments"))
+        assertEquals("附件", VaultSeedNames.treeTitleDisplay("附件", "text"))
+        // 用户改过的标题原样。
+        assertEquals("我的服务器", VaultSeedNames.treeTitleDisplay("我的服务器", "acct"))
+        assertEquals("Production", VaultSeedNames.treeTitleDisplay("Production", "text"))
     }
 
     /** 表格种子列头：「项」「内容」在映射表里；用户列头原样。 */

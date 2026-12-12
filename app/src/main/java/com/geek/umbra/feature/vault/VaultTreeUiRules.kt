@@ -12,7 +12,7 @@ object VaultTreeUi {
     /** 行上的标题：空了用种类名。 */
     fun title(n: Node3): String =
         if (n.title.isEmpty()) Fmt3.kindName(n.kind)
-        else VaultSeedNames.treeTitleDisplay(n.title)  // 迁移默认中文不落库改写，显示按界面语言翻译（#26 第四轮）
+        else VaultSeedNames.treeTitleDisplay(n.title, n.kind)  // 迁移默认中文不落库改写，显示按界面语言翻译（#26 第四轮）
 
     /**
      * 列表行的第二行（293 §三）：类别 = 副标题（空时「N 个节点」）；账号 = 用户名；多账号 = 「5 个账号 · 阿里云、腾讯云、AWS…」；

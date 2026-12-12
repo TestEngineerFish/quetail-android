@@ -41,14 +41,35 @@ object VaultSeedNames {
         "账号" to R.string.vtm_kind_acct,
         "表格" to R.string.vtm_kind_table,
         "图片" to R.string.vtm_kind_img,
-        "附件" to R.string.vtm_kind_file,
         VaultMigrate3.ORPHAN_ATT_TITLE to R.string.vtseed_orphan_att,
+        // #26 第八轮：迁移把旧控件 label 原样复制成节点标题，label 是建控件当时界面语言的种类名——
+        // 所以默认名要中英双认（中文界面建的落中文、英文界面建的落英文）。「账号」中文与 Username 英文
+        // 映射同键：存储值分不出是 fmt3 新建默认还是旧控件 label，统一按种类名译（Account，前几轮验收口径）。
+        // 「字段」「文件」中文与全部英文默认名同理；kind 与旧控件类型不一一同名（secret→遮盖文本、field→文本、
+        // files→file），所以不能按迁移后的 kind 过滤，按标题值本身双向识别。
+        "Username" to R.string.vtm_kind_acct,
+        "Secret" to R.string.s_05811581,
+        "字段" to R.string.vrec_fields,
+        "Fields" to R.string.vrec_fields,
+        "Text" to R.string.vtm_kind_text,
+        "Image" to R.string.vtm_kind_img,
+        "文件" to R.string.chat_attach_file,
+        "File" to R.string.chat_attach_file,
     )
 
-    /** 节点标题显示：仍是迁移默认中文 → 按界面语言取资源；否则原样。 */
-    fun treeTitleDisplay(storedTitle: String): String {
-        val key = treeTitles[storedTitle] ?: return storedTitle
-        return uiStr(key)
+    /** 「附件」/Attachments 只在 img/file 节点上认（迁移后 images→img、files→file）——
+     *  其他种类节点上用户手写的同名标题是用户内容，不能误判成默认名（#26 第八轮简报明示）。 */
+    internal val treeAttTitles = mapOf(
+        "附件" to R.string.vtm_kind_file,
+        "Attachments" to R.string.vtm_kind_file,
+    )
+
+    /** 节点标题显示：仍是迁移/旧控件默认名（中文或英文）→ 按界面语言取资源；否则原样。
+     *  [kind] 用于附件限定：「附件」/Attachments 只在 img/file 节点上按默认名译，调用方传不了 kind 时从严不认。 */
+    fun treeTitleDisplay(storedTitle: String, kind: String? = null): String {
+        treeTitles[storedTitle]?.let { return uiStr(it) }
+        if (kind == "img" || kind == "file") treeAttTitles[storedTitle]?.let { return uiStr(it) }
+        return storedTitle
     }
 
     /** 表格种子列头（「项」「内容」）→ 资源键。列头是用户可改的表格数据，只有仍是种子默认值才翻译。 */
