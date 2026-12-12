@@ -165,7 +165,7 @@ object ShopStore {
         if (buying) return
         val q = membership.value?.quota?.get(i.window_kind)
         val at = PayRules.parseIso(q?.resets_at)?.let {
-            val z = it.atZone(ZoneId.systemDefault()); uiStr(R.string.sv_time, z.monthValue, z.dayOfMonth).format(z.hour, z.minute)
+            val z = it.atZone(ZoneId.systemDefault()); uiStr(R.string.sv_time, z.monthValue, z.dayOfMonth, z.hour, z.minute)
         } ?: "—"
         router.confirm(UmbraAlert(title = uiStr(R.string.sv_use_q, i.name), message = ItemRules.confirmBody(i, q, at), confirmLabel = uiStr(R.string.duty_notice_confirmOk)) {
             buying = true

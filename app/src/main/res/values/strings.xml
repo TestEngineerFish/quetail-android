@@ -1587,7 +1587,7 @@
     <string name="sv_member_price">会员价（原价 %1$s 积分）。</string>
     <string name="sv_buy">买</string>
     <string name="sv_buy_fail">没买成，稍后再试</string>
-    <string name="sv_time">%1$s月%2$s日 %02d:%02d</string>
+    <string name="sv_time">%1$s月%2$s日 %3$02d:%4$02d</string>
     <string name="sv_use_q">使用「%1$s」？</string>
     <string name="sv_used">已使用「%1$s」，额度已更新</string>
     <string name="sv_use_fail">没用成，稍后再试</string>
@@ -1626,5 +1626,5 @@
     <string name="sv_deleted">已删除「%1$s」</string>
     <string name="sv_del_fail">没删成</string>
     <string name="sv_doc_hint">这份文档没带库的 id，到知识库里删</string>
-    <string name="stg_vault_prefix">保险箱 </string>
+    <string name="stg_vault_prefix">保险箱\u0020</string>
 </resources>

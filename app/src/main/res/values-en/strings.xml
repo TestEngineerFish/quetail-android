@@ -1476,7 +1476,7 @@
     <string name="duty_flNodesN_other">%1$s nodes</string>
     <string name="inspiration_attsCount">%1$s</string>
     <string name="workspaces_statTasksVal">%1$s</string>
-    <string name="tasks_deleteOneBody">It'll move to the trash for 30 days.</string>
+    <string name="tasks_deleteOneBody">It\'ll move to the trash for 30 days.</string>
     <string name="inspiration_deleteTitle">Delete “%1$s”?</string>
     <string name="workspaces_fieldName">Name</string>
     <string name="clipboard_files">Files</string>
@@ -1589,7 +1589,7 @@
     <string name="sv_member_price">Member price (original %1$s credits).</string>
     <string name="sv_buy">Buy</string>
     <string name="sv_buy_fail">Purchase failed — try again later</string>
-    <string name="sv_time">%1$s/%2$s %3$s</string>
+    <string name="sv_time">%1$s/%2$s %3$02d:%4$02d</string>
     <string name="sv_use_q">Use “%1$s”?</string>
     <string name="sv_used">“%1$s” used — quota updated</string>
     <string name="sv_use_fail">Couldn’t use it — try again later</string>
@@ -1628,5 +1628,5 @@
     <string name="sv_deleted">“%1$s” deleted</string>
     <string name="sv_del_fail">Couldn’t delete</string>
     <string name="sv_doc_hint">This document doesn’t carry its library id — delete it in the knowledge base</string>
-    <string name="stg_vault_prefix">Vault </string>
+    <string name="stg_vault_prefix">Vault\u0020</string>
 </resources>
