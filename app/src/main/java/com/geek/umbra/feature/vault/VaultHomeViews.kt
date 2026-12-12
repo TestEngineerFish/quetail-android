@@ -610,7 +610,7 @@ private fun rowMenu(it: VItem, showsGroups: Boolean) {
     val items = mutableListOf<UmbraChoiceItem>()
     val accounts = it.accounts
     for (acc in accounts) {
-        val who = if (accounts.size > 1) "（${acc.user.ifEmpty { "未填账号" }}）" else ""
+        val who = if (accounts.size > 1) "（${acc.user.ifEmpty { uiStr(R.string.vaulth_no_account) }}）" else ""
         if (acc.user.isNotEmpty()) items += UmbraChoiceItem(uiStr(R.string.vaulth_copy_user, who)) {
             VaultClipboard.copySensitive(acc.user); AppGraph.router.showToast(uiStr(R.string.vaulth_user_copied))
         }

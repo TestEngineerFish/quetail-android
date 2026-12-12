@@ -108,8 +108,10 @@ object VaultNodeKind {
     /** 图片节点开了「默认模糊」（`set.blur`）：列表 / 详情里不露图，点开看大图才清晰。 */
     fun blurred(n: VNode): Boolean = n.kind == "img" && n.flag("blur", false)
 
-    /** 卡头的标题：节点自己的标题，空了用种类名。 */
-    fun title(n: VNode): String = n.title.ifEmpty { name(n.kind) }
+    /** 卡头的标题：节点自己的标题，空了用种类名。
+     *  显示层翻译（#26 第六轮）：仍是迁移默认中文标题（「账号」「密文」「未知控件」…）按界面语言译，
+     *  用户改过的标题原样；这里只算显示字符串，不改 VNode 数据本身，写回库的路径吃的是 n.title 存储原文。 */
+    fun title(n: VNode): String = VaultSeedNames.treeTitleDisplay(n.title).ifEmpty { name(n.kind) }
 
     /** 附件大小（1 KB = 1000，同访达 / iOS ByteCountFormatter .file）。 */
     fun sizeText(bytes: Double): String {

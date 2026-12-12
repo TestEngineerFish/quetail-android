@@ -607,7 +607,7 @@ private fun StepRow(s: TaskStep) {
                 if (st == UmbraStatus.Running) UmbraSpinningIcon(st.icon, st.fg(), 12.dp) else UmbraIcon(st.icon, st.fg(), size = 12.dp, strokeWidth = 2.2f)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("${s.seq}. ${s.title ?: "未命名步骤"}", color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp))
+                Text("${s.seq}. ${s.title ?: uiStr(R.string.task_unnamed_step)}", color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp))
                 s.assignee?.takeIf { it.name.isNotEmpty() }?.let {
                     Text(uiStr(R.string.task_delegate_to, it.name), color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp))
                 }

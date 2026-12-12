@@ -715,6 +715,7 @@
     <string name="task_stop_fail">Couldn’t stop — check the network and try again</string>
     <string name="task_step_interrupted">Step %1$s interrupted: %2$s</string>
     <string name="task_unnamed_step">Unnamed step</string>
+    <string name="vaulth_no_account">no account</string>
     <string name="task_plain_head">Task %1$s</string>
     <string name="task_plain_status">Status: %1$s</string>
     <string name="task_plain_source">Source: %1$s</string>

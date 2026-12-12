@@ -713,6 +713,7 @@
     <string name="task_stop_fail">没停下，检查网络后再试</string>
     <string name="task_step_interrupted">第 %1$s 步中断：%2$s</string>
     <string name="task_unnamed_step">未命名步骤</string>
+    <string name="vaulth_no_account">未填账号</string>
     <string name="task_plain_head">任务 %1$s</string>
     <string name="task_plain_status">状态：%1$s</string>
     <string name="task_plain_source">来源：%1$s</string>
