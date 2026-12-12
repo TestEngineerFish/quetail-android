@@ -1629,4 +1629,20 @@
     <string name="sv_del_fail">Couldn’t delete</string>
     <string name="sv_doc_hint">This document doesn’t carry its library id — delete it in the knowledge base</string>
     <string name="stg_vault_prefix">Vault\u0020</string>
+    <string name="ds_st_running">Running</string>
+    <string name="ds_st_done">Done</string>
+    <string name="ds_st_auth">Waiting for your approval</string>
+    <string name="ds_st_failed">Failed</string>
+    <string name="ds_st_pending">Pending</string>
+    <string name="ds_st_cancelled">Cancelled</string>
+    <string name="ds_st_suspended">Suspended</string>
+    <string name="ds_st_unfinished">Unfinished</string>
+    <string name="ds_search">Search</string>
+    <string name="ds_clear">Clear</string>
+    <string name="ds_raw_hide">Hide raw response</string>
+    <string name="ds_raw_view">View raw response</string>
+    <string name="pk_now">Now</string>
+    <string name="pk_prev_month">Previous month</string>
+    <string name="pk_next_month">Next month</string>
+    <string name="pk_before_min">The picked day is earlier than %1$s — this would never execute. Pick a later day, or change the earlier date first.</string>
 </resources>

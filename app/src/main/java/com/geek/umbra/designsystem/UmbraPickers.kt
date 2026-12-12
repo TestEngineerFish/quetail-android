@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.navigation.UmbraSheet
 import java.time.Instant
@@ -174,7 +175,7 @@ fun UmbraDateTimePanel(
             val quick: String? = when {
                 kind == UmbraPickerKind.Date && minDay != null && today < minDay -> null // 今天早于下界：点了也是非法值
                 kind == UmbraPickerKind.Date -> AppGraph.context.getString(R.string.picker_today)
-                else -> if (english) "Now" else "现在"
+                else -> if (english) "Now" else uiStr(R.string.pk_now)
             }
             if (quick != null) {
                 Box(
@@ -229,7 +230,7 @@ fun UmbraDateTimePanel(
         val hint: String? = when {
             kind == UmbraPickerKind.Time -> null
             badIncoming -> if (english) "This date is before ${UmbraDateText.dayText(minDay)}."
-            else "现在这个日子早于 ${UmbraDateText.dayText(minDay)}，这条一次都不会执行。往后挑一天，或者先改前面的日期。"
+            else uiStr(R.string.pk_before_min, UmbraDateText.dayText(minDay))
             else -> minNote
         }
         if (hint != null) {
@@ -268,9 +269,9 @@ private fun CalendarGrid(
     val gridStart = shownMonth.minusDays(firstDow.toLong())
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraTopBarIcon(UmbraIconPaths.chevronLeft, if (english) "Previous month" else "上一个月", { onMonth(shownMonth.minusMonths(1)) }, tint = c.muted)
+            UmbraTopBarIcon(UmbraIconPaths.chevronLeft, if (english) "Previous month" else uiStr(R.string.pk_prev_month), { onMonth(shownMonth.minusMonths(1)) }, tint = c.muted)
             Text(title, Modifier.weight(1f), color = c.text, textAlign = TextAlign.Center, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"))
-            UmbraTopBarIcon(UmbraIconPaths.chevronRight, if (english) "Next month" else "下一个月", { onMonth(shownMonth.plusMonths(1)) }, tint = c.muted)
+            UmbraTopBarIcon(UmbraIconPaths.chevronRight, if (english) "Next month" else uiStr(R.string.pk_next_month), { onMonth(shownMonth.plusMonths(1)) }, tint = c.muted)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             heads.forEach { h -> Text(h, Modifier.weight(1f).height(18.dp), color = c.faint, textAlign = TextAlign.Center, style = TextStyle(fontSize = 11.5.sp)) }

@@ -2,6 +2,9 @@
 // 只有被两个以上功能用到的才放这里；某个功能自己的卡片放回 feature/<功能>/。
 package com.geek.umbra.designsystem
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -355,15 +358,15 @@ fun UmbraSegmentedControl(
 
 /** 七种状态。状态永远「图标 + 文字」，不只靠颜色（设计规则）。 */
 enum class UmbraStatus(val label: String, val icon: String) {
-    Running("执行中", UmbraIconPaths.spinnerArc),
-    Done("已完成", UmbraIconPaths.check),
-    AwaitingReview("等你授权", UmbraIconPaths.alertTriangle),
-    Failed("失败", UmbraIconPaths.xCircle),
-    Pending("待执行", UmbraIconPaths.clock),
-    Cancelled("已取消", UmbraIconPaths.stopCircle),
-    Suspended("已挂起", UmbraIconPaths.pauseCircle),
+    Running(uiStr(R.string.ds_st_running), UmbraIconPaths.spinnerArc),
+    Done(uiStr(R.string.ds_st_done), UmbraIconPaths.check),
+    AwaitingReview(uiStr(R.string.ds_st_auth), UmbraIconPaths.alertTriangle),
+    Failed(uiStr(R.string.ds_st_failed), UmbraIconPaths.xCircle),
+    Pending(uiStr(R.string.ds_st_pending), UmbraIconPaths.clock),
+    Cancelled(uiStr(R.string.ds_st_cancelled), UmbraIconPaths.stopCircle),
+    Suspended(uiStr(R.string.ds_st_suspended), UmbraIconPaths.pauseCircle),
     /** 任务没做成（设计侧 320，`cannotComplete.status`）：灰底禁行圈，不用红色 —— 和「失败」分开，一眼能分。 */
-    Unfinished("没做成", UmbraIconPaths.ban);
+    Unfinished(uiStr(R.string.ds_st_unfinished), UmbraIconPaths.ban);
 
     /** 文字色走 *Text 那支。 */
     @Composable fun fg(): Color = UmbraTheme.colors.let {
@@ -533,7 +536,7 @@ fun UmbraTextField(
 
 /** 搜索框：高 38、chip 底、圆角 12、图标 16、字 15；清空钮 28（热区 44）。 */
 @Composable
-fun UmbraSearchField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, placeholder: String = "搜索") {
+fun UmbraSearchField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, placeholder: String = uiStr(R.string.ds_search)) {
     val c = UmbraTheme.colors
     val shape = RoundedCornerShape(UmbraDimens.radiusInput)
     BasicTextField(
@@ -554,7 +557,7 @@ fun UmbraSearchField(value: String, onValueChange: (String) -> Unit, modifier: M
                 }
                 if (value.isNotEmpty()) {
                     Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { onValueChange("") }, contentAlignment = Alignment.Center) {
-                        UmbraIcon(UmbraIconPaths.xCircle, c.faint, size = 16.dp, contentDescription = "清空")
+                        UmbraIcon(UmbraIconPaths.xCircle, c.faint, size = 16.dp, contentDescription = uiStr(R.string.ds_clear))
                     }
                 }
             }
@@ -673,7 +676,7 @@ fun UmbraErrorCard(
             Text(body, color = c.text, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
         }
         if (raw != null) {
-            UmbraStripAction(if (showRaw) "收起原始返回" else "查看原始返回", c.muted, { showRaw = !showRaw })
+            UmbraStripAction(if (showRaw) uiStr(R.string.ds_raw_hide) else uiStr(R.string.ds_raw_view), c.muted, { showRaw = !showRaw })
             if (showRaw) {
                 Text(
                     raw, color = c.muted,

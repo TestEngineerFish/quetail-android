@@ -1627,4 +1627,20 @@
     <string name="sv_del_fail">没删成</string>
     <string name="sv_doc_hint">这份文档没带库的 id，到知识库里删</string>
     <string name="stg_vault_prefix">保险箱\u0020</string>
+    <string name="ds_st_running">执行中</string>
+    <string name="ds_st_done">已完成</string>
+    <string name="ds_st_auth">等你授权</string>
+    <string name="ds_st_failed">失败</string>
+    <string name="ds_st_pending">待执行</string>
+    <string name="ds_st_cancelled">已取消</string>
+    <string name="ds_st_suspended">已挂起</string>
+    <string name="ds_st_unfinished">没做成</string>
+    <string name="ds_search">搜索</string>
+    <string name="ds_clear">清空</string>
+    <string name="ds_raw_hide">收起原始返回</string>
+    <string name="ds_raw_view">查看原始返回</string>
+    <string name="pk_now">现在</string>
+    <string name="pk_prev_month">上一个月</string>
+    <string name="pk_next_month">下一个月</string>
+    <string name="pk_before_min">现在这个日子早于 %1$s，这条一次都不会执行。往后挑一天，或者先改前面的日期。</string>
 </resources>
