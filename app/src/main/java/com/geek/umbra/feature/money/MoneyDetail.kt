@@ -303,4 +303,6 @@ private fun MoneyImageViewer(atts: List<MoneyAttDTO>, start: Int, onClose: () ->
  * 「2026-08-12 21:32 周三」。给到分不给秒；与 PC 的 whenLabel 同一形制（两端显示成不同的样子，人会以为是两笔）。
  * iOS: MoneyDetailView.swift:290
  */
-private fun whenLabel(ms: Long): String = SimpleDateFormat("yyyy-MM-dd HH:mm EEE", Locale.CHINA).format(Date(ms))
+private fun whenLabel(ms: Long): String =
+    // 数字部分两端同形制；EEE 星期随界面语言（英文 Wed / 中文 周三）。JVM 单测 english 恒 false，中文夹具不变。
+    SimpleDateFormat("yyyy-MM-dd HH:mm EEE", if (com.geek.umbra.app.UiLang.english) Locale.US else Locale.CHINA).format(Date(ms))

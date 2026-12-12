@@ -263,7 +263,8 @@ internal fun VaultRecordContent(id: String, initialFind: String) {
 }
 
 internal fun fmtTime(ms: Double): String =
-    SimpleDateFormat(uiStr(R.string.date_fullDateTime), Locale.CHINA).format(Date(ms.toLong()))
+    // Locale 必须跟界面语言走：写死 CHINA 会把英文 pattern 的 MMM 渲染成「12月」（#26 第五轮模拟器实锤）。
+    SimpleDateFormat(uiStr(R.string.date_fullDateTime), if (com.geek.umbra.app.UiLang.english) Locale.US else Locale.CHINA).format(Date(ms.toLong()))
 
 @Composable
 internal fun InfoRow(label: String, value: String) {
