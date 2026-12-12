@@ -231,8 +231,8 @@ object Fmt3 {
     const val NOTICE_ID = "fmt3-upgrade-notice"
 
     // 设计侧 296 §三第 1 条定稿；与 PC fmt3.ts（e578d9f）逐字一致 —— 这条记录写进数据里，三端必须一样，也没法跟着语言走，只写中文。
-    val NOTICE_TITLE = uiStr(R.string.vtm_upgrade_title, Brand.productName)
-    val NOTICE_BODY: String get() = uiStr(R.string.vtm_upgrade_body, Brand.productName)
+    val NOTICE_TITLE = uiStr(R.string.vtm_upgrade_title, Brand.displayName)
+    val NOTICE_BODY: String get() = uiStr(R.string.vtm_upgrade_body, Brand.displayName)
 
     /** 给旧版看的那条 fmt 2 记录：旧三端都认 `fmt: 2` 的画布记录，必填键一个不缺（PC `noticeItem()`）。 */
     fun noticeItem(): JsonObject = JsonObject(linkedMapOf(

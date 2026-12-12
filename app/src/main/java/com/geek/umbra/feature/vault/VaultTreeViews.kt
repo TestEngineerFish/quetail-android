@@ -212,7 +212,7 @@ internal fun VaultUpgradeBanner() {
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(uiStr(R.string.vault_upgrade_title), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
-            Text(uiStr(R.string.vtree_upgrade, Brand.productName), color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.sp))
+            Text(uiStr(R.string.vtree_upgrade, Brand.displayName), color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.sp))
         }
         UmbraStripAction(uiStr(R.string.vault_upgrade_action), c.warningText, { openStore() })
     }

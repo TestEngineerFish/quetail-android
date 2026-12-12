@@ -222,7 +222,7 @@ fun RemListScreen() {
         if (refusedTombs.isNotEmpty()) item("refusedTombs") { RefusedTombsBanner(refusedTombs) }
         if (notifyOk == false && items.isNotEmpty()) item("perm") {
             WarnBanner(
-                UmbraIconPaths.alertTriangle, str(R.string.reminder_notify_permission_title), str(R.string.reminder_notify_permission_body, Brand.productName),
+                UmbraIconPaths.alertTriangle, str(R.string.reminder_notify_permission_title), str(R.string.reminder_notify_permission_body, Brand.displayName),
                 listOf(str(R.string.reminder_notify_permission_action) to { requestNotify() }),
             )
         }
@@ -230,7 +230,7 @@ fun RemListScreen() {
         if (!exactOk && items.any { !it.done }) item("exact") {
             val ctx = LocalContext.current
             WarnBanner(
-                UmbraIconPaths.clock, str(R.string.reminder_exact_alarm_title), str(R.string.reminder_exact_alarm_body, Brand.productName),
+                UmbraIconPaths.clock, str(R.string.reminder_exact_alarm_title), str(R.string.reminder_exact_alarm_body, Brand.displayName),
                 listOf(str(R.string.reminder_exact_alarm_action) to {
                     if (Build.VERSION.SDK_INT >= 31) runCatching {
                         ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")))

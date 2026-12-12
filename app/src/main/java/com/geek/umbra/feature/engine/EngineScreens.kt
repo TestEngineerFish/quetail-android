@@ -215,7 +215,7 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
                 Spacer(Modifier.height(6.dp))
                 val footers = EngineRules.chainFooters(role)
                 Text(footers.first, color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
-                val second = if (role == "secretary") uiStr(R.string.eng_default_hint, Brand.productName) + if (items.size >= 4) uiStr(R.string.eng_max_backup) else "" else footers.second
+                val second = if (role == "secretary") uiStr(R.string.eng_default_hint, Brand.displayName) + if (items.size >= 4) uiStr(R.string.eng_max_backup) else "" else footers.second
                 if (second.isNotEmpty()) Text(second, color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
             }
         }
@@ -253,7 +253,7 @@ private fun EngineInfoRows(e: EngineSummary?, role: String) {
                 Text(k, color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.width(78.dp))
                 Column(Modifier.weight(1f)) {
                     Text(v, color = c.text, style = TextStyle(fontSize = 14.sp))
-                    if (i == 0) e?.let { EngineRules.capabilityHint(it.channel, role, Brand.productName) }?.let {
+                    if (i == 0) e?.let { EngineRules.capabilityHint(it.channel, role, Brand.displayName) }?.let {
                         Text(it, color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp))
                     }
                 }
@@ -293,7 +293,7 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
     val channelOptions = remember(catalog, role) {
         val raw = EngineRules.catalogChannels(role, catalog?.channels.orEmpty())
         buildList {
-            if ("api" in raw) { add("platform" to uiStr(R.string.eng_src_platform, Brand.productName)); add("key" to uiStr(R.string.eng_src_ownkey)) }
+            if ("api" in raw) { add("platform" to uiStr(R.string.eng_src_platform, Brand.displayName)); add("key" to uiStr(R.string.eng_src_ownkey)) }
             if ("local_agent" in raw) add("local" to uiStr(R.string.eng_src_local))
         }
     }
@@ -450,13 +450,13 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
                                 is ApiResult.Ok -> {
                                     probing = false
                                     if (r.value.ok && r.value.engine.key.isNotEmpty()) selectedEngine = r.value.engine
-                                    else probeError = r.value.reasons.firstOrNull() ?: uiStr(R.string.eng_not_admitted, Brand.productName)
+                                    else probeError = r.value.reasons.firstOrNull() ?: uiStr(R.string.eng_not_admitted, Brand.displayName)
                                 }
                                 is ApiResult.Err -> { probing = false; probeError = r.detail ?: uiStr(R.string.eng_test_fail) }
                             }
                         }
                     }, kind = UmbraButtonKind.Secondary, enabled = !probing && chosen.account.kind == "key")
-                    Text(uiStr(R.string.eng_not_admitted, Brand.productName), color = c.muted, style = TextStyle(fontSize = 12.sp))
+                    Text(uiStr(R.string.eng_not_admitted, Brand.displayName), color = c.muted, style = TextStyle(fontSize = 12.sp))
                 }
                 probeError?.let { UmbraErrorStrip(it, tone = UmbraTone.Warning) }
             }
@@ -490,7 +490,7 @@ fun EngineKeysScreen() {
     fun remove(k: EngineKeyRow) {
         router.confirm(UmbraAlert(
             title = uiStr(R.string.eng_remove_key),
-            message = uiStr(R.string.eng_remove_key_body, Brand.productName),
+            message = uiStr(R.string.eng_remove_key_body, Brand.displayName),
             confirmLabel = uiStr(R.string.s_2f752c00), cancelLabel = uiStr(R.string.common_cancel), destructive = true,
         ) {
             scope.launch {
@@ -555,7 +555,7 @@ fun EngineKeysScreen() {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(uiStr(R.string.eng_key_hint, Brand.productName), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
+                Text(uiStr(R.string.eng_key_hint, Brand.displayName), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
                 Spacer(Modifier.height(12.dp))
                 UmbraButton(uiStr(R.string.eng_add_key), { router.go(Route.EngineKeyConnect) }, kind = UmbraButtonKind.Secondary, icon = UmbraIconPaths.plus)
             }
@@ -614,7 +614,7 @@ fun EngineKeyConnectScreen() {
                     Spacer(Modifier.height(6.dp))
                     UmbraTextField(secret, { secret = it }, placeholder = uiStr(R.string.eng_paste_key), mono = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                     Spacer(Modifier.height(6.dp))
-                    Text(uiStr(R.string.eng_paste_hint, Brand.productName), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp))
+                    Text(uiStr(R.string.eng_paste_hint, Brand.displayName), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     UmbraButton(uiStr(R.string.common_cancel), { router.back() }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)

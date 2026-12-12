@@ -521,7 +521,7 @@ private fun InspDetailBottomBar(i: Inspiration) {
     Column(Modifier.fillMaxWidth().background(c.bg)) {
         Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(c.borderSoft))
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            UmbraButton(uiStr(R.string.insp_let_do, Brand.productName), {
+            UmbraButton(uiStr(R.string.insp_let_do, Brand.displayName), {
                 // 跳到与秘书的会话，挂「创建任务」芯片 + 填灵感原文 + 亮来源横幅。**不自动发送** —— 发之前让用户能改一句。
                 ChatApi.startDraft(
                     i.raw.ifEmpty { i.title },

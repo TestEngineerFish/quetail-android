@@ -52,7 +52,7 @@ object TaskSuspendCopy {
      * 不能落进设备档：那档会说「在等「能做这一步的设备」上线」，和这件事不对题。
      */
     val interruptedTitle: String get() = if (english) "This task was interrupted" else "这个任务被打断了"
-    val interruptedBody: String get() = if (english) "The ${Brand.productName} server restarted once and the task stopped at {{step}}, unfinished. You can resume from {{step}}." else "${Brand.productName}的服务器重启过一次，任务停在{{step}}，没跑完。可以从{{step}}接着跑。"
+    val interruptedBody: String get() = if (english) "The ${Brand.displayName} server restarted once and the task stopped at {{step}}, unfinished. You can resume from {{step}}." else "${Brand.displayName}的服务器重启过一次，任务停在{{step}}，没跑完。可以从{{step}}接着跑。"
     val interruptedListMeta: String get() = if (english) "Suspended · interrupted by a server restart" else "已挂起 · 被服务器重启打断"
     /** 能接着跑时的列表副行（330 五.6：手机没有行尾格，能做的事写进琥珀副行；窄，省掉「服务器重启」，详情里有全句）。 */
     val interruptedListMetaReady: String get() = if (english) "Suspended · interrupted, ready to resume" else "已挂起 · 被打断，可以接着跑"
@@ -65,7 +65,7 @@ object TaskSuspendCopy {
     /** 手机上接不了 PC 的程序，所以不出「接入能力」，改说这件事去哪做（iOS 独有那句，Android 同样适用）。 */
     // 名字两侧不留空格：中文句子里的中文名照中文排版贴着写（与 PC 共用夹具 taskSuspendCases.json 140be97 逐字一致）；
     // 原来的空格是给拉丁字母「Umbra」留的。
-    val iosCapabilityHint: String get() = if (english) "Open the ${Brand.productName} Abilities page on your computer to connect it." else "在电脑上打开${Brand.productName}的「能力」页接上。"
+    val iosCapabilityHint: String get() = if (english) "Open the ${Brand.displayName} Abilities page on your computer to connect it." else "在电脑上打开${Brand.displayName}的「能力」页接上。"
 
     // 可以接着跑了（resume_ready: true，批次 224）
     val readyDeviceTitle: String get() = if (english) "\"{{device}}\" is back online — resume?" else "「{{device}}」上线了，要接着跑吗？"

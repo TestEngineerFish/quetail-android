@@ -372,6 +372,30 @@ class LocaleCopyTest {
     }
 
     /**
+     * 产品名直传闸（#26 第三轮实锤）：`uiStr(R.string.x, Brand.productName)` 把**中文**产品名灌进英文文案的占位，
+     * 英语界面就会出现半英半中的句子 —— 字面量扫描盖不住它，因为中文是从常量流进界面的。
+     * 界面场合一律用 Brand.displayName（按 UiLang 取）或 R.string.brand_name；productName 只许出现在写死中文的 wire/夹具语境。
+     */
+    @Test fun productNameIsNotPassedStraightIntoCopyResources() {
+        val root = file("src/main/java/com/geek/umbra")
+        val offenders = mutableListOf<String>()
+        // uiStr/str/stringResource 调用的参数段里出现 Brand.productName（displayName/productNameEn 不算）。
+        val callRe = Regex("(?:uiStr|str|stringResource)\\(([\\s\\S]{0,300}?)\\)")
+        root.walkTopDown().filter { it.extension == "kt" }.forEach { f ->
+            val stripped = stripComments(f.readText())
+            callRe.findAll(stripped).forEach { m ->
+                if (Regex("Brand\\.productName(?![En])").containsMatchIn(m.groupValues[1])) {
+                    offenders += "${f.name}: ${m.value.take(90)}"
+                }
+            }
+        }
+        assertTrue(
+            "中文产品名直传文案资源（英语界面会嵌「长尾雀」；改用 Brand.displayName）：\n" + offenders.joinToString("\n"),
+            offenders.isEmpty(),
+        )
+    }
+
+    /**
      * xml / manifest 里的 `@string/x` 引用同样在英文机上回落中文 —— 小组件名、桌面快捷方式、通知渠道名都走这条路，
      * Kotlin 扫描盖不住它们（验收第三轮实锤：widget_task_name 等 6 个键就是这么漏的）。
      */

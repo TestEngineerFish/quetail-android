@@ -80,7 +80,7 @@ fun MoneyCardNoData(icon: String, title: String) {
 fun MoneyNeedLogin() {
     Column(Modifier.fillMaxWidth().padding(top = 40.dp)) {
         UmbraErrorCard(
-            title = uiStr(R.string.mui_login, Brand.productName),
+            title = uiStr(R.string.mui_login, Brand.displayName),
             body = uiStr(R.string.mui_login_hint),
             tone = UmbraTone.Warning,
             actions = listOf(uiStr(R.string.mui_go_login) to { AppGraph.auth.goToLogin() }),

@@ -399,7 +399,7 @@ fun MemoryEditScreen(id: String?, kind: String) {
                         }
                         Note(uiStr(R.string.mem_pinned))
                     } else {
-                        Field(uiStr(R.string.mem_title)) { MemoryLine(title, { title = it }, uiStr(R.string.mem_title_eg, Brand.productName), c) }
+                        Field(uiStr(R.string.mem_title)) { MemoryLine(title, { title = it }, uiStr(R.string.mem_title_eg, Brand.displayName), c) }
                         Field(uiStr(R.string.mem_oneline)) { MemoryLine(summary, { summary = it }, uiStr(R.string.s_9965f7dc), c) }
                     }
                     Field(uiStr(R.string.mem_details_label)) { MemoryEditor(bodyText, { bodyText = it }, uiStr(R.string.mem_details_hint), c, minHeight = 180, enabled = !busy) }

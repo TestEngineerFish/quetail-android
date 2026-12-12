@@ -22,7 +22,7 @@ object SlashCatalog {
             SlashAction("rem", uiStr(R.string.sl_rem), uiStr(R.string.sl_rem_desc), uiStr(R.string.sl_rem_params), UmbraIconPaths.bell),
         )),
         SlashGroup(uiStr(R.string.sl_group_task), listOf(
-            SlashAction("task", uiStr(R.string.sl_task), uiStr(R.string.sl_task_desc, Brand.productName), uiStr(R.string.sl_task_params), UmbraIconPaths.task),
+            SlashAction("task", uiStr(R.string.sl_task), uiStr(R.string.sl_task_desc, Brand.displayName), uiStr(R.string.sl_task_params), UmbraIconPaths.task),
         )),
     )
 

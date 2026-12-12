@@ -42,4 +42,10 @@ object Brand {
 
     /** 按界面语言取产品名（不在中文句子里、单独显示的那种：登录页标题、关于、主题作者兜底）。界面里优先用 R.string.brand_name。 */
     fun name(english: Boolean): String = if (english) displayNameEn else productName
+
+    /**
+     * 按当前界面语言的产品名（#26 第三轮：英语界面嵌「长尾雀」就是这么来的 —— 文案资源里的 %1$s 被直传 productName）。
+     * 传给文案资源占位的、拼进界面句子的产品名一律用它；写死中文的场合（中文 wire 值、夹具）才用 productName。
+     */
+    val displayName: String get() = name(com.geek.umbra.app.UiLang.english)
 }

@@ -213,7 +213,7 @@ fun TaskListView() {
                             }
                             val body = when {
                                 q.isNotEmpty() -> uiStr(R.string.task_try_other)
-                                filter == null -> uiStr(R.string.task_empty_hint, Brand.productName)
+                                filter == null -> uiStr(R.string.task_empty_hint, Brand.displayName)
                                 else -> uiStr(R.string.task_clear_hint)
                             }
                             if (isFiltered) {

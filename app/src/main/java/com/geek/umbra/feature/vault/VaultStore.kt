@@ -220,7 +220,7 @@ object VaultStore {
             is HttpResult.Offline -> fallBackToCache(uiStr(R.string.vs_net, r.message))
             is HttpResult.Fail -> when (r.status) {
                 // 401 / 403 只剩一种成因：这台手机的登录服务端不认。出口是账号页（解锁页按「登录」二字给「去账号」）。
-                401, 403 -> set { it.copy(error = uiStr(R.string.vs_not_logged_in, Brand.productName)) }
+                401, 403 -> set { it.copy(error = uiStr(R.string.vs_not_logged_in, Brand.displayName)) }
                 404 -> fallBackToCache(uiStr(R.string.vs_no_sync_api))
                 else -> fallBackToCache(uiStr(R.string.vs_status, r.status))
             }
@@ -661,7 +661,7 @@ object VaultStore {
     }
 
     /** 295 §四 的吐司（尝试改动时）。 */
-    val READ_ONLY_TOAST: String get() = uiStr(R.string.vs_too_old, Brand.productName)
+    val READ_ONLY_TOAST: String get() = uiStr(R.string.vs_too_old, Brand.displayName)
 
     /** 换掉当前快照里一个库的树，刷新界面、回收站数，推。 */
     private suspend fun commitTree(vid: String, t: Tree3) {

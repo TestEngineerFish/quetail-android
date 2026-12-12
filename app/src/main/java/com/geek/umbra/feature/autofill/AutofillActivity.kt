@@ -186,7 +186,7 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
                 Text(Brand.monogram, color = c.onAccent, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight650))
             }
             Spacer(Modifier.width(10.dp))
-            Text(uiStr(R.string.af_title_brand, Brand.productName), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
+            Text(uiStr(R.string.af_title_brand, Brand.displayName), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onCancel), contentAlignment = Alignment.Center) {
                 Text(uiStr(R.string.af_close), color = c.orangeText, style = TextStyle(fontSize = 15.sp))
             }
@@ -200,7 +200,7 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
         if (!unlocked) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // 设计侧 199 答复第 12 条：解锁页那句改为这一句
-                Text(if (faceAvailable) uiStr(R.string.af_unlock_bio, Brand.productName) else uiStr(R.string.af_unlock_pw),
+                Text(if (faceAvailable) uiStr(R.string.af_unlock_bio, Brand.displayName) else uiStr(R.string.af_unlock_pw),
                     color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
                 if (faceAvailable) {
                     UmbraButton(if (faceScanning) uiStr(R.string.af_detecting) else uiStr(R.string.af_unlock_with, name), { startFace() }, Modifier.fillMaxWidth(), enabled = !faceScanning, height = 46.dp)

@@ -208,7 +208,7 @@ fun ChatThreadPage(conv: String) {
         val act = afterStorageGrant
         afterStorageGrant = null
         // iOS 那句指向「设置 › Umbra › 照片」，Android 的入口不同，这里换成 Android 的路径说法
-        if (granted) act?.invoke() else router.showToast(uiStr(R.string.chat_storage_perm, Brand.productName))
+        if (granted) act?.invoke() else router.showToast(uiStr(R.string.chat_storage_perm, Brand.displayName))
     }
 
     // 「+」：相册 / 拍照 / 文件三个入口

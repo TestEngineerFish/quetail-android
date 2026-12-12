@@ -190,8 +190,8 @@ fun DevicesScreen() {
         title = str(R.string.me_devices_capabilities), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); refreshing = false } },
     ) {
-        introItem(str(R.string.me_devices_intro, Brand.productName))
-        val footer = if (devices.isEmpty()) str(R.string.me_devices_empty, Brand.productName)
+        introItem(str(R.string.me_devices_intro, Brand.displayName))
+        val footer = if (devices.isEmpty()) str(R.string.me_devices_empty, Brand.displayName)
         else str(R.string.me_devices_footer)
         if (devices.isEmpty()) {
             item(key = "none") { MeNote(footer) }
@@ -562,7 +562,7 @@ fun AboutScreen() {
             val c = UmbraTheme.colors
             val en = UmbraDateText.english
             Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(str(R.string.about_intro, Brand.productName, Brand.nickname),
+                Text(str(R.string.about_intro, Brand.displayName, Brand.nickname),
                     color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp))
                 Text(str(R.string.about_name_origin, Brand.productNameEn),
                     color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))

@@ -76,7 +76,7 @@ fun ToolWidgetsGuide() {
                 Steps(
                     listOf(
                         uiStr(R.string.tw_step1),
-                        uiStr(R.string.tw_step2, Brand.productName),
+                        uiStr(R.string.tw_step2, Brand.displayName),
                         uiStr(R.string.tw_step3),
                     ),
                 )
@@ -86,7 +86,7 @@ fun ToolWidgetsGuide() {
             GuideGroup(uiStr(R.string.tw_shortcut)) {
                 Steps(
                     listOf(
-                        uiStr(R.string.tw_sc1, Brand.productName),
+                        uiStr(R.string.tw_sc1, Brand.displayName),
                         uiStr(R.string.tw_sc2),
                     ),
                 )

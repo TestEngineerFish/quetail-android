@@ -390,7 +390,7 @@ private fun ErrorCard(why: String, wrongCount: Int, onClear: () -> Unit) {
             Text(uiStr(R.string.vaulth_unlock_failed), color = c.dangerText, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560))
         }
         Text(
-            if (wrongCount >= 3 && !isConnectionProblem(why)) uiStr(R.string.vaulth_wrong_count, wrongCount, Brand.productName) else why,
+            if (wrongCount >= 3 && !isConnectionProblem(why)) uiStr(R.string.vaulth_wrong_count, wrongCount, Brand.displayName) else why,
             color = c.dangerText, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {

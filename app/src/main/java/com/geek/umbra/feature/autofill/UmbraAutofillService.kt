@@ -121,7 +121,7 @@ class UmbraAutofillService : AutofillService() {
         }
         // 末尾那条：要认证的 dataset，点了拉起解锁 / 挑选面板。上锁时只出这一条（设计侧 199 答复第 12 条定稿文字）。
         val ds = Dataset.Builder(
-            if (open) presentation(this, uiStr(R.string.afs_vault_name, Brand.productName), uiStr(R.string.afs_pick_other)) else presentation(this, uiStr(R.string.afs_vault_name, Brand.productName), uiStr(R.string.afs_unlock_pick)),
+            if (open) presentation(this, uiStr(R.string.afs_vault_name, Brand.displayName), uiStr(R.string.afs_pick_other)) else presentation(this, uiStr(R.string.afs_vault_name, Brand.displayName), uiStr(R.string.afs_unlock_pick)),
         )
         for (id in parsed.all) ds.setValue(id, null)
         ds.setAuthentication(AutofillActivity.intentSender(this, parsed))

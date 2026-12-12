@@ -156,7 +156,7 @@ fun AuthScreen(gate: Gate) {
                 fail?.let { FailCard(it, lockLeft) }
                 when {
                     oidc -> {
-                        Text(uiStr(R.string.auth_signin_title, Brand.productName), color = c.text, style = UmbraType.sectionTitle)
+                        Text(uiStr(R.string.auth_signin_title, Brand.displayName), color = c.text, style = UmbraType.sectionTitle)
                         Text(
                             if (waitingOidc) uiStr(R.string.auth_waiting)
                             else uiStr(R.string.auth_flow_hint),
@@ -257,7 +257,7 @@ fun AuthScreen(gate: Gate) {
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { auth.useStandalone(); AppGraph.router.tab = com.geek.umbra.navigation.Tab.standaloneHome }.padding(horizontal = 12.dp, vertical = 12.dp),
                 )
                 Text(
-                    uiStr(R.string.auth_local_hint, Brand.productName),
+                    uiStr(R.string.auth_local_hint, Brand.displayName),
                     color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), textAlign = TextAlign.Center,
                 )
             }

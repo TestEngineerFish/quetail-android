@@ -263,7 +263,7 @@ internal fun VaultCreateContent() {
         } else {
             item("form") {
                 Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp4)) {
-                    VaultNote(uiStr(R.string.vault_create_note, Brand.productName), size = 12.5f)
+                    VaultNote(uiStr(R.string.vault_create_note, Brand.displayName), size = 12.5f)
                     UmbraFieldLabel(uiStr(R.string.vault_create_pwd_label))
                     VaultInput(password, { password = it }, placeholder = uiStr(R.string.vault_pwd_placeholder), password = true)
                     UmbraFieldLabel(uiStr(R.string.vault_create_confirm_label))
@@ -557,7 +557,7 @@ internal fun VaultAutofillContent() {
                         UmbraIcon(if (enabled == true) UmbraIconPaths.shieldCheck else UmbraIconPaths.key, if (enabled == true) c.success else c.muted, size = 17.dp)
                     }
                     Spacer(Modifier.width(12.dp))
-                    Text(when (enabled) { null -> uiStr(R.string.vault_af_checking); true -> uiStr(R.string.vault_af_on, Brand.productName); false -> uiStr(R.string.vault_af_off, Brand.productName) },
+                    Text(when (enabled) { null -> uiStr(R.string.vault_af_checking); true -> uiStr(R.string.vault_af_on, Brand.displayName); false -> uiStr(R.string.vault_af_off, Brand.displayName) },
                         color = c.text, style = UmbraType.rowTitle)
                 }
             }
@@ -570,11 +570,11 @@ internal fun VaultAutofillContent() {
             }, Modifier.fillMaxWidth(), height = 52.dp, external = true)
         }
         settingSection("how", uiStr(R.string.vault_af_how), listOf(
-            UmbraSettingRow(uiStr(R.string.vault_af_step1), sub = uiStr(R.string.vault_af_step1sub, Brand.productName)),
+            UmbraSettingRow(uiStr(R.string.vault_af_step1), sub = uiStr(R.string.vault_af_step1sub, Brand.displayName)),
             UmbraSettingRow(uiStr(R.string.vault_af_step2), sub = uiStr(R.string.vault_af_step2sub)),
             UmbraSettingRow(uiStr(R.string.vault_af_step3), sub = uiStr(R.string.vault_af_step3sub)),
-        ), footer = uiStr(R.string.vault_af_footer, Brand.productName), footerTone = null)
-        item("tail") { VaultNote(uiStr(R.string.vault_af_tail, Brand.productName)) }
+        ), footer = uiStr(R.string.vault_af_footer, Brand.displayName), footerTone = null)
+        item("tail") { VaultNote(uiStr(R.string.vault_af_tail, Brand.displayName)) }
     }
 }
 
