@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.navigation.Route
 import com.geek.umbra.navigation.UmbraAlert
@@ -91,7 +92,7 @@ object ResetCardOffer {
                 ShopStore.membership.value = r.value.status
                 Outcome.Used(k, left, r.value.status)
             }
-            is ApiResult.Err -> Outcome.Failed(r.detail?.takeIf { it.isNotEmpty() } ?: "没用成，稍后再试")
+            is ApiResult.Err -> Outcome.Failed(r.detail?.takeIf { it.isNotEmpty() } ?: uiStr(R.string.rc_use_fail))
         }
     }
 
@@ -135,9 +136,9 @@ object ResetCardOffer {
                     return@launch
                 }
                 val at = PayRules.parseIso(q?.resets_at)?.let {
-                    val z = it.atZone(ZoneId.systemDefault()); "${z.monthValue}月${z.dayOfMonth}日 %02d:%02d".format(z.hour, z.minute)
+                    val z = it.atZone(ZoneId.systemDefault()); uiStr(R.string.rc_deadline_fmt, z.monthValue, z.dayOfMonth, z.hour, z.minute)
                 } ?: "—"
-                router.confirm(UmbraAlert(title = "使用「${card.name}」？", message = ItemRules.confirmBody(card, q, at), confirmLabel = "使用") {
+                router.confirm(UmbraAlert(title = uiStr(R.string.rc_use_title, card.name), message = ItemRules.confirmBody(card, q, at), confirmLabel = uiStr(R.string.rc_use)) {
                     AppGraph.scope.launch {
                         when (val r = AccountApi.shopUseItem(card.id)) {
                             is ApiResult.Ok -> {
@@ -145,7 +146,7 @@ object ResetCardOffer {
                                 counts = counts?.with(kind, ResetCardRules.cardsLeftAfter(r.value.status, kind, (counts?.get(kind) ?: 1)))
                                 router.showToast(str(R.string.android_quota_resetDone, winName(kind)))
                             }
-                            is ApiResult.Err -> router.showToast(r.detail?.takeIf { it.isNotEmpty() } ?: "没用成，稍后再试")
+                            is ApiResult.Err -> router.showToast(r.detail?.takeIf { it.isNotEmpty() } ?: uiStr(R.string.rc_use_fail))
                         }
                     }
                 })

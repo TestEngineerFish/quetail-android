@@ -100,7 +100,7 @@ object MemoryRules {
             "import" -> uiStr(R.string.mem_src_import, hm)
             else -> uiStr(R.string.mem_src_elsewhere, hm)
         }
-        return who + uiStr(R.string.mem_overwrite)
+        return who + uiStr(R.string.mem_overwrite_warn)
     }
 
     /** 固定两条：标题、一句话改不了，删除 = 清空。 */

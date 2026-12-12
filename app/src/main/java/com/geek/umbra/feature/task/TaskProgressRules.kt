@@ -2,6 +2,9 @@
 // ⚠️ 纯 Kotlin，不许 import android.*：小组件、通知、详情、列表都用它，JUnit 直接测。
 package com.geek.umbra.feature.task
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 /**
  * 详情「总进度」、列表行进度条、小组件、进行中通知全取这里，**一律按「已完成几步」**（sam 10-22 真机：同一个任务详情写「2 / 3」、
  * 通知却写「第 3/3 步」—— 那句按 steps_done + 1 算「正在做第几步」，两种都长成「x/y」，读的人一定拿来对）。
@@ -11,7 +14,7 @@ data class TaskProgress(val done: Int, val total: Int) {
     /** 0…1，进度条用。 */
     val fraction: Float get() = done.toFloat() / total
     /** 「已完成 2/3 步」。设计侧改字面只改这里。手写：iOS 同样是常量 TaskProgress.stepLineFormat，不进文案表。 */
-    val stepLine: String get() = "已完成 $done/$total 步"
+    val stepLine: String get() = uiStr(R.string.tp_steps_done, done, total)
     /** 英文："2 of 3 steps done"（批次 290 §六）。 */
     val stepLineEn: String get() = "$done of $total steps done"
     /** 正在做的那一步（第 done+1 步）；全做完了没有这一行。 */
@@ -30,6 +33,6 @@ data class TaskProgress(val done: Int, val total: Int) {
 
         /** 「正在做第 3 步」，带步名时「正在做第 3 步 · 打开价格页」。 */
         fun currentLine(step: Int, title: String?): String =
-            "正在做第 $step 步" + (title?.trim()?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
+            uiStr(R.string.tp_on_step, step) + (title?.trim()?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")
     }
 }

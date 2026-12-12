@@ -9,6 +9,9 @@
 // 这里一律回新的 Tree3（PC 是原地改），Store 拿回来换掉快照。纯 Kotlin。
 package com.geek.umbra.feature.vault
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 object VaultMerge3 {
     /**
      * 首合多出来那份的标题（设计侧 296 §三第 3 条；PC merge3.ts `copyTitle`）：「{原标题}（来自 {设备名}）」，没有设备名用「（合并时多出的一份）」。
@@ -17,7 +20,7 @@ object VaultMerge3 {
      */
     fun copyTitle(title: String, deviceName: String, en: Boolean = false): String = when {
         en -> if (deviceName.isNotEmpty()) "$title (from $deviceName)" else "$title (extra copy from merge)"
-        else -> if (deviceName.isNotEmpty()) "$title（来自 $deviceName）" else "$title（合并时多出的一份）"
+        else -> if (deviceName.isNotEmpty()) uiStr(R.string.vtmerge_from, title, deviceName) else uiStr(R.string.vtmerge_dup, title)
     }
 
     private fun tomb(gone: Boolean, del: Boolean): Int = if (gone) 2 else if (del) 1 else 0

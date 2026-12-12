@@ -7,6 +7,9 @@
 // 纯 Kotlin（不 import android.*），好让 JVM 测试直接跑生产路径；族关系全部走 [PluginId.aliases]，不另立口径。
 package com.geek.umbra.feature.theme
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import java.io.File
 
 object ThemeDirs {
@@ -21,10 +24,10 @@ object ThemeDirs {
     fun save(root: File, data: ByteArray, id: String, version: String) {
         val idDir = File(root, id)
         val vDir = File(idDir, version)
-        if (!vDir.mkdirs() && !vDir.isDirectory) error("建不了目录")
+        if (!vDir.mkdirs() && !vDir.isDirectory) error(uiStr(R.string.tdir_mkdir))
         val tmp = File(vDir, "package.umbraplugin.tmp")
         tmp.writeBytes(data)
-        if (!tmp.renameTo(File(vDir, "package.umbraplugin"))) error("改不了名")
+        if (!tmp.renameTo(File(vDir, "package.umbraplugin"))) error(uiStr(R.string.tdir_rename))
         idDir.listFiles().orEmpty().filter { it.name != version }.forEach { it.deleteRecursively() }
         for (alias in PluginId.aliases(id)) {
             if (alias != id) File(root, alias).deleteRecursively()

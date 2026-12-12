@@ -68,7 +68,7 @@ object BotRules {
         val online = bot.device?.online == true
         if (online) return uiStr(R.string.bot_online)
         val q = bot.queuedCount
-        return if (q > 0) uiStr(R.string.bot_offline_q, q) else uiStr(R.string.bot_offline)
+        return if (q > 0) uiStr(R.string.bot_offline_q, q) else uiStr(R.string.bot_st_offline)
     }
 
     /** 状态点用在线与否；与 statusLine 同源，不另起一套判断。 */

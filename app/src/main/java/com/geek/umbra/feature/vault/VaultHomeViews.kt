@@ -372,11 +372,11 @@ private fun FaceErrorCard(name: String, f: VaultBiometricStore.Failure, onRetry:
 }
 
 /** 这条错误是「服务端不认这台手机的登录」（401 / 403 那句）。 */
-private fun isLoginProblem(why: String) = why.contains("登录")
+private fun isLoginProblem(why: String) = why.contains(uiStr(R.string.vh_login))
 
 /** 这条错误是「连接 / 令牌」还是「密码」：两类问题下一步要做的事完全不同，给错按钮比不给更糟。 */
 private fun isConnectionProblem(why: String): Boolean =
-    isLoginProblem(why) || listOf("令牌", uiStr(R.string.account_server), "连不上", uiStr(R.string.reminder_place_address), "同步接口").any { why.contains(it) }
+    isLoginProblem(why) || listOf(uiStr(R.string.vh_token), uiStr(R.string.account_server), uiStr(R.string.vh_unreachable), uiStr(R.string.reminder_place_address), uiStr(R.string.vh_sync_api)).any { why.contains(it) }
 
 /** 主密码错误 / 连接问题（砖红）。第三段按问题类型给不同按钮；连错 3 次改提示 SK 恢复。 */
 @Composable

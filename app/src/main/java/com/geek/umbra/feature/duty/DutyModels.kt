@@ -8,6 +8,9 @@
 // 每个模型的 `from(JsonObject)` 与 Swift 的 `init(from:)` 一行对一行。
 package com.geek.umbra.feature.duty
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -287,7 +290,7 @@ data class DutyAction(
 /** 一条执勤条目。iOS DutyModels.swift:327 */
 data class DutyItem(
     val id: String,
-    val name: String = "早报",
+    val name: String = uiStr(R.string.duty_morning),
     val preset: String = DutyRules.MORNING_BRIEF,
     val enabled: Boolean = true,
     val paused_until_ms: Long = 0,

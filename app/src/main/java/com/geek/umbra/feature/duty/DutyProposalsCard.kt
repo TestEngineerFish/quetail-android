@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraFieldLabel
@@ -275,7 +276,7 @@ private fun decide(p: DutyProposal, text: String, op: suspend () -> String?) {
     if (p.id in DutyStore.state.value.heldProposals) return
     DutyStore.holdProposal(p.id, op) { e -> dutyReport(e) }
     // 「撤销」二字同 iOS Router.showToast 的默认 actionLabel（写死中文，iOS 也没进 xcstrings）。
-    AppGraph.router.showToast(text, "撤销") { DutyStore.releaseProposal(p.id) }
+    AppGraph.router.showToast(text, uiStr(R.string.dk_revoke)) { DutyStore.releaseProposal(p.id) }
 }
 
 /** 「现在看一遍」：要跑一次模型，几秒钟 —— 钮上换成「正在看…」，不让连点。409（总开关关着 / 没会员）照吐服务端原话。 */

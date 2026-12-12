@@ -8,6 +8,9 @@
 // level：len<8 或 eff<8 弱；(eff≥12 且 classes≥3) 或 (eff≥16 且 classes≥2) 或 eff≥20 强；其余中。pct = clamp(round(eff×5), 12, 100)。
 package com.geek.umbra.feature.vault
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 data class PasswordStrength(
     /** 0 弱 / 1 中 / 2 强。 */
     val level: Int,
@@ -177,7 +180,7 @@ data class PasswordStrength(
         }
 
         /** 0 弱 / 1 中 / 2 强 —— 文案与 PC 强度条逐字相同。 */
-        fun label(level: Int): String = listOf("弱", "中", "强")[level.coerceIn(0, 2)]
+        fun label(level: Int): String = listOf(uiStr(R.string.pw_weak), uiStr(R.string.pw_mid), uiStr(R.string.pw_strong))[level.coerceIn(0, 2)]
     }
 }
 

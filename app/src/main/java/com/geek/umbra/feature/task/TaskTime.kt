@@ -26,9 +26,11 @@ object TaskTime {
     }
 
     private val hm = DateTimeFormatter.ofPattern("HH:mm")
-    private val md = DateTimeFormatter.ofPattern("M月d日")
-    private val mdhm = DateTimeFormatter.ofPattern("M月d日 HH:mm")
-    private val ymdhm = DateTimeFormatter.ofPattern("yyyy年M月d日 HH:mm")
+    // 日期格式随界面语言：中文「7月28日」、英文「Jul 28」；JVM 单测里 english 恒 false，夹具的中文输出不变。
+    private val english get() = com.geek.umbra.app.UiLang.english
+    private val md get() = DateTimeFormatter.ofPattern(if (english) "MMM d" else "M月d日")
+    private val mdhm get() = DateTimeFormatter.ofPattern(if (english) "MMM d, HH:mm" else "M月d日 HH:mm")
+    private val ymdhm get() = DateTimeFormatter.ofPattern(if (english) "MMM d, yyyy, HH:mm" else "yyyy年M月d日 HH:mm")
 
     /** 「09:41」/「昨天」/「7月28日」。解析不了就原样返回 —— 编一个「刚刚」会让人以为任务刚跑过。 */
     fun relative(iso: String?, zone: ZoneId = ZoneId.systemDefault(), now: Instant = Instant.now()): String {
@@ -38,7 +40,7 @@ object TaskTime {
         val today: LocalDate = now.atZone(zone).toLocalDate()
         return when (local.toLocalDate()) {
             today -> local.format(hm)
-            today.minusDays(1) -> "昨天"
+            today.minusDays(1) -> if (english) "Yesterday" else "昨天"
             else -> local.format(md)
         }
     }

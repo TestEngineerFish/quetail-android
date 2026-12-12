@@ -132,10 +132,10 @@ fun StorageUsageHeader(storage: StorageDTO, showKinds: Boolean = true) {
         if (showKinds) {
             val (vaultCell, vaultNote) = StorageRules.vaultCell(s.tier, s.by_kind.vault ?: 0)
             val cells = listOf(
-                "聊天与附件" to StorageRules.fmt(StorageRules.filesBytes(s.by_kind)),
-                "知识库" to StorageRules.fmt(s.by_kind.kb ?: 0),
-                "保险箱" to vaultCell,
-                "回收站" to StorageRules.fmt(s.trash),
+                uiStr(R.string.sv_cat_chat) to StorageRules.fmt(StorageRules.filesBytes(s.by_kind)),
+                uiStr(R.string.sv_cat_kb) to StorageRules.fmt(s.by_kind.kb ?: 0),
+                uiStr(R.string.sv_cat_vault) to vaultCell,
+                uiStr(R.string.sv_cat_trash) to StorageRules.fmt(s.trash),
             )
             // 两列四格（稿 grid-template-columns: 1fr 1fr）。
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -8,6 +8,9 @@
 // 页面传 [dutyTr]（DutyStrings.kt，key → R.string），用例传一张写死的中文模板表。
 package com.geek.umbra.feature.duty
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -597,7 +600,7 @@ object DutyKit {
             // Swift `.whitespaces` = 制表符 + Unicode 空格类（Zs），不含换行
             val line = raw.trim { it == '\t' || Character.getType(it) == Character.SPACE_SEPARATOR.toInt() }
             if (line.isEmpty()) continue
-            if (n == null && "条建议" in line && "秘书的提议" in line) {
+            if (n == null && uiStr(R.string.dk_suggestions) in line && uiStr(R.string.dk_proposal) in line) {
                 val v = FIRST_INT.find(line)?.value?.toIntOrNull()
                 if (v != null && v > 0) {
                     n = v

@@ -1,5 +1,7 @@
 package com.geek.umbra.feature.task
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraScreenPhase
 import com.geek.umbra.model.KnownDevice
@@ -264,7 +266,7 @@ object TasksStore {
             TaskRetryResponse(r.status, s("code") ?: r.code, s("state"), s("detail")?.takeIf { it.isNotEmpty() } ?: "HTTP ${r.status}")
         }
         is HttpResult.Offline -> TaskRetryResponse(0, null, null, r.message)
-        is HttpResult.Blocked -> TaskRetryResponse(0, null, null, "未登录")
+        is HttpResult.Blocked -> TaskRetryResponse(0, null, null, uiStr(R.string.ts_not_logged_in))
     }
 
     suspend fun runRetry(id: String): TaskRetryOutcome = TaskRetryRules.outcome(postTaskAction(TaskRetryRules.retryPath(id)))

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.feature.account.StorageRules
 import com.geek.umbra.net.BackgroundWork
@@ -172,7 +173,7 @@ object KbPreviewer {
             val (r, f) = KbNet.downloadKbRaw(kbId, path)
             _opening.value = null
             if (f != null) {
-                if (!view(f)) onFail("这台手机上没有能打开「${f.name}」的应用")
+                if (!view(f)) onFail(uiStr(R.string.kb_no_app, f.name))
             } else {
                 // 自己取消的不说话；别的档各说各的。
                 val o = KnowledgeRules.outcome(r)

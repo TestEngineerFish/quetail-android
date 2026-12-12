@@ -12,7 +12,7 @@ import com.geek.umbra.net.Ledger
  */
 object MoneySaveFail {
     /** 第一段：发生了什么。新增 / 编辑两档相同。 */
-    val TITLE: String get() = uiStr(R.string.ma_save_fail)
+    val TITLE: String get() = uiStr(R.string.ma_save_noresponse)
 
     /** 第二段：账本里现在是什么状态 + 下一步。 */
     fun reason(editing: Boolean): String =

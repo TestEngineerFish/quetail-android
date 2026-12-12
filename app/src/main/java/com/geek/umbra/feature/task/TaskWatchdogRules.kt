@@ -101,7 +101,7 @@ object TaskWatchdogRules {
     /** 今天写「14:05」，别的日子写「11月11日 14:05」。 */
     fun clockText(ms: Long): String {
         val t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
-        val pattern = if (t.toLocalDate() == LocalDate.now()) "HH:mm" else "M月d日 HH:mm"
+        val pattern = if (t.toLocalDate() == LocalDate.now()) "HH:mm" else if (com.geek.umbra.app.UiLang.english) "MMM d, HH:mm" else "M月d日 HH:mm"
         return t.format(DateTimeFormatter.ofPattern(pattern))
     }
 

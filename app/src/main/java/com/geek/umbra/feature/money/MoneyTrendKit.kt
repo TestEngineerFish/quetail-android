@@ -4,6 +4,9 @@
 // 「9月」既可能是 '25-09 也可能是 '26-09 —— 两根不同年份的柱子共用一个名字，用户读到的是两个数打架。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 /** iOS: MoneyTrendKit.swift:21 */
 object MoneyTrend {
 
@@ -18,7 +21,7 @@ object MoneyTrend {
     fun barLabels(yms: List<String>): List<String> {
         val crossesYear = yms.map { it.take(4) }.toSet().size > 1
         return yms.mapIndexed { i, ym ->
-            val m = "${ym.takeLast(2).toIntOrNull() ?: 0}月"
+            val m = uiStr(R.string.mt_month, ym.takeLast(2).toIntOrNull() ?: 0)
             if (!crossesYear) m
             else if (i == 0 || ym.takeLast(2) == "01") "${shortYear(ym)} · $m"
             else m

@@ -6,6 +6,9 @@
 // 枚举本身在 NetRules.kt（ReasonKind）。纯判据，用例照抄 iOS Tools/swifttests/ReasonKindTests.swift。
 package com.geek.umbra.net
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import java.net.URI
 
 /** 任务失败处的动作分档（iOS: ReasonKind.swift:177 `TaskFailAction`）。 */
@@ -87,7 +90,7 @@ object ReasonRules {
     /** 老办法：在厂商原话里认「欠费」。只在 resolve 的兼容分支里调（缺 reason_kind 的旧服务端），全量升级后删。 */
     fun legacyInsufficient(reason: String): Boolean {
         val lower = reason.lowercase()
-        if (listOf("额度", "余额", "资源包", "欠费", "quota", "insufficient", "balance").any { lower.contains(it) }) return true
+        if (listOf(uiStr(R.string.rr_quota), uiStr(R.string.rr_balance), uiStr(R.string.rr_pack), uiStr(R.string.rr_arrears), "quota", "insufficient", "balance").any { lower.contains(it) }) return true
         return standaloneCode(reason, "429")
     }
 

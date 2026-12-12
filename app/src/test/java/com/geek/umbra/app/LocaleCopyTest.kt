@@ -156,53 +156,26 @@ class LocaleCopyTest {
     /** 2026-12-12 续做收尾时的逐文件基线：未豁免中文字面量（去重后）的个数。 */
     private val repoBaseline = mapOf(
         "com/geek/umbra/app/Brand.kt" to 2,
-        "com/geek/umbra/designsystem/PlaceholderScreen.kt" to 2,
         "com/geek/umbra/designsystem/UmbraPickers.kt" to 12,
-        "com/geek/umbra/feature/account/AccountApi.kt" to 3,
-        "com/geek/umbra/feature/account/CreditsRules.kt" to 35,
-        "com/geek/umbra/feature/account/ResetCardOffer.kt" to 4,
-        "com/geek/umbra/feature/account/ShopViews.kt" to 17,
-        "com/geek/umbra/feature/account/StorageRules.kt" to 23,
-        "com/geek/umbra/feature/account/StorageViews.kt" to 4,
-        "com/geek/umbra/feature/autofill/AutofillActivity.kt" to 20,
-        "com/geek/umbra/feature/autofill/AutofillRules.kt" to 9,
-        "com/geek/umbra/feature/autofill/UmbraAutofillService.kt" to 10,
-        "com/geek/umbra/feature/bot/BotRules.kt" to 16,
+        "com/geek/umbra/feature/account/CreditsRules.kt" to 3,
+        "com/geek/umbra/feature/account/ShopViews.kt" to 3,
+        "com/geek/umbra/feature/account/StorageRules.kt" to 1,
+        "com/geek/umbra/feature/autofill/UmbraAutofillService.kt" to 6,
         "com/geek/umbra/feature/bot/BotStore.kt" to 12,
-        "com/geek/umbra/feature/chat/ChatModule.kt" to 1,
-        "com/geek/umbra/feature/chat/ChatSlashPanel.kt" to 1,
         "com/geek/umbra/feature/chat/ChatStore.kt" to 21,
         "com/geek/umbra/feature/chat/ChatThreadView.kt" to 2,
         "com/geek/umbra/feature/chat/ChatTimeRules.kt" to 2,
         "com/geek/umbra/feature/chat/QuestionAnswerRules.kt" to 4,
         "com/geek/umbra/feature/convert/ConvertRules.kt" to 1,
-        "com/geek/umbra/feature/duty/DutyKit.kt" to 2,
-        "com/geek/umbra/feature/duty/DutyModels.kt" to 1,
-        "com/geek/umbra/feature/duty/DutyModule.kt" to 1,
-        "com/geek/umbra/feature/duty/DutyProposalsCard.kt" to 1,
-        "com/geek/umbra/feature/engine/EngineRules.kt" to 31,
+        "com/geek/umbra/feature/engine/EngineRules.kt" to 1,
         "com/geek/umbra/feature/engine/EngineStore.kt" to 10,
-        "com/geek/umbra/feature/inspiration/InspirationWriteRules.kt" to 12,
-        "com/geek/umbra/feature/knowledge/KbNet.kt" to 1,
-        "com/geek/umbra/feature/memory/MemoryRules.kt" to 25,
-        "com/geek/umbra/feature/money/BizKit.kt" to 3,
-        "com/geek/umbra/feature/money/InvoiceNoKit.kt" to 1,
-        "com/geek/umbra/feature/money/InvoicePdfKit.kt" to 11,
-        "com/geek/umbra/feature/money/MoneyAddRules.kt" to 6,
-        "com/geek/umbra/feature/money/MoneyExportKit.kt" to 20,
-        "com/geek/umbra/feature/money/MoneyFormat.kt" to 13,
+        "com/geek/umbra/feature/money/MoneyExportKit.kt" to 11,
+        "com/geek/umbra/feature/money/MoneyFormat.kt" to 4,
         "com/geek/umbra/feature/money/MoneyListView.kt" to 1,
-        "com/geek/umbra/feature/money/MoneyLocal.kt" to 10,
         "com/geek/umbra/feature/money/MoneyLocalRules.kt" to 65,
         "com/geek/umbra/feature/money/MoneyModels.kt" to 7,
-        "com/geek/umbra/feature/money/MoneyModule.kt" to 1,
         "com/geek/umbra/feature/money/MoneyRecurViews.kt" to 2,
-        "com/geek/umbra/feature/money/MoneyStore.kt" to 1,
-        "com/geek/umbra/feature/money/MoneyTrendKit.kt" to 1,
-        "com/geek/umbra/feature/money/ReceiptKit.kt" to 5,
-        "com/geek/umbra/feature/phrases/PhraseStore.kt" to 10,
         "com/geek/umbra/feature/phrases/PhraseVars.kt" to 7,
-        "com/geek/umbra/feature/reminder/HolidayCalendar.kt" to 1,
         "com/geek/umbra/feature/reminder/ReminderAdvance.kt" to 14,
         "com/geek/umbra/feature/reminder/ReminderDisplay.kt" to 27,
         "com/geek/umbra/feature/reminder/ReminderModel.kt" to 35,
@@ -210,55 +183,20 @@ class LocaleCopyTest {
         "com/geek/umbra/feature/reminder/ReminderScreens.kt" to 15,
         "com/geek/umbra/feature/reminder/ReminderStore.kt" to 2,
         "com/geek/umbra/feature/reminder/ReminderSync.kt" to 15,
-        "com/geek/umbra/feature/remote/RemoteApi.kt" to 1,
-        "com/geek/umbra/feature/remote/RemoteFilesView.kt" to 9,
-        "com/geek/umbra/feature/remote/RemoteModule.kt" to 1,
-        "com/geek/umbra/feature/remote/RemoteRules.kt" to 1,
-        "com/geek/umbra/feature/share/ShareInspRules.kt" to 1,
-        "com/geek/umbra/feature/task/TaskCommon.kt" to 2,
-        "com/geek/umbra/feature/task/TaskDelegationRules.kt" to 11,
         "com/geek/umbra/feature/task/TaskDetailRules.kt" to 5,
-        "com/geek/umbra/feature/task/TaskProgressRules.kt" to 2,
-        "com/geek/umbra/feature/task/TaskRetryRules.kt" to 13,
         "com/geek/umbra/feature/task/TaskSuspendRules.kt" to 37,
         "com/geek/umbra/feature/task/TaskTime.kt" to 4,
-        "com/geek/umbra/feature/task/TaskUnfinishedRules.kt" to 10,
-        "com/geek/umbra/feature/task/TaskWatchdogRules.kt" to 9,
-        "com/geek/umbra/feature/task/TasksStore.kt" to 1,
-        "com/geek/umbra/feature/theme/ThemeDirs.kt" to 2,
-        "com/geek/umbra/feature/theme/ThemePackage.kt" to 29,
-        "com/geek/umbra/feature/theme/ThemeRules.kt" to 31,
-        "com/geek/umbra/feature/theme/ThemeStore.kt" to 22,
-        "com/geek/umbra/feature/theme/ThemeViews.kt" to 7,
-        "com/geek/umbra/feature/vault/PasswordStrength.kt" to 3,
-        "com/geek/umbra/feature/vault/TrashGone.kt" to 3,
-        "com/geek/umbra/feature/vault/VaultHomeViews.kt" to 4,
-        "com/geek/umbra/feature/vault/VaultModels.kt" to 22,
-        "com/geek/umbra/feature/vault/VaultPlatform.kt" to 11,
-        "com/geek/umbra/feature/vault/VaultSession.kt" to 6,
-        "com/geek/umbra/feature/vault/VaultStore.kt" to 22,
+        "com/geek/umbra/feature/task/TaskWatchdogRules.kt" to 1,
+        "com/geek/umbra/feature/vault/VaultModels.kt" to 5,
+        "com/geek/umbra/feature/vault/VaultStore.kt" to 1,
         "com/geek/umbra/feature/vault/VaultTextRules.kt" to 1,
-        "com/geek/umbra/feature/vault/VaultTrashViews.kt" to 4,
         "com/geek/umbra/feature/vault/VaultTreeAutofill.kt" to 1,
-        "com/geek/umbra/feature/vault/VaultTreeMerge.kt" to 2,
         "com/geek/umbra/feature/vault/VaultTreeMigrate.kt" to 10,
-        "com/geek/umbra/feature/vault/VaultTreeModel.kt" to 14,
-        "com/geek/umbra/feature/vault/VaultTreeUiRules.kt" to 22,
-        "com/geek/umbra/feature/widget/LiveActivityRules.kt" to 4,
-        "com/geek/umbra/feature/widget/ReminderWidget.kt" to 6,
-        "com/geek/umbra/feature/widget/TaskNotifyRules.kt" to 14,
-        "com/geek/umbra/feature/widget/TaskProgressNotifier.kt" to 5,
-        "com/geek/umbra/feature/widget/TaskWidget.kt" to 4,
+        "com/geek/umbra/feature/widget/ReminderWidget.kt" to 1,
         "com/geek/umbra/feature/widget/WidgetTheme.kt" to 1,
-        "com/geek/umbra/feature/widget/WidgetTimeRules.kt" to 4,
-        "com/geek/umbra/net/AccountSwitch.kt" to 9,
         "com/geek/umbra/net/AuthModels.kt" to 1,
-        "com/geek/umbra/net/AuthService.kt" to 6,
-        "com/geek/umbra/net/NetRules.kt" to 2,
-        "com/geek/umbra/net/ReasonRules.kt" to 4,
-        "com/geek/umbra/net/UmbraHttp.kt" to 4,
         "com/geek/umbra/net/UmbraImages.kt" to 1,
-        "com/geek/umbra/net/Uploads.kt" to 24,
+        "com/geek/umbra/net/Uploads.kt" to 21,
     )
 
     /** 复用上面的逐字符扫描器（正则会在大文件上回溯爆栈，实测 StackOverflowError）：含 CJK 的字面量去重计数。 */
@@ -286,5 +224,120 @@ class LocaleCopyTest {
             offenders.isEmpty() && missing.isEmpty(),
         )
     }
+
+
+    // MARK: - 逐条内容白名单（#26 续做返工）：计数棘轮挡不住「总数不变但文案偷换」，
+    // 也分不清哪些字面量是刻意保留的。locale-copy-baseline.tsv 逐条登记当前全仓每一条中文字面量原文
+    // （含 wire 值、双语分支中文侧、种子内容——它们合法存在，但必须是被点名登记的那几条）。
+    // 规则：扫描出的字面量只要是基线里没有的**新条目**就红——新增硬编码红、把已有文案改几个字也红（旧条消失不算、新条出现即红）、
+    // 从常量或规则函数返回值写中文同样红，因为扫描不看它流向哪，只看字面量本身。
+    // 迁移掉一条时基线条目自然沉寂，不需要同步删；真正再写回同样的串不报错（它与登记过的豁免一致），这是刻意放行。
+
+    /** 读 baseline TSV：每行 `文件路径<TAB>字面量原文`。文件必须在 src/test/resources 下，随测试类路径加载。 */
+    private fun baselineRows(): Map<String, Set<String>> {
+        val url = javaClass.classLoader.getResource("locale-copy-baseline.tsv")
+            ?: error("locale-copy-baseline.tsv 不在测试资源里（删基线文件等于拆掉闸门）")
+        val rows = mutableMapOf<String, MutableSet<String>>()
+        url.readText().lines().filter { it.contains('\t') }.forEach { line ->
+            val file = line.substringBefore('\t')
+            val lit = line.substringAfter('\t')
+            rows.getOrPut(file) { mutableSetOf() }.add(lit)
+        }
+        return rows
+    }
+
+    /** 全仓扫描出的中文字面量必须全部落在逐条白名单里；任何一条未登记的新字面量（无论来自界面、常量还是规则函数）都红。 */
+    @Test fun repoChineseLiteralsAreWhitelistedPerEntry() {
+        val root = file("src/main/java/com/geek/umbra")
+        val baseline = baselineRows()
+        val offenders = mutableListOf<String>()
+        root.walkTopDown().filter { it.extension == "kt" }.forEach { f ->
+            val rel = "com/geek/umbra/" + f.relativeTo(root).path.replace(File.separatorChar, '/')
+            val allowed = baseline[rel].orEmpty()
+            literals(f).map { it.text }.filter { cjk.containsMatchIn(it) }.toSet().forEach { lit ->
+                val flat = lit.replace("\t", " ").replace("\n", " ")
+                if (flat !in allowed) offenders += "$rel 未登记: ${flat.take(80)}"
+            }
+        }
+        assertTrue(
+            "出现未登记的中文字面量（新写界面文案要走 stringResource/uiStr，wire 值要登记进 locale-copy-baseline.tsv）：\n" + offenders.joinToString("\n"),
+            offenders.isEmpty(),
+        )
+    }
+
+    /** 基线条目总数只减不增：防止有人往 TSV 里大批量灌水把闸门放空。 */
+    @Test fun whitelistBaselineDoesNotGrow() {
+        val total = baselineRows().values.sumOf { it.size }
+        assertTrue("白名单条目数 376 只许减不许增，现在 $total", total <= 376)
+    }
+
+    // MARK: - 英文资源完整性：界面走了资源但英文缺失，Android 会静默回落中文——这正是 #26 的复发形态。
+    // 扫全仓 R.string.xxx / stringResource(R.string.xxx) / uiStr(R.string.xxx) 引用，逐键核对 values-en 有非空值。
+
+
+    /** 去掉 // 与块注释（字符串字面量内容原样保留——里面写 R.string.x 的没有，真有也比误报好）。 */
+    private fun stripComments(src: String): String {
+        val out = StringBuilder()
+        var i = 0
+        while (i < src.length) {
+            if (src.startsWith("//", i)) {
+                val j = src.indexOf('\n', i)
+                i = if (j < 0) src.length else j
+                continue
+            }
+            if (src.startsWith("/*", i)) {
+                val j = src.indexOf("*/", i + 2)
+                val end = if (j < 0) src.length else j + 2
+                out.append("\n".repeat(src.substring(i, end).count { it == '\n' }))
+                i = end
+                continue
+            }
+            if (src[i] == '"') {
+                // 字符串字面量整段跳过（文案里不会引用资源键，跳过防误报）。
+                var j = i + 1
+                var esc = false
+                while (j < src.length) {
+                    val ch = src[j]
+                    if (esc) esc = false
+                    else if (ch == '\\') esc = true
+                    else if (ch == '"' || ch == '\n') break
+                    j++
+                }
+                i = j + 1
+                continue
+            }
+            out.append(src[i])
+            i++
+        }
+        return out.toString()
+    }
+
+    /** 收集 values-en 全部键名（含 plurals 按 item 不管，plurals 引用走 R.plurals 不在此列）。 */
+    private fun englishKeys(): Set<String> {
+        val base = file("src/main/res/values-en")
+        val keys = mutableSetOf<String>()
+        base.listFiles().orEmpty().filter { it.extension == "xml" }.forEach { xml ->
+            Regex("<string name=\"([^\"]+)\"").findAll(xml.readText()).forEach { keys += it.groupValues[1] }
+        }
+        return keys
+    }
+
+    /** 全仓引用的 R.string 键必须在 values-en 里有值；缺一个就会在英文机上落回中文。 */
+    @Test fun referencedStringKeysHaveEnglishValues() {
+        val root = file("src/main/java/com/geek/umbra")
+        val en = englishKeys()
+        val missing = mutableListOf<String>()
+        val refRe = Regex("R\\.string\\.([A-Za-z0-9_]+)")
+        root.walkTopDown().filter { it.extension == "kt" }.forEach { f ->
+            // 剥掉注释再扫：判据文件的注释里常写「"x.y" ↔ R.string.x_y」这样的键名说明，不是真实引用。
+            val stripped = stripComments(f.readText())
+            val hits = refRe.findAll(stripped).map { it.groupValues[1] }.toSet()
+            hits.filter { it !in en }.forEach { key ->
+                missing += "${f.name}: R.string.$key 在 values-en 缺值"
+            }
+        }
+        assertTrue("有资源键缺英文翻译（英文机上会落回中文）：\n" + missing.joinToString("\n"), missing.isEmpty())
+    }
+
 
 }

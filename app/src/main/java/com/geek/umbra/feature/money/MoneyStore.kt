@@ -6,6 +6,8 @@
 // 经营账本三个请求任何一个挂了整页算 error（分类挂了流水全是 slug 裸奔，统计挂了首页是空的）。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraScreenPhase
 import com.geek.umbra.net.Ledger
@@ -421,7 +423,7 @@ object MoneyStore {
         }
         return when (val r = MoneyApi.deleteCat(slug)) {
             is MoneyResult.Ok -> { _cats.value = r.value; reload(silent = true); null }
-            is MoneyResult.Failed -> r.detail.ifEmpty { "没删掉，检查网络后再试" }
+            is MoneyResult.Failed -> r.detail.ifEmpty { uiStr(R.string.ms_del_fail2) }
         }
     }
 

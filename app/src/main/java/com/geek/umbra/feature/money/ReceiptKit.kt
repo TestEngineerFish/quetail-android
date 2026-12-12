@@ -7,6 +7,9 @@
 // ③ 只有两档，到期之后不再往红走；④ 渲染时算。
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
+
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -75,7 +78,7 @@ object ReceiptKit {
     }
 
     /** 往季那一行标的是哪一季。⚠️ 写年份不写「上季」—— 拖了三个季度的那一笔，「上季」是假的。 */
-    fun quarterLabel(y: Int, q: Int): String = "$y 年第 $q 季"
+    fun quarterLabel(y: Int, q: Int): String = uiStr(R.string.rk_quarter, y, q)
 
     /** 这一笔属于哪一组。⚠️ 未来季的不进这一筛：一笔还没发生的账谈不上「待补票」。 */
     enum class PendingBucket { Past, Current, Future, NotPending }
@@ -91,11 +94,11 @@ object ReceiptKit {
 
     /** 底栏那颗钮上那句话。⚠️ past == 0 时后半句不出 —— 「含往季 0 笔」说了等于没说。 */
     fun pendingLabel(total: Int, past: Int): String =
-        if (past > 0) "$total 笔待补票 · 含往季 $past 笔" else "$total 笔待补票"
+        if (past > 0) uiStr(R.string.rk_pending_past, total, past) else uiStr(R.string.rk_pending, total)
 
     /** 那一筛被 limit 截断时贴在底栏总数旁边的半句（设计侧 218 §五）。N = 屏上实际列出的行数。 */
-    fun truncatedSuffix(shown: Int): String = " · 只列出了最近的 $shown 笔"
+    fun truncatedSuffix(shown: Int): String = uiStr(R.string.rk_only_shown, shown)
 
     /** 那一筛的空态标题。⚠️ 原来写「本季每一笔都有票」—— 含往季之后那个限定词是假的。 */
-    const val PENDING_EMPTY = "每一笔都有票"
+    val PENDING_EMPTY: String get() = uiStr(R.string.rk_all_done)
 }

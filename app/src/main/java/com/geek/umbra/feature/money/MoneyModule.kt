@@ -1,5 +1,7 @@
 package com.geek.umbra.feature.money
 
+import com.geek.umbra.R
+import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.app.SessionGuard
 import com.geek.umbra.net.LoginState
@@ -14,7 +16,7 @@ import kotlinx.coroutines.launch
 object MoneyModule {
     fun register(guard: SessionGuard) {
         guard.register(
-            "记账同步",
+            uiStr(R.string.mod_money_sync),
             onLock = { MoneyLocal.sessionLocked() },
             onUnlock = {
                 MoneyLocal.sessionUnlocked()

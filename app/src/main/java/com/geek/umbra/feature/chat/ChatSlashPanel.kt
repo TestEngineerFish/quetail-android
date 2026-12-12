@@ -82,7 +82,7 @@ fun SlashPanel(query: String, onPick: (SlashAction) -> Unit, onSendPlain: () -> 
             }
         }
         Box(Modifier.fillMaxWidth().height(UmbraDimens.borderW).background(c.borderSoft))
-        Text("共 ${SlashCatalog.total} 个动作。新接入的 Skill / MCP 会自动出现在这里。", color = c.muted, style = TextStyle(fontSize = 11.sp),
+        Text(uiStr(R.string.csp_hint2, SlashCatalog.total), color = c.muted, style = TextStyle(fontSize = 11.sp),
             modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 9.dp, bottom = 10.dp))
     }
 }
