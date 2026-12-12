@@ -57,6 +57,42 @@ object VaultSeedNames {
         "内容" to R.string.vtseed_col_content,
     )
 
+    /**
+     * 旧控件记录的控件默认名（VaultBlockKind.name 用的资源）→ type 到 (中文默认名, 英文默认名, 资源键)。
+     * 双向识别的必要性（#26 第七轮）：VaultBlockKind.make 把**创建当时**界面语言的种类名写进 label——
+     * 中文界面建的落「账号」，英文界面建的落 "Username"；之后切语言，另一种语言的默认名也会出现在存储里。
+     * 所以「仍是默认名」要同时认中文和英文两份；用户改过的标签（不等于任何一份）原样显示。
+     * 两份默认名与 values / values-en 的资源逐字一致，SeedNamesTest 钉住。
+     */
+    internal val blockLabelDefaults = mapOf(
+        "account" to Triple("账号", "Username", R.string.s_90138491),
+        "secret" to Triple("密文", "Secret", R.string.s_05811581),
+        "field" to Triple("字段", "Fields", R.string.vrec_fields),
+        "text" to Triple("文本", "Text", R.string.s_f1926e9b),
+        "images" to Triple("图片", "Image", R.string.s_be8da62e),
+        "files" to Triple("文件", "File", R.string.chat_attach_file),
+    )
+
+    /** images/files 空值行的种类兜底（reminder_field_atts）：附件 / Attachments。只在这两种类型上认。 */
+    internal val attsLabelDefault = Triple("附件", "Attachments", R.string.reminder_field_atts)
+
+    /**
+     * 控件标签显示：label 仍等于该类型的默认名（中文或英文）→ 按当前界面语言取资源；
+     * images/files 额外认「附件」/Attachments（空值行兜底那份默认名）。用户改过的标签原样返回。
+     * 只在显示层用——label 的落库值与同步协议一概不改写。
+     */
+    fun blockLabelDisplay(type: String, storedLabel: String): String {
+        if (storedLabel.isEmpty()) return storedLabel
+        blockLabelDefaults[type]?.let { (zh, en, key) ->
+            if (storedLabel == zh || storedLabel == en) return uiStr(key)
+        }
+        if (type == "images" || type == "files") {
+            val (azh, aen, akey) = attsLabelDefault
+            if (storedLabel == azh || storedLabel == aen) return uiStr(akey)
+        }
+        return storedLabel
+    }
+
     /** 表格列头显示：仍是种子默认列头 → 按界面语言取资源；用户改过的列头原样。 */
     fun tableColDisplay(storedCol: String): String {
         val key = tableCols[storedCol] ?: return storedCol

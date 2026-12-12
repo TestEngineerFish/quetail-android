@@ -61,18 +61,25 @@ object UiLangJvmStrings {
         }.getOrDefault(emptyMap())
     }
 
-    /** 从单测工作目录找 strings.xml（Gradle 单测的工作目录是 app/，两级布局都试）。 */
+    /** 从单测工作目录找 strings.xml（Gradle 单测的工作目录是 app/，两级布局都试）。
+     *  strings_ios.xml 也读（iOS hash 键如 s_90138491 只在那里）：先 ios 后 strings，
+     *  strings 的手写语义键优先——ios 与 strings 键名本不重叠，顺序只是保险（#26 第七轮）。 */
     private fun load(): Map<String, String> {
         val names = listOf(
+            "src/main/res/values/strings_ios.xml",
+            "app/src/main/res/values/strings_ios.xml",
+            "../app/src/main/res/values/strings_ios.xml",
             "src/main/res/values/strings.xml",
             "app/src/main/res/values/strings.xml",
             "../app/src/main/res/values/strings.xml",
         )
+        val out = LinkedHashMap<String, String>()
+        var anyFile = false
         for (n in names) {
             val f = java.io.File(n)
             if (!f.isFile) continue
+            anyFile = true
             val xml = f.readText()
-            val out = LinkedHashMap<String, String>()
             val re = Regex("<string name=\"([^\"]+)\">(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
             for (m in re.findAll(xml)) {
                 // 还原 XML 实体与 Android 转义：只覆盖仓里出现的几种，别装成一个完整 XML 解析器。
@@ -83,9 +90,9 @@ object UiLangJvmStrings {
                 v = v.replace("&quot;", "\"").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
                 out[m.groupValues[1]] = v
             }
-            return out
         }
-        return emptyMap()
+        // 一个文件都没找到时给空表，get 走 "#键名#" 明示失败。
+        return if (anyFile) out else emptyMap()
     }
 
     /** 位置/顺序参数的简易 printf：够覆盖仓里 `%1$s`、`%2$d`、`%s`、`%d`、`%%` 的全部用法。 */

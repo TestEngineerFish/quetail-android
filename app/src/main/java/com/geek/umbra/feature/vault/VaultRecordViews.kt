@@ -317,7 +317,7 @@ private fun BlockCard(b: VBlock, item: VItem) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(VaultBlockKind.icon(b.type), c.faint, size = 14.dp)
             Spacer(Modifier.width(7.dp))
-            UmbraFieldLabel(b.label ?: VaultBlockKind.name(b.type))
+            UmbraFieldLabel(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: VaultBlockKind.name(b.type))
         }
         val rows: List<@Composable () -> Unit> = when (b.type) {
             "account" -> buildList {
@@ -327,17 +327,17 @@ private fun BlockCard(b: VBlock, item: VItem) {
                 if (url.isNotEmpty()) add { VaultFieldRow(uiStr(R.string.s_33fa921b), url, mono = true) }
                 add { TwoFactorRow(b.data["otp"].vBool) }
             }
-            "secret" -> listOf { VaultFieldRow(b.label ?: uiStr(R.string.s_05811581), b.data["value"].vString, secret = true, showStrength = true) }
-            "field" -> listOf { VaultFieldRow(b.label ?: uiStr(R.string.vrec_fields), b.data["value"].vString) }
-            "text" -> listOf { VaultFieldRow(b.label ?: uiStr(R.string.s_f1926e9b), b.data["value"].vString, multiline = true) }
+            "secret" -> listOf { VaultFieldRow(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: uiStr(R.string.s_05811581), b.data["value"].vString, secret = true, showStrength = true) }
+            "field" -> listOf { VaultFieldRow(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: uiStr(R.string.vrec_fields), b.data["value"].vString) }
+            "text" -> listOf { VaultFieldRow(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: uiStr(R.string.s_f1926e9b), b.data["value"].vString, multiline = true) }
             "images", "files" -> {
                 val ids = b.data["atts"].vStrings
-                if (ids.isEmpty()) listOf { VaultFieldRow(b.label ?: uiStr(R.string.reminder_field_atts), "") }
+                if (ids.isEmpty()) listOf { VaultFieldRow(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: uiStr(R.string.reminder_field_atts), "") }
                 else ids.map { aid -> @Composable {
                     VaultLegacyAttachmentRow(if (b.type == "images") uiStr(R.string.s_be8da62e) else uiStr(R.string.chat_attach_file), aid, item.attachments.firstOrNull { it.id == aid })
                 } }
             }
-            else -> listOf { VaultFieldRow(b.label ?: b.type, "") }
+            else -> listOf { VaultFieldRow(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: b.type, "") }
         }
         VaultRowsCard(rows = rows)
     }

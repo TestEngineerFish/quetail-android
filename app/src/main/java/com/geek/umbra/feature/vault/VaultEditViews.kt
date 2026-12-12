@@ -286,7 +286,7 @@ private fun BlockEditor(b: VBlock, idx: Int, count: Int, onChange: (VBlock) -> U
         Row(verticalAlignment = Alignment.CenterVertically) {
             UmbraIcon(VaultBlockKind.icon(b.type), c.faint, size = 14.dp)
             Spacer(Modifier.width(7.dp))
-            UmbraFieldLabel(b.label ?: VaultBlockKind.name(b.type), Modifier.weight(1f))
+            UmbraFieldLabel(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: VaultBlockKind.name(b.type), Modifier.weight(1f))
             Box {
                 Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { menu = true }, contentAlignment = Alignment.Center) {
                     UmbraIcon(UmbraExtraIcons.more, c.faint, size = 18.dp, contentDescription = uiStr(R.string.common_more))
@@ -314,8 +314,8 @@ private fun BlockEditor(b: VBlock, idx: Int, count: Int, onChange: (VBlock) -> U
                         val n = b.data["atts"].vStrings.size
                         Text(if (n == 0) uiStr(R.string.s_71a8e7de) else uiStr(R.string.vedit_atts, n), color = c.muted, style = TextStyle(fontSize = 13.sp))
                     }
-                    "text" -> EditField(b.label ?: uiStr(R.string.s_f1926e9b), str("value"), multiline = true) { setStr("value", it) }
-                    else -> EditField(b.label ?: VaultBlockKind.name(b.type), str("value"), mono = b.type == "secret", secure = b.type == "secret") { setStr("value", it) }
+                    "text" -> EditField(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: uiStr(R.string.s_f1926e9b), str("value"), multiline = true) { setStr("value", it) }
+                    else -> EditField(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: VaultBlockKind.name(b.type), str("value"), mono = b.type == "secret", secure = b.type == "secret") { setStr("value", it) }
                 }
             }
         }

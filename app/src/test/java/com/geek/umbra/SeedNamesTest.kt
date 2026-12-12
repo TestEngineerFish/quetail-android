@@ -84,6 +84,62 @@ class SeedNamesTest {
         assertEquals("端口", VaultSeedNames.tableColDisplay("端口"))
     }
 
+    /**
+     * 旧控件默认名双向对照（#26 第七轮）：六个类型的中文默认名与中文资源、英文默认名与英文资源逐字一致；
+     * 附件兜底同理。对照表与资源漂移了，「仍是默认名」的判定就静默失效。
+     */
+    @Test
+    fun vaultBlockLabelDefaultsMatchResources() {
+        fun resVal(file: String, key: String): String? =
+            Regex("""<string name="$key">([^<]*)</string>""").find(java.io.File(file).readText())?.groupValues?.get(1)
+        fun zhVal(key: String) = resVal("src/main/res/values/strings.xml", key) ?: resVal("src/main/res/values/strings_ios.xml", key)
+        fun enVal(key: String) = resVal("src/main/res/values-en/strings.xml", key) ?: resVal("src/main/res/values-en/strings_ios.xml", key)
+
+        assertEquals("控件类型数异常", 6, VaultSeedNames.blockLabelDefaults.size)
+        // 硬钉六组对照 + 资源值比对（JVM 拿不到 R 键名，键名在这里写死；资源重命名会在编译期先拦住）。
+        val expect = listOf(
+            "account" to Triple("账号", "Username", "s_90138491"),
+            "secret" to Triple("密文", "Secret", "s_05811581"),
+            "field" to Triple("字段", "Fields", "vrec_fields"),
+            "text" to Triple("文本", "Text", "s_f1926e9b"),
+            "images" to Triple("图片", "Image", "s_be8da62e"),
+            "files" to Triple("文件", "File", "chat_attach_file"),
+        )
+        for ((type, exp) in expect) {
+            val actual = VaultSeedNames.blockLabelDefaults[type]
+            assertTrue("blockLabelDefaults 缺 $type", actual != null)
+            assertEquals("$type 中文默认名", exp.first, actual!!.first)
+            assertEquals("$type 英文默认名", exp.second, actual.second)
+            assertEquals("$type 中文默认名与中文资源漂移", zhVal(exp.third), actual.first)
+            assertEquals("$type 英文默认名与英文资源漂移", enVal(exp.third), actual.second)
+        }
+        val (azh, aen, _) = VaultSeedNames.attsLabelDefault
+        assertEquals("附件中文默认与资源漂移", zhVal("reminder_field_atts"), azh)
+        assertEquals("附件英文默认与英文资源漂移", enVal("reminder_field_atts"), aen)
+    }
+
+    /** 控件标签显示行为：中文/英文默认名都译（JVM 中文回落下，英文默认输入必须产出中文资源值 —— 能区分），用户改过的原样。 */
+    @Test
+    fun vaultBlockLabelDisplayBehavior() {
+        // 英文默认名输入 → JVM 中文界面回落产出中文种类名：证明英文默认确实被识别并翻译（不是原样透传）。
+        assertEquals("账号", VaultSeedNames.blockLabelDisplay("account", "Username"))
+        assertEquals("密文", VaultSeedNames.blockLabelDisplay("secret", "Secret"))
+        assertEquals("附件", VaultSeedNames.blockLabelDisplay("images", "Attachments"))
+        assertEquals("附件", VaultSeedNames.blockLabelDisplay("files", "附件"))
+        // 中文默认名同样命中（输出与输入同文，靠上一项的存在证明机制不是恒原样）。
+        assertEquals("账号", VaultSeedNames.blockLabelDisplay("account", "账号"))
+        // 用户改过的标签原样。
+        assertEquals("邮箱密码", VaultSeedNames.blockLabelDisplay("account", "邮箱密码"))
+        assertEquals("MyBank", VaultSeedNames.blockLabelDisplay("secret", "MyBank"))
+        // 「附件」/Attachments 只在 images/files 上认：其他类型上用户写的同名标签是用户内容，原样返回。
+        assertEquals("附件", VaultSeedNames.blockLabelDisplay("text", "附件"))
+        assertEquals("Attachments", VaultSeedNames.blockLabelDisplay("field", "Attachments"))
+        // 空标签原样（兜底在调用处）。
+        assertEquals("", VaultSeedNames.blockLabelDisplay("account", ""))
+        // 未知类型：附件不认，默认名也不认，原样。
+        assertEquals("Attachments", VaultSeedNames.blockLabelDisplay("weirdtype", "Attachments"))
+    }
+
     /** 反向证明翻译层真的在干活：种子键的英文资源值存在、非空、不含中文，且与中英不同。 */
     @Test
     fun englishResourcesExistAndDiffer() {
