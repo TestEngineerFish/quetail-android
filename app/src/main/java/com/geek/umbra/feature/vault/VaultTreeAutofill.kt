@@ -48,20 +48,20 @@ object VaultAutofill3 {
         val out = ArrayList<Candidate>()
         for (n in VaultTreeIndex.preorder(t.nodes)) {
             if (n.kind != "acct" && n.kind != "multi") continue
-            val path = VaultTreeIndex.ancestors(t.nodes, n.id).map { it.title }
+            val path = VaultTreeIndex.ancestors(t.nodes, n.id)
             if (n.kind == "acct") {
                 val user = n.data["user"].vString; val url = n.data["url"].vString
                 val titleShown = VaultSeedNames.treeTitleDisplay(n.title, n.kind)
                 out += Candidate(
                     line1 = user.ifEmpty { emptyUser },
-                    line2 = if (path.isNotEmpty()) "$titleShown · ${pathLabel(path.map { VaultSeedNames.treeTitleDisplay(it) })}" else titleShown,
+                    line2 = if (path.isNotEmpty()) "$titleShown · ${pathLabel(path.map { VaultSeedNames.treeTitleDisplay(it.title, it.kind) })}" else titleShown,
                     recordIdentifier = n.id, service = hostOf(url).ifEmpty { n.title },
                     user = user, pwd = n.data["pwd"].vString, url = url, name = n.title, note = n.data["note"].vString,
                 )
                 continue
             }
             if (!n.flag("autofill", true)) continue
-            val where = VaultSeedNames.treeTitleDisplay(n.title, n.kind).let { tShown -> if (path.isNotEmpty()) pathLabel(path.map { VaultSeedNames.treeTitleDisplay(it) }) + SEP + tShown else tShown }
+            val where = VaultSeedNames.treeTitleDisplay(n.title, n.kind).let { tShown -> if (path.isNotEmpty()) pathLabel(path.map { VaultSeedNames.treeTitleDisplay(it.title, it.kind) }) + SEP + tShown else tShown }
             for (e in n.entries) {
                 if (!e.live) continue
                 out += Candidate(

@@ -43,11 +43,13 @@ object VaultSeedNames {
         "图片" to R.string.vtm_kind_img,
         VaultMigrate3.ORPHAN_ATT_TITLE to R.string.vtseed_orphan_att,
         // #26 第八轮：迁移把旧控件 label 原样复制成节点标题，label 是建控件当时界面语言的种类名——
-        // 所以默认名要中英双认（中文界面建的落中文、英文界面建的落英文）。「账号」中文与 Username 英文
-        // 映射同键：存储值分不出是 fmt3 新建默认还是旧控件 label，统一按种类名译（Account，前几轮验收口径）。
-        // 「字段」「文件」中文与全部英文默认名同理；kind 与旧控件类型不一一同名（secret→遮盖文本、field→文本、
+        // 所以默认名要中英双认（中文界面建的落中文、英文界面建的落英文）。英文默认名映射到它自己的资源键
+        // 而不是种类键（#26 第九轮验收纠正）：存储值是 Username 时只可能来自英文界面建的控件 label——
+        // fmt3 新建和迁移的缺省标题写的是中文「账号」，永远落不出 Username——所以英文界面要显示 Username 原词
+        // （s_90138491），不是种类名的 Account；「账号」则继续按种类口径显示 Account（vtm_kind_acct）不混。
+        // 「字段」「文件」中文与其余英文默认名同理；kind 与旧控件类型不一一同名（secret→遮盖文本、field→文本、
         // files→file），所以不能按迁移后的 kind 过滤，按标题值本身双向识别。
-        "Username" to R.string.vtm_kind_acct,
+        "Username" to R.string.s_90138491,
         "Secret" to R.string.s_05811581,
         "字段" to R.string.vrec_fields,
         "Fields" to R.string.vrec_fields,
@@ -60,8 +62,10 @@ object VaultSeedNames {
     /** 「附件」/Attachments 只在 img/file 节点上认（迁移后 images→img、files→file）——
      *  其他种类节点上用户手写的同名标题是用户内容，不能误判成默认名（#26 第八轮简报明示）。 */
     internal val treeAttTitles = mapOf(
-        "附件" to R.string.vtm_kind_file,
-        "Attachments" to R.string.vtm_kind_file,
+        // 中文「附件」两键同字，沿用种类键；英文 Attachments 必须用 reminder_field_atts ——
+        // 存储值是空附件兜底的默认名原文，vtm_kind_file 的英文是 Attachment 单数，换了词（#26 第九轮验收点名）。
+        "附件" to R.string.reminder_field_atts,
+        "Attachments" to R.string.reminder_field_atts,
     )
 
     /** 节点标题显示：仍是迁移/旧控件默认名（中文或英文）→ 按界面语言取资源；否则原样。

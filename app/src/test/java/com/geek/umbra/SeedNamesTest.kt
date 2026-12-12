@@ -108,6 +108,39 @@ class SeedNamesTest {
         assertEquals("Production", VaultSeedNames.treeTitleDisplay("Production", "text"))
     }
 
+    /**
+     * 英文默认名的映射键必须是默认名自己的资源键，不是种类键（#26 第九轮验收纠正）：
+     * Username 存进库的只可能是英文界面建的控件 label，英文界面要原词显示 Username（s_90138491），
+     * 不能显示成种类键的 Account（vtm_kind_acct）。JVM 中文回落下产出看不出英文差别，所以直接钉资源键本身。
+     */
+    @Test
+    fun englishDefaultTitlesMapToOwnKeys() {
+        assertEquals(R.string.s_90138491, VaultSeedNames.treeTitles["Username"])
+        assertEquals(R.string.s_05811581, VaultSeedNames.treeTitles["Secret"])
+        assertEquals(R.string.vrec_fields, VaultSeedNames.treeTitles["Fields"])
+        assertEquals(R.string.chat_attach_file, VaultSeedNames.treeTitles["File"])
+        // 附件要 reminder_field_atts（英文 Attachments 复数），不是 vtm_kind_file（Attachment 单数）。
+        assertEquals(R.string.reminder_field_atts, VaultSeedNames.treeAttTitles["Attachments"])
+        assertEquals(R.string.reminder_field_atts, VaultSeedNames.treeAttTitles["附件"])
+        // 「账号」（fmt3 新建/迁移缺省的中文）继续走种类键——口径不混。
+        assertEquals(R.string.vtm_kind_acct, VaultSeedNames.treeTitles["账号"])
+    }
+
+    /** 钉死两对键的英文资源确实不同词——否则上面选哪个键没有意义（资源文件逐字核对，JVM 拿不到英文运行时资源）。 */
+    @Test
+    fun acctAndAttKeysDifferInEnglish() {
+        fun enVal(key: String): String {
+            val re = Regex("""<string name="$key">([^<]*)</string>""")
+            return re.find(java.io.File("src/main/res/values-en/strings.xml").readText())?.groupValues?.get(1)
+                ?: re.find(java.io.File("src/main/res/values-en/strings_ios.xml").readText())?.groupValues?.get(1)
+                ?: error("values-en 缺键 $key")
+        }
+        assertEquals("Username", enVal("s_90138491"))
+        assertEquals("Account", enVal("vtm_kind_acct"))
+        assertEquals("Attachments", enVal("reminder_field_atts"))
+        assertEquals("Attachment", enVal("vtm_kind_file"))
+    }
+
     /** 表格种子列头：「项」「内容」在映射表里；用户列头原样。 */
     @Test
     fun vaultTableColsMapped() {
