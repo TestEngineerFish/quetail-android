@@ -59,6 +59,7 @@ import androidx.fragment.app.FragmentActivity
 import com.geek.umbra.R
 import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
+import com.geek.umbra.designsystem.UmbraWordmark
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.Appearance
 import com.geek.umbra.designsystem.UmbraButton
@@ -183,9 +184,7 @@ private fun AutofillPanel(activity: FragmentActivity, parsed: ParsedFields, onPi
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding()) {
         // 顶栏：字标 + 标题 + 关闭
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).background(c.orange), contentAlignment = Alignment.Center) {
-                Text(Brand.monogram, color = c.onAccent, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight650))
-            }
+            UmbraWordmark(24.dp)
             Spacer(Modifier.width(10.dp))
             Text(uiStr(R.string.af_title_brand, Brand.displayName), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onCancel), contentAlignment = Alignment.Center) {

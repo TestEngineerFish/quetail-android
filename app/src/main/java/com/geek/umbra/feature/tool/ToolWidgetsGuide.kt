@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.geek.umbra.R
 import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.Brand
+import com.geek.umbra.designsystem.UmbraWordmark
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.designsystem.UmbraDimens
 import com.geek.umbra.designsystem.UmbraScreen
@@ -171,9 +172,7 @@ private fun WidgetFrame(modifier: Modifier, content: @Composable () -> Unit) {
 private fun PreviewHeader(label: String, trailing: String? = null) {
     val c = UmbraTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(16.dp).clip(RoundedCornerShape(5.dp)).background(c.orange), contentAlignment = Alignment.Center) {
-            Text(Brand.monogram, color = c.onAccent, style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight(650)))
-        }
+        UmbraWordmark(16.dp)
         Spacer(Modifier.width(6.dp))
         Text(label, color = c.faint, style = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em), modifier = Modifier.weight(1f))
         if (trailing != null) Text(trailing, color = c.faint, style = TextStyle(fontSize = 10.5.sp))
