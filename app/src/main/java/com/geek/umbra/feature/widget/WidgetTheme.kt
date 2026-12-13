@@ -22,7 +22,6 @@ import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
-import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -34,7 +33,6 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import com.geek.umbra.app.Brand
 import com.geek.umbra.app.uiStr
 import com.geek.umbra.R
 import com.geek.umbra.app.MainActivity
@@ -70,8 +68,6 @@ internal object WTheme {
     val danger = ColorProvider(UmbraLight.danger, UmbraDark.danger)
     /** 过期的时间文字（规则：文字一律走 *Text 那支）。 */
     val dangerText = ColorProvider(UmbraLight.dangerText, UmbraDark.dangerText)
-    /** 字标「U」：强调实底上的字（主题键 onAccent）。默认是白，石墨深色那套是深字。 */
-    val onOrange get() = themed("onAccent", UmbraLight.onAccent, UmbraDark.onAccent)
 }
 
 /** 点小组件 = 打开 MainActivity 并带上 quetail:// 深链（MainActivity.handle → DeepLinks.receive；旧 umbra:// 照收，门关时要登录的页会被丢弃）。 */
@@ -83,17 +79,14 @@ internal fun deepLinkAction(context: Context, uri: String): Action =
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
     )
 
-/** 橙底「U」字标（iOS: 16pt、圆角 5 的橙底 + 9pt 粗体白字；未登录那张用 22pt / 圆角 6 / 12pt）。 */
+/** 与应用内共用带圆角的图片，在不支持小组件圆角的旧系统上也能保留轮廓。 */
 @Composable
 internal fun WWordmark(big: Boolean = false) {
-    val side = if (big) 22.dp else 16.dp
-    Box(
-        GlanceModifier.size(side).background(WTheme.orange).cornerRadius(if (big) 6.dp else 5.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        // 出图 #10 字标是 650 → Bold（Glance 只有三档字重）。
-        Text(Brand.monogram, style = TextStyle(color = WTheme.onOrange, fontSize = if (big) 12.sp else 9.sp, fontWeight = FontWeight.Bold))
-    }
+    Image(
+        provider = ImageProvider(R.drawable.brand_mark),
+        contentDescription = null,
+        modifier = GlanceModifier.size(if (big) 22.dp else 16.dp),
+    )
 }
 
 /**

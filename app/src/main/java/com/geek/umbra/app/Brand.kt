@@ -30,11 +30,6 @@ object Brand {
     /** 内部代号：包名、类名、请求头、日志里出现的那个名字。不上界面。 */
     const val codename = "Umbra"
     /**
-     * 圆角方块里那个字母标（登录页、小组件角标、自动填充面板、小组件说明页）。**还是 U**：换不换是设计侧的事
-     * （改名不等于换标），先收成一个常量，定了只改这里。iOS: Brand.swift `monogram`
-     */
-    const val monogram = "U"
-    /**
      * iOS 文案表里代表产品名的占位符（iOS 品牌收口 5fe6fcc 起）。Android 不在运行时替换：
      * tools/gen_strings.py 生成 strings_ios.xml 时就换成了产品名。留着是给 BrandTest 查漏换。
      */
