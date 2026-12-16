@@ -39,6 +39,27 @@ class CapCardRulesTest {
         assertNull(CapCard.parse(UmbraJson.parseToJsonElement("""{"phase":"ask"}""") as JsonObject))
     }
 
+    @Test fun mailRequiresFourOriginalFieldsAndSingleApproval() {
+        val rows = """[["发件人","a@example.test"],["收件人","b@example.test"],["主题",""],["正文","内容\n  下一行"]]"""
+        fun mail(action: String, fields: String, cut: Boolean = false) = card(
+            """{"call_id":"m","capability":"mail","action":"$action","phase":"ask",
+               "buttons":["once","reject","always"],"can_always":true,"always":[{"label":"所有邮件"}],
+               "preview_truncated":$cut,"preview":[{"kind":"fields","rows":$fields,"diff":[{"rows":[0,1]}]}]}"""
+        )
+        val send = mail("send", rows)
+        assertEquals(listOf("reject", "once"), CapCardRules.buttons(send))
+        assertNull(CapCardRules.scopeTitle(send))
+        val fields = send.preview.single() as CapPreview.Fields
+        assertTrue(fields.diffs.isEmpty())
+        assertEquals("内容\n  下一行", fields.rows.last().second)
+        for (broken in listOf(mail("send", rows, true), mail("draft", "[]"), mail("send", rows.replace("\"内容\\n  下一行\"", "1")),
+            mail("send", rows.dropLast(1) + ",[]]"))) {
+            assertTrue(broken.previewTruncated && broken.preview.isEmpty())
+            assertEquals(listOf("reject"), CapCardRules.buttons(broken))
+        }
+        assertTrue("once" in CapCardRules.buttons(mail("read", "[]")))
+    }
+
     @Test fun onceOnlyCardsAndFootnotes() {
         // 服务端老形状：warnings 只有字符串、没 once_reason —— 按卡上看得到的推
         val delete = card("""{"call_id":"c","name":"回收站 · 彻底删除","phase":"ask","warnings":["irreversible"],"buttons":["once","reject"],"can_always":false}""")

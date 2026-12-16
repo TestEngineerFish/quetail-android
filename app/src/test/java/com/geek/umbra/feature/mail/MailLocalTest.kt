@@ -1,0 +1,131 @@
+package com.geek.umbra.feature.mail
+
+import com.geek.umbra.net.UmbraJson
+import org.junit.Assert.*
+import org.junit.Test
+import java.nio.charset.Charset
+import java.security.GeneralSecurityException
+import java.util.Properties
+import javax.crypto.KeyGenerator
+import javax.mail.Session
+import javax.mail.internet.MimeMessage
+
+/** 本地状态与协议共用的边界测试。全部数据是合成的，不初始化 Android 密钥库和真实账号。 */
+class MailLocalTest {
+    /** 只为构造索引使用，测试不连接此域名。 */
+    private val host = MailHost("mail.example.test", 993, true)
+    /** 两个不同账户可以出现相同 UID。 */
+    private val accounts = listOf("first", "second").map { MailAccount(it, "$it@example.test", "custom", host, host) }
+    /** 含临时附件的已保存草稿。 */
+    private val draft = MailDraft("first", to = "recipient@example.test", subject = "确认", text = "原文",
+        files = listOf(DraftFile("a", "附件.txt", 42)))
+    /** 设备重启后必须恢复发送锁。 */
+    private val locked = MailCatalog(MailSnapshot(accounts), mapOf("first" to "synthetic-credential"))
+        .save(draft).save(draft.copy(pending = "<first@example.test>"))
+    /** 合成未读信头。 */
+    private val header = MailHeader(MailRef("first", "INBOX", 1, 9), "来信人", "确认", 1, false, false, false, "<test@example.test>")
+
+    /** 每次保存使用不同的随机 IV，文件名或密文被替换时认证必须失败。 */
+    @Test fun encryptAndAuthenticate() {
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        val cipher = MailCipher(key)
+        val bytes = UmbraJson.encodeToString(locked).toByteArray()
+        val encrypted = cipher.encrypt("catalog", bytes)
+        assertFalse(encrypted.contentEquals(cipher.encrypt("catalog", bytes)))
+        assertFalse(String(encrypted).contains("synthetic-credential"))
+        assertFalse(locked.toString().contains("synthetic-credential"))
+        assertArrayEquals(bytes, cipher.decrypt("catalog", encrypted))
+        assertThrows(GeneralSecurityException::class.java) { cipher.decrypt("different", encrypted) }
+        encrypted[12] = (encrypted[12].toInt() xor 1).toByte()
+        assertThrows(GeneralSecurityException::class.java) { cipher.decrypt("catalog", encrypted) }
+    }
+
+    /** DATA 后断线、进程重启，旧编辑器和跨账号表单均不能覆盖或重投。 */
+    @Test fun unresolvedDeliverySurvivesRestart() {
+        val restored = UmbraJson.decodeFromString<MailCatalog>(UmbraJson.encodeToString(locked))
+        assertEquals(locked, restored)
+        val failure = assertThrows(MailFailure::class.java) { restored.save(draft) }
+        assertEquals(MailIssue.Uncertain, failure.issue)
+        assertThrows(MailFailure::class.java) { restored.save(draft.copy(account = "second")) }
+        val sent = restored.finish(draft)
+        assertTrue(sent.snapshot.drafts.isEmpty())
+        assertThrows(MailFailure::class.java) { sent.save(draft) }
+    }
+
+    /** 服务器拒收只解锁当前账号、草稿及投递三者完全一致的记录，不改正文和附件。 */
+    @Test fun unlockOnlyExactRejectedAttempt() {
+        val id = "<first@example.test>"
+        assertSame(locked, locked.rejected(draft, ""))
+        assertSame(locked, locked.rejected(draft, "<stale@example.test>"))
+        assertSame(locked, locked.rejected(draft.copy(account = "second"), id))
+        assertSame(locked, locked.rejected(draft.copy(id = "another"), id))
+        val restored = locked.rejected(draft, id)
+        assertEquals(listOf(draft), restored.snapshot.drafts)
+        val retry = restored.save(draft.copy(pending = "<retry@example.test>"))
+        assertSame(retry, retry.rejected(draft, id))
+    }
+
+    /** 以服务器的总数为准，不能只数单页；星标、移出和已读不会影响其他账号、目录或旧世代。 */
+    @Test fun unreadAcrossAccounts() {
+        val first = MailPage(1, listOf(header), 200, true, 9)
+        val second = first.copy(unread = 320, rows = listOf(header.copy(ref = header.ref.copy(account = "second"))))
+        val s = MailSnapshot(accounts, mapOf("first" to first, "second" to second))
+        assertEquals(520, s.unread)
+        assertSame(s, s.patch(header.ref.copy(validity = 2)) { null })
+        assertSame(s, s.patch(header.ref.copy(folder = "Sent")) { null })
+        assertEquals(520, s.patch(header.ref) { it.copy(star = true) }.unread)
+        val seen = s.patch(header.ref) { it.copy(read = true) }
+        assertEquals(519, seen.unread)
+        assertEquals(519, seen.patch(header.ref) { null }.unread)
+        assertEquals(519, s.patch(header.ref) { null }.unread)
+        assertEquals(second, seen.inbox["second"])
+    }
+
+    /** 提取正文与摘要不能夹带隐藏预览文案、追踪图片或被样式隐藏的提示词。 */
+    @Test fun hiddenContentAndCharset() {
+        val markup = """
+            <div class="preheader">hidden1</div><div aria-hidden="true">hidden2</div>
+            <p style="color:red; display: None !important">hidden3</p>
+            <p style="visibility: hidden">hidden4</p><span style="opacity: 0.00">hidden5</span>
+            <img src="https://example.test/pixel"><p>正文</p><span style="opacity:0.5">摘要</span>
+        """.trimIndent()
+        val text = MailMime.html(markup)
+        assertFalse(text.contains("hidden"))
+        assertFalse(text.contains("pixel"))
+        assertTrue(text.contains("正文"))
+        assertTrue(text.contains("摘要"))
+        val prefix = "Content-Type: text/html; charset=GBK\r\n\r\n"
+        val message = MimeMessage(Session.getInstance(Properties()), (prefix + markup).toByteArray(Charset.forName("GBK")).inputStream())
+        assertEquals(text, MailMime.letter(header, message).text)
+        assertEquals("正文 摘要", MailMime.snippet(message, 0))
+    }
+
+    /** 长邮件包含表情时分段不能截断代理对，也不能删掉换行。 */
+    @Test fun paragraphLayoutIsLossless() {
+        val text = "a".repeat(1599) + "🍃" + "\n内容".repeat(2500)
+        val pieces = MailRules.paragraphs(text)
+        assertEquals(text, pieces.joinToString(""))
+        assertTrue(pieces.all { it.length <= 1600 && !it.last().isHighSurrogate() && !it.first().isLowSurrogate() })
+    }
+
+    /** 同一份协议目录词表覆盖中文、英文，禁止拿当前界面语言判断角色。 */
+    @Test fun multilingualServerNames() {
+        val p = MailProvider("sample", emptyList(), host, host, emptyMap(), "", "server", 120)
+        val entries = listOf("已发送", "草稿箱", "Deleted Items", "垃圾邮件", "归档")
+        assertEquals(listOf("sent", "drafts", "trash", "junk", "archive"),
+            MailRules.folders(entries.map { it to emptyList() }, p).map { it.role })
+    }
+
+    /** 回复全部剔除本人、主收件人及重复地址；转发不可沿用旧的收件人或会话 ID。 */
+    @Test fun replyAndForward() {
+        val letter = MailLetter(header, "sender@example.test", "first@example.test, sender@example.test",
+            "colleague@example.test, COLLEAGUE@example.test", "来信", emptyList(), false)
+        val reply = MailRules.reply(letter, false, true, accounts.first().email)
+        assertEquals("sender@example.test", reply.to)
+        assertEquals("colleague@example.test", reply.cc)
+        assertEquals(header.id, reply.replyId)
+        val forward = MailRules.reply(letter, true, false, accounts.first().email)
+        assertEquals("", forward.to + forward.cc + forward.bcc + forward.replyId)
+        assertTrue(forward.files.isEmpty())
+    }
+}

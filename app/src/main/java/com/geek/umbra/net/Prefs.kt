@@ -50,6 +50,8 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
         val lastSignedOutByUser = booleanPreferencesKey("umbra.session.userSignedOut")
         /** 问过通知权限没有（Android 13+ 系统不告诉 App「从没问过」和「拒过」的区别，只能自己记）。 */
         val notifyAsked = booleanPreferencesKey("umbra.notify.asked")
+        /** 只记在线邮件翻译的会话指纹，切换服务或重新登录必须再次说明。 */
+        val mailTranslationConsent = stringPreferencesKey("mail.translation.consent.v1")
         /** 账号页存储条幅「不再提示」（iOS StorageRules.silenceKey，只收 warn 档那条）。 */
         val storageWarnSilenced = booleanPreferencesKey("storage.warnBannerSilenced")
         /** 选着的主题 id（iOS `ThemeStore.selectedKey`）。默认主题 = 这个键不存在。 */

@@ -64,7 +64,7 @@ class SessionGuard(
                 val wasSettled = settled
                 settled = true
                 hooks.forEach { runCatching { it.onLock() } }
-                if (wasSettled) router.resetForSignedOut() else if (prefs.standalone) router.tab = com.geek.umbra.navigation.Tab.standaloneHome
+                if (wasSettled) router.resetForSignedOut() else if (prefs.standalone) router.enterStandalone()
             }
             GuardStep.Unlock -> {
                 prefs.setNow(Prefs.K.signedOut, false)

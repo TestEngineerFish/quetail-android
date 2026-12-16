@@ -116,9 +116,9 @@ private fun CapFullCard(b: ChatBlock.Cap, c: CapCard) {
             // 派活时电脑不在线（waiting_device）：只有外框、标题和执行端那一行，没有预览、没有按钮（设计侧 324 §6b）。
             if (c.phase != "waiting_device") {
                 for (w in CapCardRules.warnings(c)) CapWarningRow(w, c)
-                for (p in c.preview) CapPreviewView(p)
+                for (p in c.preview) CapPreviewView(p, full = c.isMailReview)
                 // 服务端兜底：整卡超过 48KB 从后往前丢段（字同 PC 4a9a794）
-                if (c.previewTruncated) Text(CapCardRules.PREVIEW_TRUNCATED, color = t.faint, style = TextStyle(fontSize = 12.sp))
+                if (c.previewTruncated) Text(CapCardRules.previewWarning(c), color = t.faint, style = TextStyle(fontSize = 12.sp))
             }
             if (CapCardRules.isOpen(c)) {
                 CapScope(b, c)
@@ -242,7 +242,7 @@ private fun CapPreviewView(p: CapPreview, full: Boolean = false) {
                         Row {
                         Text(k, color = t.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.width(84.dp))
                         // 值原样保留换行和行首空格（Compose 的 Text 本来不挤空白）。没看全文也能点允许。
-                        if (CapCardRules.fieldFolds(v)) androidx.compose.runtime.key(k) { FoldedFieldValue(v, Modifier.weight(1f)) }
+                        if (!full && CapCardRules.fieldFolds(v)) androidx.compose.runtime.key(k) { FoldedFieldValue(v, Modifier.weight(1f)) }
                         else Text(v, color = t.text, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), modifier = Modifier.weight(1f))
                         }
                     }
@@ -427,7 +427,7 @@ private fun CapReceiptRow(b: ChatBlock.Cap, card: CapCard) {
         // 撤不了的原因（端上按原因码出字）/ 没动的那句（服务端 note）：同一个位置，行下一行 12 muted。
         (b.undoNote ?: r.note)?.let { Text(it, color = t.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(start = 12.dp, top = 4.dp, end = 10.dp)) }
         if (b.expanded && card.preview.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (p in card.preview) CapPreviewView(p)
+            for (p in card.preview) CapPreviewView(p, full = card.isMailReview)
             if (card.previewTruncated) Text(CapCardRules.PREVIEW_TRUNCATED, color = t.faint, style = TextStyle(fontSize = 12.sp))
         }
     }

@@ -255,7 +255,10 @@ fun AuthScreen(gate: Gate) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     uiStr(R.string.s_abf99fa0), color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { auth.useStandalone(); AppGraph.router.tab = com.geek.umbra.navigation.Tab.standaloneHome }.padding(horizontal = 12.dp, vertical = 12.dp),
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
+                        auth.useStandalone()
+                        AppGraph.router.enterStandalone()
+                    }.padding(horizontal = 12.dp, vertical = 12.dp),
                 )
                 Text(
                     uiStr(R.string.auth_local_hint, Brand.displayName),

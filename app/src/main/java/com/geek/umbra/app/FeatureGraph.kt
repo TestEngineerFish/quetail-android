@@ -25,6 +25,8 @@ object FeatureGraph {
         ChatModule.register(guard)
         ReminderModule.register(guard)
         ToolModule.register(guard)
+        // 邮箱属于本机，直连生命周期跟随应用前台，只有翻译需长尾雀登录。
+        com.geek.umbra.feature.mail.MailStore.install()
         com.geek.umbra.feature.writing.WritingModule.register(guard)
         TaskModule.register(guard)
         InspirationModule.register(guard)

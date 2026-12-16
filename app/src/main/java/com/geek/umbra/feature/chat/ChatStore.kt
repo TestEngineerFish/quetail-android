@@ -300,7 +300,8 @@ object ChatStore {
      */
     fun decideCap(callId: String, decision: String) {
         val b = stores.values.firstNotNullOfOrNull { s -> s.blocks.firstOrNull { it is ChatBlock.Cap && it.card.callId == callId } as? ChatBlock.Cap } ?: return
-        if (b.deciding) return
+        // 在决定发出前再检查当前卡，旧按钮不能给截断的邮件或已处理的卡授权。
+        if (b.deciding || !CapCardRules.isOpen(b.card) || decision !in CapCardRules.buttons(b.card)) return
         updateCap(callId) { it.copy(deciding = true) }
         AppGraph.scope.launch {
             val body = CapCardRules.decideBody(decision, b.scopeIndex).toRequestBody(UmbraHttp.JSON)

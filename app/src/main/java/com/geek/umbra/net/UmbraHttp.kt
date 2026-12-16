@@ -132,7 +132,7 @@ class UmbraHttp(
         return sb.toString()
     }
 
-    /** 底层发送。[authed]=false 用于 /health、OIDC 之外的匿名探活。 */
+    /** 底层发送。[authed]=false 用于匿名探活。仅获准发往特定路径的正文应关闭 [followRedirects]。 */
     suspend fun raw(
         method: String,
         path: String,
@@ -141,7 +141,9 @@ class UmbraHttp(
         headers: Map<String, String> = emptyMap(),
         timeoutMs: Long? = null,
         authed: Boolean = true,
-    ): HttpResult = when (val x = exchange(method, url(path, query), path, body, headers, timeoutMs, authed, followHttpsAway = false, ours = true)) {
+        followRedirects: Boolean = true,
+    ): HttpResult = when (val x = exchange(method, url(path, query), path, body, headers, timeoutMs, authed,
+        followHttpsAway = false, ours = true, followRedirects = followRedirects)) {
         // 读正文也是网络 IO：exchange 只把「拿到响应头」放在了 IO 线程，正文还在 socket 里。调用方在主线程时
         // （点按钮直接 launch 的那些）读正文会抛 NetworkOnMainThreadException 整个崩 —— 线上大多数回包小、和响应头
         // 同一段到达，碰巧没读 socket；本机明文 HTTP 联调权限确认卡时稳定复现。bytes() 那条一直是在 IO 里读的。
@@ -236,6 +238,7 @@ class UmbraHttp(
     private suspend fun exchange(
         method: String, full: String, path: String, body: RequestBody?, headers: Map<String, String>,
         timeoutMs: Long?, authed: Boolean, followHttpsAway: Boolean, ours: Boolean? = null,
+        followRedirects: Boolean = true,
     ): Exchange {
         // 地址不是合法的 http(s)（空串、手抖填错）时 OkHttp 会抛 IllegalArgumentException —— 那不是 IOException，
         // 没人接就整个崩。这里当作一次失败返回，文案同 iOS NetworkError.invalidURL。
@@ -271,7 +274,7 @@ class UmbraHttp(
                     if (here && !prefs.signedOut) _offline.value = true
                     return@withContext Exchange.Gave(HttpResult.Offline(e.message ?: e.javaClass.simpleName))
                 }
-                if (resp.code in 300..399 && hops < 3) {
+                if (followRedirects && resp.code in 300..399 && hops < 3) {
                     val loc = resp.header("Location")
                     resp.close()
                     val next = loc?.let { req.url.resolve(it) }

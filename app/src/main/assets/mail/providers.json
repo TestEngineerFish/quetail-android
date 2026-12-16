@@ -1,0 +1,117 @@
+[
+  {
+    "id": "gmail",
+    "name": "Gmail",
+    "domains": [
+      "gmail.com",
+      "googlemail.com"
+    ],
+    "imap": {
+      "host": "imap.gmail.com",
+      "port": 993,
+      "secure": true
+    },
+    "smtp": {
+      "host": "smtp.gmail.com",
+      "port": 465,
+      "secure": true
+    },
+    "auth": "password",
+    "folderFallback": {
+      "sent": "[Gmail]/Sent Mail",
+      "drafts": "[Gmail]/Drafts",
+      "trash": "[Gmail]/Trash",
+      "junk": "[Gmail]/Spam",
+      "archive": "[Gmail]/All Mail"
+    },
+    "helpKey": "gmail",
+    "sentCopy": "server",
+    "pollSec": 300,
+    "secretLabelKey": "appPassword"
+  },
+  {
+    "id": "qq",
+    "name": "QQ 邮箱",
+    "domains": [
+      "qq.com",
+      "foxmail.com",
+      "vip.qq.com"
+    ],
+    "imap": {
+      "host": "imap.qq.com",
+      "port": 993,
+      "secure": true
+    },
+    "smtp": {
+      "host": "smtp.qq.com",
+      "port": 465,
+      "secure": true
+    },
+    "auth": "password",
+    "folderFallback": {
+      "sent": "Sent Messages",
+      "drafts": "Drafts",
+      "trash": "Deleted Messages",
+      "junk": "Junk",
+      "archive": "Archive"
+    },
+    "helpKey": "qq",
+    "sentCopy": "auto",
+    "pollSec": 60,
+    "secretLabelKey": "authCode"
+  },
+  {
+    "id": "aliyun-qiye",
+    "name": "阿里企业邮箱",
+    "domains": [],
+    "imap": {
+      "host": "imap.qiye.aliyun.com",
+      "port": 993,
+      "secure": true
+    },
+    "smtp": {
+      "host": "smtp.qiye.aliyun.com",
+      "port": 465,
+      "secure": true
+    },
+    "auth": "password",
+    "folderFallback": {
+      "sent": "Sent Items",
+      "drafts": "Drafts",
+      "trash": "Deleted Items",
+      "junk": "Junk E-mail",
+      "archive": "Archive"
+    },
+    "helpKey": "aliyun",
+    "sentCopy": "auto",
+    "pollSec": 60,
+    "secretLabelKey": "clientPassword"
+  },
+  {
+    "id": "custom",
+    "name": "自定义",
+    "domains": [],
+    "imap": {
+      "host": "",
+      "port": 993,
+      "secure": true
+    },
+    "smtp": {
+      "host": "",
+      "port": 465,
+      "secure": true
+    },
+    "auth": "password",
+    "folderFallback": {
+      "sent": "Sent",
+      "drafts": "Drafts",
+      "trash": "Trash",
+      "junk": "Junk",
+      "archive": "Archive"
+    },
+    "helpKey": "custom",
+    "sentCopy": "auto",
+    "pollSec": 120,
+    "secretLabelKey": "authCode"
+  }
+]

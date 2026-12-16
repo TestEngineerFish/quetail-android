@@ -6,6 +6,8 @@ plugins {
 
 android {
     namespace = "com.geek.umbra"
+    // JavaMail 与激活框架同名的许可说明都要保留。
+    packaging.resources.merges += setOf("META-INF/LICENSE.md", "META-INF/NOTICE.md")
     // 写完整平台名而不是 compileSdk = 37：Android 17 的平台包目录叫 android-37.0（带小版本号），
     // Android Studio 2025.3 同步时按 37 去找 android-37，报「Could not find compile target android-37」。
     // 升回 AGP 9.4 + 新版 Studio 后可以改回 compileSdk = 37。
@@ -68,6 +70,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
+    implementation(libs.android.mail)
+    implementation(libs.android.activation)
+    implementation(libs.jsoup)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.glance.appwidget)
@@ -80,4 +85,5 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     testImplementation(libs.junit)
+    testImplementation(libs.tlsfixture)
 }

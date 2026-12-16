@@ -1,0 +1,4 @@
+<resources>
+    <string name="mail_fillFromVault">从保险箱填入</string>
+    <string name="cc_mailPreviewMissing">邮件预览不完整。先拒绝这次操作，再请秘书重新发起。</string>
+</resources>

@@ -30,6 +30,49 @@ class RouteRulesTest {
         assertEquals("scheme 大小写不敏感", Route.TaskList, DeepLinkRules.route("QUETAIL://tasks"))
     }
 
+    @Test fun mailNotificationDuringStandaloneStartup() {
+        assertEquals(Route.Mail, DeepLinkRules.route("quetail://mail"))
+        assertEquals(Route.Mail, DeepLinkRules.route("quetail://mail/unknown"))
+        assertNull(DeepLinkRules.route("https://mail/unknown"))
+        assertFalse(Route.Mail.needsLogin)
+        assertEquals(Tab.Tool, Route.Mail.tab)
+        val router = Router()
+        router.enterStandalone()
+        assertEquals(Route.RemList, router.top)
+        router.jump(Route.Mail)
+        router.enterStandalone()
+        assertEquals(Route.Mail, router.top)
+        router.resetForSignedOut()
+        assertEquals(Route.RemList, router.top)
+        assertTrue(router.stack(Tab.Tool).isEmpty())
+    }
+
+    @Test fun mailNotificationWaitsForDiscardChoice() {
+        val router = Router()
+        val editor = Route.MoneyAdd(null)
+        router.jump(editor)
+        var opened = 0
+        val onArrival = {
+            assertEquals(Route.Mail, router.top)
+            opened += 1
+        }
+        router.jump(Route.Mail, onArrival)
+        val cancelled = requireNotNull(router.alert)
+        router.alert = null
+        cancelled.onCancel?.invoke()
+        assertEquals(editor, router.top)
+        assertEquals(0, opened)
+        router.jump(Route.Mail, onArrival)
+        val accepted = requireNotNull(router.alert)
+        router.alert = null
+        assertEquals(0, opened)
+        accepted.onConfirm()
+        assertEquals(1, opened)
+        router.jump(Route.Mail, onArrival)
+        assertEquals(2, opened)
+        assertEquals(listOf(Route.Mail), router.stack().toList())
+    }
+
     @Test fun loginAndTabs() {
         assertTrue(Route.ChatContacts.needsLogin)
         assertFalse(Route.RemList.needsLogin)
