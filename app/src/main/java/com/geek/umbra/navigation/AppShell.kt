@@ -136,6 +136,7 @@ fun NeedLoginScreen(r: Route) {
 private fun titleOf(r: Route): String = when (r) {
     Route.ChatContacts -> uiStr(R.string.shell_title_chat)
     Route.TaskList -> uiStr(R.string.shell_title_task)
+    Route.Writing -> uiStr(R.string.writing_title)
     Route.KbList -> uiStr(R.string.shell_title_kb)
     Route.MeDuty -> uiStr(R.string.shell_title_duty)
     Route.MeMemory -> uiStr(R.string.shell_title_memory)

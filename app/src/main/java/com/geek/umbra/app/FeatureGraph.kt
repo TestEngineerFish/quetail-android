@@ -25,6 +25,7 @@ object FeatureGraph {
         ChatModule.register(guard)
         ReminderModule.register(guard)
         ToolModule.register(guard)
+        com.geek.umbra.feature.writing.WritingModule.register(guard)
         TaskModule.register(guard)
         InspirationModule.register(guard)
         MoneyModule.register(guard)
