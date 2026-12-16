@@ -14,6 +14,8 @@ sealed interface Route {
     data class RemEdit(val id: String?, val prefill: String? = null) : Route
     data object ToolHome : Route
     data object ToolWidgets : Route
+    /** 文章、历史与写作任务都属于当前登录账号。 */
+    data object Writing : Route
     data object TaskList : Route
     data class TaskDetail(val id: String) : Route
     data object InspList : Route
@@ -119,7 +121,7 @@ val Route.area: RouteArea
     get() = when (this) {
         Route.ChatContacts, is Route.ChatThread -> RouteArea.Chat
         Route.RemList, is Route.RemDetail, is Route.RemEdit -> RouteArea.Reminder
-        Route.ToolHome, Route.ToolWidgets, Route.TaskList, is Route.TaskDetail,
+        Route.ToolHome, Route.ToolWidgets, Route.Writing, Route.TaskList, is Route.TaskDetail,
         Route.InspList, is Route.InspDetail, is Route.InspEdit,
         Route.MoneyHome, Route.MoneyList, is Route.MoneyAdd, Route.MoneyCats, is Route.MoneyCat,
         Route.MoneyRecur, is Route.MoneyRecurEdit, Route.MoneySettings -> RouteArea.Tool
@@ -143,7 +145,7 @@ val Route.area: RouteArea
  */
 val Route.needsLogin: Boolean
     get() = when (this) {
-        Route.ChatContacts, is Route.ChatThread, Route.TaskList, is Route.TaskDetail,
+        Route.ChatContacts, is Route.ChatThread, Route.Writing, Route.TaskList, is Route.TaskDetail,
         Route.KbList, is Route.KbDocs, Route.MeDevices, is Route.DeviceDetail, Route.MeCaps,
         Route.MeMemory, is Route.MeMemoryItem, is Route.MeMemoryEdit, Route.MeDuty, is Route.MeDutyEdit,
         Route.MeDutyLog, is Route.MeDutyFlow, is Route.MeDutyFlowRun, Route.MeDutyFlows, Route.MeDutyFollows,
@@ -182,7 +184,7 @@ val Route.isEditor: Boolean
         is Route.VaultEdit, Route.VaultRecover, is Route.MeMemoryEdit, is Route.MeDutyEdit, Route.EngineKeyConnect, is Route.BotEdit, Route.SetAccount,
         Route.SetPassword, Route.SetConn -> true
         Route.ChatContacts, is Route.ChatThread, Route.RemList, is Route.RemDetail, Route.ToolHome,
-        Route.ToolWidgets, Route.TaskList, is Route.TaskDetail, Route.InspList, is Route.InspDetail,
+        Route.ToolWidgets, Route.Writing, Route.TaskList, is Route.TaskDetail, Route.InspList, is Route.InspDetail,
         Route.MoneyHome, Route.MoneyList, Route.MoneyCats, is Route.MoneyCat, Route.MoneySettings,
         Route.MoneyRecur, Route.MeHome, Route.MeEngines, is Route.EngineRoleChain, is Route.EnginePicker, Route.EngineKeys, is Route.EngineSwitches, Route.BotList, Route.BotWorkspacePicker, Route.BotDevicePicker,
         Route.MePhrases, Route.MeDevices, is Route.DeviceDetail, Route.MeCaps,

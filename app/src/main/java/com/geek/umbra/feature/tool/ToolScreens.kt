@@ -1,5 +1,5 @@
 // 工具页（Tab 3 根页）—— 照 iOS Features/Tool/ToolHomeView.swift。
-// 三组、每组两张同尺寸卡片；图标块 track 底（344）+ muted 图标（一屏六张橙卡等于没有重点）；
+// 双列卡片；写作助手补一行带说明的入口，避免把原来的双列挤成三列；
 // 卡底压一行真实状态（ToolCardRules）；红角标只给要人处理的数（与底栏工具 Tab 同一判据）。
 package com.geek.umbra.feature.tool
 
@@ -151,6 +151,15 @@ fun ToolHomeScreen() {
         spacing = 18.dp,
     ) {
         item { Text(uiStr(R.string.s_eb598ad9), color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.padding(start = 4.dp)) }
+        item(key = "writing") {
+            com.geek.umbra.designsystem.UmbraGroupCard(Modifier.alpha(if (locked) 0.45f else 1f)) {
+                com.geek.umbra.designsystem.UmbraListRow(
+                    title = uiStr(R.string.writing_title), sub = uiStr(R.string.writing_sub),
+                    leading = { UmbraIcon(UmbraIconPaths.file, UmbraTheme.colors.muted) },
+                    chevron = true, onClick = { router.go(Route.Writing) },
+                )
+            }
+        }
         cards.forEach { (group, list) ->
             item(key = group) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
