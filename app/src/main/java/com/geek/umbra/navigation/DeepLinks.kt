@@ -15,6 +15,13 @@ object DeepLinks {
     fun receive(uri: String) {
         val route = DeepLinkRules.route(uri) ?: return
         AppGraph.scope.launch {
+            // 邮件由设备直连，断网启动也应直接进收件箱。登录屏仍由 AppShell 决定是否显示。
+            if (route == Route.Mail && !route.needsLogin) {
+                AppGraph.router.jump(route) {
+                    com.geek.umbra.feature.mail.MailNotices.open(uri.substringAfterLast('/'))
+                }
+                return@launch
+            }
             val lock = AppGraph.guard.lock.first { it != SessionLock.Undecided }
             when (SessionGuardRules.deepLink(lock, route.needsLogin)) {
                 DeepLinkAction.Go -> AppGraph.router.jump(route)

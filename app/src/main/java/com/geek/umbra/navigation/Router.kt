@@ -73,20 +73,25 @@ class Router {
         stack(t).clear(); tab = t
     }
 
-    /** 跨 Tab 跳转，见 [JumpRules]。 */
-    fun jump(route: Route) {
+    /** 跨 Tab 跳转，见 [JumpRules]。仅在实际进入后消费通知，取消放弃编辑时不预选邮件。 */
+    fun jump(route: Route, onArrival: () -> Unit = {}) {
         val t = route.tab
-        when (JumpRules.plan(route, stack(t))) {
-            JumpPlan.Reveal -> tab = t
-            JumpPlan.Replace -> replaceStack(route)
-            JumpPlan.AskFirst -> confirm(
-                UmbraAlert(
-                    title = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_title),
-                    message = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_body),
-                    confirmLabel = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_confirm), cancelLabel = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_cancel), destructive = true,
-                ) { replaceStack(route) },
-            )
+        val plan = JumpRules.plan(route, stack(t))
+        fun arrive() {
+            if (plan == JumpPlan.Reveal) tab = t else replaceStack(route)
+            onArrival()
         }
+        if (plan != JumpPlan.AskFirst) return arrive()
+        confirm(
+            UmbraAlert(
+                title = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_title),
+                message = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_body),
+                confirmLabel = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_confirm),
+                cancelLabel = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_cancel),
+                destructive = true,
+                onConfirm = ::arrive,
+            ),
+        )
     }
 
     private fun replaceStack(route: Route) {
@@ -95,6 +100,11 @@ class Router {
         s.clear()
         if (route != t.root) s.add(route)
         tab = t
+    }
+
+    /** 首次进入单机模式时保留已打开的本机邮件页，避免检查登录的回包把用户送回提醒。 */
+    fun enterStandalone() {
+        if (top != Route.Mail) tab = Tab.standaloneHome
     }
 
     /** 守卫「关」：清空所有栈与弹层，落到提醒（本地功能）。弹窗不清 —— 「登录已失效」那一句就在弹窗里。 */

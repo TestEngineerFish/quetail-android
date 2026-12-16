@@ -14,6 +14,8 @@ sealed interface Route {
     data class RemEdit(val id: String?, val prefill: String? = null) : Route
     data object ToolHome : Route
     data object ToolWidgets : Route
+    /** 邮箱凭据和草稿均在设备上，在线翻译在实际点击时另验长尾雀会话。 */
+    data object Mail : Route
     /** 文章、历史与写作任务都属于当前登录账号。 */
     data object Writing : Route
     data object TaskList : Route
@@ -121,7 +123,7 @@ val Route.area: RouteArea
     get() = when (this) {
         Route.ChatContacts, is Route.ChatThread -> RouteArea.Chat
         Route.RemList, is Route.RemDetail, is Route.RemEdit -> RouteArea.Reminder
-        Route.ToolHome, Route.ToolWidgets, Route.Writing, Route.TaskList, is Route.TaskDetail,
+        Route.ToolHome, Route.ToolWidgets, Route.Mail, Route.Writing, Route.TaskList, is Route.TaskDetail,
         Route.InspList, is Route.InspDetail, is Route.InspEdit,
         Route.MoneyHome, Route.MoneyList, is Route.MoneyAdd, Route.MoneyCats, is Route.MoneyCat,
         Route.MoneyRecur, is Route.MoneyRecurEdit, Route.MoneySettings -> RouteArea.Tool
@@ -155,7 +157,7 @@ val Route.needsLogin: Boolean
         Route.RemList, is Route.RemDetail, is Route.RemEdit, Route.MoneyHome, Route.MoneyList,
         is Route.MoneyAdd, Route.MoneyCats, is Route.MoneyCat, Route.MoneySettings, Route.MoneyRecur,
         is Route.MoneyRecurEdit, Route.InspList, is Route.InspDetail, is Route.InspEdit, Route.ToolHome,
-        Route.ToolWidgets, Route.MeHome, Route.MePhrases, is Route.MePhraseEdit, Route.SetAccount,
+        Route.ToolWidgets, Route.Mail, Route.MeHome, Route.MePhrases, is Route.MePhraseEdit, Route.SetAccount,
         Route.SetConn, Route.SetNotify, Route.SetGeneral, Route.SetAppearance, Route.SetAbout, Route.VaultHome, Route.VaultCreate,
         Route.VaultKey, Route.VaultRecover, is Route.VaultRecord, is Route.VaultEdit, Route.VaultGen,
         Route.VaultCheck, Route.VaultGroups, Route.VaultProfiles, Route.VaultTrash, Route.VaultImport,
@@ -184,7 +186,7 @@ val Route.isEditor: Boolean
         is Route.VaultEdit, Route.VaultRecover, is Route.MeMemoryEdit, is Route.MeDutyEdit, Route.EngineKeyConnect, is Route.BotEdit, Route.SetAccount,
         Route.SetPassword, Route.SetConn -> true
         Route.ChatContacts, is Route.ChatThread, Route.RemList, is Route.RemDetail, Route.ToolHome,
-        Route.ToolWidgets, Route.Writing, Route.TaskList, is Route.TaskDetail, Route.InspList, is Route.InspDetail,
+        Route.ToolWidgets, Route.Mail, Route.Writing, Route.TaskList, is Route.TaskDetail, Route.InspList, is Route.InspDetail,
         Route.MoneyHome, Route.MoneyList, Route.MoneyCats, is Route.MoneyCat, Route.MoneySettings,
         Route.MoneyRecur, Route.MeHome, Route.MeEngines, is Route.EngineRoleChain, is Route.EnginePicker, Route.EngineKeys, is Route.EngineSwitches, Route.BotList, Route.BotWorkspacePicker, Route.BotDevicePicker,
         Route.MePhrases, Route.MeDevices, is Route.DeviceDetail, Route.MeCaps,
@@ -225,6 +227,7 @@ object DeepLinkRules {
         val seg = (u.path ?: "").trim('/').split('/').filter { it.isNotEmpty() }
         return when (host) {
             "tasks" -> Route.TaskList
+            "mail" -> Route.Mail
             "task" -> seg.firstOrNull()?.takeIf { idRe.matches(it) }?.let { Route.TaskDetail(it) } ?: Route.TaskList
             "reminders" -> Route.RemList
             "reminder" -> seg.firstOrNull()?.takeIf { idRe.matches(it) }?.let { Route.RemDetail(it) } ?: Route.RemList

@@ -13,6 +13,7 @@ fun RouteScreen(r: Route) {
         is Route.RemEdit -> com.geek.umbra.feature.reminder.RemEditScreen(r.id, r.prefill)
         Route.ToolHome -> com.geek.umbra.feature.tool.ToolHomeScreen()
         Route.ToolWidgets -> com.geek.umbra.feature.tool.ToolWidgetsScreen()
+        Route.Mail -> com.geek.umbra.feature.mail.MailScreen()
         Route.Writing -> com.geek.umbra.feature.writing.WritingScreen()
         Route.TaskList -> com.geek.umbra.feature.task.TaskListScreen()
         is Route.TaskDetail -> com.geek.umbra.feature.task.TaskDetailScreen(r.id)

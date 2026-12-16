@@ -1,6 +1,6 @@
 // 秘书能力的权限确认卡（服务端 docs/assistant-skills-protocol.md §8.2 `meta.cap`；设计侧《权限确认卡 · 分区稿》E / F / F2 / F3、C、L）。
 // 手机是「别的端」：画完整的卡、点了走 POST /cap/calls/{id}/decide，参数 / 范围 / 指纹都在执行端，这里只交「决定 + 第几档」。
-// iOS 还没有这张卡；字面照 PC（UmbraPC src/i18n/locales/zh-CN.json `capCard.*`），三端一套说法。
+// 字面照 PC（UmbraPC src/i18n/locales/zh-CN.json `capCard.*`），三端一套说法。
 // 纯 Kotlin（只用 kotlinx.serialization.json），CapCardRulesTest 有用例。
 package com.geek.umbra.feature.chat
 
@@ -95,7 +95,25 @@ data class CapCard(
     /** 在哪一端撤的（`undone_on`，形状同 decided_on）：别的端撤的灰字加「在 iPhone 上撤销」。 */
     val undoneOn: CapDecidedOn? = null,
 ) {
+    /** 只对写草稿和发信要求完整原文，读邮件的短预览照旧。 */
+    val isMailReview: Boolean get() = mailReview(capability, action)
+
     companion object {
+        private fun mailReview(capability: String?, action: String?) =
+            capability == "mail" && (action == "send" || action == "draft")
+
+        /** 在通用解析丢弃坏行之前检查原始字段。邮件固定四行，不能被行内差异替换。 */
+        private fun mailFields(raw: JsonElement?): CapPreview.Fields? {
+            val section = (raw as? JsonArray)?.singleOrNull() as? JsonObject ?: return null
+            if (section.s("kind") != "fields") return null
+            val rows = section["rows"] as? JsonArray ?: return null
+            if (rows.size != 4) return null
+            return CapPreview.Fields(null, rows.map { row ->
+                if (row !is JsonArray || row.size != 2 || row.any { it !is JsonPrimitive || !it.isString }) return null
+                (row[0] as JsonPrimitive).content to (row[1] as JsonPrimitive).content
+            })
+        }
+
         /** `meta.cap` → 卡。没有 call_id 的不认（回 null，那条消息照普通文字画）。 */
         fun parse(o: JsonObject?): CapCard? {
             o ?: return null
@@ -119,7 +137,11 @@ data class CapCard(
                 }
             } ?: emptyList()
             // 旧形状：preview 是单个 {kind, …} 时当成一段。
-            val pv = when (val p = o["preview"]) {
+            val review = mailReview(o.s("capability"), o.s("action"))
+            val cut = o.b("preview_truncated") == true
+            val pv = if (review) {
+                if (cut) emptyList() else listOfNotNull(mailFields(o["preview"]))
+            } else when (val p = o["preview"]) {
                 is JsonArray -> p.mapNotNull { (it as? JsonObject)?.let(::previewOf) }
                 is JsonObject -> listOfNotNull(previewOf(p))
                 else -> emptyList()
@@ -133,7 +155,7 @@ data class CapCard(
                 objectAmount = o.s("object_amount")?.trim()?.takeIf { it.isNotEmpty() },
                 actionWord = o.s("action_word")?.takeIf { it.isNotBlank() }, where = o.s("where"), runOn = runOn,
                 phase = o.s("phase") ?: "ask", title = o.s("title") ?: "",
-                warnings = warnings, preview = pv, previewTruncated = o.b("preview_truncated") == true,
+                warnings = warnings, preview = pv, previewTruncated = cut || (review && pv.isEmpty()),
                 buttons = o.strings("buttons"), canAlways = o.b("can_always") ?: o.strings("buttons").contains("always"),
                 always = (o["always"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.s("label")?.takeIf { l -> l.isNotEmpty() } } ?: emptyList(),
                 bind = o.b("bind") == true, onceReason = o.s("once_reason"),
@@ -224,13 +246,14 @@ object CapCardRules {
     fun isCard(c: CapCard): Boolean = c.phase == "ask" || c.phase == "paused" || c.phase == "waiting_device"
 
     /** 有没有「总是允许」：要 can_always、按钮里有 always、至少一档范围。 */
-    fun canAlways(c: CapCard): Boolean = c.canAlways && "always" in c.buttons && c.always.isNotEmpty()
+    fun canAlways(c: CapCard): Boolean = !(c.isMailReview && (c.action == "send" || c.previewTruncated)) &&
+        c.canAlways && "always" in c.buttons && c.always.isNotEmpty()
 
     /** 按钮行（左 → 右）：不要 · 总是允许 · 这一次。认不得的按钮不出（单子红线）。 */
     fun buttons(c: CapCard): List<String> = listOfNotNull(
         "reject".takeIf { it in c.buttons },
         "always".takeIf { canAlways(c) },
-        "once".takeIf { it in c.buttons },
+        "once".takeIf { it in c.buttons && !(c.isMailReview && c.previewTruncated) },
     )
 
     fun buttonLabel(b: String): String = when (b) {
@@ -333,7 +356,7 @@ object CapCardRules {
      * 没给按卡上看得到的推（外来内容 → 找不回 / 花钱 → 每次问）。有「总是允许」的卡没有脚注。
      */
     fun footnote(c: CapCard): String? {
-        if (canAlways(c) || !isOpen(c)) return null
+        if (canAlways(c) || !isOpen(c) || (c.isMailReview && c.previewTruncated)) return null
         val reason = c.onceReason ?: when {
             c.taint?.domains?.isNotEmpty() == true -> "untrusted_domain"
             c.taint != null -> "no_domain"
@@ -398,6 +421,9 @@ object CapCardRules {
 
     /** 卡带 preview_truncated（服务端兜底：整卡超过 48KB 从后往前丢段）时预览末尾那一句（同 PC 4a9a794）。 */
     val PREVIEW_TRUNCATED: String get() = uiStr(R.string.cc_previewTruncated)
+
+    /** 邮件缺行时解释为什么只剩拒绝。 */
+    fun previewWarning(c: CapCard): String = if (c.isMailReview) uiStr(R.string.cc_mailPreviewMissing) else PREVIEW_TRUNCATED
 
     /**
      * fields 一格的值太长就折起来（服务端 #193 起要写入的内容给全文、最长 4000 字、保留换行，由端上折；设计侧 344 定稿）：

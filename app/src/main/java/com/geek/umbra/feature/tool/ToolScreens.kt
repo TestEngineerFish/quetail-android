@@ -71,6 +71,7 @@ private data class ToolCard(
 fun ToolHomeScreen() {
     val router = AppGraph.router
     val locked by AppGraph.guard.locked.collectAsState()
+    val mail by com.geek.umbra.feature.mail.MailStore.snapshot.collectAsState()
     val tasks by TasksStore.items.collectAsState()
     val tasksLoaded by TasksStore.loadedOnce.collectAsState()
     val tasksFirst by TasksStore.firstLoading.collectAsState()
@@ -157,6 +158,16 @@ fun ToolHomeScreen() {
                     title = uiStr(R.string.writing_title), sub = uiStr(R.string.writing_sub),
                     leading = { UmbraIcon(UmbraIconPaths.file, UmbraTheme.colors.muted) },
                     chevron = true, onClick = { router.go(Route.Writing) },
+                )
+            }
+        }
+        item(key = "mail") {
+            com.geek.umbra.designsystem.UmbraGroupCard {
+                com.geek.umbra.designsystem.UmbraListRow(
+                    title = uiStr(R.string.mail_title), sub = uiStr(R.string.mail_sub),
+                    leading = { UmbraIcon(UmbraIconPaths.send, UmbraTheme.colors.muted) },
+                    trailing = { com.geek.umbra.feature.mail.MailCount(mail?.unread ?: 0) },
+                    chevron = true, onClick = { router.go(Route.Mail) },
                 )
             }
         }
