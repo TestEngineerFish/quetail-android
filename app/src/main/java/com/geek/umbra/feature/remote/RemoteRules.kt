@@ -1077,6 +1077,8 @@ data class RemoteFileItem(val name: String, val size: Long, val mtimeMs: Long) {
 sealed interface RemoteHostMessage {
     data class Displays(val items: List<RemoteDisplayInfo>, val current: String?) : RemoteHostMessage
     data class Clip(val text: String) : RemoteHostMessage
+    /** iOS: RemoteClipVerdict.concealed。拒绝回包不携带文本，避免空串覆盖手机剪贴板。 */
+    data object ConcealedClip : RemoteHostMessage
     data class Pong(val ts: Double) : RemoteHostMessage
     data object NeedPin : RemoteHostMessage
     /** `left`：还能试几次（被控端带了才有，PC 已带；无人值守页「PIN 不对，还能试 N 次」）。 */
@@ -1103,7 +1105,11 @@ sealed interface RemoteHostMessage {
                     val arr = j["items"] as? JsonArray ?: return null
                     Displays(arr.mapNotNull { (it as? JsonObject)?.let(::display) }, RemoteJson.idString(j["current"]))
                 }
-                "clip" -> Clip(RemoteJson.str(j["text"]) ?: return null)
+                "clip" -> {
+                    // 旧版 PC 不发此标记。发了却类型不对时丢弃该帧，不能当成可复制的普通文本。
+                    val concealed = if ("concealed" in j) RemoteJson.bool(j["concealed"]) ?: return null else false
+                    if (concealed) ConcealedClip else Clip(RemoteJson.str(j["text"]) ?: return null)
+                }
                 "pong" -> Pong(RemoteJson.double(j["ts"]) ?: return null)
                 "need_pin" -> NeedPin
                 "pin_result" -> PinResult(

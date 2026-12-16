@@ -26,6 +26,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** 同 TaskTime：把毫秒时刻投到小组件使用的时区，再取本地日期，兼容 API 28–33。 */
+private fun localDay(ms: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+
 /** 任务快照：给小号小组件。执行中任务 + 今天完成数，都是服务端列表算出来的真实值（iOS: WidgetSnapshot.swift:19）。 */
 @Serializable
 data class TaskWidgetSnapshot(
@@ -132,7 +135,7 @@ object WidgetTimeRules {
         val edge = nowMs + HORIZON_MS
         val set = sortedSetOf<Long>()
         for (r in rows) for (d in listOfNotNull(r.atMs) + (r.later ?: emptyList())) if (d in (nowMs + 1)..edge) set += d
-        var day = LocalDate.ofInstant(Instant.ofEpochMilli(nowMs), zone)
+        var day = localDay(nowMs, zone)
         while (true) {
             val next = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
             if (next > edge) break
@@ -144,15 +147,15 @@ object WidgetTimeRules {
 
     /** 任务小组件的「今天完成」：快照不是今天写的就是 0 —— 那个数是写入那一天的。 */
     fun todayDone(s: TaskWidgetSnapshot, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): Int =
-        if (sameDay(s.savedAtMs, nowMs, zone)) s.todayDone else 0
+        if (localDay(s.savedAtMs, zone) == localDay(nowMs, zone)) s.todayDone else 0
 
     /** 「更新于」那一行。没过 10 分钟不画（null）；跨日要带上是哪天 —— 只打「22:00」读起来像今天。 */
     fun staleText(savedAtMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): String? {
         if (nowMs - savedAtMs <= 10 * 60 * 1000) return null
         val t = hhmm(savedAtMs, zone)
-        if (sameDay(savedAtMs, nowMs, zone)) return uiStr(R.string.wt_updated_at, t)
-        val saved = LocalDate.ofInstant(Instant.ofEpochMilli(savedAtMs), zone)
-        val today = LocalDate.ofInstant(Instant.ofEpochMilli(nowMs), zone)
+        val saved = localDay(savedAtMs, zone)
+        val today = localDay(nowMs, zone)
+        if (saved == today) return uiStr(R.string.wt_updated_at, t)
         if (saved == today.minusDays(1)) return uiStr(R.string.wt_updated_yesterday, t)
         return uiStr(R.string.wt_updated_date, saved.monthValue, saved.dayOfMonth, t)
     }
@@ -163,10 +166,7 @@ object WidgetTimeRules {
 
     /** 下一个零点（「今天」的上界）。 */
     fun startOfNextDay(nowMs: Long, zone: ZoneId): Long =
-        LocalDate.ofInstant(Instant.ofEpochMilli(nowMs), zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-
-    private fun sameDay(a: Long, b: Long, zone: ZoneId) =
-        LocalDate.ofInstant(Instant.ofEpochMilli(a), zone) == LocalDate.ofInstant(Instant.ofEpochMilli(b), zone)
+        localDay(nowMs, zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 }
 
 /** 任务列表 → 小组件快照 / 状态行（iOS: WidgetBridge.swift:198 `syncTasks` 与 :393 `line(for:)`）。纯函数。 */
@@ -180,8 +180,10 @@ object WidgetTaskRules {
         stepTitle: String? = null, startedAtMs: Long? = null,
     ): TaskWidgetSnapshot {
         val running = items.firstOrNull { it.status == "running" }
-        val today = LocalDate.ofInstant(Instant.ofEpochMilli(nowMs), zone)
-        val todayDone = items.count { it.status == "done" && TaskTime.parse(it.updated_at)?.let { d -> LocalDate.ofInstant(d, zone) == today } == true }
+        val today = localDay(nowMs, zone)
+        val todayDone = items.count {
+            it.status == "done" && TaskTime.parse(it.updated_at)?.atZone(zone)?.toLocalDate() == today
+        }
         return TaskWidgetSnapshot(
             runningId = running?.id,
             runningTitle = running?.title,

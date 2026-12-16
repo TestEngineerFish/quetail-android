@@ -881,10 +881,11 @@ class RemoteClient(val launch: RemoteLaunch) {
                 if (valid.isNotEmpty()) displays = valid
                 m.current?.let { currentDisplay = it }
             }
+            RemoteHostMessage.ConcealedClip -> toast = str(R.string.remote_clip_concealed)
             is RemoteHostMessage.Clip -> {
                 val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                runCatching { cm.setPrimaryClip(android.content.ClipData.newPlainText("Umbra", m.text)) }
-                toast = str(R.string.remote_clip_got)
+                val copied = runCatching { cm.setPrimaryClip(android.content.ClipData.newPlainText("Umbra", m.text)) }.isSuccess
+                toast = str(if (copied) R.string.remote_clip_got else R.string.remote_clip_write_failed)
             }
             is RemoteHostMessage.Pong -> {
                 // 统计里没有 RTT 时（还没选中 candidate pair）用 DataChannel 的往返兜底。

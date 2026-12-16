@@ -560,7 +560,7 @@ private fun TableBody(node: VNode, mask: VaultTableMask, tableMasked: Boolean, m
                                 enabled = onEditCell != null || (canCopy && value.isNotEmpty()),
                                 onClick = {
                                     if (canCopy && value.isNotEmpty()) {
-                                        VaultClipboard.copySensitive(value); AppGraph.router.showToast(uiStr(R.string.s_8ff3a1b4))
+                                        VaultClipboard.copySensitive(value); AppGraph.router.showToast(uiStr(R.string.vault_copied_clear))
                                     }
                                 },
                                 onDoubleClick = onEditCell?.let { edit -> { edit(ri, ci) } },

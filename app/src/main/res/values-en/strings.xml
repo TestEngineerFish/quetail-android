@@ -2,6 +2,7 @@
 <!-- 手写的英文公共文案（与 values/strings.xml 一一对应；iOS 生成的在 strings_ios.xml，不手改）。 -->
 <resources>
     <string name="common_gotIt">Got it</string>
+    <string name="remote_clip_write_failed">Could not copy to this phone’s clipboard. Try again.</string>
     <string name="account_title">Account</string>
     <string name="account_signin_section">Sign in</string>
     <string name="account_signin_needed_body">This device is not signed in. Reminders, Vault, and phrases keep working locally; chat, tasks, and money require sign-in.</string>
@@ -292,7 +293,7 @@
     <string name="vault_gen_noambig">Avoid ambiguous characters l 1 I O 0</string>
     <string name="vault_gen_note">Generated passwords are not saved automatically. Copy it, paste it into the password field of the record, and save the record again.</string>
     <string name="vault_gen_copy">Copy this password</string>
-    <string name="vault_copied_clear">Copied · clears in 60 seconds</string>
+    <string name="vault_copied_clear">Copied · clipboard clears in 60 seconds</string>
     <string name="vault_audit_title">Security audit</string>
     <string name="vault_audit_clean">No issues found</string>
     <string name="vault_audit_issues">%1$s items need attention</string>
@@ -341,7 +342,7 @@
     <string name="vault_mask">Hide</string>
     <string name="vault_reveal">Show</string>
     <string name="vault_copy">Copy</string>
-    <string name="vault_sk_copied">Secret Key copied · clears in 60 seconds</string>
+    <string name="vault_sk_copied">Secret Key copied · clipboard clears in 60 seconds</string>
     <string name="vault_restore_title">Restore with Secret Key</string>
     <string name="vault_restore_note">Use this on a new device. The Secret Key is in the desktop Emergency Kit; together with the master password it unlocks your data — both are required, and the server has neither.</string>
     <string name="vault_restore_format">It should look like A3-7KQP-XM4T-9WZR B8-2LNV-6HDC-5FYJ (two parts, 4 groups each).</string>
@@ -502,15 +503,15 @@
     <string name="vaulth_audit_clean">No issues found</string>
     <string name="vaulth_audit_issues">%1$s items need attention</string>
     <string name="vaulth_delete_title">Delete “%1$s”?</string>
-    <string name="vaulth_delete_body">It moves to trash for 30 days, then is permanently deleted. Attachments and images go with it. It enters trash on all devices.</string>
+    <string name="vaulth_delete_body">Deleting this record moves it to Trash for 30 days, along with its attachments and images, on all synced devices.</string>
     <string name="vaulth_to_trash">Move to trash</string>
     <string name="vaulth_trashed">Moved to trash · kept for 30 days</string>
     <string name="vaulth_copy_pwd">Copy password</string>
-    <string name="vaulth_pwd_copied">Password copied · clears in 60 seconds</string>
+    <string name="vaulth_pwd_copied">Password copied · clipboard clears in 60 seconds</string>
     <string name="vaulth_delete">Delete</string>
     <string name="vaulth_nodes">%1$s nodes</string>
     <string name="vaulth_copy_user">Copy account%1$s</string>
-    <string name="vaulth_user_copied">Account copied · clears in 60 seconds</string>
+    <string name="vaulth_user_copied">Account copied · clipboard clears in 60 seconds</string>
     <string name="vaulth_copy_pwd2">Copy password%1$s</string>
     <string name="vaulth_unfav">Remove from favorites</string>
     <string name="vaulth_fav_add">Add to favorites</string>
