@@ -989,6 +989,7 @@
     <string name="remote_busy_title">没连上</string>
     <string name="remote_busy_toView">改成只看</string>
     <string name="remote_busy_view">「%s」已经有 2 台设备在看，满了。等有一台断开再连。</string>
+    <string name="remote_clip_concealed">对方剪贴板里是密码，不取</string>
     <string name="remote_clip_empty">这台手机的剪贴板是空的</string>
     <string name="remote_clip_get">取回电脑的剪贴板</string>
     <string name="remote_clip_got">已取回，放进了这台手机的剪贴板</string>

@@ -947,6 +947,7 @@
     <string name="remote_busy_title">Couldn\'t connect</string>
     <string name="remote_busy_toView">View only instead</string>
     <string name="remote_busy_view">\"%s\" already has 2 devices viewing, which is the limit. Connect again once one disconnects.</string>
+    <string name="remote_clip_concealed">The computer\'s clipboard holds a password — not copied</string>
     <string name="remote_clip_empty">This phone\'s clipboard is empty</string>
     <string name="remote_clip_get">Get the computer\'s clipboard</string>
     <string name="remote_clip_got">Copied to this phone\'s clipboard</string>

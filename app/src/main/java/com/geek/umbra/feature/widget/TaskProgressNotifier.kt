@@ -5,7 +5,7 @@
 // ⛔ 灵动岛 Android 无法实现（没有对等的系统界面）。这里做的是：
 //   · 执行中：常驻、不可划（渠道「任务进行中」，低打扰无声）。标题 = 任务名；正文 =「第 3/8 步 · 当前步名」；
 //     头部系统计时器真走秒（setUsesChronometer + setWhen = 任务开始时刻）；进度 = 已完成步数 / 总步数，
-//     Android 16+ 用 ProgressStyle 每步一段并申请提升为 Live Update（状态栏胶囊放百分比），以下 setProgress；
+//     API 36 起用 ProgressStyle 每步一段，36.1 起申请提升为 Live Update（状态栏胶囊放百分比），更早用 setProgress；
 //     动作只有「停止」（拉起 App 内的停止确认），点本体进任务详情。
 //   · 需确认：常驻、只提醒一次。标题 =「任务名 · 等你确认」，正文 = 秘书的问题原文；进度停住转 warning、计时停；
 //     动作「去确认」「停止」；胶囊换「待确认」。
@@ -339,14 +339,14 @@ object TaskProgressNotifier {
             add(uiStr(R.string.tn_stop) to TaskNotifyIntents.activity(ctx, TaskNotifyIntents.STOP, id))
         }
         val n: Notification = if (Build.VERSION.SDK_INT >= 36) {
-            // Android 16：ProgressStyle 每步一段 + 申请提升为 Live Update（状态栏胶囊放百分比 / 待确认）。
+            // Android 16 首版已有分段进度条和短提示，只有申请提升的接口需要再判断小版本。
             val segColor = if (awaiting) warning else orange
             val style = Notification.ProgressStyle()
             if (total > 0) {
                 style.setProgressSegments(List(total) { Notification.ProgressStyle.Segment(1).setColor(segColor) })
                 style.setProgress(done.coerceIn(0, total))
             } else style.setProgressIndeterminate(running)
-            Notification.Builder(ctx, CHANNEL_LIVE)
+            val builder = Notification.Builder(ctx, CHANNEL_LIVE)
                 .setSmallIcon(R.drawable.ic_task_notification)
                 .setContentTitle(title)
                 .setContentText(body)
@@ -360,9 +360,11 @@ object TaskProgressNotifier {
                 .setUsesChronometer(running)
                 .setStyle(style)
                 .setShortCriticalText(chip)
-                .setRequestPromotedOngoing(true)
-                .apply { actions.forEach { (label, pi) -> addAction(Notification.Action.Builder(null, label, pi).build()) } }
-                .build()
+            if (Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
+                builder.setRequestPromotedOngoing(true)
+            }
+            actions.forEach { (label, pi) -> builder.addAction(Notification.Action.Builder(null, label, pi).build()) }
+            builder.build()
         } else {
             // 旧版的进度条换不了段色：需确认时只停住（答复 #9：旧版无法换色就只停住）。
             NotificationCompat.Builder(ctx, CHANNEL_LIVE)

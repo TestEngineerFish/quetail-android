@@ -279,7 +279,7 @@ object VaultBiometricPrompt {
  *   这是平台差异（代码里只能做到「进程活着就清」）。
  */
 object VaultClipboard {
-    /** 敏感值的自动清除时长。吐司文案（「60 秒后自动清除」）说的就是它。 */
+    /** 敏感值的清除时长须与复制提示「60 秒后清空剪贴板」一致。 */
     const val TTL_MS = 60_000L
 
     private val cm: ClipboardManager get() = AppGraph.context.getSystemService(ClipboardManager::class.java)

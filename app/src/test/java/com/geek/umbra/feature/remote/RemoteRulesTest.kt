@@ -533,6 +533,16 @@ class RemoteRulesTest {
 
     // MARK: DataChannel
 
+    /** 对照 iOS RemoteRulesTests：敏感回包不保留正文，也不能拿空串去覆盖手机原本的剪贴板。 */
+    @Test fun concealedClipNeverBecomesWritableText() {
+        assertEquals(RemoteHostMessage.ConcealedClip, RemoteHostMessage.parse("""{"t":"clip","concealed":true,"text":""}"""))
+        assertEquals(RemoteHostMessage.ConcealedClip, RemoteHostMessage.parse("""{"t":"clip","concealed":true,"text":"private"}"""))
+        assertEquals(RemoteHostMessage.Clip("abc"), RemoteHostMessage.parse("""{"t":"clip","concealed":false,"text":"abc"}"""))
+        assertEquals(RemoteHostMessage.Clip(""), RemoteHostMessage.parse("""{"t":"clip","text":""}"""))
+        assertNull(RemoteHostMessage.parse("""{"t":"clip","concealed":"true","text":"private"}"""))
+        assertNull(RemoteHostMessage.parse("""{"t":"clip","concealed":null,"text":"private"}"""))
+    }
+
     @Test fun hostMessages() {
         assertEquals("displays：id 数字转串、缺 id 的丢",
             RemoteHostMessage.Displays(listOf(RemoteDisplayInfo("1", "内建", true, 1512, 982), RemoteDisplayInfo("2", "外接", false, 0, 0)), "1"),

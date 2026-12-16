@@ -148,6 +148,18 @@ class LocaleCopyTest {
         }
     }
 
+    /** 保险箱记录的删除要说去向和保留时间，复制要明确清的是剪贴板（#37）。 */
+    @Test fun vaultDeleteAndClipboardMessages() {
+        val body = value("values", "vaulth_delete_body").orEmpty()
+        assertTrue(body.startsWith("删除后会移入回收站，保留 30 天。"))
+        assertTrue("附件" in body && "图片" in body && "已同步的设备" in body)
+        val keys = listOf("vaulth_pwd_copied", "vaulth_user_copied", "vault_sk_copied", "vault_copied_clear", "vtree_copied")
+        for (key in keys) {
+            assertTrue(key, value("values", key).orEmpty().endsWith("60 秒后清空剪贴板"))
+            assertTrue(key, value("values-en", key).orEmpty().contains("clipboard clears in 60 seconds"))
+        }
+    }
+
     // MARK: - 全仓棘轮（#26 续）：扫描所有 Kotlin 源码里的中文字符串字面量，按文件钉住当前计数。
     // 计数只许减不许加：迁移掉一处就少一处，新写硬编码或把已迁移的改回去都会当场红。
     // 计数里**包含**三类本就不用翻的：落库 wire 值 / 协议解析串、演示种子内容、`if (UiLang.english)` 双语分支的中文侧——

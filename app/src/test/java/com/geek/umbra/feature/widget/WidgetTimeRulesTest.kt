@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -71,6 +72,23 @@ class WidgetTimeRulesTest {
         assertTrue("次日 10:00 到点没换帧", t(16, 10) in dates)
         assertTrue("时间线越出窗口", dates.all { it > write && it <= write + R.HORIZON_MS })
         assertEquals("时间线没排好", dates.sorted(), dates)
+    }
+
+    /** 纽约进入夏令时的这天只有 23 小时。提醒换帧和任务统计都按当地零点，不能固定加 24 小时。 */
+    @Test fun widgetDayBoundaryFollowsZoneAcrossDst() {
+        val ny = ZoneId.of("America/New_York")
+        val start = Instant.parse("2026-03-08T05:00:00Z").toEpochMilli()
+        val midnight = Instant.parse("2026-03-09T04:00:00Z").toEpochMilli()
+        assertEquals(midnight, R.startOfNextDay(start, ny))
+        assertEquals(listOf(midnight, midnight + 86_400_000L), R.refreshDates(emptyList(), start, ny))
+        val items = listOf(
+            TaskItem(id = "before", status = "done", updated_at = "2026-03-09T03:59:59Z"),
+            TaskItem(id = "after", status = "done", updated_at = "2026-03-09T04:00:00Z"),
+        )
+        val snapshot = WidgetTaskRules.snapshot(items, midnight - 1, ny)
+        assertEquals(1, snapshot.todayDone)
+        assertEquals(0, R.todayDone(snapshot, midnight, ny))
+        assertEquals("更新于 昨天 23:59", R.staleText(midnight - 1, midnight + 600_000, ny))
     }
 
     @Test fun taskTodayDoneAndStale() {
