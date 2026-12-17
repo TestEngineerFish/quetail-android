@@ -50,7 +50,7 @@ fun MailScreen() {
     var drafts by remember { mutableStateOf(false) }
     var setup by remember { mutableStateOf(false) }
     var renew by remember { mutableStateOf<MailAccount?>(null) }
-    var opened by remember { mutableStateOf<MailHeader?>(null) }
+    var opened by remember { mutableStateOf<MailOpen?>(null) }
     var compose by remember { mutableStateOf(MailEditor.active) }
     var update by remember { mutableIntStateOf(0) }
     val exit = { AppGraph.router.back(Route.Mail) }
@@ -64,16 +64,15 @@ fun MailScreen() {
     }
     val position = remember(location, snapshot.accounts.map { it.id }) { MailListPosition() }
     LaunchedEffect(target, compose, setup) {
-        val row = target ?: return@LaunchedEffect
-        if (compose == null && !setup) {
-            if (snapshot.accounts.any { it.id == row.ref.account }) {
-                menu = false
-                drafts = false
-                location = MailSelection(null)
-                opened = row
-            }
-            MailNotices.requested.value = null
-        }
+        val tap = target ?: return@LaunchedEffect
+        if (compose != null || setup) return@LaunchedEffect
+        val letter = MailStore.notice(tap)
+        // 解密时可能又点了另一条，不能清掉新请求，更不能让旧请求覆盖新页面。
+        if (!MailNotices.requested.compareAndSet(tap, null)) return@LaunchedEffect
+        menu = false
+        drafts = false
+        location = MailSelection(null)
+        opened = letter
     }
     /** 退出设置、阅读或文件夹时只返回一层。 */
     fun back() {
@@ -91,6 +90,7 @@ fun MailScreen() {
         compose = MailEditor(draft).also { MailEditor.active = it }
     }
     BackHandler(initiated(menu, setup, drafts, location, opened)) { back() }
+    if (setup) AppGraph.router.ProtectInlineEdit(Route.Mail)
     val selected = opened
     val editor = compose
     when {
@@ -106,7 +106,7 @@ fun MailScreen() {
             menu = false
             location = MailSelection(null)
         }
-        selected != null -> key(selected.ref) {
+        selected != null -> key(selected) {
             MailReader(selected, location.folder.role, ::back) { draft, source ->
                 compose = MailEditor(draft, source).also { MailEditor.active = it }
             }
@@ -130,13 +130,13 @@ fun MailScreen() {
             if (location.account != null && account == null) {
                 LaunchedEffect(Unit) { location = MailSelection(null) }
             } else MailList(snapshot, location, position, update, ::back, { menu = true },
-                { edit(MailDraft(account?.id ?: snapshot.accounts.first().id)) }, { opened = it })
+                { edit(MailDraft(account?.id ?: snapshot.accounts.first().id)) }, { opened = MailOpen(it.ref, it, viaNotice = false) })
         }
     }
 }
 
 /** 根页交给系统导航处理，推入的子页才拦截返回手势。 */
-private fun initiated(menu: Boolean, setup: Boolean, drafts: Boolean, location: MailSelection, opened: MailHeader?) =
+private fun initiated(menu: Boolean, setup: Boolean, drafts: Boolean, location: MailSelection, opened: MailOpen?) =
     menu || setup || drafts || location.account != null || opened != null
 
 /** 网络和协议错误仅使用固定文案。 */

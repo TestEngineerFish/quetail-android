@@ -12,6 +12,7 @@ import com.geek.umbra.feature.task.TaskRetryRules
 import com.geek.umbra.feature.task.TaskStatusKind
 import com.geek.umbra.feature.task.taskStatusOf
 import com.geek.umbra.model.TaskStep
+import com.geek.umbra.navigation.Route
 import com.geek.umbra.net.ReasonRules
 import com.geek.umbra.net.TaskFailAction
 
@@ -56,6 +57,22 @@ object TaskLocalStops {
 }
 
 object TaskNotifyRules {
+    /** 无法判断签发账号时不能把旧任务或旧草稿交给当前用户。 */
+    internal fun belongsTo(issued: String?, current: String?) = !issued.isNullOrEmpty() && issued == current
+
+    /** 只有私有入口接受任务动作。缺目标的按钮不借用当前页面正在看的任务。 */
+    internal fun destination(action: String?, id: String, text: String?): Route? {
+        if (action == TaskNotifyIntents.LIST) return Route.TaskList
+        if (id.isBlank()) return null
+        return when (action) {
+            TaskNotifyIntents.DETAIL, TaskNotifyIntents.STOP -> Route.TaskDetail(id)
+            TaskNotifyIntents.CONFIRM -> Route.ChatThread("assistant")
+            TaskNotifyIntents.RELAUNCH -> if (text.isNullOrBlank()) Route.TaskDetail(id) else Route.ChatThread("assistant")
+            TaskNotifyIntents.CAPS -> Route.MeCaps
+            else -> null
+        }
+    }
+
     /** 已取消那一条的正文（设计侧批次 201 第 7 条定稿；步数按批次 290「已完成几步」）。步数拿不到时不编进度。 */
     fun cancelledBody(done: Int?, total: Int?): String =
         if (done != null) TaskProgress.make(done, total)?.let { uiStr(R.string.tnr_cancel_step, it.stepLine) } ?: uiStr(R.string.tnr_cancel)

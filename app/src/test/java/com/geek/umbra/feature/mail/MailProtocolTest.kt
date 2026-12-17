@@ -248,6 +248,22 @@ class MailProtocolTest {
         assertEquals(1, peer.changes)
     }
 
+    /** 不曾拉过首页也能按原 UID 读到信头与正文，读连接不设置已读，重建收件箱后必须拒绝。 */
+    @Test fun readNoticeBeyondFirstPage() = MailPeer(false).use { peer ->
+        val wire = MailWire(account(peer), provider, "synthetic", peer.trust)
+        val ref = MailRef("test", "INBOX", peer.epoch.toLong(), 21)
+        val letter = wire.readInbox(ref)
+        assertEquals(ref, letter.header.ref)
+        assertEquals("hello", letter.header.subject)
+        assertEquals("hello", letter.text)
+        assertThrows(MailFailure::class.java) { wire.readInbox(ref.copy(account = "another")) }
+        assertThrows(MailFailure::class.java) { wire.readInbox(ref.copy(folder = "Sent")) }
+        assertThrows(MailFailure::class.java) { wire.readInbox(ref.copy(uid = 20)) }
+        peer.epoch++
+        assertEquals(MailIssue.Changed, assertThrows(MailFailure::class.java) { wire.readInbox(ref) }.issue)
+        assertEquals(0, peer.changes)
+    }
+
     /** 真实 SMTP 信封里能看到密送，原始邮件里不能出现，附件和中文主题可往返。 */
     @Test fun sendOnceAndDoNotLeakBcc() = MailPeer(true).use { peer ->
         val wire = MailWire(account(peer), provider, "synthetic", peer.trust)

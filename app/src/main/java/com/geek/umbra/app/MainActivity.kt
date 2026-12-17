@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.geek.umbra.designsystem.Appearance
 import com.geek.umbra.designsystem.UmbraTheme
+import com.geek.umbra.feature.mail.MailNotices
 import com.geek.umbra.navigation.AppShell
 import com.geek.umbra.navigation.DeepLinkRules
 import com.geek.umbra.navigation.DeepLinks
@@ -38,7 +39,8 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         // 三键导航时系统会在导航栏上加一层半透明遮罩：关掉，让底栏的 card 底一直铺进导航区（设计侧 199 答复第 1 条）
         if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
-        handle(intent)
+        // 旋转、切语言、从最近任务恢复都不重放首次点击。新通知即使同页也会走 onNewIntent。
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) handle(intent)
         setContent {
             val prefs by AppGraph.prefs.snapshot.collectAsState()
             UmbraTheme(Appearance.of(prefs[Prefs.K.appearance])) { AppShell() }
@@ -64,7 +66,11 @@ class MainActivity : AppCompatActivity() {
             u.host?.lowercase() == "auth" && u.path == "/callback"
         if (isCallback) {
             AppGraph.scope.launch { AppGraph.auth.finishOidc(data) }
-        } else DeepLinks.receive(data)
+        } else {
+            val payload = if (u?.host.equals("mail", true))
+                runCatching { intent.getByteArrayExtra(MailNotices.EXTRA_TARGET) }.getOrNull() else null
+            DeepLinks.receive(data, payload)
+        }
     }
 
     /** 真实输入探针：作息统计的「人引起的请求」靠它（iOS PresenceInput.swift）。 */

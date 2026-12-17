@@ -40,6 +40,54 @@ class MailLocalTest {
         assertThrows(GeneralSecurityException::class.java) { cipher.decrypt("catalog", encrypted) }
     }
 
+    /** 一到三封分别可达，聚合按投递顺序而非邮件日期。iOS: MailRulesTests.swift。 */
+    @Test fun noticesSelectOriginalOrHighestUid() {
+        val second = header.copy(date = 0, ref = header.ref.copy(uid = 17))
+        val third = header.copy(date = 2000, ref = header.ref.copy(uid = 12))
+        val fourth = third.copy(ref = header.ref.copy(uid = 15))
+        val few = listOf(header, second, third)
+        for (n in 0..3) assertEquals(few.take(n), MailRules.noticeItems("first", few.take(n)))
+        assertEquals(listOf(second), MailRules.noticeItems("first", few + fourth))
+        for (wrong in listOf(header.ref.copy(account = "second"), header.ref.copy(folder = "Sent"),
+            header.ref.copy(validity = 2), header.ref.copy(uid = 0))) {
+            assertTrue(MailRules.noticeItems("first", few + header.copy(ref = wrong)).isEmpty())
+        }
+    }
+
+    /** 模拟进程重启，只有原设备、原链接和原定位密文合在一起才可解开，不接受公开链接拼接。 */
+    @Test fun notificationSurvivesRestartAndRejectsTampering() {
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        val url = "quetail://mail/random"
+        val bytes = MailTap.seal(url, header.ref, MailCipher(key))
+        val restored = MailCipher(key)
+        assertEquals(header.ref, MailTap(url, bytes.copyOf()).open(restored))
+        assertNull(MailTap(url, null).open(restored))
+        assertNull(MailTap(url, byteArrayOf(1)).open(restored))
+        assertNull(MailTap("quetail://mail/other", bytes).open(restored))
+        assertNull(MailTap(url, UmbraJson.encodeToString(header.ref).toByteArray()).open(restored))
+        bytes[12] = (bytes[12].toInt() xor 1).toByte()
+        assertNull(MailTap(url, bytes).open(restored))
+    }
+
+    /** 同号信件按邮箱分开，挤出首页仍可定位。改代、换号、未到达的编号都退回列表。 */
+    @Test fun noticeNeedsOriginalAccountAndGeneration() {
+        val latest = header.copy(read = true, star = true)
+        val other = header.copy(ref = header.ref.copy(account = "second"))
+        val page = MailPage(1, listOf(latest), 0, true, 9)
+        val state = MailSnapshot(accounts, mapOf("first" to page, "second" to page.copy(rows = listOf(other))))
+        assertEquals(latest, state.notice(header.ref)?.row)
+        assertEquals(other, state.notice(other.ref)?.row)
+        val older = header.ref.copy(uid = 4)
+        val missing = requireNotNull(state.notice(older))
+        assertEquals(older, missing.ref)
+        assertNull(missing.row)
+        assertTrue(missing.viaNotice)
+        for (wrong in listOf(older.copy(validity = 2), older.copy(uid = 10), older.copy(uid = 0),
+            older.copy(account = "third"), older.copy(folder = "Sent"))) assertNull(state.notice(wrong))
+        assertNull(state.copy(accounts = accounts.drop(1)).notice(header.ref))
+        assertNull(state.copy(inbox = state.inbox - "first").notice(header.ref))
+    }
+
     /** DATA 后断线、进程重启，旧编辑器和跨账号表单均不能覆盖或重投。 */
     @Test fun unresolvedDeliverySurvivesRestart() {
         val restored = UmbraJson.decodeFromString<MailCatalog>(UmbraJson.encodeToString(locked))

@@ -187,6 +187,7 @@ private fun More(enabled: Boolean, click: () -> Unit) =
 private fun ComposeTopic(api: WritingApi, back: () -> Unit, tasks: () -> Unit) {
     BackHandler(onBack = back)
     var topic by remember { mutableStateOf("") }
+    if (topic.isNotEmpty()) AppGraph.router.ProtectInlineEdit(Route.Writing)
     var online by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }

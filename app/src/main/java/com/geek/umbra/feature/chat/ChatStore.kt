@@ -209,6 +209,11 @@ object ChatStore {
         DevicesStore.clear()
         _previews.value = emptyMap()
         _unread.value = emptySet()
+        // 通知「重新发起」会把任务原文放进输入框，锁定时和聊天记录一起清理，不能留给下一账号。
+        setDraft("")
+        chipAction.value = null
+        ideaBanner.value = null
+        composerFocusPending.value = false
         quote.value = null
         updateBadge()
         _blocks.value = emptyList()

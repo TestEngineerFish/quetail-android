@@ -12,39 +12,57 @@ import com.geek.umbra.app.AppGraph
 import com.geek.umbra.app.MainActivity
 import com.geek.umbra.app.NotificationPermission
 import com.geek.umbra.app.uiStr
+import com.geek.umbra.net.UmbraJson
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.UUID
 
-/** 前台轮询通知只显示发件人和主题，点击通过随机标识回到本机已知的精确版本。 */
+/** 每次点击都是新事件，即使点的是同一个链接也要覆盖上次尚未完成的请求。 */
+internal class MailTap(val uri: String, val payload: ByteArray?) {
+    /** MainActivity 也接外部链接，只接受与本次随机地址配对的设备密文。 */
+    fun open(cipher: MailCipher): MailRef? {
+        val bytes = payload ?: return null
+        if (bytes.size !in 29..1024) return null
+        return runCatching {
+            UmbraJson.decodeFromString<MailRef>(cipher.decrypt("notice:$uri", bytes).decodeToString())
+        }.getOrNull()
+    }
+
+    companion object {
+        /** 系统保管不可变的点击 Intent，进程重启后仍有准确坐标。只封装定位字段，不带信头和正文。 */
+        fun seal(uri: String, ref: MailRef, cipher: MailCipher): ByteArray =
+            cipher.encrypt("notice:$uri", UmbraJson.encodeToString(ref).toByteArray())
+    }
+}
+
+/** 前台轮询的单封和汇总通知共用同一条阅读路径。 */
 internal object MailNotices {
-    /** 不携带邮箱地址、信头或 UID 的系统通知渠道。 */
+    /** 通知渠道保持不变，保留用户偏好。 */
     private const val CHANNEL = "mail.inbox"
-    /** 通知映射仅存于进程内；进程被回收后点击仍能打开统一收件箱。 */
-    private val links = linkedMapOf<String, MailHeader>()
-    /** 邮件页收到点击后消费一次。 */
-    val requested = MutableStateFlow<MailHeader?>(null)
+    /** 公开链接只有随机标识，点击参数单独密封。 */
+    const val EXTRA_TARGET = "com.geek.umbra.mail.target"
+    /** 编辑或尚未载入账号时暂存最新一次，进入邮件页后再消费。 */
+    val requested = MutableStateFlow<MailTap?>(null)
 
     /** 先检查现有系统通知权限，禁止在轮询时申请系统权限。 */
     @SuppressLint("MissingPermission")
-    @Synchronized
     fun post(account: MailAccount, fresh: List<MailHeader>) {
-        if (fresh.isEmpty() || NotificationPermission.status() != NotificationPermission.Status.Granted) return
+        val rows = MailRules.noticeItems(account.id, fresh)
+        if (rows.isEmpty() || NotificationPermission.status() != NotificationPermission.Status.Granted) return
         val ctx = AppGraph.context
         val manager = ctx.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(NotificationChannel(CHANNEL, uiStr(R.string.mail_title), NotificationManager.IMPORTANCE_DEFAULT))
-        val grouped = fresh.size > 3
-        for ((n, row) in fresh.take(if (grouped) 1 else 3).withIndex()) {
-            val key = UUID.randomUUID().toString()
-            if (!grouped) links[key] = row
-            while (links.size > 64) links.remove(links.keys.first())
+        val grouped = rows.size < fresh.size
+        for ((n, item) in rows.withIndex()) {
+            val uri = "quetail://mail/${UUID.randomUUID()}"
             val intent = Intent(ctx, MainActivity::class.java).apply {
-                data = Uri.parse("quetail://mail/$key")
+                data = Uri.parse(uri)
+                putExtra(EXTRA_TARGET, MailLocal.sealNotice(uri, item.ref))
                 addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
-            val pending = PendingIntent.getActivity(ctx, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val pending = PendingIntent.getActivity(ctx, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT)
             val notice = NotificationCompat.Builder(ctx, CHANNEL)
-                .setContentTitle(if (grouped) uiStr(R.string.mail_title) else row.sender)
-                .setContentText(if (grouped) uiStr(R.string.mail_received, fresh.size) else row.subject)
+                .setContentTitle(if (grouped) uiStr(R.string.mail_title) else item.sender)
+                .setContentText(if (grouped) uiStr(R.string.mail_received, fresh.size) else item.subject)
                 .setSmallIcon(R.drawable.ic_task_notification)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setContentIntent(pending).setAutoCancel(true).build()
@@ -52,17 +70,8 @@ internal object MailNotices {
         }
     }
 
-    /** 未知链接只能打开邮箱首页，不能借深链触发读、写或删除。 */
-    @Synchronized
-    fun open(key: String) {
-        requested.value = links.remove(key)
-    }
-
-    /** 设备移除邮箱时连同已显示的提醒和点击映射一起撤回。 */
-    @Synchronized
+    /** 移除邮箱也清掉逐封发送的三条提醒。已点开的请求由索引重新核对账号。 */
     fun remove(id: String) {
-        links.entries.removeAll { it.value.ref.account == id }
-        if (requested.value?.ref?.account == id) requested.value = null
         val manager = AppGraph.context.getSystemService(NotificationManager::class.java)
         repeat(3) { manager?.cancel(id, it) }
     }

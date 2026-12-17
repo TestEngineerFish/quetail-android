@@ -121,6 +121,12 @@ object TasksStore {
 
     /** 登出：清掉上一个账号的任务，角标撤掉（守卫「关」）。 */
     fun sessionLocked() {
+        // 切走 Tab 时仍可能保留打开的任务。换号后旧通知、延迟刷新和停止请求一起失效。
+        frameRefreshJob?.cancel()
+        frameRefreshJob = null
+        openDetails.clear()
+        detailEpoch.clear()
+        TaskStopRequest.clear()
         _items.value = emptyList()
         _details.value = emptyMap()
         _detailMiss.value = emptyMap()
@@ -217,8 +223,11 @@ object TasksStore {
 
     /** 拉一次详情。**失败不清旧详情**；回应回来时页面已经关了（或关过又开）就丢掉。 */
     suspend fun loadTaskDetail(id: String) {
+        val gen = AppGraph.guard.generation
         val epoch = detailEpoch[id] ?: 0
         val r = AppGraph.http.raw("GET", "/tasks/${UmbraUrl.segment(id)}")
+        // 另一个账号恰好点开同号任务时，页面代次相同也不能接收上次登录的回包。
+        if (!SessionGuardRules.stillCurrent(gen, AppGraph.guard.generation, AppGraph.guard.locked.value)) return
         if (!TaskDetailRules.acceptsResponse(id in openDetails, epoch, detailEpoch[id] ?: 0)) return
         val detail = (r as? HttpResult.Ok)?.let { runCatching { UmbraJson.decodeFromString(TaskDetail.serializer(), it.body) }.getOrNull() }
         if (detail != null) {

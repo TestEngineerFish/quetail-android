@@ -34,7 +34,6 @@ import com.geek.umbra.R
 import com.geek.umbra.app.uiStr
 import com.geek.umbra.app.AppForeground
 import com.geek.umbra.app.AppGraph
-import com.geek.umbra.app.MainActivity
 import com.geek.umbra.designsystem.UmbraLight
 import com.geek.umbra.designsystem.UmbraStatus
 import com.geek.umbra.feature.task.TaskSuspendRules
@@ -86,7 +85,10 @@ object TaskProgressNotifier {
     @Volatile private var syncGen = 0
 
     /** 发之前核一次：这一代会话还在、守卫开着。iOS 是推送 payload 的 uid 对不上不展示，Android 是本机拉了再发，门放在发之前。 */
-    private fun mayPost(gen: Int) = SessionGuardRules.stillCurrent(gen, AppGraph.guard.generation, AppGraph.guard.locked.value)
+    private fun mayPost(gen: Int) =
+        SessionGuardRules.stillCurrent(gen, AppGraph.guard.generation, AppGraph.guard.locked.value) &&
+            // 有令牌但尚未核实账号时不签发无主按钮，也不更新 lastPosted，下一轮仍可补发。
+            TaskNotifyIntents.owner() != null
 
     /** 计时器起点：任务的 created_at 解不出时，用这个进程第一次看到它执行的时刻（答复 #9）。 */
     private val firstSeen = mutableMapOf<String, Long>()
@@ -266,12 +268,13 @@ object TaskProgressNotifier {
         nm(ctx).cancel(TAG_DONE + id, ID_DONE)
     }
 
-    /** 「重试任务」没成：失败那条原地换成没成的那句话（不再挂重试钮），点本体照样进详情。 */
-    fun retryFailed(ctx: Context, id: String, message: String) {
+    /** 重试失败后不再挂重试钮，失效的任务回列表，其余进原详情。 */
+    fun retryFailed(ctx: Context, id: String, message: String, missing: Boolean) {
         val old = runCatching { nm(ctx).activeNotifications.firstOrNull { it.tag == TAG_DONE + id } }.getOrNull()
         val title = old?.notification?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: uiStr(R.string.tn_failed)
         // 人在当前会话里点的「重试」：按现在这一代核（不借 sync 记下的那一代 —— 刚登回来、还没 sync 过时它是旧的）。
-        postResult(ctx, id, title, message, emptyList(), gen = AppGraph.guard.generation)
+        postResult(ctx, id, title, message, emptyList(),
+            contentIntent = if (missing) openTaskList(ctx) else openTask(ctx, id), gen = AppGraph.guard.generation)
     }
 
     /** 挂起 / 待执行时那一句：和任务列表那一行同一句（TaskSuspendRules.display 的 listMeta），没有就退回状态词。 */
@@ -281,23 +284,13 @@ object TaskProgressNotifier {
     /** 任务列表那一行的状态词（UmbraStatus 的 label，如需确认是「等你授权」）。 */
     private fun listLine(task: TaskItem): String = UmbraStatus.valueOf(taskStatusOf(task.status).name).label
 
-    /** 点通知 → 这条任务的详情（quetail://task/<id>，深链已在 MainActivity 接好）。 */
-    /** 落任务列表（服务端已经找不到这条任务，进详情只会是一张「不存在」）。 */
+    /** 服务器已找不到时点本体和按钮都进列表，不再打开失效详情。 */
     private fun openTaskList(ctx: Context): PendingIntent =
-        PendingIntent.getActivity(
-            ctx, "tasks".hashCode(),
-            Intent(ctx, MainActivity::class.java).setAction(Intent.ACTION_VIEW).setData(Uri.parse("quetail://tasks"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        TaskNotifyIntents.activity(ctx, TaskNotifyIntents.LIST, "")
 
+    /** 任务本体与动作一起绑定签发时的账号，避免旧通知打开另一账号的同号任务。 */
     private fun openTask(ctx: Context, id: String): PendingIntent =
-        PendingIntent.getActivity(
-            ctx, id.hashCode(),
-            Intent(ctx, MainActivity::class.java).setAction(Intent.ACTION_VIEW).setData(Uri.parse("quetail://task/$id"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        TaskNotifyIntents.activity(ctx, TaskNotifyIntents.DETAIL, id)
 
     /** 外链（去充值）：交给系统浏览器。地址已经过 ReasonRules.topupLink 只收 http(s)。 */
     private fun openUrl(ctx: Context, url: String): PendingIntent =

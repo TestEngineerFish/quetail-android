@@ -1,8 +1,7 @@
 // 任务通知上那几颗动作钮的落点（设计侧第 199 封答复第 9 条）。
 //
-// 为什么要一个跳板 Activity：MainActivity（app/，不归本包）只认 quetail:// / umbra:// 深链，而「去确认」要进秘书会话
-// （没有深链，要调 ChatApi.focus）、「停止」要先记下一次性标记再进详情、「重新发起」要预填输入框。
-// 通知的 PendingIntent 直接指向这个不显示界面的 Activity：做完那一步路由动作就把 MainActivity 拉到前台、自己 finish。
+// 本体和动作都交给未导出的 Activity，外部深链不能伪造内部操作。它只登记本次路由并拉起主界面，
+// 真正执行前要等登录守卫确认账号和用户同意退出编辑。
 // Android 12+ 禁止「广播接收器 / 服务当通知跳板再起 Activity」，所以要进 App 的动作一律走 Activity，不走广播。
 //
 // 「重试任务」不进 App：走广播接收器在后台直接 POST /tasks/{id}/retry。
@@ -18,13 +17,17 @@ import android.content.Intent
 import android.os.Bundle
 import com.geek.umbra.app.AppGraph
 import com.geek.umbra.app.MainActivity
-import com.geek.umbra.feature.chat.ChatApi
+import com.geek.umbra.feature.chat.ChatStore
 import com.geek.umbra.feature.task.TaskRetryOutcome
 import com.geek.umbra.feature.task.TaskStopRequest
 import com.geek.umbra.feature.task.TasksStore
 import com.geek.umbra.navigation.DeepLinks
-import com.geek.umbra.navigation.Route
+import com.geek.umbra.net.AccountSwitchRules
+import com.geek.umbra.net.SessionLock
+import java.util.UUID
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** 动作名与 extra 键。 */
 internal object TaskNotifyIntents {
@@ -32,28 +35,44 @@ internal object TaskNotifyIntents {
     const val EXTRA_TASK = "umbra.task.notify.task"
     const val EXTRA_TEXT = "umbra.task.notify.text"
 
+    /** 账号作用域只放在显式、不可变的 Intent 内，不写进公开深链。 */
+    const val EXTRA_OWNER = "umbra.task.notify.owner"
+    /** 点常驻通知或结果通知。 */
+    const val DETAIL = "detail"
+    /** 任务已删除时只开列表。 */
+    const val LIST = "list"
     const val STOP = "stop"
     const val CONFIRM = "confirm"
     const val RELAUNCH = "relaunch"
     const val CAPS = "caps"
     const val RETRY = "com.geek.umbra.task.RETRY"
 
-    /** 跳板 Activity 的 PendingIntent。requestCode 按「任务 + 动作」区分，免得同一任务的几颗钮互相覆盖 extra。 */
+    /** 自建无账号服务单独区分。有令牌但无法确认用户时不借用无账号身份。 */
+    fun owner(): String? {
+        val id = AppGraph.auth.user?.id?.toString()
+            ?: if (!AppGraph.auth.hasToken) AccountSwitchRules.LEGACY_SHARED_USER else return null
+        return AccountSwitchRules.identity(id, AppGraph.http.server)
+    }
+
+    /** 唯一 data 参与 PendingIntent 比较，避免相同 hash 或不同账号的动作相互覆盖。 */
+    private fun target(ctx: Context, type: Class<*>, taskId: String) =
+        Intent(ctx, type).setData(android.net.Uri.parse("quetail-internal://task/${UUID.randomUUID()}"))
+            .putExtra(EXTRA_OWNER, owner()).putExtra(EXTRA_TASK, taskId)
+
+    /** 进入应用的本体和按钮都直接启动 Activity。 */
     fun activity(ctx: Context, action: String, taskId: String, text: String? = null): PendingIntent =
         PendingIntent.getActivity(
-            ctx, (taskId + action).hashCode(),
-            Intent(ctx, TaskNotifyActivity::class.java)
-                .putExtra(EXTRA_ACTION, action).putExtra(EXTRA_TASK, taskId).putExtra(EXTRA_TEXT, text)
+            ctx, 0, target(ctx, TaskNotifyActivity::class.java, taskId)
+                .putExtra(EXTRA_ACTION, action).putExtra(EXTRA_TEXT, text)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_HISTORY),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            PendingIntent.FLAG_IMMUTABLE,
         )
 
-    /** 「重试任务」：广播，后台发。 */
+    /** 「重试任务」仍在后台发，也要绑定签发账号。 */
     fun retry(ctx: Context, taskId: String): PendingIntent =
         PendingIntent.getBroadcast(
-            ctx, (taskId + RETRY).hashCode(),
-            Intent(ctx, TaskNotifyReceiver::class.java).setAction(RETRY).putExtra(EXTRA_TASK, taskId),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ctx, 0, target(ctx, TaskNotifyReceiver::class.java, taskId).setAction(RETRY),
+            PendingIntent.FLAG_IMMUTABLE,
         )
 }
 
@@ -66,17 +85,33 @@ class TaskNotifyActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val id = intent?.getStringExtra(TaskNotifyIntents.EXTRA_TASK).orEmpty()
-        val signedIn = !AppGraph.guard.locked.value
-        when (intent?.getStringExtra(TaskNotifyIntents.EXTRA_ACTION)) {
-            TaskNotifyIntents.STOP -> if (id.isNotEmpty()) {
-                // 先记标记再推详情：详情页拿到详情后读标记弹现成的停止确认（TaskViews.kt confirmStop）。
-                TaskStopRequest.request(id)
-                DeepLinks.receive("quetail://task/$id")
+        val owner = intent?.getStringExtra(TaskNotifyIntents.EXTRA_OWNER)
+        val action = intent?.getStringExtra(TaskNotifyIntents.EXTRA_ACTION)
+        val text = intent?.getStringExtra(TaskNotifyIntents.EXTRA_TEXT)
+        val route = TaskNotifyRules.destination(action, id, text)
+        val generation = AppGraph.guard.generation
+        if (route != null) {
+            DeepLinks.dispatcher.receive(route,
+                allowed = {
+                    generation == AppGraph.guard.generation && !AppGraph.guard.locked.value &&
+                        TaskNotifyRules.belongsTo(owner, TaskNotifyIntents.owner())
+                },
+                replacingDraft = {
+                    when {
+                        action == TaskNotifyIntents.RELAUNCH && !text.isNullOrBlank() ->
+                            ChatStore.draft.value.isNotEmpty() || ChatStore.quote.value != null ||
+                                ChatStore.chipAction.value != null || route in AppGraph.router.inlineEditors
+                        // 切到秘书会话会清除其他会话的引用。
+                        action == TaskNotifyIntents.CONFIRM ->
+                            ChatStore.activeConv.value != ChatStore.MAIN_CONV && ChatStore.quote.value != null
+                        else -> false
+                    }
+                },
+            ) {
+                // 在确认离开编辑页后才允许挂停止标志、替换输入框。确认任务只打开秘书会话。
+                if (action == TaskNotifyIntents.STOP) TaskStopRequest.request(id)
+                if (action == TaskNotifyIntents.RELAUNCH && !text.isNullOrBlank()) ChatStore.prefillRelaunch(text)
             }
-            // 秘书会话（assistant）：需确认的那句问话就在里面，确认钮挂在任务卡上。
-            TaskNotifyIntents.CONFIRM -> if (signedIn) ChatApi.focus("assistant", null)
-            TaskNotifyIntents.RELAUNCH -> if (signedIn) intent?.getStringExtra(TaskNotifyIntents.EXTRA_TEXT)?.let { ChatApi.startDraft(it) }
-            TaskNotifyIntents.CAPS -> if (signedIn) AppGraph.router.jump(Route.MeCaps)
         }
         startActivity(
             Intent(this, MainActivity::class.java)
@@ -91,12 +126,20 @@ class TaskNotifyReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != TaskNotifyIntents.RETRY) return
         val id = intent.getStringExtra(TaskNotifyIntents.EXTRA_TASK)?.takeIf { it.isNotEmpty() } ?: return
+        val owner = intent.getStringExtra(TaskNotifyIntents.EXTRA_OWNER) ?: return
+        val generation = AppGraph.guard.generation
         val pending = goAsync()
         AppGraph.scope.launch {
             try {
+                // 广播的可用时间有限，未能确认本轮登录时保留原通知，不能冒用另一账号重试。
+                val lock = withTimeoutOrNull(5000) { AppGraph.guard.lock.first { it != SessionLock.Undecided } }
+                if (lock != SessionLock.Open || generation != AppGraph.guard.generation ||
+                    !TaskNotifyRules.belongsTo(owner, TaskNotifyIntents.owner())) return@launch
                 val o = TasksStore.runRetry(id)
+                if (generation != AppGraph.guard.generation || AppGraph.guard.locked.value ||
+                    !TaskNotifyRules.belongsTo(owner, TaskNotifyIntents.owner())) return@launch
                 if (o == TaskRetryOutcome.Ok) TaskProgressNotifier.clearResult(context, id)
-                else TaskProgressNotifier.retryFailed(context, id, o.message ?: "")
+                else TaskProgressNotifier.retryFailed(context, id, o.message ?: "", missing = o == TaskRetryOutcome.Missing)
                 // 收尾（重拉列表、成功后 2 秒再拉）照详情页那颗钮的做法；重拉会经 WidgetBridge 驱动常驻通知。
                 if (o == TaskRetryOutcome.Missing) TasksStore.markGone(id) else if (o.refreshes) TasksStore.loadTasks()
             } finally {

@@ -21,18 +21,18 @@ import kotlinx.coroutines.launch
 /** 正文单独占用屏幕，不与列表、按钮争夺阅读宽度，也不在 WebView 运行任何邮件 HTML。 */
 @Composable
 internal fun MailReader(
-    row: MailHeader, folderRole: String, back: () -> Unit, compose: (MailDraft, MailLetter?) -> Unit,
+    target: MailOpen, folderRole: String, back: () -> Unit, compose: (MailDraft, MailLetter?) -> Unit,
 ) {
-    var header by remember(row) { mutableStateOf(row) }
-    var detail by remember(row) { mutableStateOf<MailLetter?>(null) }
-    var issue by remember(row) { mutableStateOf<MailIssue?>(null) }
-    var pending by remember(row) { mutableStateOf<MailPart?>(null) }
-    var refresh by remember(row) { mutableIntStateOf(0) }
-    var busy by remember(row) { mutableStateOf(false) }
-    var marking by remember(row) { mutableStateOf(false) }
-    var moving by remember(row) { mutableStateOf(false) }
-    var translated by remember(row) { mutableStateOf("") }
-    var showTranslation by remember(row) { mutableStateOf(false) }
+    var header by remember(target) { mutableStateOf(target.row) }
+    var detail by remember(target) { mutableStateOf<MailLetter?>(null) }
+    var issue by remember(target) { mutableStateOf<MailIssue?>(null) }
+    var pending by remember(target) { mutableStateOf<MailPart?>(null) }
+    var refresh by remember(target) { mutableIntStateOf(0) }
+    var busy by remember(target) { mutableStateOf(false) }
+    var marking by remember(target) { mutableStateOf(false) }
+    var moving by remember(target) { mutableStateOf(false) }
+    var translated by remember(target) { mutableStateOf("") }
+    var showTranslation by remember(target) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val delete = uiStr(R.string.mail_delete)
 
@@ -83,45 +83,51 @@ internal fun MailReader(
         val selected = pending
         pending = null
         if (uri != null && selected != null) act {
-            MailStore.download(header.ref, selected, uri)
+            MailStore.download(target.ref, selected, uri)
             AppGraph.router.showToast(uiStr(R.string.mail_saved_file))
         }
     }
-    LaunchedEffect(row, refresh) {
+    LaunchedEffect(target, refresh) {
         issue = null
         try {
-            detail = MailStore.read(row)
+            val letter = MailStore.read(target)
+            header = letter.header
+            detail = letter
             // 自动标记只占用已读开关，正文、翻译和回复不必等第二次连接。
-            if (!header.read) {
+            if (!letter.header.read) {
                 marking = true
                 try {
-                    MailStore.flag(row.ref, false, true)
-                    header = header.copy(read = true)
+                    MailStore.flag(target.ref, false, true)
+                    header = header?.copy(read = true)
                 } finally { marking = false }
             }
-        } catch (e: MailFailure) { issue = e.issue }
+        } catch (e: MailFailure) {
+            if (target.viaNotice && (e.issue == MailIssue.Missing || e.issue == MailIssue.Changed)) back()
+            else issue = e.issue
+        }
     }
+    val row = header
     if (moving) {
         val leave = { moving = false }
         BackHandler(onBack = leave)
-        MoveMail(header.ref, leave, back)
+        MoveMail(target.ref, leave, back)
         return
     }
     val current = detail
     UmbraScreen(uiStr(R.string.mail_title), onBack = back, actions = {
-        if (current != null && !busy) {
-            UmbraTopBarIcon(UmbraIconPaths.star, uiStr(if (header.star) R.string.mail_unstar else R.string.mail_star), {
+        if (current != null && row != null && !busy) {
+            UmbraTopBarIcon(UmbraIconPaths.star, uiStr(if (row.star) R.string.mail_unstar else R.string.mail_star), {
                 act {
-                    MailStore.flag(row.ref, true, !header.star)
-                    header = header.copy(star = !header.star)
+                    MailStore.flag(row.ref, true, !row.star)
+                    header = header?.copy(star = !row.star)
                 }
-            }, tint = if (header.star) UmbraTheme.colors.warning else UmbraTheme.colors.muted)
+            }, tint = if (row.star) UmbraTheme.colors.warning else UmbraTheme.colors.muted)
             UmbraMoreMenu(listOfNotNull(
-                if (marking) null else UmbraMenuItem(uiStr(if (header.read) R.string.mail_mark_unread else R.string.mail_mark_read)) {
+                if (marking) null else UmbraMenuItem(uiStr(if (row.read) R.string.mail_mark_unread else R.string.mail_mark_read)) {
                     act {
-                        MailStore.flag(row.ref, false, !header.read)
-                        header = header.copy(read = !header.read)
-                        if (!header.read) back()
+                        MailStore.flag(row.ref, false, !row.read)
+                        header = header?.copy(read = !row.read)
+                        if (row.read) back()
                     }
                 },
                 UmbraMenuItem(uiStr(R.string.mail_move)) { moving = true },
@@ -134,7 +140,7 @@ internal fun MailReader(
             ))
         }
     }) {
-        item {
+        if (row != null) item {
             UmbraCard {
                 Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
                     Text(mailSubject(row.subject), style = UmbraType.detailTitle, color = UmbraTheme.colors.text)
@@ -164,7 +170,7 @@ internal fun MailReader(
             return@UmbraScreen
         }
         item {
-            val self = MailStore.snapshot.value?.accounts?.find { it.id == row.ref.account }?.email.orEmpty()
+            val self = MailStore.snapshot.value?.accounts?.find { it.id == target.ref.account }?.email.orEmpty()
             UmbraFilterChips {
                 UmbraButton(uiStr(R.string.mail_reply),
                     { compose(MailRules.reply(current, false, false, self), null) }, enabled = !busy)
