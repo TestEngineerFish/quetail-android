@@ -1,6 +1,7 @@
 package com.geek.umbra.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,19 @@ class Router {
 
     fun stack(t: Tab = tab): SnapshotStateList<Route> = stacks.getValue(t)
 
+    /** 在详情页内直接编辑时路由不会变化。只登记页面身份，不让输入内容流入路由或 SavedState。 */
+    internal val inlineEditors = mutableMapOf<Route, () -> Unit>()
+
+    /** 表单关闭或页面离开即解除保护，普通详情切换无需询问。 */
+    @Composable
+    internal fun ProtectInlineEdit(route: Route, discard: () -> Unit = {}) {
+        val discardNow by androidx.compose.runtime.rememberUpdatedState(discard)
+        DisposableEffect(route) {
+            inlineEditors[route] = { discardNow() }
+            onDispose { inlineEditors.remove(route) }
+        }
+    }
+
     /** 当前 Tab 栈顶（没有推入页时是根页）。 */
     val top: Route get() = stack().lastOrNull() ?: tab.root
 
@@ -74,14 +88,24 @@ class Router {
     }
 
     /** 跨 Tab 跳转，见 [JumpRules]。仅在实际进入后消费通知，取消放弃编辑时不预选邮件。 */
-    fun jump(route: Route, onArrival: () -> Unit = {}) {
+    fun jump(route: Route, onArrival: () -> Unit = {}) = jumpIfCurrent(route, false, { true }, onArrival)
+
+    /** 通知会跨越冷启动及用户的确认弹窗，落栈前要重验请求和账号。 */
+    internal fun jumpIfCurrent(
+        route: Route, protectDraft: Boolean, current: () -> Boolean, onArrival: () -> Unit,
+    ) {
+        if (!current()) return
         val t = route.tab
         val plan = JumpRules.plan(route, stack(t))
+        var finished = false
+        /** 连点确认或延迟到达的回调不能二次覆盖新草稿。 */
         fun arrive() {
+            if (finished || !current()) return
+            finished = true
             if (plan == JumpPlan.Reveal) tab = t else replaceStack(route)
             onArrival()
         }
-        if (plan != JumpPlan.AskFirst) return arrive()
+        if (!protectDraft && plan != JumpPlan.AskFirst) return arrive()
         confirm(
             UmbraAlert(
                 title = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_title),
@@ -89,6 +113,7 @@ class Router {
                 confirmLabel = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_confirm),
                 cancelLabel = com.geek.umbra.app.uiStr(com.geek.umbra.R.string.nav_discard_cancel),
                 destructive = true,
+                onCancel = { finished = true },
                 onConfirm = ::arrive,
             ),
         )

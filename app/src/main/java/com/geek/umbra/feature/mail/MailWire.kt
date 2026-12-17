@@ -178,7 +178,8 @@ internal class MailWire(
             folder(store, ref.folder, write) { f ->
                 MailRules.checkRef(account.id, f.fullName, f.uidValidity, ref)
                 val message = f.getMessageByUID(ref.uid) ?: throw MailFailure(MailIssue.Missing)
-                if (message.isExpunged || message.isSet(Flags.Flag.DELETED)) throw MailFailure(MailIssue.Missing)
+                if (message.isExpunged || f.getUID(message) != ref.uid || message.isSet(Flags.Flag.DELETED))
+                    throw MailFailure(MailIssue.Missing)
                 action(store, f, message)
             }
         }
@@ -186,6 +187,16 @@ internal class MailWire(
     /** PEEK 保留状态，只有调用方成功读到正文后才尝试更新已读。 */
     fun read(header: MailHeader): MailLetter = one(header.ref, false) { _, _, message ->
         MailMime.letter(header, message)
+    }
+
+    /** 通知里的原信已挤出首页时，在同一次只读连接按 UID 补齐信头与正文。iOS: MailIMAP.readInbox。 */
+    fun readInbox(ref: MailRef): MailLetter {
+        if (ref.folder != "INBOX") throw MailFailure(MailIssue.Changed)
+        return one(ref, false) { _, folder, message ->
+            val row = heads(folder, arrayOf(message)).singleOrNull { it.ref == ref }
+                ?: throw MailFailure(MailIssue.Missing)
+            MailMime.letter(row, message)
+        }
     }
 
     /** 按需再次定位原邮件，逐段检查 MIME 路径和附件类型。 */

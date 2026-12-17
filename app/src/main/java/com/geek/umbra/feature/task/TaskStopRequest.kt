@@ -17,6 +17,9 @@ object TaskStopRequest {
     /** 记下要停的任务 id（通知动作的跳板 Activity 调）。 */
     fun request(id: String) { _pending.value = id }
 
+    /** 离开任务、换号或收到下一次点击后，旧的停止意图不能在以后打开任务时复活。 */
+    fun clear() { _pending.value = null }
+
     /** 是这个任务的就取走（只弹一次）。 */
     fun consume(id: String): Boolean {
         if (_pending.value != id) return false

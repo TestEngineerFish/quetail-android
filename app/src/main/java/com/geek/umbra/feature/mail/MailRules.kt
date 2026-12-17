@@ -162,6 +162,18 @@ internal object MailRules {
         return new.rows.filter { !it.read && it.ref.uid > old.high }
     }
 
+    /** 汇总通知按批次定位。按 UID 找最后投递的新信，发件人写的日期可能不准。iOS: MailNoticeTarget。 */
+    fun noticeItems(account: String, fresh: List<MailHeader>): List<MailHeader> {
+        val latest = fresh.maxByOrNull { it.ref.uid } ?: return emptyList()
+        for (row in fresh) {
+            val ref = row.ref
+            if (ref.account != account || ref.folder != "INBOX" || ref.validity != latest.ref.validity ||
+                ref.validity !in 1..0xffffffffL || ref.uid !in 1..0xffffffffL) return emptyList()
+        }
+        // Android 既有分发口径保持不变，三封以内仍能逐封点开。
+        return if (fresh.size > 3) listOf(latest) else fresh
+    }
+
     /** 检查服务端当前 UIDVALIDITY。不能依据缓存直接执行删除、移动或读附件。 */
     fun checkRef(account: String, folder: String, epoch: Long, ref: MailRef) {
         if (epoch <= 0 || ref.account != account || ref.folder != folder || ref.validity != epoch || ref.uid <= 0)

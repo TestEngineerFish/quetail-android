@@ -329,6 +329,7 @@ fun InspDetailView(id: String) {
     /** 点「编辑」那一刻定格的原值（#69）：保存时只上行和它不同的字段。 */
     var dSnap by remember { mutableStateOf<InspWriteRules.EditSnapshot?>(null) }
     var editing by remember { mutableStateOf(false) }
+    if (editing) router.ProtectInlineEdit(Route.InspDetail(id))
     /** 删成之后正在退页：这一条从列表里消失的那一瞬不该画「这条灵感不在了」—— 是自己删的。 */
     var deleting by remember { mutableStateOf(false) }
 

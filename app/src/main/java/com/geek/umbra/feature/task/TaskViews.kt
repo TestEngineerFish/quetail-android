@@ -375,7 +375,10 @@ fun TaskDetailView(id: String) {
     DisposableEffect(id) {
         onDispose {
             val stillThere = router.stacks.values.any { s -> s.any { it == Route.TaskDetail(id) } }
-            if (!stillThere) TasksStore.closeTaskDetail(id)
+            if (!stillThere) {
+                TaskStopRequest.consume(id)
+                TasksStore.closeTaskDetail(id)
+            }
         }
     }
     // 又跑起来了：上一次重试的那一行作废；离开挂起：「接着跑没成」那一行一起作废。
@@ -390,7 +393,8 @@ fun TaskDetailView(id: String) {
     // 进行中通知上按了「停止」（第 199 封 #9）：等详情到手、确认任务还在跑，再弹同一个停止确认；只弹一次。
     val stopReq by TaskStopRequest.pending.collectAsState()
     LaunchedEffect(stopReq, detail != null) {
-        if (stopReq == id && detail != null && TaskStopRequest.consume(id) && TaskDetailRules.isActive(detail.task.status)) {
+        if (stopReq == id && router.top == Route.TaskDetail(id) && detail != null &&
+            TaskStopRequest.consume(id) && TaskDetailRules.isActive(detail.task.status)) {
             confirmStop(detail, ui)
         }
     }
@@ -1085,6 +1089,7 @@ private fun confirmStop(d: TaskDetail, ui: DetailUiState) {
  * [after] 拿到回应以后跑（ok = 服务端收下了）。
  */
 fun confirmStopTask(taskId: String, onStart: () -> Unit = {}, after: suspend (ok: Boolean) -> Unit = {}) {
+    val generation = AppGraph.guard.generation
     AppGraph.router.confirm(
         UmbraAlert(
             title = uiStr(R.string.task_stop_title),
@@ -1092,6 +1097,8 @@ fun confirmStopTask(taskId: String, onStart: () -> Unit = {}, after: suspend (ok
             confirmLabel = uiStr(R.string.chat_stopReply),
             destructive = true,
         ) {
+            // 用户确认之前若被登出，旧弹窗也没有资格在下一个账号中操作。
+            if (AppGraph.guard.locked.value || AppGraph.guard.generation != generation) return@UmbraAlert
             onStart()
             AppGraph.scope.launch {
                 val ok = TasksStore.stopTask(taskId)

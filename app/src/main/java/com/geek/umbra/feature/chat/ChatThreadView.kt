@@ -169,6 +169,11 @@ fun ChatThreadPage(conv: String) {
     // 只管这一条消息的画质档位；切会话天然重置（每个会话各有各的页面状态）
     var pendingTier by remember { mutableStateOf<ImageTier?>(null) }
     var pendingOrigin by remember { mutableStateOf(false) }
+    if (pending.isNotEmpty()) router.ProtectInlineEdit(Route.ChatThread(conv)) {
+        pending = emptyList()
+        pendingTier = null
+        pendingOrigin = false
+    }
     var jumpTo by remember { mutableStateOf<Long?>(null) }
     var flashBlockId by remember { mutableStateOf<String?>(null) }
     val inputFocus = remember { FocusRequester() }

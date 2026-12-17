@@ -13,6 +13,9 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
+/** 每次点开独立读信，通知复用当前信头；缓存外的旧信由 IMAP 在同一连接补读。 */
+internal class MailOpen(val ref: MailRef, val row: MailHeader?, val viaNotice: Boolean)
+
 /** 只向界面提供本机账号及必要信头，不要把授权码、完整正文或附件字节塞进 UI 数据。 */
 @Serializable
 internal data class MailSnapshot(
@@ -22,6 +25,20 @@ internal data class MailSnapshot(
 ) {
     /** 汇总只数账号的 INBOX，不能把 Gmail 的「所有邮件」重复计入。 */
     val unread get() = inbox.values.sumOf { it.unread }
+
+    /** 首页只缓存最近一页，已见过的 UID 可以按原编号找回。iOS: MailIndex.acceptsNotice。 */
+    fun acceptsNotice(ref: MailRef): Boolean {
+        val page = inbox[ref.account] ?: return false
+        return accounts.any { it.id == ref.account } && ref.folder == "INBOX" &&
+            ref.validity == page.validity && ref.validity in 1..0xffffffffL &&
+            ref.uid in 1..minOf(page.high, 0xffffffffL)
+    }
+
+    /** 两个邮箱可能有相同 UID，只能用完整标识取当前已读和星标状态。 */
+    fun notice(ref: MailRef): MailOpen? {
+        if (!acceptsNotice(ref)) return null
+        return MailOpen(ref, inbox[ref.account]?.rows?.find { it.ref == ref }, viaNotice = true)
+    }
 
     /** 修改单封信头时必须精确匹配账号、目录、世代和 UID。 */
     fun patch(ref: MailRef, change: (MailHeader) -> MailHeader?): MailSnapshot {
@@ -108,6 +125,12 @@ internal object MailLocal {
         }
         MailCipher(key)
     }
+
+    /** 只在轮询和点击时通过设备密钥封装、核验通知，磁盘索引的格式不变。 */
+    fun sealNotice(uri: String, ref: MailRef) = MailTap.seal(uri, ref, cipher)
+
+    /** 未知链接没有加密定位信息，避免仅为打开列表初始化密钥。 */
+    fun openNotice(tap: MailTap): MailRef? = if (tap.payload == null) null else tap.open(cipher)
 
     /** 只接受内部生成的随机标识，拒绝把任何文件名或用户输入拼到磁盘路径中。 */
     private fun file(id: String): AtomicFile {

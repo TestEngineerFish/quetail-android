@@ -448,6 +448,7 @@ fun RemDetailScreen(id: String) {
     var landed by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     val editing = draft != null
+    if (editing) router.ProtectInlineEdit(Route.RemDetail(id))
 
     /** 保存：先传图（传成的记进这一行，传不成的留在编辑态等重发）—— **失败不拦保存**；落库的是「最新那行 + 这一页真改过的字段」。 */
     fun saveEdit() {

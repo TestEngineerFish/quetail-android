@@ -200,8 +200,24 @@ internal object MailStore {
     /** 账号目录仅在作者打开时请求。 */
     suspend fun folders(id: String) = io { wire(id).folders().also { account(id) } }
 
-    /** 只读请求完成后再次检查账号存在。 */
-    suspend fun read(header: MailHeader) = io { wire(header.ref.account).read(header).also { account(header.ref.account) } }
+    /** 仅在已载入账号、已结束编辑后才解析通知。损坏或过期链接统一回到收件箱。 */
+    suspend fun notice(tap: MailTap): MailOpen? = io {
+        if (catalog.snapshot.accounts.isEmpty()) return@io null
+        val ref = runCatching { MailLocal.openNotice(tap) }.getOrNull() ?: return@io null
+        catalog.snapshot.notice(ref)
+    }
+
+    /** 只读请求完成后再次检查账号及世代，避免拉取途中移除邮箱或重建收件箱。 */
+    suspend fun read(target: MailOpen): MailLetter = io {
+        val ref = target.ref
+        if (target.viaNotice && !catalog.snapshot.acceptsNotice(ref)) throw MailFailure(MailIssue.Changed)
+        val client = wire(ref.account)
+        val letter = target.row?.let(client::read) ?: client.readInbox(ref)
+        account(ref.account)
+        if (letter.header.ref != ref || (target.viaNotice && !catalog.snapshot.acceptsNotice(ref)))
+            throw MailFailure(MailIssue.Changed)
+        letter
+    }
 
     /** 索引只缓存摘要；不覆盖标志、位置或新一代目录中的同号邮件。 */
     suspend fun snippets(id: String, rows: List<MailHeader>): Map<MailRef, String> = slots.withPermit {
