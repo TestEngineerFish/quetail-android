@@ -17,11 +17,23 @@ object AccountSwitchRules {
 
     fun plan(lastUser: String?, lastServer: String?, user: String, server: String, pending: Int): AccountSwitchPlan {
         if (lastUser.isNullOrEmpty() || lastUser == LEGACY_SHARED_USER) return AccountSwitchPlan.Adopt
-        if (lastUser == user && (lastServer == null || lastServer == server)) return AccountSwitchPlan.Same
+        if (sameSource(lastUser, lastServer, user, server)) return AccountSwitchPlan.Same
         return if (pending > 0) AccountSwitchPlan.Ask else AccountSwitchPlan.Replace
     }
 
-    fun identity(user: String, server: String) = server + "\u0000" + user
+    /** iOS: AccountSwitchRules.swift。换号和增量同步都要核对账号与来源，不误清离线改动。 */
+    fun sameSource(lastUser: String?, lastServer: String?, user: String, server: String): Boolean =
+        (lastUser == null || lastUser == user) && (lastServer == null || OfficialServer.same(lastServer, server))
+
+    /** 同一账号换官方地址时，换号决定和主题授权仍归原用户。 */
+    fun identity(user: String, server: String) = OfficialServer.migrated(server) + "\u0000" + user
+
+    /** 主题授权文件存的是服务地址和账号的组合，只迁移分隔符前的地址。 */
+    fun migratedIdentity(stored: String): String {
+        val split = stored.indexOf('\u0000')
+        return if (split < 0) stored else OfficialServer.migrated(stored.take(split)) + stored.substring(split)
+    }
+
     fun key(from: String, to: String) = from + "\u0001" + to
 
     val TITLE: String get() = uiStr(R.string.asw_title)

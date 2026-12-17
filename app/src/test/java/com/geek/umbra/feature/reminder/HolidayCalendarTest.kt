@@ -32,6 +32,10 @@ class HolidayCalendarTest {
     @Test fun merge() {
         val d26 = HolidayYearEntry(listOf(CnHolidayDay("2026-10-01", true)), true, "a")
         val d27 = HolidayYearEntry(emptyList(), false, "b")
+        val legacyHost = HolidayCacheFile("https://umbra.tingyusha.xyz", mapOf("2026" to d26))
+        val currentHost = "https://api.quetail.com"
+        assertTrue(HolidayRules.calendar(legacyHost, currentHost) != null)
+        assertEquals(legacyHost.years, HolidayRules.merged(legacyHost, currentHost, emptyList()).years)
         val stored = HolidayCacheFile("https://s1", mapOf("2026" to d26, "2027" to d27))
         assertEquals(stored, HolidayRules.merged(stored, "https://s1", listOf(2026 to CnHolidayFetch.UpstreamFailed, 2027 to CnHolidayFetch.Failed)))
         val new26 = HolidayYearEntry(listOf(CnHolidayDay("2026-10-02", true)), true, "c")

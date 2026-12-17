@@ -7,6 +7,7 @@
 // 纯 Kotlin，不 import android.*。
 package com.geek.umbra.feature.reminder
 
+import com.geek.umbra.net.OfficialServer
 import com.geek.umbra.R
 import com.geek.umbra.app.uiStr
 
@@ -88,14 +89,14 @@ object HolidayRules {
 
     /** 一轮拉取之后本地该存成什么样：不是这台服务端的从空开始；拿到的整年替换；没拿到的保留。 */
     fun merged(stored: HolidayCacheFile?, server: String, results: List<Pair<Int, CnHolidayFetch>>): HolidayCacheFile {
-        val years = (if (stored?.server == server) stored.years else null)?.toMutableMap() ?: mutableMapOf()
+        val years = (if (stored != null && OfficialServer.same(stored.server, server)) stored.years else null)?.toMutableMap() ?: mutableMapOf()
         for ((y, f) in results) f.entry?.let { years[y.toString()] = it }
         return HolidayCacheFile(server, years)
     }
 
     /** 推进该用的日历：存的那份是这台服务端的才用，否则 null（只认周六日）。 */
     fun calendar(file: HolidayCacheFile?, server: String): HolidayCalendar? {
-        if (file == null || file.server != server) return null
+        if (file == null || !OfficialServer.same(file.server, server)) return null
         return from(file.years.mapValues { it.value.days })
     }
 

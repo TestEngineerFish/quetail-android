@@ -274,7 +274,9 @@ object ThemeStore {
         WidgetBridge.themeChanged()
     }
 
-    private fun readOwner(): String? = runCatching { ownerFile.readText() }.getOrNull()?.takeIf { it.isNotEmpty() }
+    /** 先迁移旧站授权的归属，再做换号判断，避免没有网络时错删本机主题授权。 */
+    private fun readOwner(): String? = runCatching { ownerFile.readText() }.getOrNull()
+        ?.takeIf { it.isNotEmpty() }?.let(AccountSwitchRules::migratedIdentity)
 
     /** 读许可证时要对上的账号：登着就是现在这个；冷启动还没问到（有令牌）先信记下的；没登录 → null（不认任何许可证）。 */
     private fun licenseAccount(owner: String?): String? = when (AppGraph.auth.login.value) {
