@@ -7,6 +7,7 @@
 //   3. **本地缓存是缓存不是真相**：断网时读它、写它并排队，联网后按 updated_at_ms 合并。提醒不能因为断网就不能用。
 package com.geek.umbra.feature.reminder
 
+import com.geek.umbra.net.OfficialServer
 import com.geek.umbra.R
 import com.geek.umbra.app.uiStr
 import com.geek.umbra.net.UmbraJson
@@ -201,7 +202,7 @@ object ReminderPushFail {
 
 object ReminderServerSwitch {
     /** 存过地址、而且和这一次的不一样才算换。没存过（首装 / 升级前）不算 —— 算了的话升级当天清空全部提醒。 */
-    fun switched(storedServer: String?, server: String): Boolean = !storedServer.isNullOrEmpty() && storedServer != server
+    fun switched(storedServer: String?, server: String): Boolean = !storedServer.isNullOrEmpty() && !OfficialServer.same(storedServer, server)
 
     /** 这一行算不算「还没推上去的本机改动」：dirty 但 pendingSinceMs != null 的是自动推进出来的，不算。 */
     fun isLocalChange(r: Reminder): Boolean = r.dirty && r.pendingSinceMs == null
@@ -219,7 +220,7 @@ object ReminderServerSwitch {
 object ReminderWatermark {
     /** 这一次拉增量该带的 since：水位线只对给它的那台服务端有意义，对不上就从 0 拉全量。 */
     fun since(storedMs: Long, storedServer: String?, server: String): Long =
-        if (storedServer == null || storedServer != server) 0 else maxOf(0, storedMs)
+        if (storedServer == null || !OfficialServer.same(storedServer, server)) 0 else maxOf(0, storedMs)
 }
 
 // MARK: - 附件上不上行（umbra-ios#39）

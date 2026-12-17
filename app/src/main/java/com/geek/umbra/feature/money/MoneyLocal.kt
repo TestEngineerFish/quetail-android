@@ -529,7 +529,7 @@ object MoneyLocal {
             }
         }
         // 第一次登录（单机期的数据）/ 换了服务端：水位线归零从头拉；本机 dirty 的照推 —— 它们归到这个账号名下。
-        val sameSource = (meta.lastSyncServer == null || meta.lastSyncServer == server) && (meta.lastSyncUser == null || meta.lastSyncUser == user)
+        val sameSource = AccountSwitchRules.sameSource(meta.lastSyncUser, meta.lastSyncServer, user, server)
         val since = if (sameSource) meta.lastSyncMs else 0L
 
         // ① 分类全量往返（先于流水：流水的 cat 要指向服务端认得的 slug）

@@ -8,6 +8,39 @@ import org.junit.Test
 
 /** 网络层纯判据用例。输入输出照抄 iOS Tools/swifttests 里对应的用例；改判据先改这里。 */
 class NetRulesTest {
+    /** 对齐 iOS URLRulesTests，避免误迁移自建服务和跨域放行凭证。 */
+    @Test fun officialAddress() {
+        val old = "https://umbra.tingyusha.xyz"
+        val current = "https://api.quetail.com"
+        assertEquals(current, OfficialServer.current)
+        for (address in listOf(old, " HTTPS://UMBRA.TINGYUSHA.XYZ:443/// ", "$current/")) {
+            assertEquals(current, OfficialServer.migrated(address))
+        }
+        for (address in listOf("$old.example", "$old/proxy", "$old:8443", "$old@example.org",
+                "$old?from=app", "http://localhost:8787", "https://self.example/path/")) {
+            assertEquals(address, OfficialServer.migrated(address))
+        }
+        assertFalse(UmbraUrl.followsRedirect(current, old))
+        assertEquals("http://127.0.0.1:8787", OfficialServer.effective(null, debug = true))
+        assertEquals(current, OfficialServer.effective(null, debug = false))
+        assertEquals(current, OfficialServer.effective(old, debug = true))
+    }
+
+    /** 对齐 iOS AccountSwitchRulesTests，主题授权同样绑定服务和账号。 */
+    @Test fun officialAccount() {
+        val old = "https://umbra.tingyusha.xyz"
+        val current = "https://api.quetail.com"
+        val rules = AccountSwitchRules
+        assertEquals(AccountSwitchPlan.Same, rules.plan("7", old, "7", current, 1))
+        assertEquals(AccountSwitchPlan.Ask, rules.plan("7", old, "8", current, 1))
+        assertTrue(rules.sameSource("7", old, "7", current))
+        assertFalse(rules.sameSource("7", old, "8", current))
+        assertEquals(rules.identity("7", old), rules.identity("7", current))
+        assertEquals(rules.identity("7", current), rules.migratedIdentity("$old\u00007"))
+        assertEquals("https://example.org\u00007", rules.migratedIdentity("https://example.org\u00007"))
+        assertEquals("malformed", rules.migratedIdentity("malformed"))
+    }
+
     @Test fun encodeURIComponent() {
         assertEquals("a%2Bb%3D%2F%3F%23", UmbraUrl.value("a+b=/?#"))
         assertEquals("-_.!~*'()", UmbraUrl.value("-_.!~*'()"))

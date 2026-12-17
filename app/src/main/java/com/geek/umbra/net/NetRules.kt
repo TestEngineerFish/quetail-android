@@ -9,6 +9,25 @@ import com.geek.umbra.app.Brand
 
 import java.net.URI
 
+/** iOS: URLRules.swift。旧站仅作历史存储标识，所有网络调用都直接使用新站。 */
+object OfficialServer {
+    /** 正式环境首次安装和旧站迁移的唯一目标。 */
+    const val current = "https://api.quetail.com"
+
+    /** 严格匹配 HTTPS 根地址。保留自建地址、其他端口和前缀路径，不按域名后缀替换。 */
+    fun migrated(server: String): String {
+        val base = server.trim().lowercase().trimEnd('/').removeSuffix(":443")
+        return if (base == "https://umbra.tingyusha.xyz" || base == current) current else server
+    }
+
+    /** 调试版沿用回环预览环境，显式指定的地址优先。 */
+    fun effective(stored: String?, debug: Boolean): String =
+        stored?.takeIf { it.isNotBlank() }?.let(::migrated) ?: if (debug) "http://127.0.0.1:8787" else current
+
+    /** 只供本机缓存和同步水位判断。凭据和网络跳转仍须检查真实目标。 */
+    fun same(stored: String, server: String): Boolean = stored == server || migrated(stored) == migrated(server)
+}
+
 /** URL 相关。 */
 object UmbraUrl {
     /**

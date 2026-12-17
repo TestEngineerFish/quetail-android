@@ -242,7 +242,7 @@ object InspirationLocal {
                 }
             }
         }
-        val same = (meta.lastSyncServer == null || meta.lastSyncServer == server) && (meta.lastSyncUser == null || meta.lastSyncUser == user)
+        val same = AccountSwitchRules.sameSource(meta.lastSyncUser, meta.lastSyncServer, user, server)
         val since = if (same) meta.lastSyncMs else 0L
         // ① 墓碑
         if (tombs.isNotEmpty()) {

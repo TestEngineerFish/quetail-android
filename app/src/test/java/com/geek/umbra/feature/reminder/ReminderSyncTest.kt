@@ -193,6 +193,10 @@ class ReminderSyncTest {
 
     @Test fun serverSwitch() {
         val a = "https://a.example"; val b = "https://b.example"
+        val old = "https://umbra.tingyusha.xyz"
+        val current = "https://api.quetail.com"
+        assertFalse(ReminderServerSwitch.switched(old, current))
+        assertEquals(800L, ReminderWatermark.since(800, old, current))
         assertFalse(ReminderServerSwitch.switched(null, a)); assertFalse(ReminderServerSwitch.switched("", a))
         assertFalse(ReminderServerSwitch.switched(a, a)); assertTrue(ReminderServerSwitch.switched(a, b))
         val clean = row().copy(id = "clean")

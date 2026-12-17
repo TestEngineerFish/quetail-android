@@ -62,7 +62,16 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
 
     val snapshot: StateFlow<Preferences> = runBlocking {
         val first = runCatching { store.data.first() }.getOrDefault(emptyPreferences())
-        store.data.stateIn(scope, SharingStarted.Eagerly, first)
+        // 在首个快照之前迁移。写盘失败时 getter 仍必须直接返回新地址，以免首个网络请求发给旧域。
+        val previous = first[K.serverUrl]
+        val current = if (previous != null && OfficialServer.migrated(previous) != previous) {
+            runCatching {
+                store.edit { prefs ->
+                    if (prefs[K.serverUrl] == previous) prefs[K.serverUrl] = OfficialServer.migrated(previous)
+                }
+            }.getOrDefault(first)
+        } else first
+        store.data.stateIn(scope, SharingStarted.Eagerly, current)
     }
 
     init {
@@ -91,11 +100,8 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
      * setter 留着给将来的「连接」页用：去首尾空白和末尾 `/`。
      */
     var serverUrl: String
-        // 预览注入：这条预览分支在模拟器里验收，界面上服务器地址写死改不了 —— debug 包没落过显式地址时指到
-        // 模拟器的宿主机回环 mock（10.0.2.2:8787）。正式合并前随其余预览注入一起拆掉（BotStore/EngineStore/ChatStore 头部同一处说明）。
-        get() = this[K.serverUrl]?.takeIf { it.isNotBlank() }
-            ?: if (com.geek.umbra.BuildConfig.DEBUG) "http://127.0.0.1:8787" else DEFAULT_SERVER
-        set(v) = set(K.serverUrl, v.trim().trimEnd('/'))
+        get() = OfficialServer.effective(this[K.serverUrl], com.geek.umbra.BuildConfig.DEBUG)
+        set(v) = set(K.serverUrl, OfficialServer.migrated(v.trim().trimEnd('/')))
 
     val clientId: String get() = this[K.clientId] ?: "android-unknown"
 
@@ -116,8 +122,4 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
         set(v) = set(K.standalone, v)
 
     val signedOut: Boolean get() = this[K.signedOut] ?: false
-
-    companion object {
-        const val DEFAULT_SERVER = "https://umbra.tingyusha.xyz"
-    }
 }
