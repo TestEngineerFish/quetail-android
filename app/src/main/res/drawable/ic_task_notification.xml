@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 任务通知和主题图标共用单色剪影，系统按当前主题着色。 -->
+<!-- 保留桌面主题图标引用的单色鸟形，任务通知另用 ic_task_list_notification。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

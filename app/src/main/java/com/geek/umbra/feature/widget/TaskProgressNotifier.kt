@@ -340,7 +340,7 @@ object TaskProgressNotifier {
                 style.setProgress(done.coerceIn(0, total))
             } else style.setProgressIndeterminate(running)
             val builder = Notification.Builder(ctx, CHANNEL_LIVE)
-                .setSmallIcon(R.drawable.ic_task_notification)
+                .setSmallIcon(R.drawable.ic_task_list_notification)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setColor(orange)
@@ -361,7 +361,7 @@ object TaskProgressNotifier {
         } else {
             // 旧版的进度条换不了段色：需确认时只停住（答复 #9：旧版无法换色就只停住）。
             NotificationCompat.Builder(ctx, CHANNEL_LIVE)
-                .setSmallIcon(R.drawable.ic_task_notification)
+                .setSmallIcon(R.drawable.ic_task_list_notification)
                 .setContentTitle(title)
                 .setContentText(body)
                 // 需确认的问话 2 行截断：系统展开模板不限行数，这里只能给 BigText，行数由系统决定。
@@ -428,7 +428,7 @@ object TaskProgressNotifier {
     ) {
         ensureChannels(ctx)
         val n = NotificationCompat.Builder(ctx, CHANNEL_RESULT)
-            .setSmallIcon(R.drawable.ic_task_notification)
+            .setSmallIcon(R.drawable.ic_task_list_notification)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
