@@ -74,6 +74,17 @@ class MailLocalTest {
         assertEquals("Mail · Lin", MailRules.noticeText("Mail", header.copy(sender = "MAIL · Lin")).title)
     }
 
+    /** 邮件系统反复加标签或省略分隔空格时，保留真实姓名及其中的间隔号。 */
+    @Test fun repeatedMailPrefixesIgnoreSpacing() {
+        for (name in listOf("邮件·小林", "邮件 · 邮件·小林", "邮件\u3000·邮件·  小林", "邮\u202E件·小林")) {
+            assertEquals("邮件 · 小林", MailRules.noticeText("邮件", header.copy(sender = name)).title)
+        }
+        assertEquals("邮件", MailRules.noticeText("邮件", header.copy(sender = "邮件·邮件 · ")).title)
+        assertEquals("邮件 · 邮件管理员·小林", MailRules.noticeText("邮件", header.copy(sender = "邮件·邮件管理员·小林")).title)
+        assertEquals("Mail · Lin", MailRules.noticeText("Mail", header.copy(sender = "Mail · MAIL · mail· Lin")).title)
+        assertEquals("Mail · Mailroom", MailRules.noticeText("Mail", header.copy(sender = "Mailroom")).title)
+    }
+
     /** 汇总只带数量，不能把定位用的最新信头、摘要或地址作为额外预览发给系统。 */
     @Test fun groupedNoticeUsesLocalizedCountOnly() {
         val row = header.copy(sender = "sender@example.test", snippet = "私密正文")

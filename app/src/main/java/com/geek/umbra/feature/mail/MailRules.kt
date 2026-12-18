@@ -170,9 +170,13 @@ internal object MailRules {
         val prefix = "$source · "
         if (summary != null) return MailNoticeText(prefix + summary, null)
         // 外部发件人名可能带换行或双向文本控制符，不能让它改写通知首行的来源。
-        val sender = item.sender.replace(Regex("[\\p{Cc}\\p{Zl}\\p{Zp}\u202A-\u202E\u2066-\u2069]+"), " ").trim()
-        val detail = if (sender.startsWith(prefix, ignoreCase = true)) sender.drop(prefix.length).trim() else sender
-        val title = if (detail.isEmpty() || detail.equals(source, ignoreCase = true)) source else prefix + detail
+        var detail = item.sender.replace(Regex("[\u202A-\u202E\u2066-\u2069]"), "")
+            .replace(Regex("[\\p{Cc}\\p{Z}]+"), " ").trim()
+        // 与 PC 的 noticeTitle 一样，只剥离开头独立的来源标签，保留「邮件管理员」和姓名里的间隔号。
+        while (detail.isNotEmpty() && detail.substringBefore('·').trimEnd().equals(source, ignoreCase = true)) {
+            detail = detail.substringAfter('·', "").trimStart()
+        }
+        val title = if (detail.isEmpty()) source else prefix + detail
         return MailNoticeText(title, item.subject)
     }
 
