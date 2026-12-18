@@ -1785,4 +1785,7 @@
     <string name="s_c5e15bb8">（没写）</string>
     <string name="s_eb27a46b">（示意，不是真数据）</string>
     <string name="s_a9b0a67e">＋ 新增分类</string>
+    <string name="vault_image_save">存到相册</string>
+    <string name="vault_image_saved">已存到相册</string>
+    <string name="vault_image_noPermission">没有相册权限，请到系统设置里允许添加照片</string>
 </resources>

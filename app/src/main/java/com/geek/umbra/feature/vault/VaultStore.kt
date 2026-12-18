@@ -470,14 +470,14 @@ object VaultStore {
 
     /**
      * 画布版附件：从云端 `GET /files/{fileId}` 拉那份密文、用**当前库**的 VaultKey 解开。拉不到 / 解不开 / 没解锁 → null。
-     * ⚠️ 统一出口 [UmbraHttp.raw] 只回文本（`body.string()`），二进制会被按 UTF-8 解坏 —— 所以这里直接用它的 OkHttp 客户端，
-     * 请求闸 / Bearer 照它的规矩手搭一遍（地基缺「取字节」的接口，已报告）。
+     * ⚠️ 服务端对 OSS 上的文件回 302 到签名 URL（跨源），所以要 `followHttpsAway = true`（只认 https、跳过去时
+     * `UmbraHttp` 自己去掉登录头）—— 不传的话跨源 3xx 当失败，附件永远「暂时看不了」（与 iOS 端同根因）。
      */
     suspend fun attachmentBytes(fileId: String): ByteArray? {
         attPlain[fileId]?.let { return it }
         if (auk == null || fileId.isEmpty()) return null
         val gen = unlockGen
-        val data = http.bytes("/files/" + UmbraUrl.segment(fileId)).dataOrNull ?: return null
+        val data = http.bytes("/files/" + UmbraUrl.segment(fileId), followHttpsAway = true).dataOrNull ?: return null
         if (gen != unlockGen) return null
         val vk = vaultKeys[s.curVaultId] ?: return null
         val plain = withContext(Dispatchers.Default) { VaultCrypto.aesDecryptBytes(vk, data) } ?: return null
