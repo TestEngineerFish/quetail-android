@@ -445,81 +445,9 @@ object ChatStore {
     private suspend fun fetchHistory(conv: String, beforeId: Long? = null): List<JsonObject>? {
         // Bot 会话是独立端点（P3 附录）：不进 /history，避免服务端把 Bot 记录和秘书记录混在一张表里。
         com.geek.umbra.feature.bot.BotRules.botId(conv)?.let { bid ->
-            // 预览注入：服务端 /bots/{id}/messages 尚未部署，首屏先回两条预览消息（含一张「秘书派来的活」委派卡），
-            // 让 Bot 会话页不连服务端也能验收；翻页回空。服务端上线后恢复 BotApi.messages(bid, beforeId, ...) 的调用。
-            // 离线演示：验收（b2）钉的家里电脑不在线，最后一条用户消息排队等上线
-            if (bid == "b2" && beforeId == null) return listOf(
-                buildJsonObject {
-                    put("id", 20); put("role", "user"); put("content", "上一轮界面的验收做完了吗"); put("created_at", "2026-12-08T10:00:00+00:00")
-                    put("meta", buildJsonObject {})
-                },
-                buildJsonObject {
-                    put("id", 21); put("role", "assistant"); put("content", "界面结构看了一遍，还差两处对齐没核。等我把对比列出来。"); put("created_at", "2026-12-08T10:01:00+00:00")
-                    put("meta", buildJsonObject {
-                        put("engine", buildJsonObject {
-                            put("channel", "api")
-                            put("source", buildJsonObject { put("id", "deepseek"); put("label", "DeepSeek") })
-                            put("model", buildJsonObject { put("id", "deepseek-v4-pro"); put("label", "deepseek-v4-pro") })
-                            put("account", buildJsonObject { put("kind", "key"); put("label", "工作用") })
-                        })
-                    })
-                },
-                buildJsonObject {
-                    put("id", 22); put("role", "user"); put("content", "列出来直接发我"); put("created_at", "2026-12-08T10:05:00+00:00")
-                    put("meta", buildJsonObject { put("queue_state", "queued") })
-                },
-            )
-            if (beforeId == null) return listOf(
-                buildJsonObject {
-                    put("id", 20); put("role", "user"); put("content", "帮我看看棋牌小程序的前端界面"); put("created_at", "2026-12-08T10:00:00+00:00")
-                    put("meta", buildJsonObject {})
-                },
-                buildJsonObject {
-                    put("id", 21); put("role", "assistant"); put("content", "我会先看 React 组件边界，再给你一个最小改动方案。"); put("created_at", "2026-12-08T10:01:00+00:00")
-                    put("meta", buildJsonObject {
-                        put("bot_delegation", buildJsonObject {
-                            put("task_id", "t1"); put("step_id", "s2"); put("goal", "实现界面与规则"); put("status", "running")
-                        })
-                        put("engine", buildJsonObject {
-                            put("channel", "local_agent")
-                            put("source", buildJsonObject { put("id", "cursor"); put("label", "Cursor") })
-                            put("model", buildJsonObject { put("id", "sonnet"); put("label", "Sonnet 4.5") })
-                            put("account", buildJsonObject { put("kind", "device"); put("id", "d1"); put("label", "公司电脑") })
-                        })
-                    })
-                },
-                buildJsonObject {
-                    put("id", 22); put("role", "user"); put("content", "先只改登录页"); put("created_at", "2026-12-08T10:02:00+00:00")
-                    put("meta", buildJsonObject {})
-                },
-                buildJsonObject {
-                    put("id", 23); put("role", "assistant"); put("content", "好，范围收在登录页：先看它的布局文件，改动限在两个文件里。"); put("created_at", "2026-12-08T10:03:00+00:00")
-                    put("meta", buildJsonObject {
-                        put("engine", buildJsonObject {
-                            put("channel", "api")
-                            put("source", buildJsonObject { put("id", "deepseek"); put("label", "DeepSeek") })
-                            put("model", buildJsonObject { put("id", "deepseek-v4-pro"); put("label", "deepseek-v4-pro") })
-                            put("account", buildJsonObject { put("kind", "key"); put("label", "工作用") })
-                        })
-                    })
-                },
-            )
-            return emptyList()
+            return com.geek.umbra.feature.bot.BotApi.messages(bid, beforeId)
         }
-        // 预览注入：秘书会话首屏两条假消息，翻页回空。服务端部署后拆掉这段、恢复直接走 /history。
-        if (conv == MAIN_CONV) {
-            if (beforeId == null) return listOf(
-                buildJsonObject {
-                    put("id", 11); put("role", "user"); put("content", "帮我做个棋牌小程序的前端"); put("created_at", "2026-12-08T09:30:00+00:00")
-                    put("meta", buildJsonObject {})
-                },
-                buildJsonObject {
-                    put("id", 12); put("role", "assistant"); put("content", "我先拆了个方案，你确认后开工。界面部分我打算交给「前端」，验收交给「验收」。"); put("created_at", "2026-12-08T09:31:00+00:00")
-                    put("meta", buildJsonObject {})
-                },
-            )
-            return emptyList()
-        }
+
         return AppGraph.http.get<List<JsonObject>>(
             "/history",
             mapOf("limit" to ChatHistoryPaging.PAGE_SIZE, "conversation" to conv, "before_id" to beforeId),
@@ -532,8 +460,6 @@ object ChatStore {
         isLoadingHistory = true
         AppGraph.scope.launch {
             val messages = withContext(BackgroundWork) { fetchHistory(MAIN_CONV) }
-            // 预览注入：秘书会话也铺假历史，并在铺完后用真实帧路径推一张带承接人的方案卡（S6 验收点）。
-            // 服务端部署后连同 fetchHistory 的预览分支一起拆掉。
             isLoadingHistory = false
             val s = store(MAIN_CONV)
             val wasLoaded = s.loaded
@@ -544,30 +470,6 @@ object ChatStore {
             if (messages != null) refreshCapCalls()
             s.paging = ChatHistoryPaging.afterFirst(messages?.map { msgId(it) }, merges, s.paging)
             reflect(MAIN_CONV)
-            if (messages != null) handleMessage(buildJsonObject {
-                put("type", "question_card")
-                put("card_id", "preview-plan-1")
-                put("kind", "plan")
-                put("title", "实施方案")
-                put("questions", buildJsonArray {
-                    add(buildJsonObject {
-                        put("id", "q1"); put("text", "按这个方案开工？")
-                        put("options", buildJsonArray { add(JsonPrimitive("开工")); add(JsonPrimitive("再改改")) })
-                    })
-                })
-                put("steps", buildJsonArray {
-                    add(buildJsonObject {
-                        put("title", "搭界面骨架")
-                        put("assignee", buildJsonObject { put("bot_id", "b1"); put("name", "前端") })
-                    })
-                    add(buildJsonObject {
-                        put("title", "写纯判据与用例")
-                        put("assignee", buildJsonObject { put("bot_id", "b1"); put("name", "前端") })
-                    })
-                    add(buildJsonObject { put("title", "整体验收") })
-                })
-                put("reviewer", buildJsonObject { put("bot_id", "b2"); put("name", "验收") })
-            })
         }
     }
 

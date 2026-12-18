@@ -21,7 +21,8 @@ class NetRulesTest {
             assertEquals(address, OfficialServer.migrated(address))
         }
         assertFalse(UmbraUrl.followsRedirect(current, old))
-        assertEquals("http://127.0.0.1:8787", OfficialServer.effective(null, debug = true))
+        // #40：debug 包无显式地址也回正式站（原来写死回环预览地址，调试包会静默连本机）。
+        assertEquals(current, OfficialServer.effective(null, debug = true))
         assertEquals(current, OfficialServer.effective(null, debug = false))
         assertEquals(current, OfficialServer.effective(old, debug = true))
     }

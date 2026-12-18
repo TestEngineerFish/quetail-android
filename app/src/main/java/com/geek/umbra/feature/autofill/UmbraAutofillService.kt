@@ -69,7 +69,11 @@ object AutofillParser {
         }
         // 只有一个密码框、没认出账号框时：密码框前面那个文本框多半就是账号（很多 App 不给提示）。
         if (users.isEmpty() && passes.isNotEmpty()) lastPlainBeforePass?.let { users += it }
-        return ParsedFields(users.distinct(), passes.distinct(), domain, structure.activityComponent?.packageName ?: "")
+        // issue #43：webDomain 是请求方自报的 —— 任意 App 都能把自己的输入框标成 paypal.com。
+        // 只有可信浏览器（[AutofillRules.TRUSTED_BROWSERS]）上报的域名才进 target；其它请求方一律丢域名、按 App 处理。
+        val pkg = structure.activityComponent?.packageName ?: ""
+        val trustedDomain = if (AutofillRules.trustedBrowser(pkg)) domain else ""
+        return ParsedFields(users.distinct(), passes.distinct(), trustedDomain, pkg)
     }
 
     private fun walk(n: AssistStructure.ViewNode, f: (AssistStructure.ViewNode) -> Unit) {

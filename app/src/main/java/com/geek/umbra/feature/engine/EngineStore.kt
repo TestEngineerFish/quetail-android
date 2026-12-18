@@ -39,32 +39,6 @@ object EngineStore {
 
     /** 拉一个岗位的目录与链。keys 是全账户共用，只有秘书页需要时顺带刷新。 */
     suspend fun loadAll(role: String = "secretary", includeKeys: Boolean = role == "secretary") = coroutineScope {
-        // 预览注入：服务端 /engines 与 /bots 尚未部署，部署前先回一条预览引擎链，让秘书 / Bot 的模型页不连服务端也能验收。
-        // 下面 return@coroutineScope 之后的真实接线在服务端上线时恢复（把这段提前返回删掉即可）。
-        val previewEngine = EngineSummary(
-            key = "api:deepseek/deepseek-v4-pro@key:k1", channel = "api",
-            source = EngineSource("deepseek", "DeepSeek"), model = EngineModel("deepseek-v4-pro", "deepseek-v4-pro"),
-            account = EngineAccount(kind = "key", id = "k1", label = "工作用", last4 = "a1b2"), payer = "user_key", dataTo = "DeepSeek",
-        )
-        _chains.value = _chains.value + (role to EngineChain(role = role, version = 1, items = listOf(previewEngine)))
-        _catalogs.value = _catalogs.value + (role to EngineCatalog(
-            role = role, channels = listOf("api", "local_agent"),
-            platform = listOf(previewEngine.copy(key = "api:platform/qwen4-max@platform", account = EngineAccount(kind = "platform", label = null), payer = "platform", model = EngineModel("qwen4-max", "qwen4-max"), source = EngineSource("platform", com.geek.umbra.app.Brand.displayName), admission = EngineAdmission("passed", 1765000000000))),
-            keys = listOf(EngineCatalogKey(id = "k1", source = "deepseek", label = "工作用", last4 = "a1b2", status = "ok", models = listOf(previewEngine))),
-            // S1 修正的预览面：无列模型命令的程序第一项是「程序默认」（id 为空串 = 不传模型参数）；
-            // 编辑器版程序（Grok Build）报「已安装 · 不支持后台接活」，置灰但保留——不再报未登录。
-            localAgents = listOf(
-                previewEngine.copy(key = "local_agent:claude_code/@device:d1", channel = "local_agent", source = EngineSource("claude_code", "Claude Code"), model = EngineModel("", "程序默认"), account = EngineAccount(kind = "device", id = "d1", label = "公司电脑"), payer = "user_subscription", dataTo = "Anthropic"),
-                previewEngine.copy(key = "local_agent:claude_code/sonnet@device:d1", channel = "local_agent", source = EngineSource("claude_code", "Claude Code"), model = EngineModel("sonnet", "Sonnet"), account = EngineAccount(kind = "device", id = "d1", label = "公司电脑"), payer = "user_subscription", dataTo = "Anthropic"),
-                previewEngine.copy(key = "local_agent:claude_code/opus@device:d1", channel = "local_agent", source = EngineSource("claude_code", "Claude Code"), model = EngineModel("opus", "Opus"), account = EngineAccount(kind = "device", id = "d1", label = "公司电脑"), payer = "user_subscription", dataTo = "Anthropic"),
-                previewEngine.copy(key = "local_agent:claude_code/haiku@device:d1", channel = "local_agent", source = EngineSource("claude_code", "Claude Code"), model = EngineModel("haiku", "Haiku"), account = EngineAccount(kind = "device", id = "d1", label = "公司电脑"), payer = "user_subscription", dataTo = "Anthropic"),
-                previewEngine.copy(key = "local_agent:codex/@device:d1", channel = "local_agent", source = EngineSource("codex", "Codex"), model = EngineModel("", "程序默认"), account = EngineAccount(kind = "device", id = "d1", label = "公司电脑"), payer = "user_subscription", dataTo = "OpenAI"),
-                previewEngine.copy(key = "local_agent:grok_build/@device:d1", channel = "local_agent", source = EngineSource("grok_build", "Grok Build"), model = EngineModel("", "程序默认"), account = EngineAccount(kind = "device", id = "d1", label = "公司电脑"), payer = "user_subscription", dataTo = "xAI", available = false, unavailableReason = "已安装 · 不支持后台接活"),
-                previewEngine.copy(key = "local_agent:cursor/sonnet@device:d2", channel = "local_agent", source = EngineSource("cursor", "Cursor"), model = EngineModel("sonnet", "Sonnet 4.5"), account = EngineAccount(kind = "device", id = "d2", label = "家里电脑"), payer = "user_subscription", dataTo = "Cursor 及其模型提供方", available = false, unavailableReason = "不在线"),
-            ),
-        ))
-        _errors.value = _errors.value - role
-        return@coroutineScope
         val catJob = async { EngineApi.catalog(role) }
         val chainJob = async { EngineApi.chain(role) }
         val keyJob = if (includeKeys) async { EngineApi.keys() } else null
@@ -116,7 +90,10 @@ object EngineStore {
         is HttpResult.Ok -> ""
     }
 
+    /** 登出时清掉链与目录：联网功能的页面在守卫「关」之后不该还挂着上一账号的引擎信息。 */
     fun clear() {
-        // 预览注入期间不清空：清掉之后模型页连预览链都没有，验收就看不到东西了。接回真实接口时恢复各 StateFlow 的重置。
+        _chains.value = emptyMap()
+        _catalogs.value = emptyMap()
+        _errors.value = emptyMap()
     }
 }

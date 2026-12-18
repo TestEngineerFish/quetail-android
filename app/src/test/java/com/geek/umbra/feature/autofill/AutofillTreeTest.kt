@@ -18,10 +18,13 @@ class AutofillTreeTest {
     private fun app(p: String) = AutofillTarget("", p)
 
     @Test fun nameMatchWhenUrlEmpty() {
-        val c = AutofillRules.treeDirect(tree, web("gitlab.com"))
-        assertEquals("网址空着的 GitLab 按名称命中 gitlab.com", listOf("cloud:glab"), c.map { it.recordIdentifier })
-        assertEquals(listOf("cloud:glab"), AutofillRules.treeDirect(tree, app("com.gitlab.android")).map { it.recordIdentifier })
+        // #43：网址空的候选不再**直推**（名称匹配是宽松的，恶意 App 把名字起成目标站就能钓鱼）。
+        // 它们仍出现在解锁后的挑选面板里（treeCandidates 不变），只是不出现在输入框下面。
+        assertTrue("网址空的 GitLab 不再按名称直推", AutofillRules.treeDirect(tree, web("gitlab.com")).isEmpty())
+        assertTrue("网址空的 GitLab 不再按包名直推", AutofillRules.treeDirect(tree, app("com.gitlab.android")).isEmpty())
         assertTrue("有网址的不拿名称凑：Steam 的网址是 store.steampowered.com", AutofillRules.treeDirect(tree, web("steam.com")).isEmpty())
+        // 面板一侧照旧：名称匹配仍参与排序（只是不直推）。
+        assertTrue(AutofillRules.treeCandidates(tree, web("gitlab.com"), "").isNotEmpty())
     }
 
     @Test fun directSuggestionsByUrl() {
