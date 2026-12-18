@@ -3,6 +3,7 @@ package com.geek.umbra.feature.mail
 import com.geek.umbra.net.UmbraJson
 import org.junit.Assert.*
 import org.junit.Test
+import java.io.File
 import java.nio.charset.Charset
 import java.security.GeneralSecurityException
 import java.util.Properties
@@ -51,6 +52,49 @@ class MailLocalTest {
         for (wrong in listOf(header.ref.copy(account = "second"), header.ref.copy(folder = "Sent"),
             header.ref.copy(validity = 2), header.ref.copy(uid = 0))) {
             assertTrue(MailRules.noticeItems("first", few + header.copy(ref = wrong)).isEmpty())
+        }
+    }
+
+    /** 发件人和秘书同名、标题被截断或正文被系统折叠时，来源仍能从首行认出。 */
+    @Test fun singleMailNoticeStartsWithSource() {
+        val row = header.copy(sender = "秘书", snippet = "不能展示的正文")
+        assertEquals(MailNoticeText("邮件 · 秘书", "确认"), MailRules.noticeText("邮件", row))
+        val long = row.copy(sender = "林".repeat(240))
+        assertTrue(MailRules.noticeText("邮件", long).title.startsWith("邮件 · 林"))
+        assertEquals("邮件 · 小 林", MailRules.noticeText("邮件", row.copy(sender = " 小\r\n\u202E林 ")).title)
+    }
+
+    /** 来源本身、已经带来源的姓名和缺失姓名不拼出重复标题或空分隔符。 */
+    @Test fun mailSourceAppearsOnlyOnce() {
+        for (name in listOf("", "  ", "邮件", "邮件 · 邮件")) {
+            assertEquals("邮件", MailRules.noticeText("邮件", header.copy(sender = name)).title)
+        }
+        assertEquals("邮件 · 邮件管理员", MailRules.noticeText("邮件", header.copy(sender = "邮件管理员")).title)
+        assertEquals("Mail", MailRules.noticeText("Mail", header.copy(sender = "mail")).title)
+        assertEquals("Mail · Lin", MailRules.noticeText("Mail", header.copy(sender = "MAIL · Lin")).title)
+    }
+
+    /** 邮件系统反复加标签或省略分隔空格时，保留真实姓名及其中的间隔号。 */
+    @Test fun repeatedMailPrefixesIgnoreSpacing() {
+        for (name in listOf("邮件·小林", "邮件 · 邮件·小林", "邮件\u3000·邮件·  小林", "邮\u202E件·小林")) {
+            assertEquals("邮件 · 小林", MailRules.noticeText("邮件", header.copy(sender = name)).title)
+        }
+        assertEquals("邮件", MailRules.noticeText("邮件", header.copy(sender = "邮件·邮件 · ")).title)
+        assertEquals("邮件 · 邮件管理员·小林", MailRules.noticeText("邮件", header.copy(sender = "邮件·邮件管理员·小林")).title)
+        assertEquals("Mail · Lin", MailRules.noticeText("Mail", header.copy(sender = "Mail · MAIL · mail· Lin")).title)
+        assertEquals("Mail · Mailroom", MailRules.noticeText("Mail", header.copy(sender = "Mailroom")).title)
+    }
+
+    /** 汇总只带数量，不能把定位用的最新信头、摘要或地址作为额外预览发给系统。 */
+    @Test fun groupedNoticeUsesLocalizedCountOnly() {
+        val row = header.copy(sender = "sender@example.test", snippet = "私密正文")
+        for ((dir, expected) in listOf("values" to "邮件 · 4 封新邮件", "values-en" to "Mail · 4 new messages")) {
+            val path = "src/main/res/$dir/strings_mail.xml"
+            val xml = listOf(File(path), File("app/$path")).first { it.exists() }.readText()
+            // JVM 单测不启动 Android，从打包用的两份资源读实际文案。
+            fun value(key: String) = requireNotNull(Regex("<string name=\"$key\">([^<]+)</string>").find(xml)).groupValues[1]
+            val count = value("mail_new_count").format(java.util.Locale.ROOT, 4)
+            assertEquals(MailNoticeText(expected, null), MailRules.noticeText(value("mail_title"), row, count))
         }
     }
 
