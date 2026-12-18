@@ -296,7 +296,12 @@ object VaultClipboard {
         VaultPrefs.sp.edit().putLong(SensitiveClip.PREFS_KEY, stamp ?: -1L).apply()
         AppGraph.scope.launch {
             delay(TTL_MS)
-            if (stamp != null && currentStamp() == stamp) runCatching { cm.clearPrimaryClip() }
+            // Android 10 起后台 App 读不到剪贴板描述，currentStamp() 返回 null ——
+            // 老写法「null == stamp 不清」让最常用的用法（复制完切去别处粘贴）下永远不清（issue #41）。
+            // 到点先尽力读一次：读得到且已经不是这份 → 用户换过内容，不动；读不到（在后台）→ 直接清。
+            // 宁可误清一次后来复制的东西，也不能把保险箱明文留在剪贴板上。
+            val now = currentStamp()
+            if (stamp != null && (now == null || now == stamp)) runCatching { cm.clearPrimaryClip() }
         }
     }
 

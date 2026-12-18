@@ -45,6 +45,24 @@ class AutofillRulesTest {
         assertEquals(listOf("alice"), d.map { it.account.user })
     }
 
+    /** #43：直推资格收紧 —— 包名任意段相等不再直推；浏览器名单只认表里的。 */
+    @Test fun directGate() {
+        // 倒序前缀（行业惯例）算直推；段相等（com.evil.github 里也有 github 那段）不算。
+        assertTrue(AutofillRules.packageDirect("com.github.android", "github.com"))
+        assertTrue(AutofillRules.packageDirect("com.paypal.android.p2pmobile", "paypal.com"))
+        assertFalse(AutofillRules.packageDirect("com.evil.github", "github.com"))
+        assertFalse(AutofillRules.packageDirect("com.infonow.bofa", "bankofamerica.com"))
+        // 浏览器名单：Chrome 信；陌生包名不信（Parser 据此丢域名）。
+        assertTrue(AutofillRules.trustedBrowser("com.android.chrome"))
+        assertTrue(AutofillRules.trustedBrowser("org.mozilla.firefox"))
+        assertFalse(AutofillRules.trustedBrowser("com.evil.app"))
+        // directSuggestions 收紧后：段相等的恶意包名拿不到直推（alice 的 github.com 不冒出来）。
+        assertTrue(AutofillRules.directSuggestions(items, AutofillTarget("", "com.evil.github")).isEmpty())
+        // 浏览器报的域名照常直推（com.github.android 也照常）。
+        assertEquals(listOf("alice"), AutofillRules.directSuggestions(items, AutofillTarget("", "com.github.android")).map { it.account.user })
+        assertEquals(listOf("alice"), AutofillRules.directSuggestions(items, AutofillTarget("github.com", "com.android.chrome")).map { it.account.user })
+    }
+
     /** 预填域名时只看这个站；清空搜索框就全给，同站的排最前；自己打的字是子串搜索。 */
     @Test fun matchedAndCandidates() {
         val t = AutofillTarget("github.com", "com.android.chrome")

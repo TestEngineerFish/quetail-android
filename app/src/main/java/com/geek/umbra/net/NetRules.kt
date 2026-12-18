@@ -20,9 +20,9 @@ object OfficialServer {
         return if (base == "https://umbra.tingyusha.xyz" || base == current) current else server
     }
 
-    /** 调试版沿用回环预览环境，显式指定的地址优先。 */
+    /** 未显式指定一律回正式站（issue #40：debug 包写死回环预览地址是预览注入残留，release 之外调试包也会撞上）。 */
     fun effective(stored: String?, debug: Boolean): String =
-        stored?.takeIf { it.isNotBlank() }?.let(::migrated) ?: if (debug) "http://127.0.0.1:8787" else current
+        stored?.takeIf { it.isNotBlank() }?.let(::migrated) ?: current
 
     /** 只供本机缓存和同步水位判断。凭据和网络跳转仍须检查真实目标。 */
     fun same(stored: String, server: String): Boolean = stored == server || migrated(stored) == migrated(server)

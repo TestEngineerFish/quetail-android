@@ -26,6 +26,57 @@ data class AutofillTarget(
 
 object AutofillRules {
     /**
+     * 可信浏览器包名（issue #43）：`webDomain` 只在请求方是浏览器时才信。
+     * Android 官方自动填充指南：**任何 App 都能 `setWebDomain("paypal.com")`** 把自己的输入框标成任意网站，
+     * 只有浏览器上报的域名才算数。名单是「浏览器」不是「域名」—— 不认识的浏览器上报的域名照样不信（保守）。
+     * 不在名单里的请求方一律按原生 App 处理（丢域名、只认包名）。
+     */
+    val TRUSTED_BROWSERS: Set<String> = setOf(
+        "com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary",
+        "org.chromium.chrome", "com.google.android.apps.chrome",
+        "org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.fenix", "org.mozilla.focus", "org.mozilla.klar",
+        "com.microsoft.emmx", "com.microsoft.edgemobile",
+        "com.sec.android.app.sbrowser", "com.sec.android.app.sbrowser.beta",
+        "com.android.browser",
+        "com.mi.globalbrowser", "com.miui.browser",
+        "com.huawei.browser",
+        "com.oppo.browser", "com.vivo.browser", "com.heytap.browser", "com.coloros.browser",
+        "com.quark.browser", "com.uc.browser", "com.uc.browser.hd", "com.UCMobile", "com.UCMobile.intl",
+        "com.tencent.mtt",
+        "com.oupeng.mini.android", "com.opera.browser", "com.opera.mini.native", "com.opera.gx",
+        "com.brave.browser", "com.duckduckgo.mobile.android", "com.vivaldi.browser",
+    )
+
+    /** 请求方是不是可信浏览器（#43）：只认名单，不猜。 */
+    fun trustedBrowser(pkg: String): Boolean = pkg in TRUSTED_BROWSERS
+
+    /**
+     * 包名与域名主体的**可直推**匹配（#43）：包名必须以「域名倒序」开头（`com.github.*` ↔ `github.com`）。
+     * 任意一段相等（`com.evil.github` ↔ `github.com`）**不算** —— 包名谁都能起，段相等说明不了「属于这个 App」；
+     * 那种只进解锁后的挑选面板，不出现在输入框下面。倒序前缀是包名与域名的行业惯例（`com.paypal.android.*`），
+     * 包名不标准的正版 App（如 `com.infonow.bofa`）会降级到挑选面板 —— 宁少直推，不错直推。
+     */
+    fun packageDirect(pkg: String, host: String): Boolean {
+        if (pkg.isEmpty() || host.isEmpty()) return false
+        val labels = host.split('.').filter { it.isNotEmpty() }
+        if (labels.size < 2) return false
+        val reversed = labels.reversed().joinToString(".").lowercase()
+        val p = pkg.lowercase()
+        return p == reversed || p.startsWith("$reversed.")
+    }
+
+    /**
+     * 输入框下面的**直接建议**只认这两档「确定属于」（#43）：
+     * - 域名来自可信浏览器 → 按域名标签边界（[UmbraUrl.sameSite]，防钓鱼）；
+     * - 原生 App（没有域名）→ 包名以域名倒序开头（[packageDirect]）。
+     * 其它一切（包名任意段相等、名称像、网址空）只进解锁后的挑选面板。
+     */
+    fun directMatch(target: AutofillTarget, url: String): Boolean {
+        if (target.domain.isNotEmpty()) return UmbraUrl.sameSite(UmbraUrl.host(url), target.domain)
+        return packageDirect(target.packageName, UmbraUrl.host(url))
+    }
+
+    /**
      * App 里的登录框（没有 webDomain）：拿记录网址的主体那一节（`github.com` → `github`）去比包名的各段
      * （`com.github.android` → github）。**按整段比，不按子串**：子串会让 `hub` 命中 `com.github.android`。
      * 这是 Android 才有的一档（iOS 系统直接给关联域名）；判得出才 +2，判不出就当普通记录排在后面，不挡人自己挑。
@@ -88,10 +139,11 @@ object AutofillRules {
     fun candidates(items: List<VItem>, target: AutofillTarget, query: String, cat: String): List<AutofillRow> =
         matched(items, target, query, cat).sortedWith(compareByDescending<Pair<AutofillRow, Int>> { it.second }.thenBy { it.first.item.title }).map { it.first }
 
-    /** 不用打开面板就能直接给的那几行：**只给同站 / 同 App 的**（直接出现在输入框下面的建议必须是确定属于这里的）。 */
+    /** 不用打开面板就能直接给的那几行：**只给「确定属于这里」的**（#43 起按 [directMatch]，
+        不按宽松的 [sameTarget] —— 包名段相等、名称像这些判不准的只进挑选面板，不直推）。 */
     fun directSuggestions(items: List<VItem>, target: AutofillTarget, max: Int = 5): List<AutofillRow> =
         items.flatMap { it -> it.accounts.map { acc -> AutofillRow(it, acc) } }
-            .filter { sameTarget(target, it.account.url) }
+            .filter { directMatch(target, it.account.url) }
             .sortedBy { it.item.title }
             .take(max)
 
@@ -153,7 +205,8 @@ object AutofillRules {
     fun treeCandidates(t: Tree3, target: AutofillTarget, query: String, emptyUser: String = VaultAutofill3.NO_USER): List<VaultAutofill3.Candidate> =
         treeMatched(t, target, query, emptyUser).sortedByDescending { it.second }.map { it.first }
 
-    /** 输入框下面直接给的那几条：只给同站 / 同 App 的，**按第二行排**、最多 5 条（方案 §五第 4 条）。 */
+    /** 输入框下面直接给的那几条：**按第二行排**、最多 5 条（方案 §五第 4 条）。
+        #43 起只给「确定属于」的：候选网址非空且过 [directMatch]；网址空的候选（只能靠名称匹配）不直推。 */
     fun treeDirect(t: Tree3, target: AutofillTarget, max: Int = 5, emptyUser: String = VaultAutofill3.NO_USER): List<VaultAutofill3.Candidate> =
-        VaultAutofill3.candidates(t, emptyUser).filter { treeSame(target, it) }.sortedBy { it.line2 }.take(max)
+        VaultAutofill3.candidates(t, emptyUser).filter { it.url.isNotBlank() && directMatch(target, it.url) }.sortedBy { it.line2 }.take(max)
 }
