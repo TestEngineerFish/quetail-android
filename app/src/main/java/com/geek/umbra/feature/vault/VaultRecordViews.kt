@@ -2,6 +2,14 @@
 // 画布版（fmt == 2）以节点为准，按 y → x 排成一列卡；旧记录按控件显示（迁移由 PC 做）。
 package com.geek.umbra.feature.vault
 
+import java.io.ByteArrayOutputStream
+import com.geek.umbra.feature.chat.ChatFiles
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.core.content.ContextCompat
+import android.os.Build
+import android.content.pm.PackageManager
+import android.Manifest
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -46,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -697,11 +706,16 @@ private fun ImageTile(attId: String, name: String, att: VAtt?, showName: Boolean
 /**
  * 全屏看一张解开的图。不走通用看图器：它按 URL 取图，而这张图只在内存里 —— 落成临时文件给它读，
  * 就是把保险箱里的明文写到盘上。黑底、双指缩放、点空白关。Dialog 是单独的窗口，FLAG_SECURE 要另外加上。
+ * 右上角的「存到相册」是这张图的下载出口（与 iOS 端同一颗钮）：复用聊天存图同一条 MediaStore 通道，
+ * API 28 需要 WRITE_EXTERNAL_STORAGE（页面侧先问权限），29+ 无需权限。
  */
 @Composable
 internal fun ImagePreview(img: ImageBitmap, name: String, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn)) {
         var scale by remember { mutableFloatStateOf(1f) }
+        // 保存按钮三态：0 空闲 / 1 保存中 / 2 已存 / 3 没权限（API 28 缺 WRITE_EXTERNAL_STORAGE）。
+        var saveState by remember { mutableStateOf(0) }
+        val scope = rememberCoroutineScope()
         Box(Modifier.fillMaxSize().background(UmbraFixedColors.viewerBg).clickable { if (scale <= 1f) onClose() }) {
             Image(img, null, Modifier.fillMaxSize().pointerInput(Unit) {
                 detectTransformGestures { _, _, zoom, _ -> scale = (scale * zoom).coerceIn(1f, 3f) }
@@ -711,8 +725,37 @@ internal fun ImagePreview(img: ImageBitmap, name: String, onClose: () -> Unit) {
                     UmbraIcon(UmbraIconPaths.x, androidx.compose.ui.graphics.Color.White, size = 20.dp, strokeWidth = 2f, contentDescription = uiStr(R.string.common_close))
                 }
                 Text(name, color = UmbraFixedColors.onNavText, style = TextStyle(fontSize = 13.sp, fontFamily = FontFamily.Monospace), maxLines = 1)
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.size(UmbraDimens.tapMin).clickable(enabled = saveState == 0) {
+                    scope.launch {
+                        // 29+ 走 MediaStore 免权限；28 先问页面侧那一关（manifest 里 maxSdkVersion=28 的声明只覆盖系统侧）。
+                        if (Build.VERSION.SDK_INT < 29 && ContextCompat.checkSelfPermission(AppGraph.context, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            != PackageManager.PERMISSION_GRANTED) {
+                            saveState = 3
+                            return@launch
+                        }
+                        saveState = 1
+                        val ok = runCatching {
+                            val bmp = img.asAndroidBitmap()
+                            val bos = ByteArrayOutputStream()
+                            bmp.compress(Bitmap.CompressFormat.PNG, 100, bos)
+                            ChatFiles.saveToAlbum(bos.toByteArray())
+                        }.getOrDefault(false)
+                        saveState = if (ok) 2 else 0
+                        if (ok) AppGraph.router.showToast(uiStr(R.string.vault_image_saved))
+                    }
+                }, contentAlignment = Alignment.Center) {
+                    UmbraIcon(if (saveState == 2) UmbraIconPaths.check else UmbraIconPaths.saveDown,
+                        androidx.compose.ui.graphics.Color.White, size = 19.dp, strokeWidth = 2f,
+                        contentDescription = uiStr(R.string.vault_image_save))
+                }
             }
-            Text(uiStr(R.string.s_0f71f543), color = UmbraFixedColors.onNavText.copy(alpha = 0.6f), style = TextStyle(fontSize = 12.sp),
+            if (saveState == 3) {
+                Text(uiStr(R.string.vault_image_noPermission), color = UmbraFixedColors.onNavText.copy(alpha = 0.75f),
+                    style = TextStyle(fontSize = 12.sp), modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 52.dp))
+            }
+            Text(if (saveState == 2) uiStr(R.string.vault_image_saved) else uiStr(R.string.s_0f71f543),
+                color = UmbraFixedColors.onNavText.copy(alpha = 0.6f), style = TextStyle(fontSize = 12.sp),
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
         }
     }

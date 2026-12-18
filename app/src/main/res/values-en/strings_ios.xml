@@ -1380,4 +1380,7 @@
     <string name="s_f3f98a04">Attachments are added or removed on the computer; view only here.</string>
     <string name="s_a2ab662b">Hide masked columns</string>
     <string name="s_3e3d59a2">One-time code</string>
+    <string name="vault_image_save">Save to Photos</string>
+    <string name="vault_image_saved">Saved to Photos</string>
+    <string name="vault_image_noPermission">Photos access is off. Enable it in Settings.</string>
 </resources>
