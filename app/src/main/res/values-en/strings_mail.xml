@@ -2,7 +2,7 @@
     <string name="mail_title">Mail</string>
     <string name="mail_sub">Read and send across your mailboxes</string>
     <string name="mail_all">All inboxes</string>
-    <string name="mail_received">%1$d new messages</string>
+    <string name="mail_new_count">%1$d new messages</string>
     <string name="mail_empty">No mailbox yet</string>
     <string name="mail_empty_hint">This device connects directly. Credentials are encrypted on this device.</string>
     <string name="mail_add">Add mailbox</string>

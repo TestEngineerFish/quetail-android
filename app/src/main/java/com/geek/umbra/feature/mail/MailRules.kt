@@ -36,6 +36,9 @@ internal data class MailHeader(
     val read: Boolean, val star: Boolean, val attached: Boolean, val id: String, val snippet: String = "",
 )
 
+/** 通知只能带标题和可选的主题。汇总时两者都不使用单封信的内容。 */
+internal data class MailNoticeText(val title: String, val subject: String?)
+
 /** 附件定位只在当前邮件的 MIME 树中有效，不把远端文件名当作本地路径。 */
 internal data class MailPart(val path: List<Int>, val name: String, val size: Int)
 
@@ -160,6 +163,17 @@ internal object MailRules {
     fun arrived(old: MailPage?, new: MailPage): List<MailHeader> {
         if (old == null || old.validity != new.validity) return emptyList()
         return new.rows.filter { !it.read && it.ref.uid > old.high }
+    }
+
+    /** 邮件来源放在最前，系统收起正文后仍能辨认。汇总只显示本地化数量，不透露账号和信头。 */
+    fun noticeText(source: String, item: MailHeader, summary: String? = null): MailNoticeText {
+        val prefix = "$source · "
+        if (summary != null) return MailNoticeText(prefix + summary, null)
+        // 外部发件人名可能带换行或双向文本控制符，不能让它改写通知首行的来源。
+        val sender = item.sender.replace(Regex("[\\p{Cc}\\p{Zl}\\p{Zp}\u202A-\u202E\u2066-\u2069]+"), " ").trim()
+        val detail = if (sender.startsWith(prefix, ignoreCase = true)) sender.drop(prefix.length).trim() else sender
+        val title = if (detail.isEmpty() || detail.equals(source, ignoreCase = true)) source else prefix + detail
+        return MailNoticeText(title, item.subject)
     }
 
     /** 汇总通知按批次定位。按 UID 找最后投递的新信，发件人写的日期可能不准。iOS: MailNoticeTarget。 */

@@ -50,8 +50,9 @@ internal object MailNotices {
         if (rows.isEmpty() || NotificationPermission.status() != NotificationPermission.Status.Granted) return
         val ctx = AppGraph.context
         val manager = ctx.getSystemService(NotificationManager::class.java) ?: return
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, uiStr(R.string.mail_title), NotificationManager.IMPORTANCE_DEFAULT))
-        val grouped = rows.size < fresh.size
+        val source = uiStr(R.string.mail_title)
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, source, NotificationManager.IMPORTANCE_DEFAULT))
+        val summary = if (rows.size < fresh.size) uiStr(R.string.mail_new_count, fresh.size) else null
         for ((n, item) in rows.withIndex()) {
             val uri = "quetail://mail/${UUID.randomUUID()}"
             val intent = Intent(ctx, MainActivity::class.java).apply {
@@ -60,10 +61,11 @@ internal object MailNotices {
                 addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
             val pending = PendingIntent.getActivity(ctx, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT)
+            val text = MailRules.noticeText(source, item, summary)
             val notice = NotificationCompat.Builder(ctx, CHANNEL)
-                .setContentTitle(if (grouped) uiStr(R.string.mail_title) else item.sender)
-                .setContentText(if (grouped) uiStr(R.string.mail_received, fresh.size) else item.subject)
-                .setSmallIcon(R.drawable.ic_task_notification)
+                .setContentTitle(text.title)
+                .setContentText(text.subject)
+                .setSmallIcon(R.drawable.ic_mail_notification)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setContentIntent(pending).setAutoCancel(true).build()
             runCatching { manager.notify(account.id, n, notice) }

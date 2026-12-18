@@ -2,7 +2,7 @@
     <string name="mail_title">邮件</string>
     <string name="mail_sub">集中收发多个邮箱的邮件</string>
     <string name="mail_all">全部收件箱</string>
-    <string name="mail_received">收到 %1$d 封新邮件</string>
+    <string name="mail_new_count">%1$d 封新邮件</string>
     <string name="mail_empty">还没有添加邮箱</string>
     <string name="mail_empty_hint">由这台设备直接连接邮箱，授权码加密保存在本机。</string>
     <string name="mail_add">添加邮箱</string>
