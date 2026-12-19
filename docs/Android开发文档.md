@@ -50,7 +50,7 @@ Android 端**功能与 iOS 端对齐**，服务端完全共用（同一套接口
 
 ```
 UmbraAndroid/
-├── app/src/main/java/com/geek/umbra/
+├── app/src/main/java/com/geek/quetail/
 │   ├── app/          Application、MainActivity、AppGraph（依赖容器）、会话守卫
 │   ├── designsystem/ token（颜色/字号/间距）、主题、通用组件（三态页、左滑行、输入 / 说明弹层…）—— 对应 iOS DesignSystem/
 │   ├── navigation/   路由表、Router（每 Tab 一条栈）、外壳、深链 —— 对应 iOS Navigation/
@@ -235,7 +235,7 @@ R8 的问题只在运行时暴露（序列化类被裁、反射找不到），�
 **有意不改的（用户看不见，或改了会断数据 / 断对端）**：
 | 类别 | 现状 | 不改的理由 |
 | --- | --- | --- |
-| applicationId / namespace / 包名 | `com.geek.umbra` | 改了是另一个 App：装不上覆盖、数据全丢；推送 / 统计按它认端 |
+| applicationId / namespace / 包名 | `com.geek.quetail` | 改了是另一个 App：装不上覆盖、数据全丢；推送 / 统计按它认端 |
 | 类名、样式名、资源文件名 | `Umbra*`（UmbraApp、UmbraTheme、Theme.Umbra、umbra_autofill_service.xml…） | 代码标识符；自动填充服务的类名还登记在系统设置里，改了用户要重新选 |
 | 资源 key | `R.string.Umbra` 等（iOS key 原样） | key 跟 iOS 走，值已换成产品名 |
 | Prefs / DataStore 键、filesDir 子目录、Keystore 别名 | 沿用 iOS 键名 | 改了读不到旧数据 |

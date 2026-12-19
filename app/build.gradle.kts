@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.geek.umbra"
+    namespace = "com.geek.quetail"
     // JavaMail 与激活框架同名的许可说明都要保留。
     packaging.resources.merges += setOf("META-INF/LICENSE.md", "META-INF/NOTICE.md")
     // 写完整平台名而不是 compileSdk = 37：Android 17 的平台包目录叫 android-37.0（带小版本号），
@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         // 与 iOS 主 App 的 Bundle ID 相同，服务端推送 / 统计按同一个名字认端。
-        applicationId = "com.geek.umbra"
+        applicationId = "com.geek.quetail"
         // Android 9：BiometricPrompt、AutofillService、Keystore AES-GCM 都在 28 起完整可用，
         // 覆盖率 > 95%，省掉一大串 Build.VERSION 分支。
         minSdk = 28
@@ -25,6 +25,11 @@ android {
     }
 
     buildTypes {
+        // #39：debug 包加后缀，与正式包并存（同一台真机上调试包不覆盖正式包、正式包不覆盖调试包）。
+        // 应用名用 debug 源集覆盖（app/src/debug/res/values/strings.xml 里的 app_name）。
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -48,7 +53,7 @@ kotlin {
 // 安装包文件名用对外英文名（Quetail-0.1.0-release.apk）：产品名只在 app/Brand.kt 一处，这里正则读它，不另写一份。
 // 不用中文名：非 ASCII 文件名在上传、命令行、部分分发平台上会出问题。
 val brandEn: String = Regex("""const val productNameEn = "([^"]+)"""")
-    .find(file("src/main/java/com/geek/umbra/app/Brand.kt").readText())!!.groupValues[1]
+    .find(file("src/main/java/com/geek/quetail/app/Brand.kt").readText())!!.groupValues[1]
 base {
     archivesName.set("$brandEn-${android.defaultConfig.versionName}")
 }

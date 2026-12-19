@@ -10,14 +10,14 @@ root = pathlib.Path(__file__).resolve().parent.parent
 # worktree 在 ../UmbraAndroid-wt/<名>/ 下，并排推不出 iOS 仓，所以留一个环境变量口子
 ios = pathlib.Path(os.environ.get("UMBRA_IOS") or root.parent / "UmbraiOS")
 src = ios / "UmbraiOS/DesignSystem/UmbraIconPath.swift"
-out = root / "app/src/main/java/com/geek/umbra/designsystem/UmbraIconPaths.kt"
+out = root / "app/src/main/java/com/geek/quetail/designsystem/UmbraIconPaths.kt"
 if not src.exists():
     sys.exit(f"找不到 iOS 图标表：{src}")
 items = re.findall(r'static let (\w+)\s*=\s*"([^"]+)"', src.read_text())
 lines = [
     "// 自动生成，请勿手改 —— 来源 UmbraiOS/UmbraiOS/DesignSystem/UmbraIconPath.swift，",
     "// 生成脚本 tools/gen_icons.py。viewBox 一律 0 0 24 24，只含 M/L/C/Z（个别手补的带 A）。",
-    "package com.geek.umbra.designsystem",
+    "package com.geek.quetail.designsystem",
     "",
     "/** 图标 path 表。名字取 Lucide 图形名，与 iOS 同名。 */",
     "object UmbraIconPaths {",
