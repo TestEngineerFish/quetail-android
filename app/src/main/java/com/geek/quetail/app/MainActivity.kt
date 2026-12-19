@@ -43,7 +43,20 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) handle(intent)
         setContent {
             val prefs by AppGraph.prefs.snapshot.collectAsState()
-            UmbraTheme(Appearance.of(prefs[Prefs.K.appearance])) { AppShell() }
+            UmbraTheme(Appearance.of(prefs[Prefs.K.appearance])) {
+                // #34：未同意先上全屏同意页，不挂壳 —— 壳里的一切初始化（页面、轮询）都不会起。
+                // 同意键写 DataStore 后 prefs 快照流翻转，这里自动换到壳，不用自己维护状态。
+                if (AppGraph.prefs.privacyConsented) {
+                    AppShell()
+                } else {
+                    PrivacyConsentScreen(onAgree = {
+                        // 补跑首次启动被同意拦掉的两件事：登录门（_gate 停在 Checking 会永远卡启动页）
+                        // 和长连接（AppForeground.onStart 同意前不起，之后也不会再触发）。
+                        AppGraph.scope.launch { AppGraph.auth.decideGate() }
+                        if (!AppGraph.guard.locked.value) AppGraph.socket.start()
+                    })
+                }
+            }
         }
     }
 

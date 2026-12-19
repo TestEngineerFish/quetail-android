@@ -13,7 +13,8 @@ class UmbraApp : Application() {
         super.onCreate()
         AppGraph.init(this)
         AppForeground.install()
-        AppGraph.scope.launch { AppGraph.auth.decideGate() }
+        // #34：同意前不发任何请求 —— 登录门（decideGate 会打 /auth/config 等）只在同意之后跑。
+        if (AppGraph.prefs.privacyConsented) AppGraph.scope.launch { AppGraph.auth.decideGate() }
     }
 }
 
@@ -32,7 +33,9 @@ object AppForeground {
             override fun onStart(owner: LifecycleOwner) {
                 isForeground = true
                 stopJob?.cancel()
-                if (!AppGraph.guard.locked.value) AppGraph.socket.start()
+                // #34：同意前不起长连接（AppForeground 在 Application.onCreate 就装了，不挡这里会先于同意页联网）；
+                // 同意后 onStart 不会再触发，由 MainActivity 的同意回调补起。
+                if (AppGraph.prefs.privacyConsented && !AppGraph.guard.locked.value) AppGraph.socket.start()
                 listeners.forEach { runCatching { it(true) } }
             }
 

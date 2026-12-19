@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import android.content.Intent
 import android.content.res.Resources
+import android.net.Uri
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.padding
@@ -548,6 +549,7 @@ fun AboutScreen() {
     // 版本号从构建配置读，**不写死** —— 写死的版本号在下一次发版时一定忘了改（MeViews.swift:619）。
     val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android"
     val name = stringResource(R.string.brand_name)
+    val c = UmbraTheme.colors
     UmbraScreen(title = str(R.string.me_about), onBack = { router.back() }) {
         settingSection("about", null, listOf(
             UmbraSettingRow(name, value = version),
@@ -555,11 +557,19 @@ fun AboutScreen() {
                 copyPlainText(AppGraph.prefs.clientId); router.showToast(str(R.string.chat_copied))
             }),
         ))
+        // #34：隐私政策与用户协议的常驻入口（市场审核要求 App 内可访问；iOS 同，MeViews.swift 关于页）。
+        settingSection("legal", null, listOf(
+            UmbraSettingRow(str(R.string.privacy_policy_title), tile = UmbraTile(UmbraIconPaths.externalLink, c.c8), action = {
+                openLegalUrl("https://www.quetail.com/privacy")
+            }),
+            UmbraSettingRow(str(R.string.user_agreement_title), tile = UmbraTile(UmbraIconPaths.externalLink, c.c8), action = {
+                openLegalUrl("https://www.quetail.com/terms")
+            }),
+        ))
         // 产品介绍两句（设计侧批次 290 §五 B）：中文带昵称和名字由来；英文不用昵称。鸟的意象一页最多一处，名字由来那句就是这一处。
         // 手写：iOS 关于页这两句也是 Swift 字面拼品牌常量，文案表里没有 key。
         // ⚠️ 稿上还有一颗［检查更新］：Android 现在没有更新渠道（不走应用商店、也没有版本接口），一颗点了什么都不发生的钮比不放更糟，先不放。
         item("intro") {
-            val c = UmbraTheme.colors
             val en = UmbraDateText.english
             Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(str(R.string.about_intro, Brand.displayName, Brand.nickname),
@@ -570,4 +580,9 @@ fun AboutScreen() {
         }
         footnoteItem(str(R.string.about_phone_role))
     }
+}
+
+/** 打开外部的法律文档页（隐私政策 / 用户协议）。 */
+private fun openLegalUrl(url: String) {
+    AppGraph.context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 }

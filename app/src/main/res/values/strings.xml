@@ -148,6 +148,14 @@
     <string name="about_intro">%1$s是一款私人 AI 助手，也可以叫它%2$s。</string>
     <string name="about_name_origin">英文名 %1$s，que 是「雀」的拼音，tail 是尾巴。</string>
     <string name="about_phone_role">手机端只做「接头与随手记」：收通知、随手记、随手查、随手答一句。要坐下来配的东西在电脑上做。</string>
+    <!-- #34 隐私同意：首次启动全屏页与「关于」页入口共用前两个键；正文产品名走占位符（英文界面自动换英文名）。 -->
+    <string name="privacy_policy_title">隐私政策</string>
+    <string name="user_agreement_title">用户协议</string>
+    <string name="privacy_consent_heading">开始使用前，请阅读隐私政策与用户协议</string>
+    <string name="privacy_consent_body">%1$s把账号数据保存在设备本机和服务器上，登录后跨设备同步；保险箱、提醒这些本机功能的数据只在你的设备上。我们如何处理这些数据、你的权利有哪些，都写在这两份文件里。</string>
+    <string name="privacy_consent_confirm_hint">点「同意并继续」表示你已阅读并同意这两份文件。</string>
+    <string name="privacy_consent_agree">同意并继续</string>
+    <string name="privacy_consent_disagree">不同意并退出</string>
     <string name="me_home_title">我</string>
     <string name="common_undo">撤销</string>
     <string name="reminder_title">提醒</string>
