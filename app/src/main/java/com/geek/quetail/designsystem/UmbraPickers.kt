@@ -245,7 +245,7 @@ fun UmbraDateTimePanel(
             ) { Text(AppGraph.context.getString(R.string.common_cancel), color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = UmbraType.weight560)) }
             if (kind != UmbraPickerKind.Date) {
                 Box(
-                    Modifier.weight(1f).height(UmbraDimens.buttonH).clip(RoundedCornerShape(50)).background(c.orange)
+                    Modifier.weight(1f).height(UmbraDimens.buttonH).clip(RoundedCornerShape(50)).background(c.orangeDeep)
                         .clickable(role = Role.Button) { onConfirm(if (kind == UmbraPickerKind.Time) composeTime(hour, minute) else composeWhen()) },
                     contentAlignment = Alignment.Center,
                 ) { Text(AppGraph.context.getString(R.string.picker_confirm), color = c.onAccent, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)) }
@@ -286,7 +286,7 @@ private fun CalendarGrid(
                     val disabled = minDay != null && day < minDay
                     val shape = RoundedCornerShape(12.dp)
                     Box(
-                        Modifier.weight(1f).height(44.dp).clip(shape).background(if (on) c.orange else Color.Transparent)
+                        Modifier.weight(1f).height(44.dp).clip(shape).background(if (on) c.orangeDeep else Color.Transparent)
                             .border(UmbraDimens.borderW, if (isToday && !on) c.border else Color.Transparent, shape)
                             .clickable(enabled = !disabled, role = Role.Button) { onPick(day) },
                         contentAlignment = Alignment.Center,
