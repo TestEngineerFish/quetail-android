@@ -148,6 +148,14 @@
     <string name="about_intro">%1$s is a personal AI assistant.</string>
     <string name="about_name_origin">The name comes from 雀 (que), Chinese for a small bird, and its long tail.</string>
     <string name="about_phone_role">The phone is for connecting and quick notes: notifications, jotting things down, quick lookup, and quick replies. Sit-down configuration happens on the computer.</string>
+    <!-- #34 privacy consent: first-launch full-screen page and the About page entries share the first two keys; the product name in the body is a placeholder. -->
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="user_agreement_title">Terms of Service</string>
+    <string name="privacy_consent_heading">Before you start, please read the Privacy Policy and Terms of Service</string>
+    <string name="privacy_consent_body">%1$s stores your account data on this device and on our servers, and syncs it across devices when you sign in. Data for on-device features like the vault and reminders stays only on this device. How we handle this data and what your rights are are all written in these two documents.</string>
+    <string name="privacy_consent_confirm_hint">Tapping \u201cAgree and Continue\u201d means you have read and agree to these two documents.</string>
+    <string name="privacy_consent_agree">Agree and Continue</string>
+    <string name="privacy_consent_disagree">Disagree and Exit</string>
     <string name="me_home_title">Me</string>
     <string name="common_undo">Undo</string>
     <string name="reminder_title">Reminders</string>

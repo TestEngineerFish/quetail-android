@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -38,6 +39,8 @@ val UmbraJson = Json {
 class Prefs(private val context: Context, private val scope: CoroutineScope) {
     object K {
         val serverUrl = stringPreferencesKey("umbra.serverUrl")
+        /** 隐私政策同意时间（epoch 秒；0 = 还没同意）。#34：同意前不发任何请求。 */
+        val privacyConsentedAt = longPreferencesKey("quetail.privacyConsentedAt")
         val clientId = stringPreferencesKey("umbra.clientId")
         val deviceName = stringPreferencesKey("umbra.deviceName")
         val allowDeviceSend = booleanPreferencesKey("umbra.allowDeviceSend")
@@ -104,6 +107,14 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
         set(v) = set(K.serverUrl, OfficialServer.migrated(v.trim().trimEnd('/')))
 
     val clientId: String get() = this[K.clientId] ?: "android-unknown"
+
+    /** 隐私政策同意过没有（#34）。同意时间只在本机：卸载重装会重新问，符合「同意记录只在本机」的语义。 */
+    val privacyConsented: Boolean get() = (this[K.privacyConsentedAt] ?: 0L) > 0L
+
+    /** 记下同意时间（只记一次）。同步写：写完 UI 立刻翻页、随即要跑登录门，且用户可能马上杀掉进程，必须落盘再继续。 */
+    fun recordPrivacyConsent() {
+        if (!privacyConsented) setNow(K.privacyConsentedAt, System.currentTimeMillis() / 1000)
+    }
 
     val deviceName: String
         get() = this[K.deviceName]?.takeIf { it.isNotBlank() }
