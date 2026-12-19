@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #39：调试包的应用名带标记，与正式包并存时桌面上分得清。 -->
+<resources>
+    <string name="app_name">长尾雀（调试）</string>
+</resources>

@@ -8,11 +8,12 @@
 """
 import pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
-BRAND_KT = root / "app/src/main/java/com/geek/umbra/app/Brand.kt"
+BRAND_KT = root / "app/src/main/java/com/geek/quetail/app/Brand.kt"
 
 # 整句 label：{name} 换成该语言的产品名。只放 manifest / xml 里引用、没法格式化的那几句。
 LABELS = {
     "app_name": ("{name}", "{name}"),
+    "app_name_debug": ("{name}（调试）", "{name} (Debug)"),
     "brand_name": ("{name}", "{name}"),
     # 系统分享面板里那一项（AndroidManifest ShareActivity 的 label），面板标题也用它。
     "share_insp_title": ("记到{name}灵感", "Save to {name}"),
