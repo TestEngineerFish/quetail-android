@@ -1,15 +1,15 @@
-// 「用电脑转换」的网络（服务端 `/convert/*`，`Umbra/private_ai_assistant/routes/convert.py` + `remote_convert.py`）。
+// 「用电脑转换」的网络（服务端 `/convert/*`，`quetail-server/private_ai_assistant/routes/convert.py` + `remote_convert.py`）。
 // 照 iOS `Features/Convert/ConvertClient.swift`。
 //
 // Android 和 iOS 的不同：分享透明 Activity 与主 App 同进程，所以**直接走 AppGraph.http**（请求闸、Bearer、分档码都在那一处），
 // 不用像 iOS 扩展那样自己写一段最小网络。只有一处例外：
-//   成品下载 `/files/<id>` 可能 302 到 OSS 签名地址。走统一出口的按字节读（[UmbraHttp.bytes]），放开「跳到别家 https」那一档，
+//   成品下载 `/files/<id>` 可能 302 到 OSS 签名地址。走统一出口的按字节读（[QuetailHttp.bytes]），放开「跳到别家 https」那一档，
 //   而且**不带登录头**（`/files` 不鉴权；带着 Authorization 去 OSS 会被当成签错的请求拒掉）。
 package com.geek.quetail.feature.convert
 
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.net.HttpResult
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import com.geek.quetail.net.Uploads
 import com.geek.quetail.net.arr
 import com.geek.quetail.net.bool
@@ -25,7 +25,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.RequestBody.Companion.toRequestBody
-import com.geek.quetail.net.UmbraHttp
+import com.geek.quetail.net.QuetailHttp
 import java.time.Instant
 
 /** `/convert/devices` 的一格 + `/devices/all` 里离线的那几台（面板「选一台电脑」要把离线的也画出来、置灰）。 */
@@ -65,7 +65,7 @@ data class ConvertJob(
 /** 一次请求的三种结局（被拒时带服务端的分档码与那句话）。 */
 sealed interface ConvertReply<out T> {
     data class Ok<T>(val value: T) : ConvertReply<T>
-    /** 服务端回了非 2xx：`code` = 错误头（先 X-Quetail-Error，回退 X-Umbra-Error；按它分档，不按 detail 那句中文）。 */
+    /** 服务端回了非 2xx：`code` = 错误头（X-Quetail-Error，按它分档，不按 detail 那句中文）。 */
     data class Rejected(val status: Int, val code: String?, val detail: String?) : ConvertReply<Nothing>
     /** 没回话：网络断了 / 超时。`timedOut` 单独一档（问电脑能转什么时它就是「电脑没回话」）。 */
     data class Unreachable(val timedOut: Boolean) : ConvertReply<Nothing>
@@ -81,7 +81,7 @@ object ConvertClient {
 
     /** 统一出口的结果 → 三种结局。Offline 的原因串里带 timeout 字样的算「超时」（OkHttp 的 SocketTimeoutException / 「timeout」）。 */
     private fun <T> map(r: HttpResult, parse: (JsonElement) -> T?): ConvertReply<T> = when (r) {
-        is HttpResult.Ok -> runCatching { parse(UmbraJson.parseToJsonElement(r.body)) }.getOrNull()?.let { ConvertReply.Ok(it) }
+        is HttpResult.Ok -> runCatching { parse(QuetailJson.parseToJsonElement(r.body)) }.getOrNull()?.let { ConvertReply.Ok(it) }
             ?: ConvertReply.Rejected(r.status, null, null)
         is HttpResult.Fail -> ConvertReply.Rejected(r.status, r.code, r.detail)
         is HttpResult.Offline -> ConvertReply.Unreachable(r.message.contains("time", ignoreCase = true))
@@ -163,5 +163,5 @@ object ConvertClient {
     suspend fun fetch(fileId: String, onProgress: (Float) -> Unit): ByteArray? =
         http.bytes("/files/$fileId", timeoutMs = TRANSFER_TIMEOUT_MS, authed = false, followHttpsAway = true, onProgress = onProgress).dataOrNull
 
-    private fun JsonObject.asBody() = toString().toRequestBody(UmbraHttp.JSON)
+    private fun JsonObject.asBody() = toString().toRequestBody(QuetailHttp.JSON)
 }

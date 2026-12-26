@@ -48,17 +48,17 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.Brand
-import com.geek.quetail.designsystem.UmbraWordmark
+import com.geek.quetail.designsystem.QuetailWordmark
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraCard
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraTextField
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailCard
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailTextField
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.net.AuthFailure
 import com.geek.quetail.net.Gate
 import com.geek.quetail.net.HttpResult
@@ -77,7 +77,7 @@ const val MIN_PASSWORD = 10
  */
 @Composable
 fun AuthScreen(gate: Gate) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val auth = AppGraph.auth
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -145,25 +145,25 @@ fun AuthScreen(gate: Gate) {
     ) {
         Spacer(Modifier.height(24.dp))
         Wordmark()
-        UmbraCard {
+        QuetailCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (gate == Gate.SessionInvalid && fail == null) {
-                    UmbraErrorCard(
+                    QuetailErrorCard(
                         uiStr(R.string.s_c434db74),
                         body = uiStr(R.string.auth_expired),
-                        tone = UmbraTone.Warning,
+                        tone = QuetailTone.Warning,
                     )
                 }
                 fail?.let { FailCard(it, lockLeft) }
                 when {
                     oidc -> {
-                        Text(uiStr(R.string.auth_signin_title, Brand.displayName), color = c.text, style = UmbraType.sectionTitle)
+                        Text(uiStr(R.string.auth_signin_title, Brand.displayName), color = c.text, style = QuetailType.sectionTitle)
                         Text(
                             if (waitingOidc) uiStr(R.string.auth_waiting)
                             else uiStr(R.string.auth_flow_hint),
                             color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp),
                         )
-                        UmbraButton(uiStr(R.string.auth_open_login), {
+                        QuetailButton(uiStr(R.string.auth_open_login), {
                             val url = config?.let { auth.beginOidc(it) }
                             if (url == null) fail = AuthFailure.Rejected(uiStr(R.string.auth_bad_url))
                             else {
@@ -173,18 +173,18 @@ fun AuthScreen(gate: Gate) {
                         }, Modifier.fillMaxWidth())
                     }
                     view == AuthView.VerifySent || view == AuthView.VerifyNotSent -> {
-                        Text(if (view == AuthView.VerifySent) uiStr(R.string.auth_check_mail) else uiStr(R.string.auth_verify_fail), color = c.text, style = UmbraType.sectionTitle)
+                        Text(if (view == AuthView.VerifySent) uiStr(R.string.auth_check_mail) else uiStr(R.string.auth_verify_fail), color = c.text, style = QuetailType.sectionTitle)
                         Text(
                             if (view == AuthView.VerifySent) uiStr(R.string.auth_verify_sent)
                             else uiStr(R.string.auth_verify_never),
                             color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp),
                         )
-                        UmbraButton(uiStr(R.string.auth_back_login), { view = AuthView.Login; fail = null }, Modifier.fillMaxWidth())
+                        QuetailButton(uiStr(R.string.auth_back_login), { view = AuthView.Login; fail = null }, Modifier.fillMaxWidth())
                     }
                     view == AuthView.ResetSent -> {
-                        Text(uiStr(R.string.auth_reset_sent), color = c.text, style = UmbraType.sectionTitle)
+                        Text(uiStr(R.string.auth_reset_sent), color = c.text, style = QuetailType.sectionTitle)
                         Text(uiStr(R.string.auth_reset_hint), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
-                        UmbraButton(uiStr(R.string.auth_back_login), { view = AuthView.Login; fail = null }, Modifier.fillMaxWidth())
+                        QuetailButton(uiStr(R.string.auth_back_login), { view = AuthView.Login; fail = null }, Modifier.fillMaxWidth())
                     }
                     else -> {
                         val title = when (view) {
@@ -192,40 +192,40 @@ fun AuthScreen(gate: Gate) {
                             AuthView.Forgot -> uiStr(R.string.auth_forgot)
                             else -> uiStr(R.string.account_signin_section)
                         }
-                        Text(title, color = c.text, style = UmbraType.sectionTitle)
+                        Text(title, color = c.text, style = QuetailType.sectionTitle)
                         if (view == AuthView.Register && firstAccount) {
                             Text(uiStr(R.string.s_210c7c86), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
                         }
                         if (view == AuthView.Forgot) {
                             Text(uiStr(R.string.s_e9c0adaf), color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp))
                         }
-                        UmbraFieldLabel(uiStr(R.string.account_email))
-                        UmbraTextField(email, { email = it }, placeholder = "you@example.com", error = fail is AuthFailure.BadCredentials,
+                        QuetailFieldLabel(uiStr(R.string.account_email))
+                        QuetailTextField(email, { email = it }, placeholder = "you@example.com", error = fail is AuthFailure.BadCredentials,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                         if (view != AuthView.Forgot) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                UmbraFieldLabel(uiStr(R.string.s_c839a8ff), Modifier.weight(1f))
-                                UmbraStripAction(if (showPwd) uiStr(R.string.s_bb0e7e01) else uiStr(R.string.s_71b6771b), c.orangeText, { showPwd = !showPwd })
+                                QuetailFieldLabel(uiStr(R.string.s_c839a8ff), Modifier.weight(1f))
+                                QuetailStripAction(if (showPwd) uiStr(R.string.s_bb0e7e01) else uiStr(R.string.s_71b6771b), c.orangeText, { showPwd = !showPwd })
                             }
-                            UmbraTextField(
+                            QuetailTextField(
                                 password, { password = it }, error = fail is AuthFailure.BadCredentials,
                                 visualTransformation = if (showPwd) VisualTransformation.None else PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             )
                             if (view == AuthView.Register) {
-                                Text(uiStr(R.string.auth_pw_hint, MIN_PASSWORD), color = c.muted, style = UmbraType.meta)
+                                Text(uiStr(R.string.auth_pw_hint, MIN_PASSWORD), color = c.muted, style = QuetailType.meta)
                             }
                         }
                         if (view == AuthView.Register) {
-                            UmbraFieldLabel(uiStr(R.string.s_c10bbf5d))
-                            UmbraTextField(name, { name = it })
-                            Text(uiStr(R.string.auth_name_hint), color = c.muted, style = UmbraType.meta)
+                            QuetailFieldLabel(uiStr(R.string.s_c10bbf5d))
+                            QuetailTextField(name, { name = it })
+                            Text(uiStr(R.string.auth_name_hint), color = c.muted, style = QuetailType.meta)
                             if (!firstAccount) {
-                                UmbraFieldLabel(uiStr(R.string.auth_invite))
-                                UmbraTextField(invite, { invite = it }, error = fail is AuthFailure.BadInvite, mono = true)
+                                QuetailFieldLabel(uiStr(R.string.auth_invite))
+                                QuetailTextField(invite, { invite = it }, error = fail is AuthFailure.BadInvite, mono = true)
                                 Text(
                                     if (fail is AuthFailure.BadInvite) uiStr(R.string.auth_invite_bad) else uiStr(R.string.auth_invite_hint),
-                                    color = if (fail is AuthFailure.BadInvite) c.dangerText else c.muted, style = UmbraType.meta,
+                                    color = if (fail is AuthFailure.BadInvite) c.dangerText else c.muted, style = QuetailType.meta,
                                 )
                             }
                         }
@@ -236,16 +236,16 @@ fun AuthScreen(gate: Gate) {
                             AuthView.Login, AuthView.Register -> password.isNotEmpty()
                             else -> true
                         } && lockLeft == 0
-                        UmbraButton(
+                        QuetailButton(
                             when (view) { AuthView.Register -> uiStr(R.string.auth_register); AuthView.Forgot -> uiStr(R.string.auth_send_reset); else -> if (busy) uiStr(R.string.auth_signing_in) else uiStr(R.string.account_signin_section) },
                             { submit() }, Modifier.fillMaxWidth(), enabled = ready && !busy,
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                             if (view == AuthView.Login) {
-                                UmbraStripAction(uiStr(R.string.auth_new_account), c.orangeText, { view = AuthView.Register; fail = null })
+                                QuetailStripAction(uiStr(R.string.auth_new_account), c.orangeText, { view = AuthView.Register; fail = null })
                                 Text("·", color = c.faint)
-                                UmbraStripAction(uiStr(R.string.auth_forgot), c.orangeText, { view = AuthView.Forgot; fail = null })
-                            } else UmbraStripAction(uiStr(R.string.auth_back_login), c.orangeText, { view = AuthView.Login; fail = null })
+                                QuetailStripAction(uiStr(R.string.auth_forgot), c.orangeText, { view = AuthView.Forgot; fail = null })
+                            } else QuetailStripAction(uiStr(R.string.auth_back_login), c.orangeText, { view = AuthView.Login; fail = null })
                         }
                     }
                 }
@@ -272,36 +272,36 @@ fun AuthScreen(gate: Gate) {
 
 @Composable
 private fun Wordmark() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
-        UmbraWordmark(32.dp)
+        QuetailWordmark(32.dp)
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.brand_name), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = UmbraType.weight560))
+        Text(stringResource(R.string.brand_name), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = QuetailType.weight560))
     }
 }
 
 @Composable
 private fun FailCard(f: AuthFailure, lockLeft: Int) {
     when (f) {
-        AuthFailure.Offline -> UmbraErrorCard(uiStr(R.string.auth_server_down), body = uiStr(R.string.auth_server_down_hint))
-        AuthFailure.BadCredentials -> UmbraErrorCard(uiStr(R.string.auth_bad_creds), body = uiStr(R.string.auth_bad_creds_hint))
-        is AuthFailure.Locked -> UmbraErrorCard(
+        AuthFailure.Offline -> QuetailErrorCard(uiStr(R.string.auth_server_down), body = uiStr(R.string.auth_server_down_hint))
+        AuthFailure.BadCredentials -> QuetailErrorCard(uiStr(R.string.auth_bad_creds), body = uiStr(R.string.auth_bad_creds_hint))
+        is AuthFailure.Locked -> QuetailErrorCard(
             uiStr(R.string.auth_locked),
             body = if (lockLeft > 0) uiStr(R.string.auth_locked_secs, lockLeft) else uiStr(R.string.auth_locked_hint),
-            tone = UmbraTone.Warning,
+            tone = QuetailTone.Warning,
         )
         AuthFailure.BadInvite -> Unit // 画在邀请码那一栏下面
-        AuthFailure.NoMailer -> UmbraErrorCard(uiStr(R.string.auth_no_mail), body = uiStr(R.string.auth_no_mail_hint), tone = UmbraTone.Warning)
-        AuthFailure.NoAccountApi -> UmbraErrorCard(uiStr(R.string.auth_no_accounts), body = uiStr(R.string.auth_no_accounts_hint), tone = UmbraTone.Warning)
-        is AuthFailure.Rejected -> UmbraErrorCard(uiStr(R.string.auth_step_fail), body = f.detail)
-        is AuthFailure.Other -> UmbraErrorCard(uiStr(R.string.auth_step_fail), body = f.detail ?: "HTTP ${f.status}")
+        AuthFailure.NoMailer -> QuetailErrorCard(uiStr(R.string.auth_no_mail), body = uiStr(R.string.auth_no_mail_hint), tone = QuetailTone.Warning)
+        AuthFailure.NoAccountApi -> QuetailErrorCard(uiStr(R.string.auth_no_accounts), body = uiStr(R.string.auth_no_accounts_hint), tone = QuetailTone.Warning)
+        is AuthFailure.Rejected -> QuetailErrorCard(uiStr(R.string.auth_step_fail), body = f.detail)
+        is AuthFailure.Other -> QuetailErrorCard(uiStr(R.string.auth_step_fail), body = f.detail ?: "HTTP ${f.status}")
     }
 }
 
 /** 底部连通行：直接请求 /health（不带凭证），显示延迟或「连不上 · 地址」。 */
 @Composable
 private fun Reachability() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var text by remember { mutableStateOf("…") }
     var ok by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {

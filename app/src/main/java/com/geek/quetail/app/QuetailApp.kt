@@ -8,7 +8,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class UmbraApp : Application() {
+class QuetailApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppGraph.init(this)

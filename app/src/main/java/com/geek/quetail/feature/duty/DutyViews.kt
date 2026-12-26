@@ -28,16 +28,16 @@ import androidx.compose.ui.unit.dp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.NotificationPermission
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraColorScheme
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraNotice
-import com.geek.quetail.designsystem.UmbraPrompt
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailColorScheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailNotice
+import com.geek.quetail.designsystem.QuetailPrompt
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -53,7 +53,7 @@ internal fun DutyHomeView() {
     val st by DutyStore.state.collectAsState()
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val denied by DutyPush.denied.collectAsState()
     /** 早报时间的面板开没开（静默时段的两格挪去了「规矩」页，那边自己管自己的面板）。 */
     var pickBriefTime by remember { mutableStateOf(false) }
@@ -64,16 +64,16 @@ internal fun DutyHomeView() {
     }
 
     val title = ctx.getString(R.string.duty_title)
-    UmbraScreen(
-        title = title, onBack = { AppGraph.router.back() }, spacing = UmbraDimens.sp6,
-        contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp5, bottom = 28.dp),
+    QuetailScreen(
+        title = title, onBack = { AppGraph.router.back() }, spacing = QuetailDimens.sp6,
+        contentPadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp5, bottom = 28.dp),
     ) {
         val list = st.list
         when {
             list != null -> {
                 val now = System.currentTimeMillis()
                 val on = DutyRules.switchOn(list.settings)
-                // 页头状态（iOS UmbraSettingsPage 的 hero 位）。
+                // 页头状态（iOS QuetailSettingsPage 的 hero 位）。
                 item(key = "head") { DutyHeadLine(DutyKit.headState(list.settings, now)) }
                 dutySection(mainSection(ctx, tr, c, list, denied))
                 if (on) list.budget?.let { b -> item(key = "budget") { DutyBudgetBar(b) } }
@@ -144,7 +144,7 @@ private fun navSection(ctx: Context, st: DutyState, s: DutySettings): DutySectio
 
 // MARK: 总开关 + 暂停
 
-private fun mainSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, list: DutyListDTO, denied: Boolean): DutySection {
+private fun mainSection(ctx: Context, tr: DutyTr, c: QuetailColorScheme, list: DutyListDTO, denied: Boolean): DutySection {
     val s = list.settings
     val on = DutyRules.switchOn(s)
     // 正常档不标（批次 261 §四）；额度预报（`forecast.note`）在正常档也说 —— 「照这周的节奏，周四会用完额度」
@@ -201,7 +201,7 @@ private fun toggleMaster(ctx: Context, list: DutyListDTO) {
 
 /** 知情确认那一弹：带上服务端估的「约占周额度的 x%」。确认之后不再问。 */
 private fun askConsent(ctx: Context, list: DutyListDTO, then: () -> Unit) {
-    AppGraph.router.confirm(UmbraAlert(
+    AppGraph.router.confirm(QuetailAlert(
         title = ctx.getString(R.string.duty_consent_title),
         message = ctx.getString(R.string.duty_consent_body, DutyRules.pctText(list.estimate_weekly_pct)),
         cancelLabel = ctx.getString(R.string.duty_cancel),
@@ -215,10 +215,10 @@ private fun askPause(ctx: Context) {
         "hour" to R.string.duty_pause_hour, "today" to R.string.duty_pause_today,
         "week" to R.string.duty_pause_week, "forever" to R.string.duty_pause_forever,
     )
-    UmbraChoice.present(
+    QuetailChoice.present(
         title = ctx.getString(R.string.duty_pause),
         items = DutyRules.pauseSpans.map { span ->
-        UmbraChoiceItem(labels[span]?.let { ctx.getString(it) } ?: span) { dutyLaunch { dutyReport(DutyStore.pause(span)) } }
+        QuetailChoiceItem(labels[span]?.let { ctx.getString(it) } ?: span) { dutyLaunch { dutyReport(DutyStore.pause(span)) } }
     },
         subtitle = ctx.getString(R.string.duty_pause_sub),
         key = "duty-pause",
@@ -236,7 +236,7 @@ internal fun afterEnable(err: String?) {
 
 // MARK: 早报卡
 
-private fun briefSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, list: DutyListDTO, st: DutyState, pickTime: () -> Unit): DutySection {
+private fun briefSection(ctx: Context, tr: DutyTr, c: QuetailColorScheme, list: DutyListDTO, st: DutyState, pickTime: () -> Unit): DutySection {
     val b = list.brief ?: return DutySection(
         "brief", header = ctx.getString(R.string.duty_brief), footer = ctx.getString(R.string.duty_brief_createHelp),
         rows = listOf(DutyRow(ctx.getString(R.string.duty_brief_create), tint = c.orangeText) { create(ctx, list) { DutyStore.createBrief() } }),
@@ -250,7 +250,7 @@ private fun briefSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, list: Du
             value = ctx.getString(if (p.days == "everyday") R.string.duty_days_everyday else R.string.duty_days_workday), chevron = true,
         ) { askDays(ctx, b) },
         DutyRow(ctx.getString(R.string.duty_brief_city), value = p.city.ifEmpty { ctx.getString(R.string.duty_brief_cityAuto) }, chevron = true) {
-            UmbraPrompt.present(
+            QuetailPrompt.present(
                 key = "duty-city", title = ctx.getString(R.string.duty_brief_city), message = ctx.getString(R.string.duty_brief_cityHelp),
                 placeholder = ctx.getString(R.string.duty_brief_cityPlaceholder), initial = p.city, confirmLabel = ctx.getString(R.string.duty_save),
             ) { saveCity(it) }
@@ -318,7 +318,7 @@ private fun askNew(ctx: Context, list: DutyListDTO) {
         // 早报每人一条：已经有了就不在这里再给。
         val presets = DutyStore.state.value.presets.filter { !(it.preset == DutyRules.MORNING_BRIEF && list.brief != null) }
         val items = presets.map { pr ->
-            UmbraChoiceItem(pr.name, note = pr.desc.ifEmpty { null }) {
+            QuetailChoiceItem(pr.name, note = pr.desc.ifEmpty { null }) {
                 if (pr.preset == DutyRules.MORNING_BRIEF) {
                     create(ctx, list) { DutyStore.createBrief() }
                 } else {
@@ -329,19 +329,19 @@ private fun askNew(ctx: Context, list: DutyListDTO) {
                     }
                 }
             }
-        } + UmbraChoiceItem(ctx.getString(R.string.duty_new_custom), note = ctx.getString(R.string.duty_new_customNote)) {
+        } + QuetailChoiceItem(ctx.getString(R.string.duty_new_custom), note = ctx.getString(R.string.duty_new_customNote)) {
             AppGraph.router.go(Route.MeDutyEdit(null))
         }
-        UmbraChoice.present(title = ctx.getString(R.string.duty_new), items = items, subtitle = ctx.getString(R.string.duty_new_sub), key = "duty-new")
+        QuetailChoice.present(title = ctx.getString(R.string.duty_new), items = items, subtitle = ctx.getString(R.string.duty_new_sub), key = "duty-new")
     }
 }
 
 private fun askDays(ctx: Context, b: DutyItem) {
-    UmbraChoice.present(
+    QuetailChoice.present(
         title = ctx.getString(R.string.duty_brief_days),
         items = listOf(
-        UmbraChoiceItem(ctx.getString(R.string.duty_days_workday), checked = b.params.days != "everyday") { patchParams(b) { it.copy(days = "workday") } },
-        UmbraChoiceItem(ctx.getString(R.string.duty_days_everyday), checked = b.params.days == "everyday") { patchParams(b) { it.copy(days = "everyday") } },
+        QuetailChoiceItem(ctx.getString(R.string.duty_days_workday), checked = b.params.days != "everyday") { patchParams(b) { it.copy(days = "workday") } },
+        QuetailChoiceItem(ctx.getString(R.string.duty_days_everyday), checked = b.params.days == "everyday") { patchParams(b) { it.copy(days = "everyday") } },
     ),
         key = "duty-days",
     )
@@ -382,7 +382,7 @@ private fun applyBriefTime(t: String) {
 // MARK: 日志一行（早报「上一次」与「全部日志」页共用，iOS DutyLogView.swift 的 DutyLogRow）
 
 /** 结局的值色：做了 = 成功绿、失败 = 红（dangerText：前景字走 *Text 那支）、其余照旧灰。 */
-internal fun outcomeTint(c: UmbraColorScheme, o: String?): Color? = when (o) {
+internal fun outcomeTint(c: QuetailColorScheme, o: String?): Color? = when (o) {
     "ran" -> c.success
     "failed" -> c.dangerText
     else -> null
@@ -391,7 +391,7 @@ internal fun outcomeTint(c: UmbraColorScheme, o: String?): Color? = when (o) {
 /** 一班的标题：「08:00 · 早报」（时刻空就只剩名字）。 */
 internal fun dutyShiftTitle(s: DutyShift): String = listOf(DutyRules.hhmm(s.planned_at_ms), s.duty_name).filter { it.isNotEmpty() }.joinToString(" · ")
 
-internal fun dutyLogRow(ctx: Context, tr: DutyTr, c: UmbraColorScheme, s: DutyShift, log: List<DutyShift>) = DutyRow(
+internal fun dutyLogRow(ctx: Context, tr: DutyTr, c: QuetailColorScheme, s: DutyShift, log: List<DutyShift>) = DutyRow(
     dutyShiftTitle(s), sub = DutyKit.logSub(s, log, tr), value = tr.k(DutyRules.stateKey(s)),
     valueIcon = dutyOutcomeIconPath(s), valueTint = outcomeTint(c, s.outcome),
 ) { presentWhy(ctx, s) }
@@ -401,6 +401,6 @@ internal fun presentWhy(ctx: Context, s: DutyShift) {
     dutyLaunch {
         val r = DutyStore.whyLines(s)
         if (r.failed != null) { AppGraph.router.showToast(r.failed.ifEmpty { ctx.getString(R.string.duty_why_loadFailed) }); return@dutyLaunch }
-        UmbraNotice.present(dutyShiftTitle(s).ifEmpty { ctx.getString(R.string.duty_fb_why) }, r.lines.joinToString("\n"))
+        QuetailNotice.present(dutyShiftTitle(s).ifEmpty { ctx.getString(R.string.duty_fb_why) }, r.lines.joinToString("\n"))
     }
 }

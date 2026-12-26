@@ -1,11 +1,11 @@
 // 主题运行时：选着哪个主题、装着哪些、许可证、试用、回落。照 iOS `Features/Theme/ThemeStore.swift`（它照 PC `src/theme/runtime.ts` +
 // `electron/core/themes/store.ts` / `license.ts` / `src/theme/acquire.ts`）。
 //
-// - 选着的主题 id 存 Prefs `umbra.themeId`（键名同 iOS；和外观 `umbra.appearance` 并列、互不影响 —— 主题和「浅 / 深 / 跟随系统」是两个独立选项）。
+// - 选着的主题 id 存 Prefs `quetail.themeId`（键名同 iOS；和外观 `quetail.appearance` 并列、互不影响 —— 主题和「浅 / 深 / 跟随系统」是两个独立选项）。
 //   默认主题 = 这个键不存在。
-// - 换了就把整套值交给 [UmbraThemePalette]（UmbraTheme 与小组件先查它），再刷一遍小组件。Compose 换 CompositionLocal 只会重组、
+// - 换了就把整套值交给 [QuetailThemePalette]（QuetailTheme 与小组件先查它），再刷一遍小组件。Compose 换 CompositionLocal 只会重组、
 //   不会丢各页的状态 —— 所以 iOS 那条「试用到点时开着编辑页就再等 3 秒」（SwiftUI 要换根视图身份、会丢 @State）这里用不着。
-// - 装的主题落 `filesDir/themes/<id>/<version>/package.umbraplugin`（**存原包**，每次启动按内容重验签名、判据、授权 ——
+// - 装的主题落 `filesDir/quetail-themes/<id>/<version>/package.quetailplugin`（**存原包**，每次启动按内容重验签名、判据、授权 ——
 //   同 Studio「按内容验，不看有没有签名文件」）；许可证 `themes/license.json`、它属于哪个账号 `themes/license.owner`、
 //   见过的最晚时间 `themes/clock.json`。
 // - 启动不闪：正式换上的那套另存一份 `themes/applied.json`，AppGraph 建好时同步读它先套上；原包验签在后台跑，验不过再退回默认。
@@ -26,7 +26,7 @@ package com.geek.quetail.feature.theme
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraThemePalette
+import com.geek.quetail.designsystem.QuetailThemePalette
 import com.geek.quetail.feature.widget.WidgetBridge
 import com.geek.quetail.net.AccountSwitchRules
 import com.geek.quetail.net.ApiResult
@@ -34,7 +34,7 @@ import com.geek.quetail.net.BytesResult
 import com.geek.quetail.net.HttpResult
 import com.geek.quetail.net.LoginState
 import com.geek.quetail.net.Prefs
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import com.geek.quetail.net.bool
 import com.geek.quetail.net.obj
 import com.geek.quetail.net.str
@@ -75,7 +75,7 @@ data class ThemeCatalogEntry(
 ) {
     companion object {
         fun parse(o: JsonObject): ThemeCatalogEntry? {
-            val id = o.str("id")?.takeIf { it.isNotEmpty() } ?: return null
+            val id = o.str("id")?.takeIf(ThemePackage::acceptsId) ?: return null
             val price = (o["price"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull ?: ThemeShopRules.UNKNOWN_PRICE
             val preview = o.obj("preview")?.mapNotNull { (m, v) ->
                 (v as? JsonObject)?.let { kv -> m to kv.mapNotNull { (k, c) -> (c as? JsonPrimitive)?.takeIf { it.isString }?.let { k to it.content } }.toMap() }
@@ -157,8 +157,8 @@ object ThemeStore {
 
     // MARK: 内置 / 显示名
 
-    /** 内置主题的名字。只有「默认」。旧 `com.umbra.*` id 按别名也认（[PluginId]，prefs / 装包目录里可能还存着旧前缀）。 */
-    fun builtinName(id: String): String? = if (PluginId.same(id, ThemeOfficial.DEFAULT_ID)) uiStr(R.string.th_default) else null
+    /** 内置主题的名字。只有「默认」。 */
+    fun builtinName(id: String): String? = if (id == ThemeOfficial.DEFAULT_ID) uiStr(R.string.th_default) else null
     fun isBuiltin(id: String) = builtinName(id) != null
 
     private fun english(): Boolean = AppGraph.context.resources.configuration.locales[0]?.language == "en"
@@ -168,7 +168,7 @@ object ThemeStore {
     fun shownBrief(id: String, served: String): String = ThemeCopy.brief(id, served, english())
 
     /**
-     * 默认主题在缩略图上画的那几色：Android 自己的内置值（同 `UmbraTokens.kt`，不随当前主题变 —— 缩略图要画的是「换过去会是什么样」）。
+     * 默认主题在缩略图上画的那几色：Android 自己的内置值（同 `QuetailTokens.kt`，不随当前主题变 —— 缩略图要画的是「换过去会是什么样」）。
      * 值同 iOS `ThemeStore.defaultSwatch`；底 / 白面已按设计侧 338 改（iOS 跟进前两端暂时不一样）。
      */
     val defaultSwatch: ThemePalette = mapOf(
@@ -186,7 +186,7 @@ object ThemeStore {
 
     // MARK: 文件
 
-    private val root: File get() = File(AppGraph.context.filesDir, "themes")
+    private val root: File get() = File(AppGraph.context.filesDir, "quetail-themes")
     private val licenseFile get() = File(root, "license.json")
     private val ownerFile get() = File(root, "license.owner")
     private val clockFile get() = File(root, "clock.json")
@@ -204,7 +204,7 @@ object ThemeStore {
         started = true
         readAppliedCache()?.let { (r, palette) ->
             _applied.value = r
-            UmbraThemePalette.set(palette)
+            QuetailThemePalette.set(palette)
         }
         AppGraph.scope.launch {
             withContext(Dispatchers.Default) { io.withLock { _grants.value = loadLicense(); scanInstalledLocked() } }
@@ -269,14 +269,14 @@ object ThemeStore {
     /** 退回默认但不出声、不改选择（授权没了的那几种：登出、换号、冷启动没登录）。 */
     private fun revertQuietly() {
         _applied.value = default
-        UmbraThemePalette.set(null)
+        QuetailThemePalette.set(null)
         writeAppliedCache(default)
         WidgetBridge.themeChanged()
     }
 
-    /** 先迁移旧站授权的归属，再做换号判断，避免没有网络时错删本机主题授权。 */
+    /** 主题授权只按原有归属核对，不跨站点复用。 */
     private fun readOwner(): String? = runCatching { ownerFile.readText() }.getOrNull()
-        ?.takeIf { it.isNotEmpty() }?.let(AccountSwitchRules::migratedIdentity)
+        ?.takeIf { it.isNotEmpty() }
 
     /** 读许可证时要对上的账号：登着就是现在这个；冷启动还没问到（有令牌）先信记下的；没登录 → null（不认任何许可证）。 */
     private fun licenseAccount(owner: String?): String? = when (AppGraph.auth.login.value) {
@@ -302,7 +302,7 @@ object ThemeStore {
     private fun fallBack(f: Fallback) {
         fallback.value = f
         _applied.value = default
-        UmbraThemePalette.set(null)
+        QuetailThemePalette.set(null)
         writeAppliedCache(default)
         WidgetBridge.themeChanged()
     }
@@ -319,11 +319,11 @@ object ThemeStore {
 
     // MARK: 解析
 
-    /** id → 能套上的整套；用不了回原因（错误卡按 kind 选 fallbackCopy 那句话）。id 精确不中再按别名认（旧前缀的已装包 / prefs 值照样解析成同一个主题）。 */
+    /** id → 能套上的整套；用不了回原因（错误卡按 kind 选 fallbackCopy 那句话）。 */
     fun resolve(id: String): Resolution {
         builtinName(id)?.let { return Resolution.Ok(Resolved(id, it, null)) }
-        val t = _installed.value.firstOrNull { PluginId.same(it.id, id) }
-            ?: return Resolution.Fail(Fallback(id, _catalog.value?.firstOrNull { PluginId.same(it.id, id) }?.name ?: id, ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_missing_local))))
+        val t = _installed.value.firstOrNull { it.id == id }
+            ?: return Resolution.Fail(Fallback(id, _catalog.value?.firstOrNull { it.id == id }?.name ?: id, ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_missing_local))))
         t.failure?.let { return Resolution.Fail(Fallback(t.id, t.name, it, t.entitlement.until, t.entitlement.src)) }
         val p = t.palette ?: return Resolution.Fail(Fallback(t.id, t.name, ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_unreadable))))
         return Resolution.Ok(Resolved(t.id, t.name, p))
@@ -336,8 +336,8 @@ object ThemeStore {
         endTrialSilently()
         fallback.value = null
         _applied.value = r
-        prefs.set(Prefs.K.themeId, r.id.takeIf { !PluginId.same(it, ThemeOfficial.DEFAULT_ID) })
-        UmbraThemePalette.set(r.palette?.let(::plain))
+        prefs.set(Prefs.K.themeId, r.id.takeIf { it != ThemeOfficial.DEFAULT_ID })
+        QuetailThemePalette.set(r.palette?.let(::plain))
         writeAppliedCache(r)
         WidgetBridge.themeChanged()
     }
@@ -352,7 +352,7 @@ object ThemeStore {
         is Resolution.Fail -> r.fallback.fail.why
     }
 
-    /** `ThemePalette` → `{"light": {键: 色}, "dark": {…}}`（[UmbraThemePalette] 用的形状）。 */
+    /** `ThemePalette` → `{"light": {键: 色}, "dark": {…}}`（[QuetailThemePalette] 用的形状）。 */
     fun plain(p: ThemePalette): Map<String, Map<String, String>> =
         p.entries.associate { (m, kv) -> m.wire to kv.entries.associate { it.key.wire to it.value } }
 
@@ -378,7 +378,7 @@ object ThemeStore {
         val f = appliedFile
         if (!f.exists()) return null
         val selected = prefs[Prefs.K.themeId] ?: return null
-        val o = runCatching { UmbraJson.parseToJsonElement(f.readText()) as JsonObject }.getOrNull()
+        val o = runCatching { QuetailJson.parseToJsonElement(f.readText()) as JsonObject }.getOrNull()
         val id = o?.str("id")
         val palette = o?.let {
             ThemeMode.entries.associate { m ->
@@ -389,7 +389,7 @@ object ThemeStore {
             runCatching { f.renameTo(File(root, "applied.json.corrupt-${System.currentTimeMillis()}")) }
             return null
         }
-        if (!PluginId.same(id, selected)) return null
+        if (id != selected) return null
         val typed = palette.entries.associate { (m, kv) -> ThemeMode.of(m)!! to kv.mapNotNull { (k, v) -> ThemeKey.of(k)?.let { it to v } }.toMap() }
         return Resolved(id, o.str("name") ?: id, typed) to palette
     }
@@ -403,12 +403,12 @@ object ThemeStore {
     fun startTrial(r: Resolved, onKeep: (suspend () -> String?)? = null) {
         trialJob?.cancel()
         _trial.value = Trial(r, System.currentTimeMillis() + TRIAL_SECONDS * 1000L, onKeep)
-        UmbraThemePalette.set(r.palette?.let(::plain))
+        QuetailThemePalette.set(r.palette?.let(::plain))
         trialJob = AppGraph.scope.launch {
             delay(TRIAL_SECONDS * 1000L)
             if (_trial.value == null) return@launch
             endTrialSilently()
-            UmbraThemePalette.set(_applied.value.palette?.let(::plain))
+            QuetailThemePalette.set(_applied.value.palette?.let(::plain))
             router.showToast(str(R.string.theme_trialEnded, shownName(_applied.value.id, _applied.value.name)))
         }
     }
@@ -425,7 +425,7 @@ object ThemeStore {
             return null
         }
         endTrialSilently()
-        UmbraThemePalette.set(_applied.value.palette?.let(::plain))
+        QuetailThemePalette.set(_applied.value.palette?.let(::plain))
         return null
     }
 
@@ -437,7 +437,7 @@ object ThemeStore {
 
     // MARK: 本机装着的
 
-    /** 列本机装着的商城主题：每个 `<id>/<version>/package.umbraplugin` 按内容重验（签名 → 判据）再判授权。 */
+    /** 列本机装着的商城主题：每个 `<id>/<version>/package.quetailplugin` 按内容重验（签名 → 判据）再判授权。 */
     suspend fun scanInstalled() = withContext(Dispatchers.Default) { io.withLock { scanInstalledLocked() } }
 
     private fun scanInstalledLocked() {
@@ -446,16 +446,16 @@ object ThemeStore {
         val grants = _grants.value
         for (idDir in root.listFiles().orEmpty()) {
             val id = idDir.name
-            if (!idDir.isDirectory || !ThemePackage.ID_PATTERN.containsMatchIn(id)) continue
+            if (!idDir.isDirectory || !ThemePackage.acceptsId(id)) continue
             // 同一个 id 有多个版本取最新写进去的那个（安装时会删掉旧版本，这里只是兜底）
             val vDir = idDir.listFiles().orEmpty().filter { it.isDirectory }.maxByOrNull { it.lastModified() } ?: continue
             val ent = ThemeLicense.entitlement(grants, id, now)
-            val data = runCatching { File(vDir, "package.umbraplugin").readBytes() }.getOrNull()
+            val data = runCatching { File(vDir, "package.quetailplugin").readBytes() }.getOrNull()
             if (data == null) {
                 out += InstalledTheme(id, vDir.name, id, "", "", null, ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_files_gone)), ent)
                 continue
             }
-            when (val r = ThemePackage.inspect(data, ThemePublisher.PEM)) {
+            when (val r = ThemePackage.inspect(data, ThemePublisher.PEM, id)) {
                 is ThemeResult.Err -> out += InstalledTheme(id, vDir.name, id, "", "", null, r.fail, ent)
                 is ThemeResult.Ok -> {
                     val t = r.value
@@ -465,9 +465,7 @@ object ThemeStore {
                 }
             }
         }
-        // 互认前缀的同一主题只出一条（#9 ②）：盘上或许还并排着新旧两个目录（还没更新收敛），列表不能长成两张卡。
-        // 这里只合并展示、不动盘上目录 —— 「未更新、清单仍是旧 id」时旧前缀目录照常被列出来。
-        _installed.value = ThemeDirs.mergeByFamily(out, { it.id }, { it.failure == null }).sortedBy { it.name }
+        _installed.value = out.sortedBy { it.name }
     }
 
     private fun licenseWhy(e: ThemeLicense.Entitlement) = when (e.state) {
@@ -476,26 +474,25 @@ object ThemeStore {
         else -> uiStr(R.string.th_no_license)
     }
 
-    /** 校验过的包落盘（[ThemeDirs.save]）：`<id>/<version>/package.umbraplugin`，同 id 旧版本删掉，互认的另一前缀目录也删掉（#9 ①）。 */
+    /** 校验过的包落盘（[ThemeDirs.save]）：`<id>/<version>/package.quetailplugin`，同 id 旧版本删掉。 */
     private fun save(data: ByteArray, manifest: ThemeManifest) {
         ThemeDirs.save(root, data, manifest.id, manifest.version)
     }
 
-    /** 卸载一个商城主题（内置的卸不掉）。卸的正是现在用的 → 换回默认。叫法可能是别名：互认的新旧前缀目录一起删掉（#9 ③）。 */
+    /** 卸载一个商城主题（内置的卸不掉）。卸的正是现在用的 → 换回默认。 */
     suspend fun uninstall(id: String) {
         if (isBuiltin(id)) return
-        val t = _installed.value.firstOrNull { PluginId.same(it.id, id) }
-        val name = shownName(id, t?.name ?: id)
-        // 互认的全部目录都删掉（#9 ③）：只删一条的话，另一前缀目录下次扫描又冒出来。族以外的目录不碰。
-        withContext(Dispatchers.IO) { io.withLock { ThemeDirs.deleteAllAliases(root, t?.id ?: id); scanInstalledLocked() } }
-        if (_trial.value?.theme?.id?.let { PluginId.same(it, id) } == true) endTrial(keep = false)
-        if (PluginId.same(_applied.value.id, id) || prefs[Prefs.K.themeId]?.let { PluginId.same(it, id) } == true) {
+        val t = _installed.value.firstOrNull { it.id == id } ?: return
+        val name = shownName(id, t.name)
+        withContext(Dispatchers.IO) { io.withLock { ThemeDirs.uninstall(root, t.id); scanInstalledLocked() } }
+        if (_trial.value?.theme?.id == id) endTrial(keep = false)
+        if (_applied.value.id == id || prefs[Prefs.K.themeId] == id) {
             apply(default)
             router.showToast(uiStr(R.string.th_uninstalled_default, name))
         } else {
             router.showToast(uiStr(R.string.th_uninstalled, name))
         }
-        if (fallback.value?.id?.let { PluginId.same(it, id) } == true) fallback.value = null
+        if (fallback.value?.id == id) fallback.value = null
     }
 
     // MARK: 许可证
@@ -504,7 +501,7 @@ object ThemeStore {
     fun now(): Instant {
         val sys = System.currentTimeMillis()
         val seen = runCatching {
-            (UmbraJson.parseToJsonElement(clockFile.readText()) as JsonObject)["seen"]?.let { (it as JsonPrimitive).content.toDouble().toLong() }
+            (QuetailJson.parseToJsonElement(clockFile.readText()) as JsonObject)["seen"]?.let { (it as JsonPrimitive).content.toDouble().toLong() }
         }.getOrNull()?.takeIf { it > 0 } ?: 0L
         val now = maxOf(sys, seen)
         if (now > seen) runCatching { root.mkdirs(); clockFile.writeText("{\"seen\":$now}") }
@@ -518,7 +515,7 @@ object ThemeStore {
     suspend fun refreshLicense(): Set<String>? {
         val user = (AppGraph.auth.login.value as? LoginState.SignedIn)?.user ?: return null
         val r = AppGraph.http.raw("GET", "/plugins/license") as? HttpResult.Ok ?: return null
-        val body = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull() ?: return null
+        val body = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull() ?: return null
         val text = ThemeLicense.text(body.str("payload"), body.str("signature")) ?: return null
         val doc = (ThemeLicense.verify(text, ThemePublisher.PEM) as? ThemeResult.Ok)?.value ?: return null
         // 服务端签给的不是现在这个账号（理论上不会；中途换了号就会）→ 不落盘
@@ -540,7 +537,7 @@ object ThemeStore {
     /** 选着的主题这下能用了（授权续上 / 登回来了），而界面还停在因回落而用的「默认」上 → 静默换回去。 */
     private fun restoreChoice() {
         val selected = prefs[Prefs.K.themeId] ?: return
-        if (_trial.value != null || PluginId.same(_applied.value.id, selected)) return
+        if (_trial.value != null || _applied.value.id == selected) return
         val r = (resolve(selected) as? Resolution.Ok)?.theme ?: return
         apply(r)
     }
@@ -557,7 +554,7 @@ object ThemeStore {
     suspend fun loadCatalog() {
         val r = AppGraph.http.raw("GET", "/plugins/catalog", mapOf("type" to "theme"))
         val list = (r as? HttpResult.Ok)?.let {
-            runCatching { ((UmbraJson.parseToJsonElement(it.body) as JsonObject)["plugins"] as? JsonArray)?.mapNotNull { e -> (e as? JsonObject)?.let(ThemeCatalogEntry::parse) } }.getOrNull()
+            runCatching { ((QuetailJson.parseToJsonElement(it.body) as JsonObject)["plugins"] as? JsonArray)?.mapNotNull { e -> (e as? JsonObject)?.let(ThemeCatalogEntry::parse) } }.getOrNull()
         }
         if (list != null) {
             _catalog.value = list
@@ -579,10 +576,9 @@ object ThemeStore {
             is BytesResult.Offline -> return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_dl_net)))
             else -> return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_dl_fail)))
         }
-        return when (val r = withContext(Dispatchers.Default) { ThemePackage.inspect(bytes, ThemePublisher.PEM) }) {
+        return when (val r = withContext(Dispatchers.Default) { ThemePackage.inspect(bytes, ThemePublisher.PEM, e.id) }) {
             is ThemeResult.Err -> r
-            is ThemeResult.Ok -> if (!PluginId.same(r.value.manifest.id, e.id)) ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_wrong_theme)))
-            else ThemeResult.Ok(bytes to r.value)
+            is ThemeResult.Ok -> ThemeResult.Ok(bytes to r.value)
         }
     }
 
@@ -595,10 +591,10 @@ object ThemeStore {
         if (_busyId.value != null) return null
         _busyId.value = e.id
         try {
-            val isInstalled = _installed.value.any { PluginId.same(it.id, e.id) && it.failure?.kind != ThemeFailKind.Broken && it.failure?.kind != ThemeFailKind.Signature }
+            val isInstalled = _installed.value.any { it.id == e.id && it.failure?.kind != ThemeFailKind.Broken && it.failure?.kind != ThemeFailKind.Signature }
             if (!isInstalled && e.packageUrl.isEmpty()) return uiStr(R.string.th_no_package)
             var granted = refreshLicense()
-            fun grantedFor() = granted?.any { PluginId.same(it, e.id) } == true   // 许可证里可能还签着旧前缀的 id
+            fun grantedFor() = granted?.contains(e.id) == true
             if (!grantedFor()) {
                 if (!ThemeShopRules.mayBuy(e.price)) return str(R.string.android_theme_priceUnknown)
                 when (val r = AppGraph.http.call("POST", "/plugins/${e.id}/buy", JsonObject(emptyMap()))) {
@@ -641,7 +637,7 @@ object ThemeStore {
             }
             scanInstalled()
             // 在用的那套：新版本换色立刻生效
-            if (PluginId.same(_applied.value.id, e.id)) {
+            if (_applied.value.id == e.id) {
                 when (val r = resolve(e.id)) {
                     is Resolution.Ok -> apply(r.theme)
                     is Resolution.Fail -> return r.fallback.fail.why
@@ -655,7 +651,7 @@ object ThemeStore {
 
     /** 试用一个商城主题：装着的直接用；没装的临时下载、验签、过门槛，不落盘（「用这个」再去拿）。 */
     suspend fun trialFromShop(e: ThemeCatalogEntry, onKeep: suspend () -> String?): String? {
-        val t = _installed.value.firstOrNull { PluginId.same(it.id, e.id) }
+        val t = _installed.value.firstOrNull { it.id == e.id }
         if (t?.palette != null) {
             startTrial(Resolved(e.id, t.name, t.palette))
             return null
@@ -669,7 +665,7 @@ object ThemeStore {
     /** 回落那张卡上的「重新下载」：包坏了 / 验签不过时重新拿一份装上并换上。 */
     suspend fun redownload(id: String): String? {
         if (_catalog.value == null) loadCatalog()
-        val e = _catalog.value?.firstOrNull { PluginId.same(it.id, id) } ?: return uiStr(R.string.th_not_in_shop)
+        val e = _catalog.value?.firstOrNull { it.id == id } ?: return uiStr(R.string.th_not_in_shop)
         when (val r = fetch(e)) {
             is ThemeResult.Err -> return r.fail.why
             is ThemeResult.Ok -> {

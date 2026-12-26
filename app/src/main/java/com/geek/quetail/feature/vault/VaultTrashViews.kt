@@ -1,4 +1,4 @@
-// 回收站（iOS VaultToolViews.swift:321 `UmbraVaultTrashView`）。挂在「我」Tab（路由区 VaultTrash）。
+// 回收站（iOS VaultToolViews.swift:321 `QuetailVaultTrashView`）。挂在「我」Tab（路由区 VaultTrash）。
 //
 // **界面一页，存储两套**：通用区（灵感 / 任务 / 提醒 / 记账 / 常用语 / 知识库 / 记忆）存在服务端，走 /trash 三个接口；
 // 保险箱区端到端加密，走 VaultStore，服务端连它有几条都不知道 —— 锁着时读不出标题，只显示本机缓存里那个明文条数。
@@ -33,20 +33,20 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraCard
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraIconBlock
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailCard
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailIconBlock
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.model.TrashItem
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -63,9 +63,9 @@ internal fun TrashItem.entry(): JsonObject = JsonObject(mapOf(
  * **每一种都显式列一格，default 不给真实类型**：原来 default 是「任务」，phrase 被当成任务显示了很久 —— 显示成了别的东西，比不显示更难查。
  */
 private fun kindIcon(kind: String) = when (kind) {
-    "idea" -> UmbraIconPaths.bulb; "task" -> UmbraIconPaths.task; "reminder" -> UmbraIconPaths.bell
-    "money" -> UmbraIconPaths.wallet; "phrase" -> UmbraIconPaths.messageText; "kb_doc" -> UmbraIconPaths.file
-    "memory" -> UmbraIconPaths.memory; else -> UmbraIconPaths.helpCircle
+    "idea" -> QuetailIconPaths.bulb; "task" -> QuetailIconPaths.task; "reminder" -> QuetailIconPaths.bell
+    "money" -> QuetailIconPaths.wallet; "phrase" -> QuetailIconPaths.messageText; "kb_doc" -> QuetailIconPaths.file
+    "memory" -> QuetailIconPaths.memory; else -> QuetailIconPaths.helpCircle
 }
 
 @Composable
@@ -93,7 +93,7 @@ private fun whenText(ms: Double): String {
 @Composable
 internal fun VaultTrashContent() {
     val st by VaultStore.state.collectAsState()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     var generic by remember { mutableStateOf<List<TrashItem>>(emptyList()) }
     var keepDays by remember { mutableIntStateOf(30) }
@@ -110,33 +110,33 @@ internal fun VaultTrashContent() {
     val vaultCount = if (st.unlocked) vaultRows.size else st.trashCount
     val empty = generic.isEmpty() && vaultCount == 0
 
-    UmbraScreen(title = uiStr(R.string.me_trash), onBack = { router.back() }, refreshing = loading && generic.isNotEmpty(), onRefresh = { tick++ }) {
+    QuetailScreen(title = uiStr(R.string.me_trash), onBack = { router.back() }, refreshing = loading && generic.isNotEmpty(), onRefresh = { tick++ }) {
         if (!empty) item("intro") {
             Text(uiStr(R.string.vtrash_intro, keepDays),
                 color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp), modifier = Modifier.padding(horizontal = 4.dp))
         }
         if (empty && !loading) {
             item("empty") {
-                UmbraEmptyState(UmbraIconPaths.trash, uiStr(R.string.vtrash_empty), hint = uiStr(R.string.vtrash_empty_hint, keepDays))
+                QuetailEmptyState(QuetailIconPaths.trash, uiStr(R.string.vtrash_empty), hint = uiStr(R.string.vtrash_empty_hint, keepDays))
             }
-            return@UmbraScreen
+            return@QuetailScreen
         }
         // 通用区
         item("gh") {
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                UmbraSectionLabel(uiStr(R.string.me_general))
+                QuetailSectionLabel(uiStr(R.string.me_general))
                 Spacer(Modifier.width(8.dp))
                 Text(uiStr(R.string.vtrash_count, generic.size), color = c.faint, style = TextStyle(fontSize = 12.sp), modifier = Modifier.weight(1f))
                 if (generic.isNotEmpty()) Text(uiStr(R.string.presence_clearOk), color = c.dangerText, style = TextStyle(fontSize = 13.sp),
-                    modifier = Modifier.heightIn(min = UmbraDimens.tapMin).clickable { askPurgeAll(generic.size, vaultCount) { tick++ } }.padding(top = 13.dp))
+                    modifier = Modifier.heightIn(min = QuetailDimens.tapMin).clickable { askPurgeAll(generic.size, vaultCount) { tick++ } }.padding(top = 13.dp))
             }
         }
         if (generic.isEmpty()) item("gEmpty") {
-            UmbraCard { Text(uiStr(R.string.s_c12add31), color = c.faint, style = TextStyle(fontSize = 13.sp), modifier = Modifier.fillMaxWidth()) }
+            QuetailCard { Text(uiStr(R.string.s_c12add31), color = c.faint, style = TextStyle(fontSize = 13.sp), modifier = Modifier.fillMaxWidth()) }
         } else for (it in generic) item("g-${it.kind}:${it.id}") {
             TrashCard(kindIcon(it.kind), it.title, "${kindName(it.kind)} · ${whenText(it.deleted_at_ms)}", it.left_days,
                 onRestore = {
-                    router.confirm(UmbraAlert(
+                    router.confirm(QuetailAlert(
                         title = uiStr(R.string.vtrash_restore_title, it.title),
                         // 知识库文档的恢复说的是另一件事：回到库里原位（同名就换个名字），不用重新解析。
                         message = if (it.kind == "kb_doc") AppGraph.context.getString(R.string.kb_trash_restoreBody) else uiStr(R.string.vtrash_restore_body),
@@ -152,7 +152,7 @@ internal fun VaultTrashContent() {
                     })
                 },
                 onPurge = {
-                    router.confirm(UmbraAlert(title = uiStr(R.string.vtrash_purge_title, it.title), message = uiStr(R.string.vtrash_purge_body), confirmLabel = uiStr(R.string.s_8c0b37b6), destructive = true) {
+                    router.confirm(QuetailAlert(title = uiStr(R.string.vtrash_purge_title, it.title), message = uiStr(R.string.vtrash_purge_body), confirmLabel = uiStr(R.string.s_8c0b37b6), destructive = true) {
                         AppGraph.scope.launch { VaultStore.purgeGenericTrash(listOf(it.entry())); tick++; router.showToast(uiStr(R.string.vtrash_purged)) }
                     })
                 })
@@ -161,16 +161,16 @@ internal fun VaultTrashContent() {
         if (vaultCount > 0) {
             item("vh") {
                 Row(Modifier.padding(horizontal = 4.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    UmbraSectionLabel(uiStr(R.string.s_0b34d73b))
+                    QuetailSectionLabel(uiStr(R.string.s_0b34d73b))
                     Spacer(Modifier.width(8.dp))
                     Text(uiStr(R.string.vtrash_vault_count, vaultCount), color = c.faint, style = TextStyle(fontSize = 12.sp))
                 }
             }
             if (st.unlocked) {
                 for (r in vaultRows) item("v-${r.id}") {
-                    TrashCard(UmbraIconPaths.lock, r.title, "${r.from} · ${whenText(r.deletedAtMs)}", r.leftDays,
+                    TrashCard(QuetailIconPaths.lock, r.title, "${r.from} · ${whenText(r.deletedAtMs)}", r.leftDays,
                         onRestore = {
-                            router.confirm(UmbraAlert(title = uiStr(R.string.vtrash_restore_title, r.title), message = when {
+                            router.confirm(QuetailAlert(title = uiStr(R.string.vtrash_restore_title, r.title), message = when {
                                 // 树形库整组回来（293 §八）；组根原来的上一层不在了，就落到最上层（tree 现算生效父节点）。
                                 r.tree && r.descendants > 0 -> uiStr(R.string.vtrash_restore_tree, r.descendants)
                                 r.tree -> uiStr(R.string.vtrash_restore_pos)
@@ -180,7 +180,7 @@ internal fun VaultTrashContent() {
                             })
                         },
                         onPurge = {
-                            router.confirm(UmbraAlert(title = uiStr(R.string.vtrash_purge_title, r.title), message = uiStr(R.string.vtrash_purge_vault_body),
+                            router.confirm(QuetailAlert(title = uiStr(R.string.vtrash_purge_title, r.title), message = uiStr(R.string.vtrash_purge_vault_body),
                                 confirmLabel = uiStr(R.string.s_8c0b37b6), destructive = true) {
                                 AppGraph.scope.launch { VaultStore.purgeTrash(r.vaultId, r.itemId); router.showToast(uiStr(R.string.vtrash_purged)) }
                             })
@@ -188,16 +188,16 @@ internal fun VaultTrashContent() {
                 }
             } else {
                 item("vLocked") {
-                    UmbraCard {
+                    QuetailCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            UmbraIconBlock(UmbraIconPaths.lock, block = 34.dp, icon = 17.dp)
-                            Spacer(Modifier.width(UmbraDimens.sp3))
+                            QuetailIconBlock(QuetailIconPaths.lock, block = 34.dp, icon = 17.dp)
+                            Spacer(Modifier.width(QuetailDimens.sp3))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(uiStr(R.string.vtrash_locked_count, st.trashCount), color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560))
+                                Text(uiStr(R.string.vtrash_locked_count, st.trashCount), color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = QuetailType.weight560))
                                 Text(uiStr(R.string.s_b81e2523), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 18.sp))
                             }
-                            Text(uiStr(R.string.s_eb7cf7b7), color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560),
-                                modifier = Modifier.heightIn(min = UmbraDimens.tapMin).clickable { router.go(Route.VaultHome) }.padding(top = 12.dp))
+                            Text(uiStr(R.string.s_eb7cf7b7), color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = QuetailType.weight560),
+                                modifier = Modifier.heightIn(min = QuetailDimens.tapMin).clickable { router.go(Route.VaultHome) }.padding(top = 12.dp))
                         }
                     }
                 }
@@ -210,20 +210,20 @@ internal fun VaultTrashContent() {
 /** 一张条目卡：图标块 + 标题 + 「来源 · 何时删除 · 还剩 N 天」（≤ 7 天转 warning —— 这一页唯一的紧迫信号）+ 两颗钮。 */
 @Composable
 private fun TrashCard(icon: String, title: String, meta: String, leftDays: Int, onRestore: () -> Unit, onPurge: () -> Unit) {
-    val c = UmbraTheme.colors
-    UmbraCard {
-        Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp3)) {
+    val c = QuetailTheme.colors
+    QuetailCard {
+        Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp3)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                UmbraIconBlock(icon, block = 34.dp, icon = 17.dp)
-                Spacer(Modifier.width(UmbraDimens.sp3))
+                QuetailIconBlock(icon, block = 34.dp, icon = 17.dp)
+                Spacer(Modifier.width(QuetailDimens.sp3))
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(title, color = c.text, style = UmbraType.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(title, color = c.text, style = QuetailType.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(uiStr(R.string.vtrash_meta, meta, leftDays), color = if (leftDays <= 7) c.warningText else c.faint, style = TextStyle(fontSize = 12.5.sp), maxLines = 1)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                UmbraButton(uiStr(R.string.s_dace87c2), onRestore, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 44.dp)
-                UmbraButton(uiStr(R.string.s_8c0b37b6), onPurge, Modifier.weight(1f), kind = UmbraButtonKind.DangerOutline, height = 44.dp)
+                QuetailButton(uiStr(R.string.s_dace87c2), onRestore, Modifier.weight(1f), kind = QuetailButtonKind.Secondary, height = 44.dp)
+                QuetailButton(uiStr(R.string.s_8c0b37b6), onPurge, Modifier.weight(1f), kind = QuetailButtonKind.DangerOutline, height = 44.dp)
             }
         }
     }
@@ -233,7 +233,7 @@ private fun TrashCard(icon: String, title: String, meta: String, leftDays: Int, 
 private fun askPurgeAll(genericCount: Int, vaultCount: Int, onDone: () -> Unit) {
     val body = if (vaultCount > 0) uiStr(R.string.vtrash_clear_body_mixed, genericCount, vaultCount)
     else uiStr(R.string.vtrash_clear_body, genericCount)
-    AppGraph.router.confirm(UmbraAlert(title = uiStr(R.string.vtrash_clear_title), message = body, confirmLabel = uiStr(R.string.presence_clearOk), destructive = true) {
+    AppGraph.router.confirm(QuetailAlert(title = uiStr(R.string.vtrash_clear_title), message = body, confirmLabel = uiStr(R.string.presence_clearOk), destructive = true) {
         AppGraph.scope.launch { VaultStore.purgeAllGenericTrash(); onDone(); AppGraph.router.showToast(uiStr(R.string.vtrash_cleared)) }
     })
 }

@@ -1,9 +1,9 @@
 package com.geek.quetail.feature.remote
 
 /**
- * 远程会话页要、而 iOS 图标表（UmbraIconPaths）里没有的几颗 —— iOS 那边用的是 SF Symbols（cursorarrow、dial、
- * doc.on.clipboard…），设计侧没给 path。这里取同形的 Lucide 描边图（24 viewBox、圆头，和 UmbraIcon 同一套画法）。
- * 放在模块里而不是 designsystem/UmbraExtraIcons：那个文件归地基所有，移植期不改它；等别的模块也要时再挪过去。
+ * 远程会话页要、而 iOS 图标表（QuetailIconPaths）里没有的几颗 —— iOS 那边用的是 SF Symbols（cursorarrow、dial、
+ * doc.on.clipboard…），设计侧没给 path。这里取同形的 Lucide 描边图（24 viewBox、圆头，和 QuetailIcon 同一套画法）。
+ * 放在模块里而不是 designsystem/QuetailExtraIcons：那个文件归地基所有，移植期不改它；等别的模块也要时再挪过去。
  */
 object RemoteIcons {
     /** Lucide mouse-pointer：虚拟光标、「申请控制」。 */

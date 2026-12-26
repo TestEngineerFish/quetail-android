@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
  * 联网功能（长连接、各模块同步、推送）在这里登记「关 / 开」，进出「未登录」时统一执行 ——
  * 不让每个模块各自去盯登录态（各盯各的必然有一处漏关，登出后照样在后台跑）。
  *
- * 顺序：**先写 `umbra.session.signedOut` 标记**（请求闸、小组件、自动填充都读它），再逐项执行。
+ * 顺序：**先写 `quetail.session.signedOut` 标记**（请求闸、小组件、自动填充都读它），再逐项执行。
  * 第一次定下状态时无论如何执行一次（冷启动登着也跑「开」）。
  */
 class SessionGuard(
@@ -39,7 +39,7 @@ class SessionGuard(
     val lock: StateFlow<SessionLock> = _lock
     /**
      * 会话代数：每「关」一次加一（登出、被吊销、全部下线、注销都走这里）。半路上的请求 / 一轮同步开始时记下它，
-     * 落地前核一次 [SessionGuardRules.stillCurrent] —— 代数变了就是上一个会话的东西，不展示、不写（refs TestEngineerFish/umbra#134）。
+     * 落地前核一次 [SessionGuardRules.stillCurrent] —— 代数变了就是上一个会话的东西，不展示、不写（refs TestEngineerFish/quetail-server#134）。
      */
     @Volatile var generation: Int = 0
         private set

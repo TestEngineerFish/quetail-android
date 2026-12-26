@@ -94,7 +94,7 @@ class ChatSocket(
         if (token.isEmpty() || auth.revoked.value) { halted = true; _state.value = SocketState.Offline; return }
         val my = ++epoch
         _state.value = SocketState.Connecting
-        val url = UmbraUrl.chatSocket(prefs.serverUrl)
+        val url = QuetailUrl.chatSocket(prefs.serverUrl)
         val serverKey = prefs.serverUrl.lowercase()
         val req = Request.Builder().url(url).build()
         ws = client.newWebSocket(req, object : WebSocketListener() {
@@ -114,7 +114,7 @@ class ChatSocket(
 
             override fun onMessage(webSocket: WebSocket, text: String) {
                 if (my != epoch) return
-                val o = runCatching { UmbraJson.parseToJsonElement(text) as JsonObject }.getOrNull() ?: return
+                val o = runCatching { QuetailJson.parseToJsonElement(text) as JsonObject }.getOrNull() ?: return
                 val type = o.str("type")
                 when {
                     type == ChatSocketRules.READY -> { serversSpeakingReady += serverKey; online() }

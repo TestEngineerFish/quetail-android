@@ -41,11 +41,11 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraCountBadge
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailCountBadge
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.feature.inspiration.InspirationStore
 import com.geek.quetail.feature.money.MoneyFmt
 import com.geek.quetail.feature.money.MoneyStore
@@ -105,12 +105,12 @@ fun ToolHomeScreen() {
                     ToolCardRules.load(tasksLoaded, tasksFirst), tasks.size, TasksStore.runningCount(tasks),
                     TasksStore.failedCount(tasks), TasksStore.resumableCount(tasks), TasksStore.LIST_LIMIT,
                 ),
-                UmbraIconPaths.task, attn = TasksStore.attentionCount(tasks), needsLogin = Route.TaskList.needsLogin, route = Route.TaskList,
+                QuetailIconPaths.task, attn = TasksStore.attentionCount(tasks), needsLogin = Route.TaskList.needsLogin, route = Route.TaskList,
             ),
             ToolCard(
                 "insp", uiStr(R.string.duty_sec_inspirations),
                 ToolCardRules.inspSub(ToolCardRules.load(inspLoaded, inspFirst), insps.size, InspirationStore.openCount(insps)),
-                UmbraIconPaths.bulb, needsLogin = Route.InspList.needsLogin, route = Route.InspList,
+                QuetailIconPaths.bulb, needsLogin = Route.InspList.needsLogin, route = Route.InspList,
             ),
         ),
         uiStr(R.string.tool_money_sec) to listOf(
@@ -121,19 +121,19 @@ fun ToolHomeScreen() {
                     stats?.takeIf { moneyLoaded }?.let { MoneyFmt.ymLabel(it.ym) },
                     stats?.takeIf { moneyLoaded }?.let { MoneyFmt.yuan(it.expense) },
                 ),
-                UmbraIconPaths.wallet, needsLogin = Route.MoneyHome.needsLogin, route = Route.MoneyHome,
+                QuetailIconPaths.wallet, needsLogin = Route.MoneyHome.needsLogin, route = Route.MoneyHome,
             ),
-            ToolCard("vault", uiStr(R.string.s_0b34d73b), ToolCardRules.vaultSub(vault.unlocked, vault.count, vault.exists), UmbraIconPaths.lockKeyhole, route = Route.VaultHome),
+            ToolCard("vault", uiStr(R.string.s_0b34d73b), ToolCardRules.vaultSub(vault.unlocked, vault.count, vault.exists), QuetailIconPaths.lockKeyhole, route = Route.VaultHome),
         ),
         uiStr(R.string.tool_input) to listOf(
-            ToolCard("phrase", uiStr(R.string.s_a45eeaf5), ToolCardRules.phraseSub(phrases.size, phraseSyncing.let { PhraseStore.everSynced }), UmbraIconPaths.messageText, route = Route.MePhrases),
+            ToolCard("phrase", uiStr(R.string.s_a45eeaf5), ToolCardRules.phraseSub(phrases.size, phraseSyncing.let { PhraseStore.everSynced }), QuetailIconPaths.messageText, route = Route.MePhrases),
             // iOS 是「小组件与轻点背面」；Android 没有轻点背面的系统 API，改讲桌面快捷方式。
             // 页名与副标题按设计侧第 199 封答复第 11 条（答复写「我」页入口，Android 的入口实际在工具页这张卡）。
-            ToolCard("widgets", uiStr(R.string.tool_widgets), uiStr(R.string.tool_widgets_sub), UmbraIconPaths.layoutGrid, route = Route.ToolWidgets),
+            ToolCard("widgets", uiStr(R.string.tool_widgets), uiStr(R.string.tool_widgets_sub), QuetailIconPaths.layoutGrid, route = Route.ToolWidgets),
         ),
     )
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.s_a72ef18d),
         refreshing = refreshing,
         onRefresh = {
@@ -151,21 +151,21 @@ fun ToolHomeScreen() {
         },
         spacing = 18.dp,
     ) {
-        item { Text(uiStr(R.string.s_eb598ad9), color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.padding(start = 4.dp)) }
+        item { Text(uiStr(R.string.s_eb598ad9), color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.padding(start = 4.dp)) }
         item(key = "writing") {
-            com.geek.quetail.designsystem.UmbraGroupCard(Modifier.alpha(if (locked) 0.45f else 1f)) {
-                com.geek.quetail.designsystem.UmbraListRow(
+            com.geek.quetail.designsystem.QuetailGroupCard(Modifier.alpha(if (locked) 0.45f else 1f)) {
+                com.geek.quetail.designsystem.QuetailListRow(
                     title = uiStr(R.string.writing_title), sub = uiStr(R.string.writing_sub),
-                    leading = { UmbraIcon(UmbraIconPaths.file, UmbraTheme.colors.muted) },
+                    leading = { QuetailIcon(QuetailIconPaths.file, QuetailTheme.colors.muted) },
                     chevron = true, onClick = { router.go(Route.Writing) },
                 )
             }
         }
         item(key = "mail") {
-            com.geek.quetail.designsystem.UmbraGroupCard {
-                com.geek.quetail.designsystem.UmbraListRow(
+            com.geek.quetail.designsystem.QuetailGroupCard {
+                com.geek.quetail.designsystem.QuetailListRow(
                     title = uiStr(R.string.mail_title), sub = uiStr(R.string.mail_sub),
-                    leading = { UmbraIcon(UmbraIconPaths.send, UmbraTheme.colors.muted) },
+                    leading = { QuetailIcon(QuetailIconPaths.send, QuetailTheme.colors.muted) },
                     trailing = { com.geek.quetail.feature.mail.MailCount(mail?.unread ?: 0) },
                     chevron = true, onClick = { router.go(Route.Mail) },
                 )
@@ -175,7 +175,7 @@ fun ToolHomeScreen() {
             item(key = group) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(
-                        group, color = UmbraTheme.colors.faint,
+                        group, color = QuetailTheme.colors.faint,
                         style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.08.em),
                         modifier = Modifier.padding(horizontal = 2.dp),
                     )
@@ -194,7 +194,7 @@ fun ToolHomeScreen() {
 /** 一张卡：36 图标块 + 15.5/600 名称 + 卡底状态行（12.5 muted，最多 2 行）；最小高 126、圆角 20。 */
 @Composable
 private fun CardView(card: ToolCard, dim: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(20.dp)
     Box(
         modifier.defaultMinSize(minHeight = 126.dp).clip(shape).background(c.card).border(1.dp, if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.borderSoft, shape) // 深色白面不描边（344 四.4）
@@ -204,7 +204,7 @@ private fun CardView(card: ToolCard, dim: Boolean, modifier: Modifier, onClick: 
     ) {
         Column(Modifier.fillMaxHeight().padding(13.dp)) {
             Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(c.track), contentAlignment = Alignment.Center) {
-                UmbraIcon(card.icon, c.muted, size = 19.dp, strokeWidth = 1.8f)
+                QuetailIcon(card.icon, c.muted, size = 19.dp, strokeWidth = 1.8f)
             }
             Spacer(Modifier.height(9.dp))
             Text(card.label, color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold))
@@ -212,7 +212,7 @@ private fun CardView(card: ToolCard, dim: Boolean, modifier: Modifier, onClick: 
             Spacer(Modifier.weight(1f))
             Text(card.sub, color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), maxLines = 2)
         }
-        if (card.attn > 0) UmbraCountBadge(card.attn, Modifier.align(Alignment.TopEnd).padding(12.dp))
+        if (card.attn > 0) QuetailCountBadge(card.attn, Modifier.align(Alignment.TopEnd).padding(12.dp))
     }
 }
 

@@ -1,5 +1,5 @@
-// 保险箱密码强度的纯判据（umbra#95，两端同一套规则）—— 逐条照抄 iOS PasswordStrength.swift（它又照抄 PC `pwStrength.ts`）。
-// 两端共用夹具 `UmbraPC/tests/fixtures/pwStrengthCases.json`，JUnit 用例 PasswordStrengthTest 61 条逐条比 level / eff / classes / pct。
+// 保险箱密码强度的纯判据（quetail-server#95，两端同一套规则）—— 逐条照抄 iOS PasswordStrength.swift（它又照抄 PC `pwStrength.ts`）。
+// 两端共用夹具 `quetail-pc/tests/fixtures/pwStrengthCases.json`，JUnit 用例 PasswordStrengthTest 61 条逐条比 level / eff / classes / pct。
 // 改规则 / 改表 → PC 先改、重新生成夹具，这里跟着改。
 //
 // 算法（与 PC 文件头逐条一致）：按 **Unicode 码点**切；classes 只认 ASCII（a-z / A-Z / 0-9 / 其它）；
@@ -34,7 +34,7 @@ data class PasswordStrength(
             "hunter", "cheese", "banana", "orange", "apple", "google", "secret", "hello", "love", "lover", "baby",
             "angel", "killer", "pepper", "ginger", "cookie", "tigger", "maggie", "buster", "hockey",
             "access", "default", "guest", "test", "user", "temp", "changeme", "abc", "god", "sex", "money",
-            "iphone", "android", "windows", "mac", "linux", "umbra",
+            "iphone", "android", "windows", "mac", "linux", "quetail",
             "woaini", "aini", "nihao", "zhongguo", "china", "beijing", "shanghai", "shenzhen", "guangzhou",
             "laopo", "laogong", "baobao", "baobei", "tiantian", "xiaoming", "kuaile", "xingfu", "aiqing",
             "wangzhe", "qq", "weixin", "taobao", "mima",
@@ -187,7 +187,7 @@ data class PasswordStrength(
 /**
  * 两步验证码（TOTP，RFC 6238）—— 照抄 iOS VaultTOTP.swift。画布版 acct 节点存的是两步验证**密钥**（`data.seed`），
  * 手机上当场算码。裸 Base32（空白 / 连字符随便放）或 `otpauth://…?secret=&digits=&period=&algorithm=`（参数名不分大小写）。
- * 位数只收 6~8（umbra-ios#87：10 位时整型连乘溢出，打开那条记录就崩）；周期 1~86400。
+ * 位数只收 6~8（quetail-ios#87：10 位时整型连乘溢出，打开那条记录就崩）；周期 1~86400。
  */
 object VaultTotp {
     val digitsRange = 6..8
@@ -266,7 +266,7 @@ object VaultTotp {
 }
 
 /**
- * 密码生成器（iOS VaultToolViews.swift:13 `UmbraPasswordGen`）。SecureRandom 不是 Random —— 「看起来随机」和
+ * 密码生成器（iOS VaultToolViews.swift:13 `QuetailPasswordGen`）。SecureRandom 不是 Random —— 「看起来随机」和
  * 「密码学随机」是两回事。**不保证每类至少一个**（PC 保证，两端不同，照 iOS）。
  */
 object PasswordGen {

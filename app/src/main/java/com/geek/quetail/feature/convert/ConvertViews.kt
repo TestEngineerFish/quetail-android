@@ -1,11 +1,11 @@
 // 「用电脑转换」面板（设计侧批次 269 §四 01 / 02 / 03 + 271 + 272，照 iOS `Features/Convert/ConvertViews.swift`）。
 //
 // 一张面板两处用：分享透明 Activity 收到文件时的第一屏，和主 App 设备详情页「用这台电脑转换文件」选完文件后弹的那一张（电脑已经选好）。
-// 不用 UmbraScreen：这是**模态面板**（分享里是底部卡片、App 里是底部弹层），不在导航栈里。
+// 不用 QuetailScreen：这是**模态面板**（分享里是底部卡片、App 里是底部弹层），不在导航栈里。
 //
 // 和 iOS 的出入（平台差异，见文件里各处注释）：
 //   - 「存到文件」= 系统「新建文档」（SAF，ACTION_CREATE_DOCUMENT），iOS 是 UIDocumentPicker 导出 —— 同一件事；
-//   - 「存到相册」= MediaStore（Pictures/Umbra、Movies/Umbra），Android 9 要存储权限，没给就如实说没存进；
+//   - 「存到相册」= MediaStore（Pictures/Quetail、Movies/Quetail），Android 9 要存储权限，没给就如实说没存进；
 //   - 「分享」= 系统分享面板（FileProvider `${applicationId}.files` 交出 cacheDir 里的成品）。
 package com.geek.quetail.feature.convert
 
@@ -67,13 +67,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.geek.quetail.R
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraSpinningIcon
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraSelectableCard
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailSpinningIcon
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailSelectableCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -99,7 +99,7 @@ fun ConvertPanel(
     onPickFile: ((ConvertModel.Repick) -> Unit)? = null,
     closeOnDispose: Boolean = true,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var savedLine by remember { mutableStateOf<String?>(null) }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -120,7 +120,7 @@ fun ConvertPanel(
         Header(model, onClose)
         Column(
             Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
-                .padding(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = 16.dp, bottom = 24.dp),
+                .padding(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = 16.dp, bottom = 24.dp),
         ) {
             when (model.screen) {
                 ConvertModel.Screen.Pick -> PickScreen(model, tooBigBody = convText(if (onOpenRemote == null) R.string.share_conv_tooBigBodyExt else R.string.share_conv_tooBigBody, ConvertRules.MAX_MB))
@@ -134,7 +134,7 @@ fun ConvertPanel(
             savePhotos = { o -> scope.launch { o.file?.let { f -> savedLine = convText(if (saveToGallery(f, o.kind)) R.string.share_conv_savedPhotos else R.string.share_conv_savePhotosFailed) } } },
             clearSaved = { savedLine = null },
         )
-        Column(Modifier.padding(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = 10.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = 10.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             actions.forEach { BigButton(it) }
         }
     }
@@ -145,7 +145,7 @@ fun ConvertPanel(
 /** 52 高：居中标题 + 右边一颗 ×（30 的灰圆，热区 48）。传文件那一下不给 ×：关面板就把上传掐断了，那一屏的出口是［停止］。 */
 @Composable
 private fun Header(model: ConvertModel, onClose: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val title = if (model.screen == ConvertModel.Screen.Run) stringResource(R.string.share_conv_runTitle, model.jobName, model.jobTo)
     else stringResource(R.string.share_conv_title)
     val close = stringResource(R.string.share_conv_close)
@@ -156,12 +156,12 @@ private fun Header(model: ConvertModel, onClose: () -> Unit) {
         )
         if (!(model.screen == ConvertModel.Screen.Run && model.steps[0] == ConvertModel.Step.Run)) {
             Box(
-                Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).size(UmbraDimens.tapMin)
+                Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).size(QuetailDimens.tapMin)
                     .clickable { model.close(); onClose() }.semantics { contentDescription = close },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.size(30.dp).clip(CircleShape).background(c.chip), contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.x, c.muted, size = 13.dp, strokeWidth = 2.4f)
+                    QuetailIcon(QuetailIconPaths.x, c.muted, size = 13.dp, strokeWidth = 2.4f)
                 }
             }
         }
@@ -173,7 +173,7 @@ private fun Header(model: ConvertModel, onClose: () -> Unit) {
 
 @Composable
 private fun PickScreen(model: ConvertModel, tooBigBody: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val devName = model.device?.name.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
         FileCard(model)
@@ -184,11 +184,11 @@ private fun PickScreen(model: ConvertModel, tooBigBody: String) {
             ConvertModel.Pick.Loading -> SpinnerCard(stringResource(R.string.share_conv_looking))
             ConvertModel.Pick.Asking -> SpinnerCard(stringResource(R.string.share_conv_asking, devName))
             ConvertModel.Pick.Ready -> FormatSection(model)
-            ConvertModel.Pick.NoReply -> ErrorCard(UmbraIconPaths.alertTriangle, c.warningText, stringResource(R.string.share_conv_noReplyTitle, devName),
+            ConvertModel.Pick.NoReply -> ErrorCard(QuetailIconPaths.alertTriangle, c.warningText, stringResource(R.string.share_conv_noReplyTitle, devName),
                 stringResource(R.string.share_conv_noReplyBody, ConvertRules.ASK_TIMEOUT_SECONDS))
-            ConvertModel.Pick.NoComputer -> ErrorCard(UmbraIconPaths.displayOff, c.muted, stringResource(R.string.share_conv_noComputerTitle), stringResource(R.string.share_conv_noComputerBody))
-            ConvertModel.Pick.TooBig -> ErrorCard(UmbraIconPaths.xCircle, c.dangerText, stringResource(R.string.share_conv_tooBigTitle), tooBigBody)
-            is ConvertModel.Pick.Failed -> ErrorCard(UmbraIconPaths.alertTriangle, c.warningText, stringResource(R.string.share_conv_failedTitle), p.why)
+            ConvertModel.Pick.NoComputer -> ErrorCard(QuetailIconPaths.displayOff, c.muted, stringResource(R.string.share_conv_noComputerTitle), stringResource(R.string.share_conv_noComputerBody))
+            ConvertModel.Pick.TooBig -> ErrorCard(QuetailIconPaths.xCircle, c.dangerText, stringResource(R.string.share_conv_tooBigTitle), tooBigBody)
+            is ConvertModel.Pick.Failed -> ErrorCard(QuetailIconPaths.alertTriangle, c.warningText, stringResource(R.string.share_conv_failedTitle), p.why)
         }
     }
 }
@@ -196,7 +196,7 @@ private fun PickScreen(model: ConvertModel, tooBigBody: String) {
 /** 文件卡：扩展名方章 + 名字 + 大小（太大时那一行红字写「180 MB · 超过 32 MB」）。 */
 @Composable
 private fun FileCard(model: ConvertModel) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val name = model.input?.name ?: model.jobName
     val bytes = model.input?.bytes ?: 0
     val tooBig = model.pick == ConvertModel.Pick.TooBig
@@ -216,7 +216,7 @@ private fun FileCard(model: ConvertModel) {
 /** 40 方章：扩展名大写。 */
 @Composable
 private fun Badge(s: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Box(Modifier.size(40.dp).clip(RoundedCornerShape(9.dp)).background(c.chip), contentAlignment = Alignment.Center) {
         Text(s, color = c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
     }
@@ -224,13 +224,13 @@ private fun Badge(s: String) {
 
 @Composable
 private fun GroupHead(s: String) {
-    Text(s, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.padding(horizontal = 16.dp))
+    Text(s, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.padding(horizontal = 16.dp))
 }
 
 /** 电脑那一组：一台在线时直接用它（组头「转换用的电脑」、不给勾选）；多台时「选一台电脑」+ 勾选，离线的置灰、点不动。 */
 @Composable
 private fun ComputerSection(model: ConvertModel) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val many = model.onlineCount > 1
     val rows = if (many) model.computers.toList() else model.computers.filter { it.id == model.deviceId }
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -248,7 +248,7 @@ private fun ComputerSection(model: ConvertModel) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(28.dp).clip(RoundedCornerShape(7.dp)).background(c.chip), contentAlignment = Alignment.Center) {
-                        UmbraIcon(UmbraIconPaths.display, c.muted, size = 16.dp)
+                        QuetailIcon(QuetailIconPaths.display, c.muted, size = 16.dp)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -259,7 +259,7 @@ private fun ComputerSection(model: ConvertModel) {
                             Text(subline(pc), color = c.muted, style = TextStyle(fontSize = 12.sp))
                         }
                     }
-                    if (many && on) UmbraIcon(UmbraIconPaths.check, c.orange, size = 18.dp, strokeWidth = 2.4f)
+                    if (many && on) QuetailIcon(QuetailIconPaths.check, c.orange, size = 18.dp, strokeWidth = 2.4f)
                 }
             }
         }
@@ -278,12 +278,12 @@ private fun subline(pc: ConvertPC): String {
 /** 「转成」三列格子（56 高）+ 选中那颗的提醒 +「X 上转不了」几行（只说缺什么，不给命令）。 */
 @Composable
 private fun FormatSection(model: ConvertModel) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val dev = model.device?.name.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
         val avail = model.available
         if (avail.isEmpty()) {
-            ErrorCard(UmbraIconPaths.alertTriangle, c.warningText, stringResource(R.string.share_conv_nothingTitle, dev), stringResource(R.string.share_conv_nothingBody))
+            ErrorCard(QuetailIconPaths.alertTriangle, c.warningText, stringResource(R.string.share_conv_nothingTitle, dev), stringResource(R.string.share_conv_nothingBody))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 GroupHead(stringResource(R.string.share_conv_to))
@@ -295,7 +295,7 @@ private fun FormatSection(model: ConvertModel) {
                 }
                 model.chosenTarget?.note?.takeIf { it.isNotEmpty() }?.let { note ->
                     Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.Top) {
-                        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 14.dp, strokeWidth = 2.1f, modifier = Modifier.padding(top = 3.dp))
+                        QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 14.dp, strokeWidth = 2.1f, modifier = Modifier.padding(top = 3.dp))
                         Spacer(Modifier.width(7.dp))
                         Text(note, color = c.warningText, style = TextStyle(fontSize = 13.sp, lineHeight = 20.8.sp))
                     }
@@ -326,10 +326,10 @@ private fun FormatSection(model: ConvertModel) {
 
 @Composable
 private fun FormatCell(t: ConvertTarget, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(12.dp)
     // 卡片类单选（设计侧 346）：2px 橙环 + 右上角勾，卡底不着色
-    UmbraSelectableCard(selected = on, modifier = modifier.heightIn(min = 56.dp), shape = shape, onClick = onClick) {
+    QuetailSelectableCard(selected = on, modifier = modifier.heightIn(min = 56.dp), shape = shape, onClick = onClick) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
             t.label, color = if (on) c.orangeText else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -338,7 +338,7 @@ private fun FormatCell(t: ConvertTarget, on: Boolean, modifier: Modifier, onClic
         )
         // 可以转但有出入：左上角一颗琥珀三角（右上角留给选中勾，设计侧 346），选中后下面出整句提醒。
         if (!t.note.isNullOrEmpty()) {
-            UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2.2f, modifier = Modifier.align(Alignment.TopStart).padding(7.dp))
+            QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2.2f, modifier = Modifier.align(Alignment.TopStart).padding(7.dp))
         }
     }
     }
@@ -348,7 +348,7 @@ private fun FormatCell(t: ConvertTarget, on: Boolean, modifier: Modifier, onClic
 
 @Composable
 private fun RunScreen(model: ConvertModel) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -377,7 +377,7 @@ private fun RunScreen(model: ConvertModel) {
 /** 一段：正在的那段转圈（有百分比就出条），做完的对勾，没轮到的时钟，断开的圆叉。 */
 @Composable
 private fun StepRow(model: ConvertModel, i: Int, title: String, now: Long) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val s = model.steps[i]
     val tint = when (s) { ConvertModel.Step.Done -> c.success; ConvertModel.Step.Run -> c.orange; ConvertModel.Step.Fail -> c.dangerText; ConvertModel.Step.Wait -> c.faint }
     val total = model.input?.bytes ?: 0
@@ -396,8 +396,8 @@ private fun StepRow(model: ConvertModel, i: Int, title: String, now: Long) {
     val frac: Float? = when (i) { 0 -> model.uploadFraction; 1 -> model.convertFraction?.toFloat(); else -> model.fetchFraction ?: 0f }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            if (s == ConvertModel.Step.Run) UmbraSpinningIcon(UmbraIconPaths.spinnerArc, tint, 18.dp)
-            else UmbraIcon(when (s) { ConvertModel.Step.Done -> UmbraIconPaths.check; ConvertModel.Step.Fail -> UmbraIconPaths.xCircle; else -> UmbraIconPaths.clock }, tint, size = 18.dp, strokeWidth = 2.1f)
+            if (s == ConvertModel.Step.Run) QuetailSpinningIcon(QuetailIconPaths.spinnerArc, tint, 18.dp)
+            else QuetailIcon(when (s) { ConvertModel.Step.Done -> QuetailIconPaths.check; ConvertModel.Step.Fail -> QuetailIconPaths.xCircle; else -> QuetailIconPaths.clock }, tint, size = 18.dp, strokeWidth = 2.1f)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -417,7 +417,7 @@ private fun StepRow(model: ConvertModel, i: Int, title: String, now: Long) {
 
 @Composable
 private fun ResultScreen(model: ConvertModel, savedLine: String?) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val o = model.outcome
     val ok = o?.ok ?: false
     val gone = o?.gone
@@ -426,11 +426,11 @@ private fun ResultScreen(model: ConvertModel, savedLine: String?) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // 「作业没了」两档（批次 272）：A 过期是 clock + muted（不是出错），B 服务端重启是 alert-triangle + warningText。
                 val (icon, tint) = when (gone) {
-                    ConvertModel.Gone.Expired -> UmbraIconPaths.clock to c.muted
-                    ConvertModel.Gone.Interrupted -> UmbraIconPaths.alertTriangle to c.warningText
-                    null -> if (ok) UmbraIconPaths.check to c.success else UmbraIconPaths.xCircle to c.dangerText
+                    ConvertModel.Gone.Expired -> QuetailIconPaths.clock to c.muted
+                    ConvertModel.Gone.Interrupted -> QuetailIconPaths.alertTriangle to c.warningText
+                    null -> if (ok) QuetailIconPaths.check to c.success else QuetailIconPaths.xCircle to c.dangerText
                 }
-                UmbraIcon(icon, tint, size = 19.dp, strokeWidth = 2.2f)
+                QuetailIcon(icon, tint, size = 19.dp, strokeWidth = 2.2f)
                 Spacer(Modifier.width(8.dp))
                 val title = when (gone) {
                     ConvertModel.Gone.Expired -> stringResource(R.string.share_conv_goneTitle)
@@ -520,7 +520,7 @@ private fun actionsOf(
 /** 50 高整宽钮：主钮强调实底 + onAccent（≥ 600 字重）；次钮 card 底 + 描边；灰钮 chip 底 + faint、点不动。 */
 @Composable
 private fun BigButton(a: Act) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(12.dp)
     Box(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 50.dp).clip(shape)
@@ -540,9 +540,9 @@ private fun BigButton(a: Act) {
 
 @Composable
 private fun SpinnerCard(s: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.card).padding(horizontal = 16.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-        UmbraSpinningIcon(UmbraIconPaths.spinnerArc, c.muted, 17.dp)
+        QuetailSpinningIcon(QuetailIconPaths.spinnerArc, c.muted, 17.dp)
         Spacer(Modifier.width(10.dp))
         Text(s, color = c.text, style = TextStyle(fontSize = 15.sp))
     }
@@ -551,10 +551,10 @@ private fun SpinnerCard(s: String) {
 /** 三段式里前两段：图标 + 标题（17/600），一句说明（15 muted）。下一步是底部那颗主钮。 */
 @Composable
 private fun ErrorCard(icon: String, tint: Color, title: String, body: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.card).padding(horizontal = 16.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(icon, tint, size = 19.dp, strokeWidth = 2f)
+            QuetailIcon(icon, tint, size = 19.dp, strokeWidth = 2f)
             Spacer(Modifier.width(8.dp))
             Text(title, color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
         }
@@ -618,19 +618,19 @@ suspend fun readConvertInput(ctx: Context, uri: Uri): ConvertInput? = withContex
 /** 设备详情页顶上那一条：「合同.pdf 转好了」+［去看看］（没转成的写「合同.docx 没转成」）。 */
 @Composable
 fun ConvertBannerView(banner: ConvertBanner, open: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(14.dp)
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape).padding(start = 14.dp, end = 6.dp),
+        Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, c.border, shape).padding(start = 14.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        UmbraIcon(if (banner.ok) UmbraIconPaths.check else UmbraIconPaths.xCircle, if (banner.ok) c.success else c.dangerText, size = 16.dp, strokeWidth = 2.2f)
+        QuetailIcon(if (banner.ok) QuetailIconPaths.check else QuetailIconPaths.xCircle, if (banner.ok) c.success else c.dangerText, size = 16.dp, strokeWidth = 2.2f)
         Spacer(Modifier.width(10.dp))
         Text(
             stringResource(if (banner.ok) R.string.convert_bannerDone else R.string.convert_bannerFailed, banner.name),
             color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        UmbraStripAction(stringResource(R.string.convert_bannerLook), c.orangeText, open)
+        QuetailStripAction(stringResource(R.string.convert_bannerLook), c.orangeText, open)
     }
 }

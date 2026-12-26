@@ -8,19 +8,23 @@ iOS 改了文案重跑一次即可同步，不会各改各的。
   移植时按中文原文查资源名；
 - 格式符：%@ → %s，%lld/%ld → %d；一句里有多个参数时一律补成位置参数（%1$s），否则 lint 报错；
 - 只有中文没有英文的条目只写进 values/，英文模式下回落中文（与 iOS 行为一致）；
-- 产品名（英文表用 displayNameEn，10-23 起即英文名 productNameEn）：iOS 文案里的占位符 {brand}（iOS 品牌收口 5fe6fcc 起，取字入口统一替换）和残留的整词「Umbra」
-  都换成 app/Brand.kt 的产品名，中文表用 productName、英文表用 displayNameEn；换完按空格规则去掉名字与中文之间的空格。生成时就换掉，不映射成 %s：
+- 产品名（英文表用 displayNameEn，10-23 起即英文名 productNameEn）：iOS 文案里的占位符 {brand}
+  换成 app/Brand.kt 的产品名，中文表用 productName、英文表用 displayNameEn；换完按空格规则去掉名字与中文之间的空格。生成时就换掉，不映射成 %s：
   Android 资源里一句话没法引用另一条资源，映射成 %s 就得让每个调用处都补一个参数。
   key 不动（中文字面 key 的资源名仍按 iOS 原文算），所以 Kotlin 里的 R.string 引用不受改名影响。
-用法：python3 -I tools/gen_strings.py   （UmbraAndroid 根目录，要求 ../UmbraiOS 并排；在 worktree 里跑时用 UMBRA_IOS=<iOS 仓路径> 指定）
+用法：python3 -I tools/gen_strings.py   （在 quetail-android 根目录运行；默认使用 ../quetail-ios，worktree 可用 QUETAIL_IOS=<iOS 仓路径> 指定）
 """
 import os, hashlib, json, pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
-# worktree 在 ../UmbraAndroid-wt/<名>/ 下，并排推不出 iOS 仓，所以留一个环境变量口子
-ios = pathlib.Path(os.environ.get("UMBRA_IOS") or root.parent / "UmbraiOS")
-src = ios / "UmbraiOS/Resources/Localizable.xcstrings"
-if not src.exists():
-    sys.exit(f"找不到 {src}")
+# 开发用 worktree 不一定在 App/ 下，并排推不出 iOS 仓，所以留一个环境变量口子
+override = os.environ.get("QUETAIL_IOS")
+ios = pathlib.Path(override).resolve() if override else root.parent / "quetail-ios"
+src = ios / "QuetailiOS/Resources/Localizable.xcstrings"
+if not src.is_file():
+    raise SystemExit(f"找不到 iOS 输入：{src}")
+print(f"iOS input: {src}")
+import xml.etree.ElementTree as ET
+
 data = json.loads(src.read_text())["strings"]
 
 # 产品名只在 Brand.kt 一处（tools/gen_brand.py 的 load()）。-I 模式下脚本目录不在 sys.path，按路径加载。
@@ -29,8 +33,6 @@ sys.dont_write_bytecode = True  # 别在 tools/ 下留 __pycache__
 _spec = importlib.util.spec_from_file_location("gen_brand", root / "tools/gen_brand.py")
 _gb = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_gb)
 BRAND = _gb.load()
-# 整词匹配：UmbraPC、X-Umbra-Session 这类标识符里的不算（前后是字母或连字符就不换）。
-CODENAME = re.compile(r"(?<![A-Za-z\-])" + re.escape(BRAND["codename"]) + r"(?![A-Za-z\-])")
 
 # 中文字符与中文标点（「」、。在 CJK 符号区，，：；（）！？在全角区）。「·」「›」不在里面：分隔符带的空格照留。
 CJK = r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]"
@@ -38,9 +40,8 @@ CJK = r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]"
 def brand(s: str, lang: str) -> str:
     # 英文表读 displayNameEn（10-23 起 = productNameEn）。
     name = BRAND["productName"] if lang == "zh" else BRAND["displayNameEn"]
-    # 残留的整词代号：iOS 以中文原文作 key、没有译文的那批旧条目里还写着 Umbra。
-    s = CODENAME.sub(name, s.replace("{brand}", name))
-    # 空格规则：产品名挨着汉字或中文标点时两边不留空格（「用 Umbra 账号」这种旧句子换名后会留下两个多余的空格）。
+    s = s.replace("{brand}", name)
+    # 产品名挨着汉字或中文标点时两边不留空格。
     n = re.escape(name)
     s = re.sub(rf"(?<={CJK}) +(?={n})", "", s)
     return re.sub(rf"(?<={n}) +(?={CJK})", "", s)
@@ -97,10 +98,20 @@ for key in sorted(data):
     if n.startswith("s_"):
         mapping.append(f"{n}\t{key}")
 
-head = '<?xml version="1.0" encoding="utf-8"?>\n<!-- 自动生成，请勿手改：tools/gen_strings.py ← UmbraiOS Localizable.xcstrings -->\n<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,UnusedResources,Typos">\n'
+head = '<?xml version="1.0" encoding="utf-8"?>\n<!-- 自动生成，请勿手改：tools/gen_strings.py ← iOS Localizable.xcstrings -->\n<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,UnusedResources,Typos">\n'
 for d, rows in (("values", zh), ("values-en", en)):
     p = root / f"app/src/main/res/{d}/strings_ios.xml"
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(head + "\n".join(rows) + "\n</resources>\n")
+    # 原生资源优先。同一限定目录内，不重新生成已由 Android 手写维护的键。
+    manual = {
+        element.attrib["name"]
+        for candidate in p.parent.glob("*.xml") if candidate != p
+        for element in ET.parse(candidate).getroot()
+        if "name" in element.attrib
+        and (element.tag == "string" or (element.tag == "item" and element.get("type") == "string"))
+    }
+    kept = [row for row in rows if re.search(r'<string name="([^"]+)"', row).group(1) not in manual]
+    print(f"{d} 保留原生优先键 {len(rows) - len(kept)} 个，生成 {len(kept)} 条")
+    p.write_text(head + "\n".join(kept) + "\n</resources>\n")
 (root / "docs/reference/strings-map.tsv").write_text("资源名\t中文原文（iOS key）\n" + "\n".join(mapping) + "\n")
 print(f"zh {len(zh)} 条，en {len(en)} 条，中文字面 key 映射 {len(mapping)} 条")

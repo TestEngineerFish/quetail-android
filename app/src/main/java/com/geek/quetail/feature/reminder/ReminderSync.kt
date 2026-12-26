@@ -10,7 +10,7 @@ package com.geek.quetail.feature.reminder
 import com.geek.quetail.net.OfficialServer
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import java.time.LocalDateTime
@@ -25,7 +25,7 @@ import java.util.TimeZone
  * 服务端的一条提醒，字段名直接用 snake_case。必填的那些不给默认值：解不出来就是解不出来
  * （拒删回包里那一行解坏了要当「没带」，不能被默认值兜成一条空提醒，iOS ReminderSync.swift:186）。
  *
- * 可选格编码时 null 不写键（UmbraJson.explicitNulls = false）—— 这正是三处「不写 = 保留服务端那份」的约定：
+ * 可选格编码时 null 不写键（QuetailJson.explicitNulls = false）—— 这正是三处「不写 = 保留服务端那份」的约定：
  * atts 只在动过附件时带、anchor_day 只在 1–31 时带、week_days 本机有这一格才带（含 []）、place 只有地点提醒才带。
  */
 @Serializable
@@ -130,7 +130,7 @@ fun Reminder.toDto(): ReminderDTO = ReminderDTO(
     custom_freq = ReminderWire.freqToWire(customFreq),
     custom_n = maxOf(1L, customN),
     repeat_end_ms = repeatEndMs,
-    // 压进服务端认的界（umbra#111：> 7 天回 400）。
+    // 压进服务端认的界（quetail-server#111：> 7 天回 400）。
     ahead_minutes = Reminder.aheadClamped(aheadMinutes),
     done = done,
     source = ReminderWire.sourceToWire(source),
@@ -145,9 +145,9 @@ fun Reminder.toDto(): ReminderDTO = ReminderDTO(
 )
 
 /** 上行 JSON（null 不写键）。 */
-fun ReminderDTO.toJson(): JsonObject = UmbraJson.encodeToJsonElement(ReminderDTO.serializer(), this) as JsonObject
+fun ReminderDTO.toJson(): JsonObject = QuetailJson.encodeToJsonElement(ReminderDTO.serializer(), this) as JsonObject
 
-// MARK: - 删除推送的回执（umbra#106）
+// MARK: - 删除推送的回执（quetail-server#106）
 
 /** DELETE 送到之后服务端说了什么：真删掉的条数（0 = 拒删）+ 拒删时带回的库里那一行。 */
 data class ReminderDeleteReceipt(val deleted: Int, val reminder: ReminderDTO?)
@@ -159,12 +159,12 @@ object ReminderTombPush {
      */
     fun receipt(status: Int, body: String): ReminderDeleteReceipt? {
         if (status !in 200..299) return null
-        val o = runCatching { UmbraJson.parseToJsonElement(body) as? JsonObject }.getOrNull()
+        val o = runCatching { QuetailJson.parseToJsonElement(body) as? JsonObject }.getOrNull()
         val n = o?.strictLong("deleted") ?: return ReminderDeleteReceipt(1, null)
         val count = maxOf(0, n.toInt())
         var row: ReminderDTO? = null
         if (count == 0) {
-            (o["reminder"] as? JsonObject)?.let { raw -> row = runCatching { UmbraJson.decodeFromJsonElement(ReminderDTO.serializer(), raw) }.getOrNull() }
+            (o["reminder"] as? JsonObject)?.let { raw -> row = runCatching { QuetailJson.decodeFromJsonElement(ReminderDTO.serializer(), raw) }.getOrNull() }
         }
         return ReminderDeleteReceipt(count, row)
     }
@@ -188,7 +188,7 @@ object ReminderPushFail {
 
     /** 响应体里服务端那句 detail（只收字符串；去首尾空白；超长截到 200 字）。 */
     fun detail(body: String): String? {
-        val o = runCatching { UmbraJson.parseToJsonElement(body) as? JsonObject }.getOrNull() ?: return null
+        val o = runCatching { QuetailJson.parseToJsonElement(body) as? JsonObject }.getOrNull() ?: return null
         val t = o.strictString("detail")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         return if (t.length > 200) t.take(200) + "…" else t
     }
@@ -201,8 +201,12 @@ object ReminderPushFail {
 // MARK: - 换服务端（sam 2026-10-07 第 8 条）
 
 object ReminderServerSwitch {
+    /** 同步水位只属于发放它的服务端。仅规范化当前官方根地址。 */
+    fun same(stored: String, server: String): Boolean =
+        OfficialServer.normalized(stored) == OfficialServer.normalized(server)
+
     /** 存过地址、而且和这一次的不一样才算换。没存过（首装 / 升级前）不算 —— 算了的话升级当天清空全部提醒。 */
-    fun switched(storedServer: String?, server: String): Boolean = !storedServer.isNullOrEmpty() && !OfficialServer.same(storedServer, server)
+    fun switched(storedServer: String?, server: String): Boolean = !storedServer.isNullOrEmpty() && !same(storedServer, server)
 
     /** 这一行算不算「还没推上去的本机改动」：dirty 但 pendingSinceMs != null 的是自动推进出来的，不算。 */
     fun isLocalChange(r: Reminder): Boolean = r.dirty && r.pendingSinceMs == null
@@ -220,10 +224,10 @@ object ReminderServerSwitch {
 object ReminderWatermark {
     /** 这一次拉增量该带的 since：水位线只对给它的那台服务端有意义，对不上就从 0 拉全量。 */
     fun since(storedMs: Long, storedServer: String?, server: String): Long =
-        if (storedServer == null || !OfficialServer.same(storedServer, server)) 0 else maxOf(0, storedMs)
+        if (storedServer == null || !ReminderServerSwitch.same(storedServer, server)) 0 else maxOf(0, storedMs)
 }
 
-// MARK: - 附件上不上行（umbra-ios#39）
+// MARK: - 附件上不上行（quetail-ios#39）
 
 object ReminderAttsWire {
     /** 上行时 atts 那一格：没动过 → null（不写键，服务端保留库里那份）；动过 → 完整数组（含 [] = 明确清空）。 */
@@ -276,7 +280,7 @@ object ReminderMerge {
         data object RefetchAll : DeleteFollowUp
     }
 
-    /** 删除被服务端按 LWW 拒了之后的下一步（umbra#106）。iOS: ReminderSync.swift:517 */
+    /** 删除被服务端按 LWW 拒了之后的下一步（quetail-server#106）。iOS: ReminderSync.swift:517 */
     fun afterDelete(receipt: ReminderDeleteReceipt, local: Reminder?): DeleteFollowUp {
         if (receipt.deleted != 0) return DeleteFollowUp.Done
         val server = receipt.reminder ?: return DeleteFollowUp.RefetchAll

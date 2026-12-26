@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "UmbraAndroid"
+rootProject.name = "QuetailAndroid"
 include(":app")

@@ -1837,7 +1837,7 @@
     <string name="stg_empty_body">These %1$s items will be deleted at once and cannot be recovered, freeing %2$s immediately.</string>
     <string name="stg_empty">Empty</string>
     <string name="stg_restored">Restored &quot;%1$s&quot; back to knowledge base &quot;%2$s&quot;</string>
-    <string name="tp_not_gzip">Not a .umbraplugin package (gzip does not decompress)</string>
+    <string name="tp_not_gzip">Not a .quetailplugin package (gzip does not decompress)</string>
     <string name="tp_bad_json">The package is not valid JSON</string>
     <string name="tp_not_obj">The package is not an object</string>
     <string name="tp_version">Unrecognized package format version — this build only accepts 1</string>

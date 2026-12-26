@@ -7,8 +7,8 @@ package com.geek.quetail.feature.duty
 
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.net.HttpResult
-import com.geek.quetail.net.UmbraHttp
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailHttp
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -25,7 +25,7 @@ sealed interface DutyRes<out T> {
 internal fun DutyRes.Failed.mentions(code: String): Boolean = this.code == code || why.contains(code)
 
 object DutyApi {
-    private val http: UmbraHttp get() = AppGraph.http
+    private val http: QuetailHttp get() = AppGraph.http
 
     /**
      * 路径里的 id 段转义一次：服务端 id 今天是 uuid，但这一段拼进 URL，`?` / `/` 混进来会打到别的路由上。
@@ -46,10 +46,10 @@ object DutyApi {
     private suspend fun <T> req(
         method: String, path: String, body: JsonElement? = null, query: Map<String, Any?> = emptyMap(), parse: (JsonObject) -> T,
     ): DutyRes<T> {
-        val rb = if (method == "GET" || method == "DELETE" && body == null) null else (body ?: JsonObject(emptyMap())).toString().toRequestBody(UmbraHttp.JSON)
+        val rb = if (method == "GET" || method == "DELETE" && body == null) null else (body ?: JsonObject(emptyMap())).toString().toRequestBody(QuetailHttp.JSON)
         return when (val r = http.raw(method, path, query, rb)) {
             is HttpResult.Ok -> {
-                val o = runCatching { UmbraJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()
+                val o = runCatching { QuetailJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()
                 if (o == null) DutyRes.Failed("") else DutyRes.Ok(parse(o))
             }
             is HttpResult.Fail -> DutyRes.Failed(r.detail ?: "", r.code)

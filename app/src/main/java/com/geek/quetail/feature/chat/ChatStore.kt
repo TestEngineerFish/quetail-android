@@ -25,7 +25,7 @@ import com.geek.quetail.navigation.TabBadges
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.BackgroundWork
 import com.geek.quetail.net.HttpResult
-import com.geek.quetail.net.UmbraHttp
+import com.geek.quetail.net.QuetailHttp
 import okhttp3.RequestBody.Companion.toRequestBody
 import com.geek.quetail.net.ImagePurpose
 import com.geek.quetail.net.ImageQuality
@@ -37,8 +37,8 @@ import com.geek.quetail.net.ServerSettings
 import com.geek.quetail.net.SocketState
 import com.geek.quetail.net.StorageFmt
 import com.geek.quetail.net.TaskFailAction
-import com.geek.quetail.net.UmbraJson
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailJson
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.UploadError
 import com.geek.quetail.net.Uploads
 import com.geek.quetail.net.arr
@@ -115,7 +115,7 @@ object ChatStore {
     val chipAction = MutableStateFlow<SlashAction?>(null)
     /** 面板空态里按过「当普通消息发」。 */
     val slashDismissed = MutableStateFlow(false)
-    /** 灵感页「让 Umbra 去做这件事」带过来的来源横幅文案。 */
+    /** 灵感页「让 Quetail 去做这件事」带过来的来源横幅文案。 */
     val ideaBanner = MutableStateFlow<String?>(null)
     /** 对话页一出现就把键盘叫起来（任务「重新发起」举、对话页接走后放下）。 */
     val composerFocusPending = MutableStateFlow(false)
@@ -296,8 +296,8 @@ object ChatStore {
     /** 回执行展开 / 收起当时的预览（只读，稿 C）。 */
     fun toggleCapExpanded(callId: String) { updateCap(callId) { it.copy(expanded = !it.expanded) } }
 
-    /** 本端报给服务端的端名（`X-Umbra-Client`，§8.3）：回执灰字「在 Android 手机 上…」和审计用。 */
-    private val capHeaders = mapOf("X-Umbra-Client" to CapCardRules.CLIENT)
+    /** 本端报给服务端的端名（`X-Quetail-Client`，§8.3）：回执灰字「在 Android 手机 上…」和审计用。 */
+    private val capHeaders = mapOf(QuetailUrl.CLIENT_HEADER to CapCardRules.CLIENT)
 
     /**
      * 点卡：只发「决定 + 第几档」（§8.3），参数和范围都在执行端。回包的卡直接换上；409 = 别的端先点了（或已过期），
@@ -309,15 +309,15 @@ object ChatStore {
         if (b.deciding || !CapCardRules.isOpen(b.card) || decision !in CapCardRules.buttons(b.card)) return
         updateCap(callId) { it.copy(deciding = true) }
         AppGraph.scope.launch {
-            val body = CapCardRules.decideBody(decision, b.scopeIndex).toRequestBody(UmbraHttp.JSON)
-            val r = AppGraph.http.raw("POST", "/cap/calls/${UmbraUrl.segment(callId)}/decide", body = body, headers = capHeaders)
+            val body = CapCardRules.decideBody(decision, b.scopeIndex).toRequestBody(QuetailHttp.JSON)
+            val r = AppGraph.http.raw("POST", "/cap/calls/${QuetailUrl.segment(callId)}/decide", body = body, headers = capHeaders)
             when (r) {
                 is HttpResult.Ok -> {
-                    val card = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()?.obj("meta")?.obj("cap")?.let { CapCard.parse(it) }
+                    val card = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()?.obj("meta")?.obj("cap")?.let { CapCard.parse(it) }
                     updateCap(callId) { it.copy(card = card ?: it.card, deciding = false) }
                 }
                 is HttpResult.Fail -> {
-                    val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
+                    val o = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
                     when (r.status) {
                         409 -> {
                             val who = CapCardRules.conflictName(o)
@@ -343,13 +343,13 @@ object ChatStore {
         if (b.undoing) return
         updateCap(callId) { it.copy(undoing = true, undoNote = null) }
         AppGraph.scope.launch {
-            when (val r = AppGraph.http.raw("POST", "/cap/calls/${UmbraUrl.segment(callId)}/undo", body = "".toRequestBody(UmbraHttp.JSON), headers = capHeaders)) {
+            when (val r = AppGraph.http.raw("POST", "/cap/calls/${QuetailUrl.segment(callId)}/undo", body = "".toRequestBody(QuetailHttp.JSON), headers = capHeaders)) {
                 is HttpResult.Ok -> {
-                    val card = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()?.obj("meta")?.obj("cap")?.let { CapCard.parse(it) }
+                    val card = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()?.obj("meta")?.obj("cap")?.let { CapCard.parse(it) }
                     updateCap(callId) { it.copy(card = card ?: it.card.copy(phase = "undone", buttons = emptyList()), undoing = false) }
                 }
                 is HttpResult.Fail -> {
-                    val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
+                    val o = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
                     // state 在响应体顶层（errors.api_error 把 extra 平铺进去）；保险起见也看 detail 里那层。
                     val state = o?.str("state") ?: o?.obj("detail")?.str("state")
                     val out = CapCardRules.undoOutcome(r.status, state, r.detail, b.card)
@@ -371,7 +371,7 @@ object ChatStore {
     /** 「以后信任它」（§5.9）：只把网站加进信任列表，不改这张卡的按钮（308 §3）。 */
     fun trustSite(domain: String, callId: String) {
         AppGraph.scope.launch {
-            val body = buildJsonObject { put("domain", JsonPrimitive(domain)); put("call_id", JsonPrimitive(callId)) }.toString().toRequestBody(UmbraHttp.JSON)
+            val body = buildJsonObject { put("domain", JsonPrimitive(domain)); put("call_id", JsonPrimitive(callId)) }.toString().toRequestBody(QuetailHttp.JSON)
             when (val r = AppGraph.http.raw("POST", "/cap/trust", body = body, headers = capHeaders)) {
                 is HttpResult.Ok -> AppGraph.router.showToast(uiStr(R.string.cs_trusted, domain))
                 is HttpResult.Fail -> AppGraph.router.showToast(r.detail?.takeIf { it.isNotBlank() } ?: uiStr(R.string.cs_trust_fail))
@@ -479,7 +479,7 @@ object ChatStore {
         s.loaded = true
         AppGraph.scope.launch {
             val messages = fetchHistory(conv)
-            // 和推送合并，不是二选一（umbra-ios#32）
+            // 和推送合并，不是二选一（quetail-ios#32）
             if (messages != null) mergeHistory(messages, s) else s.loaded = false
             s.paging = ChatHistoryPaging.afterFirst(messages?.map { msgId(it) }, true, s.paging)
             // 首次进这个会话时把历史铺上，不是「来新消息了」
@@ -618,7 +618,7 @@ object ChatStore {
             for (b in st.blocks.toList()) {
                 val j = b as? ChatBlock.Task ?: continue
                 if (!TaskDetailRules.isActive(j.status) && j.status != "suspended") continue
-                val o = AppGraph.http.get<JsonObject>("/tasks/${UmbraUrl.segment(j.taskId)}") ?: continue
+                val o = AppGraph.http.get<JsonObject>("/tasks/${QuetailUrl.segment(j.taskId)}") ?: continue
                 val t = o.obj("task") ?: continue
                 val status = t.str("status") ?: continue
                 val total = t.long("steps_total") ?: 0L
@@ -1245,7 +1245,7 @@ object ChatStore {
         quote.value = ChatQuote.make(id, role, t)
     }
 
-    /** 灵感详情「让 Umbra 去做这件事」：切到主会话，挂芯片、填草稿、亮来源横幅。**不自动发送**。 */
+    /** 灵感详情「让 Quetail 去做这件事」：切到主会话，挂芯片、填草稿、亮来源横幅。**不自动发送**。 */
     fun prefillDraft(text: String, chip: SlashAction?, banner: String?) {
         switchConversation(MAIN_CONV)
         chipAction.value = chip
@@ -1308,7 +1308,7 @@ object ChatStore {
         put("type", "confirm_response"); put("confirm_id", confirmId); put("approved", approved)
     }
 
-    /** 批准 / 拒绝。**发出去了才改卡**（umbra-ios#30）；返回 false = 没连上。 */
+    /** 批准 / 拒绝。**发出去了才改卡**（quetail-ios#30）；返回 false = 没连上。 */
     fun handleConfirm(confirmId: String, approved: Boolean): Boolean {
         if (!AppGraph.socket.send(confirmFrame(confirmId, approved))) return false
         cardSentEpoch["confirm:$confirmId"] = AppGraph.socket.epoch
@@ -1390,7 +1390,7 @@ object ChatStore {
         if (q.done) q else q.copy(at = (q.at + by).coerceIn(0, maxOf(0, q.questions.size - 1)))
     }
 
-    /** 提交整张卡。返回 false **只**表示没连上；先发、发出去了才置 done（umbra-ios#30）。 */
+    /** 提交整张卡。返回 false **只**表示没连上；先发、发出去了才置 done（quetail-ios#30）。 */
     fun submitAnswers(cardId: String): Boolean {
         val q = questionBlock(cardId) ?: return true
         if (q.done || !q.allFilled) return true
@@ -1613,7 +1613,7 @@ object ChatStore {
                 val conv = msg.str("conversation") ?: MAIN_CONV
                 val s = store(conv)
                 val ts = msg.str("created_at") ?: ChatTimeRules.nowIso()
-                // message_id：umbra#104 起落库成功时带（键名是 message_id，不是 id）
+                // message_id：quetail-server#104 起落库成功时带（键名是 message_id，不是 id）
                 val sid = ChatHistoryMerge.pushId(msg)
                 val text = msg.str("text") ?: ""
                 if (sid != null && s.blocks.any { it.serverId == sid }) {
@@ -1976,7 +1976,7 @@ object ChatStore {
         return null
     }
 
-    private suspend fun fetchTaskDetail(id: String): TaskDetail? = AppGraph.http.get<TaskDetail>("/tasks/${UmbraUrl.segment(id)}")
+    private suspend fun fetchTaskDetail(id: String): TaskDetail? = AppGraph.http.get<TaskDetail>("/tasks/${QuetailUrl.segment(id)}")
 
     /** 卡片落到失败 / 已取消时补拉一次详情，只为 executor（电脑操作任务的卡上该是「重新发起」）。 */
     private fun fillExecutor(taskId: String) {
@@ -2001,7 +2001,7 @@ object ChatStore {
     private suspend fun postTaskAction(path: String): TaskRetryResponse = when (val r = AppGraph.http.raw("POST", path)) {
         is HttpResult.Ok -> TaskRetryResponse(r.status, null, null, "HTTP ${r.status}")
         is HttpResult.Fail -> {
-            val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
+            val o = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
             TaskRetryResponse(r.status, o?.str("code"), o?.str("state"), o?.str("detail")?.takeIf { it.isNotEmpty() } ?: "HTTP ${r.status}")
         }
         is HttpResult.Offline -> TaskRetryResponse(0, null, null, r.message)

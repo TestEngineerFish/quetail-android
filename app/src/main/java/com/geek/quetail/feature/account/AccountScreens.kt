@@ -31,20 +31,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraHeroCard
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraMenuItem
-import com.geek.quetail.designsystem.UmbraMoreMenu
-import com.geek.quetail.designsystem.UmbraPrompt
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSettingRow
-import com.geek.quetail.designsystem.UmbraTextField
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraColorScheme
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailHeroCard
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailMenuItem
+import com.geek.quetail.designsystem.QuetailMoreMenu
+import com.geek.quetail.designsystem.QuetailPrompt
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSettingRow
+import com.geek.quetail.designsystem.QuetailTextField
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailColorScheme
 import com.geek.quetail.designsystem.settingSection
 import com.geek.quetail.feature.me.copyPlainText
 import com.geek.quetail.feature.me.bleedHorizontal
@@ -53,7 +53,7 @@ import com.geek.quetail.feature.me.introItem
 import com.geek.quetail.feature.me.openWebLink
 import com.geek.quetail.feature.presence.PresenceRecordSection
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.AuthDevice
 import com.geek.quetail.net.AuthUser
@@ -98,7 +98,7 @@ private fun isoMinute(iso: String): String {
 
 @Composable
 fun AccountScreen() {
-    val colors = UmbraTheme.colors
+    val colors = QuetailTheme.colors
     val login by AppGraph.auth.login.collectAsState()
     val prefs by AppGraph.prefs.snapshot.collectAsState()
     val scope = rememberCoroutineScope()
@@ -133,10 +133,10 @@ fun AccountScreen() {
         // 还没问出来 / 没登录：**不在这里画一个登录表单** —— 登录屏是这条链路唯一的入口。给的只是一颗钮。
         // 2026-10-12 真机那次：钮按下去毫无反应。现在先再问一次服务端；仍不是登着就清掉本机会话、再放下单机标记，登录屏盖上来。
         val err = AppGraph.auth.lastRefreshError
-        UmbraScreen(title = str(R.string.account_title), onBack = { router.back() }) {
+        QuetailScreen(title = str(R.string.account_title), onBack = { router.back() }) {
             introItem(str(R.string.account_signin_needed_body))
             settingSection("login", str(R.string.account_signin_section), listOf(
-                UmbraSettingRow(AppGraph.context.getString(R.string.account_loginAgain), chevron = true, action = {
+                QuetailSettingRow(AppGraph.context.getString(R.string.account_loginAgain), chevron = true, action = {
                     scope.launch {
                         AppGraph.auth.refresh()
                         if (AppGraph.auth.signedIn) return@launch
@@ -158,12 +158,12 @@ fun AccountScreen() {
         if (url != null) openWebLink(url) else router.go(Route.SetShop)
     }
 
-    UmbraScreen(
+    QuetailScreen(
         title = str(R.string.account_title), onBack = { router.back() },
         actions = {
             // 登出收在右上 ⋯（破坏性动作不占详情页底部）。
-            UmbraMoreMenu(listOf(UmbraMenuItem(str(R.string.account_signout_this_device), danger = true) {
-                router.confirm(UmbraAlert(
+            QuetailMoreMenu(listOf(QuetailMenuItem(str(R.string.account_signout_this_device), danger = true) {
+                router.confirm(QuetailAlert(
                     title = str(R.string.account_signout_confirm_title),
                     message = str(R.string.account_signout_confirm_body),
                     confirmLabel = str(R.string.account_signout_action), destructive = true,
@@ -173,8 +173,8 @@ fun AccountScreen() {
     ) {
         item("hero") {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                UmbraHeroCard(
-                    UmbraIconPaths.user, user.displayName.ifEmpty { user.email },
+                QuetailHeroCard(
+                    QuetailIconPaths.user, user.displayName.ifEmpty { user.email },
                     badge = if (user.deactivating) str(R.string.account_deactivating_badge) else null, badgeOn = false, sub = user.email,
                 )
                 // 存储的条幅放内容区第一张卡（头卡之后、分组之前，234 §五）。两条互斥。
@@ -203,7 +203,7 @@ fun AccountScreen() {
 
 /** 分组前半段：会员 → 商城 → 积分 → 邮箱未验证 → 账号。「存储」卡夹在中间，后半段见 [afterSections]。 */
 private fun androidx.compose.foundation.lazy.LazyListScope.beforeSections(
-    user: AuthUser, membership: MembershipDTO?, credits: CreditsDTO?, oidc: Boolean, colors: UmbraColorScheme,
+    user: AuthUser, membership: MembershipDTO?, credits: CreditsDTO?, oidc: Boolean, colors: QuetailColorScheme,
     onRenew: (Boolean) -> Unit, onResend: () -> Unit,
 ) {
     // 行模板的 tint / valueTint 是数据，在 LazyListScope 里取不到主题 —— 由页面把当前色板传进来。前景字一律 *Text 那一支。
@@ -216,10 +216,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.beforeSections(
     }
     val now = Instant.now()
     membership?.let { m ->
-        val rows = mutableListOf<UmbraSettingRow>()
+        val rows = mutableListOf<QuetailSettingRow>()
         val mem = m.member
         if (mem != null) {
-            rows += UmbraSettingRow("${mem.tier_name} · ${MembershipRules.srcLabel(mem.src)}", sub = str(R.string.account_membership_expiry, isoMinute(mem.end_at), MembershipRules.daysLeft(mem.end_at, now)))
+            rows += QuetailSettingRow("${mem.tier_name} · ${MembershipRules.srcLabel(mem.src)}", sub = str(R.string.account_membership_expiry, isoMinute(mem.end_at), MembershipRules.daysLeft(mem.end_at, now)))
             for ((label, key) in listOf(str(R.string.android_quota_win5h) to "5h", str(R.string.android_quota_winWeek) to "week")) {
                 val w = m.quota?.get(key)
                 val pct = MembershipRules.clampPct(w?.pct ?: 0)
@@ -229,31 +229,31 @@ private fun androidx.compose.foundation.lazy.LazyListScope.beforeSections(
                 if (ResetCardRules.canShowReset(w)) {
                     val left = w?.reset_cards ?: ResetCardOffer.counts?.get(key)
                     val btn = if (left != null && left > 0) AppGraph.context.getString(R.string.android_quota_resetN, left) else AppGraph.context.getString(R.string.android_quota_reset)
-                    rows += UmbraSettingRow(label, sub = text, subWarn = MembershipRules.tone(pct) != MembershipRules.Tone.Ok,
+                    rows += QuetailSettingRow(label, sub = text, subWarn = MembershipRules.tone(pct) != MembershipRules.Tone.Ok,
                         value = btn, valueTint = orangeTint, chevron = true, action = { ResetCardOffer.askReset(key) })
                 } else {
-                    rows += UmbraSettingRow(label, value = text, mono = true, valueTint = toneTint(MembershipRules.tone(pct)))
+                    rows += QuetailSettingRow(label, value = text, mono = true, valueTint = toneTint(MembershipRules.tone(pct)))
                 }
             }
             // 会员购物折扣：有折才出这一行。
-            ShopRules.discountText(m.discount_pct)?.let { rows += UmbraSettingRow(str(R.string.account_member_shopping), value = it, mono = true) }
-            rows += UmbraSettingRow(str(R.string.account_auto_renew), toggle = mem.auto_renew, onToggle = { onRenew(!mem.auto_renew) })
-            MembershipRules.shopUrl(m.shop_url)?.let { url -> rows += UmbraSettingRow(str(R.string.account_renew_action), tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
+            ShopRules.discountText(m.discount_pct)?.let { rows += QuetailSettingRow(str(R.string.account_member_shopping), value = it, mono = true) }
+            rows += QuetailSettingRow(str(R.string.account_auto_renew), toggle = mem.auto_renew, onToggle = { onRenew(!mem.auto_renew) })
+            MembershipRules.shopUrl(m.shop_url)?.let { url -> rows += QuetailSettingRow(str(R.string.account_renew_action), tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
         } else {
-            rows += UmbraSettingRow(str(R.string.account_no_membership), sub = if (m.trial_days > 0) str(R.string.account_trial_days, m.trial_days) else null)
-            MembershipRules.shopUrl(m.shop_url)?.let { url -> rows += UmbraSettingRow(str(R.string.vision_openMembership), tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
+            rows += QuetailSettingRow(str(R.string.account_no_membership), sub = if (m.trial_days > 0) str(R.string.account_trial_days, m.trial_days) else null)
+            MembershipRules.shopUrl(m.shop_url)?.let { url -> rows += QuetailSettingRow(str(R.string.vision_openMembership), tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
         }
         settingSection("member", str(R.string.account_membership_section), rows, footer = str(R.string.account_membership_footer))
         // 商城有自己的一页；这里只留一条门。
         settingSection("shop", str(R.string.me_shop), listOf(
-            UmbraSettingRow(str(R.string.account_go_shop), sub = str(R.string.account_shop_footer), chevron = true, action = { router.go(Route.SetShop) }),
+            QuetailSettingRow(str(R.string.account_go_shop), sub = str(R.string.account_shop_footer), chevron = true, action = { router.go(Route.SetShop) }),
         ))
     }
     credits?.let { c ->
-        val rows = mutableListOf(UmbraSettingRow(str(R.string.account_credits_available), value = c.balance.toString(), mono = true))
-        CreditsRules.topupUrl(c.topup_url)?.let { url -> rows += UmbraSettingRow(str(R.string.vision_topup), tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
+        val rows = mutableListOf(QuetailSettingRow(str(R.string.account_credits_available), value = c.balance.toString(), mono = true))
+        CreditsRules.topupUrl(c.topup_url)?.let { url -> rows += QuetailSettingRow(str(R.string.vision_topup), tint = orangeTint, chevron = true, action = { openWebLink(url) }) }
         c.ledger.take(5).forEach { e ->
-            rows += UmbraSettingRow(CreditsRules.kindLabel(e.kind), sub = e.note.ifEmpty { null }, value = CreditsRules.deltaText(e.delta), mono = true,
+            rows += QuetailSettingRow(CreditsRules.kindLabel(e.kind), sub = e.note.ifEmpty { null }, value = CreditsRules.deltaText(e.delta), mono = true,
                 valueTint = if (e.delta < 0) dangerTint else null)
         }
         settingSection("credits", str(R.string.account_credits_section), rows, footer = str(R.string.account_credits_footer))
@@ -261,16 +261,16 @@ private fun androidx.compose.foundation.lazy.LazyListScope.beforeSections(
     // 未验证提示条**不能省**：「忘了密码」只发给验证过的邮箱，这个事实唯一能说出口的地方就是这里。已验证的什么都不显示。
     if (!user.emailVerified && !oidc) {
         settingSection("verify", str(R.string.account_email_unverified), listOf(
-            UmbraSettingRow(str(R.string.account_resend_verify), tint = orangeTint, action = onResend),
+            QuetailSettingRow(str(R.string.account_resend_verify), tint = orangeTint, action = onResend),
         ), footer = str(R.string.account_verify_footer))
     }
     settingSection("account", str(R.string.account_title), listOf(
-        UmbraSettingRow(str(R.string.account_display_name), value = user.displayName.ifEmpty { str(R.string.account_not_set) }, chevron = true, action = { editName(user) }),
-        UmbraSettingRow(str(R.string.account_email), value = user.email, mono = true),
+        QuetailSettingRow(str(R.string.account_display_name), value = user.displayName.ifEmpty { str(R.string.account_not_set) }, chevron = true, action = { editName(user) }),
+        QuetailSettingRow(str(R.string.account_email), value = user.email, mono = true),
         // ID 给真值：这一行存在的意义就是报给运维。点一下复制（组脚那句的兑现）。
-        UmbraSettingRow(str(R.string.account_id), value = user.id.toString(), mono = true, action = { copyPlainText(user.id.toString()); router.showToast(str(R.string.chat_copied)) }),
-        UmbraSettingRow(str(R.string.account_created_at), value = day(user.createdAtMs)),
-        UmbraSettingRow(str(R.string.account_server), value = AppGraph.prefs.serverUrl, mono = true),
+        QuetailSettingRow(str(R.string.account_id), value = user.id.toString(), mono = true, action = { copyPlainText(user.id.toString()); router.showToast(str(R.string.chat_copied)) }),
+        QuetailSettingRow(str(R.string.account_created_at), value = day(user.createdAtMs)),
+        QuetailSettingRow(str(R.string.account_server), value = AppGraph.prefs.serverUrl, mono = true),
     ), footer = str(R.string.account_footer))
 }
 
@@ -278,21 +278,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.beforeSections(
 private fun androidx.compose.foundation.lazy.LazyListScope.afterSections(devices: List<AuthDevice>, oidc: Boolean, dangerTint: androidx.compose.ui.graphics.Color) {
     // 「登录设备」和「执行端设备」是两个概念，不许都叫「设备」。
     settingSection("devices", str(R.string.account_devices_section), listOf(
-        UmbraSettingRow(str(R.string.account_login_devices), value = str(R.string.account_device_count, devices.size), chevron = true, action = { router.go(Route.SetSessions) }),
+        QuetailSettingRow(str(R.string.account_login_devices), value = str(R.string.account_device_count, devices.size), chevron = true, action = { router.go(Route.SetSessions) }),
     ), footer = str(R.string.account_devices_footer))
     if (oidc) return
     settingSection("password", str(R.string.account_password_section), listOf(
-        UmbraSettingRow(str(R.string.account_change_password), chevron = true, action = { router.go(Route.SetPassword) }),
+        QuetailSettingRow(str(R.string.account_change_password), chevron = true, action = { router.go(Route.SetPassword) }),
     ), footer = str(R.string.account_change_password_footer))
     // 注销在最下，单开一组，红字。**实心红只出现在注销那一屏底部的最终动作上。**
     settingSection("deactivate", null, listOf(
-        UmbraSettingRow(str(R.string.account_deactivate), tint = dangerTint, action = { router.go(Route.SetDeactivate) }),
+        QuetailSettingRow(str(R.string.account_deactivate), tint = dangerTint, action = { router.go(Route.SetDeactivate) }),
     ), footer = str(R.string.account_deactivate_footer, DEACTIVATE_KEEP_DAYS))
 }
 
 /** 改显示名（iOS alert + TextField）。**只改显示名，不碰邮箱和密码**。失败要出声（台账 deactivate-failure-silent 同形）。 */
 private fun editName(user: AuthUser) {
-    UmbraPrompt.present(
+    QuetailPrompt.present(
         title = str(R.string.account_display_name), message = str(R.string.account_display_name_prompt_body),
         initial = user.displayName.takeIf { it != user.email }.orEmpty(), placeholder = str(R.string.account_display_name_placeholder),
         confirmLabel = str(R.string.common_save), allowEmpty = true, cancelLabel = str(R.string.common_cancel),
@@ -332,7 +332,7 @@ fun StorageScreen() = StoragePage()
 
 @Composable
 fun PasswordScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var cur by remember { mutableStateOf("") }
     var pw by remember { mutableStateOf("") }
     var pw2 by remember { mutableStateOf("") }
@@ -351,7 +351,7 @@ fun PasswordScreen() {
                 is ApiResult.Ok -> {
                     // 回执给准数：服务端回 logged_out: N。
                     router.showToast(if (r.value > 0) str(R.string.account_password_changed_devices, r.value) else str(R.string.account_password_changed_none))
-                    // 不用裸 back()：人可能已经自己返回了，只在眼前仍是这一页时才退（umbra-ios#38）。
+                    // 不用裸 back()：人可能已经自己返回了，只在眼前仍是这一页时才退（quetail-ios#38）。
                     router.back(ifShowing = Route.SetPassword)
                 }
                 // 当前密码不对是 400 不是 401 —— 令牌是好的，错的是表单里那一格。
@@ -361,12 +361,12 @@ fun PasswordScreen() {
         }
     }
 
-    UmbraScreen(title = str(R.string.account_change_password), onBack = { router.back() }) {
+    QuetailScreen(title = str(R.string.account_change_password), onBack = { router.back() }) {
         item("form") {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (wrong) {
                     // 第三段那颗钮是「知道了」；正文写明邮件重置那条路改完**所有设备**都会退出。
-                    UmbraErrorCard(
+                    QuetailErrorCard(
                         title = str(R.string.account_current_password_wrong),
                         body = str(R.string.account_current_password_wrong_body),
                         actions = listOf(str(R.string.common_gotIt) to { wrong = false }),
@@ -382,14 +382,14 @@ fun PasswordScreen() {
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.track).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    UmbraFieldLabel(str(R.string.account_after_change))
+                    QuetailFieldLabel(str(R.string.account_after_change))
                     listOf(
                         str(R.string.account_after_change_other_devices),
                         str(R.string.account_after_change_this_device),
                         str(R.string.account_after_change_vault),
                     ).forEach { Text(it, color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 21.sp)) }
                 }
-                UmbraButton(str(R.string.account_change_password_action), { save() }, Modifier.fillMaxWidth(), enabled = ready)
+                QuetailButton(str(R.string.account_change_password_action), { save() }, Modifier.fillMaxWidth(), enabled = ready)
                 // 「必答未答时提交键置灰并给一行原因，不弹 alert」是设计稿明写的。
                 if (!ready && !busy) Text(if (mismatch) str(R.string.account_password_mismatch) else str(R.string.account_password_all_required), color = c.faint, style = TextStyle(fontSize = 12.sp))
             }
@@ -400,10 +400,10 @@ fun PasswordScreen() {
 /** 一格密码框：字段名 + 高 40 圆角 10 bg 底 1px border 的框 + 可选提示。 */
 @Composable
 private fun SecureField(label: String, value: String, onChange: (String) -> Unit, hint: String? = null) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        UmbraFieldLabel(label)
-        UmbraTextField(
+        QuetailFieldLabel(label)
+        QuetailTextField(
             value, onChange, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
         )
@@ -419,13 +419,13 @@ fun SessionsScreen() {
     val scope = rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
     val devices = (login as? LoginState.SignedIn)?.devices.orEmpty()
-    UmbraScreen(
+    QuetailScreen(
         title = str(R.string.account_login_devices), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; AppGraph.auth.refresh(); refreshing = false } },
     ) {
         introItem(str(R.string.account_devices_footer))
-        val rows = if (devices.isEmpty()) listOf(UmbraSettingRow(str(R.string.account_sessions_only_this), enabled = false))
-        else devices.map { d -> UmbraSettingRow(d.device.ifEmpty { str(R.string.account_device_unnamed) }, sub = str(R.string.account_device_login_active, minute(d.createdAtMs), minute(d.lastSeenMs))) }
+        val rows = if (devices.isEmpty()) listOf(QuetailSettingRow(str(R.string.account_sessions_only_this), enabled = false))
+        else devices.map { d -> QuetailSettingRow(d.device.ifEmpty { str(R.string.account_device_unnamed) }, sub = str(R.string.account_device_login_active, minute(d.createdAtMs), minute(d.lastSeenMs))) }
         settingSection("sessions", null, rows, footer = str(R.string.account_sessions_footer))
     }
 }
@@ -434,7 +434,7 @@ fun SessionsScreen() {
 
 @Composable
 fun DeactivateScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val login by AppGraph.auth.login.collectAsState()
     val email = (login as? LoginState.SignedIn)?.user?.email.orEmpty()
     var typed by remember { mutableStateOf("") }
@@ -443,7 +443,7 @@ fun DeactivateScreen() {
     // 一字不差打出邮箱（不分大小写、去首尾空白）。
     val ok = email.isNotEmpty() && typed.trim().lowercase() == email.lowercase() && !busy
 
-    UmbraScreen(title = str(R.string.account_deactivate), onBack = { router.back() }) {
+    QuetailScreen(title = str(R.string.account_deactivate), onBack = { router.back() }) {
         item("body") {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 // 正文只写到留期为止 —— 30 天之后是删号还是只封号，口径没定。
@@ -457,13 +457,13 @@ fun DeactivateScreen() {
                     str(R.string.account_deactivate_server_data),
                 ).forEach { Text(it, color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 21.sp)) }
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    UmbraFieldLabel(str(R.string.account_deactivate_type_email, email))
-                    UmbraTextField(typed, { typed = it }, mono = true,
+                    QuetailFieldLabel(str(R.string.account_deactivate_type_email, email))
+                    QuetailTextField(typed, { typed = it }, mono = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false))
                 }
                 // **实心红只出现在这里** —— 这是最终动作。
-                UmbraButton(str(R.string.account_deactivate), {
-                    if (!ok) return@UmbraButton
+                QuetailButton(str(R.string.account_deactivate), {
+                    if (!ok) return@QuetailButton
                     busy = true
                     scope.launch {
                         // 失败要出声（台账 deactivate-failure-silent）。成功时落「未登录」，登录屏接管。
@@ -471,7 +471,7 @@ fun DeactivateScreen() {
                         if (r is ApiResult.Err) router.showToast(accountFailToast(str(R.string.account_deactivate_failed), r))
                         busy = false
                     }
-                }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.DangerSolid, enabled = ok)
+                }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.DangerSolid, enabled = ok)
                 if (!ok && !busy) Text(str(R.string.account_deactivate_type_exact), color = c.muted, style = TextStyle(fontSize = 12.sp))
             }
         }

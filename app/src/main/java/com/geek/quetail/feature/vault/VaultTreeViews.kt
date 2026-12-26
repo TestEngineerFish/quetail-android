@@ -51,28 +51,28 @@ import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.Brand
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSearchField
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraSwitch
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSearchField
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailSwitch
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -87,17 +87,17 @@ private fun copied(what: String, value: String) {
 /** 行首图标：类别用 36 的底色方块（PC 的图标名 / 图片 / 首字），其余种类一颗弱色线条图标。 */
 @Composable
 private fun NodeLead(n: Node3) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     if (n.kind == "cat") {
         VaultRecordIcon(n.data["icon"].vString.ifEmpty { null }, VaultTreeUi.title(n).take(1), side = 36.dp, corner = 10.dp)
         return
     }
-    Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { UmbraIcon(kindIcon(n.kind), c.muted, size = 18.dp, strokeWidth = 1.9f) }
+    Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { QuetailIcon(kindIcon(n.kind), c.muted, size = 18.dp, strokeWidth = 1.9f) }
 }
 
 private fun kindIcon(kind: String): String = when (kind) {
-    "multi" -> UmbraExtraIcons.users
-    "cat" -> UmbraIconPaths.folder
+    "multi" -> QuetailExtraIcons.users
+    "cat" -> QuetailIconPaths.folder
     else -> VaultNodeKind.icon(kind)
 }
 
@@ -108,10 +108,10 @@ private fun kindIcon(kind: String): String = when (kind) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NodeRow(n: Node3, t: Tree3, kids: Int, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val sub = VaultTreeUi.sub(n, t, kids)
-    UmbraRevealSwipeRow(
-        trailing = listOf(UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { confirmTrashNode(n, t, leaving = false) }),
+    QuetailRevealSwipeRow(
+        trailing = listOf(QuetailSwipeAction(uiStr(R.string.chat_menu_delete), QuetailIconPaths.trash, c.danger, c.onDanger) { confirmTrashNode(n, t, leaving = false) }),
         resetKey = n.id, modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -129,7 +129,7 @@ private fun NodeRow(n: Node3, t: Tree3, kids: Int, onClick: () -> Unit) {
                     style = TextStyle(fontSize = 13.sp, fontFamily = if (n.kind == "acct") FontFamily.Monospace else FontFamily.Default))
             }
             if (n.kind == "cat" && kids > 0) { Text("$kids", color = c.faint, style = TextStyle(fontSize = 14.sp)); Spacer(Modifier.width(6.dp)) }
-            UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
+            QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
         }
     }
 }
@@ -137,11 +137,11 @@ private fun NodeRow(n: Node3, t: Tree3, kids: Int, onClick: () -> Unit) {
 /** 一组行装进一张圆角卡（稿上 14 圆角、1px 描边，行间细线）。 */
 @Composable
 private fun RowsCard(rows: List<@Composable () -> Unit>) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(14.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).border(UmbraDimens.borderW, c.border, shape).background(c.card)) {
+    Column(Modifier.fillMaxWidth().clip(shape).border(QuetailDimens.borderW, c.border, shape).background(c.card)) {
         rows.forEachIndexed { i, r ->
-            if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 14.dp).heightIn(min = UmbraDimens.borderW).background(c.borderSoft))
+            if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 14.dp).heightIn(min = QuetailDimens.borderW).background(c.borderSoft))
             r()
         }
     }
@@ -152,21 +152,21 @@ private fun openNode(n: Node3, find: String = "") = AppGraph.router.go(Route.Vau
 
 /** 长按菜单：账号给「复制账户 / 复制密码」，都给「删除」。 */
 private fun nodeMenu(n: Node3, t: Tree3) {
-    val items = mutableListOf<UmbraChoiceItem>()
+    val items = mutableListOf<QuetailChoiceItem>()
     if (n.kind == "acct") {
         val user = n.data["user"].vString; val pwd = n.data["pwd"].vString
-        if (user.isNotEmpty()) items += UmbraChoiceItem(uiStr(R.string.vtree_copy_acct)) { copied(uiStr(R.string.vtree_acct), user) }
-        if (pwd.isNotEmpty()) items += UmbraChoiceItem(uiStr(R.string.s_5675640b)) { copied(uiStr(R.string.s_c839a8ff), pwd) }
+        if (user.isNotEmpty()) items += QuetailChoiceItem(uiStr(R.string.vtree_copy_acct)) { copied(uiStr(R.string.vtree_acct), user) }
+        if (pwd.isNotEmpty()) items += QuetailChoiceItem(uiStr(R.string.s_5675640b)) { copied(uiStr(R.string.s_c839a8ff), pwd) }
     }
-    items += UmbraChoiceItem(uiStr(R.string.chat_menu_delete), destructive = true) { confirmTrashNode(n, t, leaving = false) }
-    UmbraChoice.present(title = VaultTreeUi.title(n), items = items)
+    items += QuetailChoiceItem(uiStr(R.string.chat_menu_delete), destructive = true) { confirmTrashNode(n, t, leaving = false) }
+    QuetailChoice.present(title = VaultTreeUi.title(n), items = items)
 }
 
 /** 删除确认（293 §八）：带子节点的写「和它下面的 N 个节点一起」，账号数为 0 时自动填充那半句不写。[leaving] = 删的就是当前页，删完返回。 */
 private fun confirmTrashNode(n: Node3, t: Tree3, leaving: Boolean) {
     if (!VaultStore.guardWritable()) return
     val (title, body) = VaultTreeUi.deleteCopy(n, VaultTrash3.deleteImpact(t, n.id))
-    AppGraph.router.confirm(UmbraAlert(title = title, message = body, confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true) {
+    AppGraph.router.confirm(QuetailAlert(title = title, message = body, confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true) {
         AppGraph.scope.launch {
             if (VaultStore.trashNode(n.id)) {
                 if (leaving) AppGraph.router.back()
@@ -179,7 +179,7 @@ private fun confirmTrashNode(n: Node3, t: Tree3, leaving: Boolean) {
 private fun confirmTrashEntry(n: Node3, e: Entry3, leaving: Boolean) {
     if (!VaultStore.guardWritable()) return
     val (title, body) = VaultTreeUi.deleteEntryCopy(e)
-    AppGraph.router.confirm(UmbraAlert(title = title, message = body, confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true) {
+    AppGraph.router.confirm(QuetailAlert(title = title, message = body, confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true) {
         AppGraph.scope.launch {
             if (VaultStore.trashEntry(n.id, e.id)) {
                 if (leaving) AppGraph.router.back()
@@ -193,10 +193,10 @@ private fun confirmTrashEntry(n: Node3, e: Entry3, leaving: Boolean) {
 private fun addMenu(parent: Node3?) {
     if (!VaultStore.guardWritable()) return
     val where = parent?.let { uiStr(R.string.vtree_add_under, VaultTreeUi.title(it)) } ?: uiStr(R.string.vtree_add_top)
-    UmbraChoice.present(
+    QuetailChoice.present(
         title = uiStr(R.string.vtree_add_node),
         subtitle = uiStr(R.string.vtree_add_note, where),
-        items = VaultTreeUi.ADDABLE.map { k -> UmbraChoiceItem(Fmt3.kindName(k)) { AppGraph.router.go(Route.VaultEdit(VaultTreeUi.newId(k, parent?.id))) } },
+        items = VaultTreeUi.ADDABLE.map { k -> QuetailChoiceItem(Fmt3.kindName(k)) { AppGraph.router.go(Route.VaultEdit(VaultTreeUi.newId(k, parent?.id))) } },
     )
 }
 
@@ -206,15 +206,15 @@ private fun addMenu(parent: Node3?) {
  */
 @Composable
 internal fun VaultUpgradeBanner() {
-    val c = UmbraTheme.colors
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.warningSoft).padding(start = UmbraDimens.sp4, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.Top) {
-        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
+    val c = QuetailTheme.colors
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(QuetailDimens.radiusControl)).background(c.warningSoft).padding(start = QuetailDimens.sp4, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.Top) {
+        QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(uiStr(R.string.vault_upgrade_title), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+            Text(uiStr(R.string.vault_upgrade_title), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560))
             Text(uiStr(R.string.vtree_upgrade, Brand.displayName), color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.sp))
         }
-        UmbraStripAction(uiStr(R.string.vault_upgrade_action), c.warningText, { openStore() })
+        QuetailStripAction(uiStr(R.string.vault_upgrade_action), c.warningText, { openStore() })
     }
 }
 
@@ -224,15 +224,15 @@ internal fun VaultUpgradeBanner() {
  */
 @Composable
 internal fun VaultMigrateFailedBanner() {
-    val c = UmbraTheme.colors
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.warningSoft).padding(start = UmbraDimens.sp4, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.Top) {
-        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
+    val c = QuetailTheme.colors
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(QuetailDimens.radiusControl)).background(c.warningSoft).padding(start = QuetailDimens.sp4, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.Top) {
+        QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(uiStr(R.string.vault_migrate_failTitle), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+            Text(uiStr(R.string.vault_migrate_failTitle), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560))
             Text(uiStr(R.string.vault_migrate_failBody), color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.sp))
         }
-        UmbraStripAction(uiStr(R.string.share_conv_tryAgain), c.warningText, { AppGraph.scope.launch { VaultStore.retryMigration() } })
+        QuetailStripAction(uiStr(R.string.share_conv_tryAgain), c.warningText, { AppGraph.scope.launch { VaultStore.retryMigration() } })
     }
 }
 
@@ -249,20 +249,20 @@ private fun openStore() {
 @Composable
 private fun SubHead(text: String) {
     if (text.isEmpty()) return
-    Text(text, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.padding(horizontal = 4.dp))
+    Text(text, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.padding(horizontal = 4.dp))
 }
 
 /** 搜索结果（293 §五「搜索」）：节点写它的第二行，多账号里的账号写「多账号里的账号 · 账户」；下面一行是路径。 */
 @Composable
 private fun HitRow(h: VaultTreeUi.Hit, query: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
         Modifier.fillMaxWidth().background(c.card).clickable { openNode(h.node, if (h.entryId != null) h.title else query) }
             .heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-            UmbraIcon(if (h.entryId != null) UmbraIconPaths.user else kindIcon(h.node.kind), c.muted, size = 18.dp, strokeWidth = 1.9f)
+            QuetailIcon(if (h.entryId != null) QuetailIconPaths.user else kindIcon(h.node.kind), c.muted, size = 18.dp, strokeWidth = 1.9f)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -270,7 +270,7 @@ private fun HitRow(h: VaultTreeUi.Hit, query: String) {
             if (h.sub.isNotEmpty()) Text(h.sub, color = c.faint, style = TextStyle(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (h.path.isNotEmpty()) Text(h.path.joinToString(" › "), color = c.faint, style = TextStyle(fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
+        QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
     }
 }
 
@@ -281,20 +281,20 @@ internal fun VaultTreeHomeContent(st: VaultState, noteClosed: Boolean, onCloseNo
     val se by VaultSession.state.collectAsState()
     val signedOut by AppGraph.guard.locked.collectAsState()
     val router = AppGraph.router
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val t = st.tree ?: return
     var query by rememberSaveable { mutableStateOf("") }
     val idx = remember(t) { VaultTreeIndex.children(t.nodes) }
     val roots = idx[null] ?: emptyList()
     val hits = remember(t, query) { VaultTreeUi.search(t, query) }
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.s_0b34d73b),
         onBack = { router.back() },
         refreshing = st.loading,
         onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } },
         actions = {
-            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.vtree_add_node), { addMenu(null) }, tint = c.orange)
-            UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { presentMoreSheet(VaultAudit(emptyList())) }, tint = c.orange)
+            QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.vtree_add_node), { addMenu(null) }, tint = c.orange)
+            QuetailTopBarIcon(QuetailExtraIcons.more, uiStr(R.string.common_more), { presentMoreSheet(VaultAudit(emptyList())) }, tint = c.orange)
         },
     ) {
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
@@ -303,17 +303,17 @@ internal fun VaultTreeHomeContent(st: VaultState, noteClosed: Boolean, onCloseNo
         }
         if ((st.offline && !signedOut) || st.syncProblem.isNotEmpty()) item("offline") { OfflineNote(st) }
         item("profile") { ProfileCard(st) { switchProfile(st) {} } }
-        item("search") { UmbraSearchField(query, { query = it }, placeholder = uiStr(R.string.vtree_search)) }
+        item("search") { QuetailSearchField(query, { query = it }, placeholder = uiStr(R.string.vtree_search)) }
         if (query.isNotBlank()) {
             if (hits.isEmpty()) item("none") {
-                UmbraEmptyState(UmbraIconPaths.filter, uiStr(R.string.vtree_no_match, query.trim()), hint = uiStr(R.string.vtree_search_hint),
+                QuetailEmptyState(QuetailIconPaths.filter, uiStr(R.string.vtree_no_match, query.trim()), hint = uiStr(R.string.vtree_search_hint),
                     action = uiStr(R.string.vtree_clear_search), onAction = { query = "" })
             } else item("hits") { RowsCard(hits.map { h -> @Composable { HitRow(h, query) } }) }
-            return@UmbraScreen
+            return@QuetailScreen
         }
         if (roots.isEmpty()) {
             item("empty") {
-                UmbraEmptyState(UmbraIconPaths.lockKeyhole, uiStr(R.string.vtree_empty), hint = uiStr(R.string.vtree_empty_hint),
+                QuetailEmptyState(QuetailIconPaths.lockKeyhole, uiStr(R.string.vtree_empty), hint = uiStr(R.string.vtree_empty_hint),
                     action = uiStr(R.string.vtree_add_node), onAction = { addMenu(null) })
             }
         } else item("rows") { RowsCard(roots.map { n -> @Composable { NodeRow(n, t, idx[n.id]?.size ?: 0) { openNode(n) } } }) }
@@ -330,9 +330,9 @@ internal fun VaultTreeNodeContent(id: String, find: String) {
     val (nodeId, entryId) = VaultTreeUi.splitId(id)
     val n = t.node(nodeId)?.takeIf { it.live }
     if (n == null) {
-        UmbraScreen(title = "", onBack = { router.back() }) {
+        QuetailScreen(title = "", onBack = { router.back() }) {
             item("missing") {
-                UmbraEmptyState(UmbraIconPaths.lockKeyhole, uiStr(R.string.vtree_gone), hint = uiStr(R.string.vtree_gone_hint), action = uiStr(R.string.vtree_back_up), onAction = { router.back() })
+                QuetailEmptyState(QuetailIconPaths.lockKeyhole, uiStr(R.string.vtree_gone), hint = uiStr(R.string.vtree_gone_hint), action = uiStr(R.string.vtree_back_up), onAction = { router.back() })
             }
         }
         return
@@ -352,24 +352,24 @@ private fun pathOf(t: Tree3, n: Node3): String = VaultTreeIndex.ancestors(t.node
 @Composable
 private fun LevelScreen(st: VaultState, t: Tree3, n: Node3) {
     val router = AppGraph.router
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val idx = remember(t) { VaultTreeIndex.children(t.nodes) }
     val kids = idx[n.id] ?: emptyList()
-    UmbraScreen(
+    QuetailScreen(
         title = VaultTreeUi.title(n),
         onBack = { router.back() },
         refreshing = st.loading,
         onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } },
         actions = {
-            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.vtree_add_node), { addMenu(n) }, tint = c.orange)
-            UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { moreMenu(n, t) }, tint = c.orange)
+            QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.vtree_add_node), { addMenu(n) }, tint = c.orange)
+            QuetailTopBarIcon(QuetailExtraIcons.more, uiStr(R.string.common_more), { moreMenu(n, t) }, tint = c.orange)
         },
     ) {
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
         item("sub") { SubHead(n.data["sub"].vString.trim().ifEmpty { pathOf(t, n) }) }
         if (kids.isEmpty()) {
             item("empty") {
-                UmbraEmptyState(UmbraIconPaths.folder, uiStr(R.string.vtree_empty_under, VaultTreeUi.title(n)), hint = uiStr(R.string.vtree_empty_under_hint),
+                QuetailEmptyState(QuetailIconPaths.folder, uiStr(R.string.vtree_empty_under, VaultTreeUi.title(n)), hint = uiStr(R.string.vtree_empty_under_hint),
                     action = uiStr(R.string.vtree_add_node), onAction = { addMenu(n) })
             }
         } else item("rows") { RowsCard(kids.map { k -> @Composable { NodeRow(k, t, idx[k.id]?.size ?: 0) { openNode(k) } } }) }
@@ -378,12 +378,12 @@ private fun LevelScreen(st: VaultState, t: Tree3, n: Node3) {
 
 /** 右上「⋯」：编辑（名称 / 副标题 / 开关）、加子节点、删除。 */
 private fun moreMenu(n: Node3, t: Tree3) {
-    UmbraChoice.present(
+    QuetailChoice.present(
         title = VaultTreeUi.title(n),
         items = listOf(
-            UmbraChoiceItem(uiStr(R.string.insp_edit)) { if (VaultStore.guardWritable()) AppGraph.router.go(Route.VaultEdit(n.id)) },
-            UmbraChoiceItem(uiStr(R.string.vtree_add_below)) { addMenu(n) },
-            UmbraChoiceItem(uiStr(R.string.chat_menu_delete), destructive = true) { confirmTrashNode(n, t, leaving = true) },
+            QuetailChoiceItem(uiStr(R.string.insp_edit)) { if (VaultStore.guardWritable()) AppGraph.router.go(Route.VaultEdit(n.id)) },
+            QuetailChoiceItem(uiStr(R.string.vtree_add_below)) { addMenu(n) },
+            QuetailChoiceItem(uiStr(R.string.chat_menu_delete), destructive = true) { confirmTrashNode(n, t, leaving = true) },
         ),
     )
 }
@@ -393,7 +393,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.childGroup(t: Tree3, 
     val idx = VaultTreeIndex.children(t.nodes)
     val kids = idx[n.id] ?: return
     if (kids.isEmpty()) return
-    item("kidsHead") { UmbraFieldLabel(uiStr(R.string.vtree_kids, kids.size), Modifier.padding(horizontal = 4.dp)) }
+    item("kidsHead") { QuetailFieldLabel(uiStr(R.string.vtree_kids, kids.size), Modifier.padding(horizontal = 4.dp)) }
     item("kids") { RowsCard(kids.map { k -> @Composable { NodeRow(k, t, idx[k.id]?.size ?: 0) { openNode(k) } } }) }
 }
 
@@ -402,26 +402,26 @@ private fun androidx.compose.foundation.lazy.LazyListScope.childGroup(t: Tree3, 
 @Composable
 private fun MultiScreen(st: VaultState, t: Tree3, n: Node3, find: String) {
     val router = AppGraph.router
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val live = n.entries.filter { it.live }
     var q by rememberSaveable(n.id) { mutableStateOf(find.trim()) }
     val shown = if (q.isBlank()) live else live.filter { e -> listOf(e.name, e.user, e.url, e.note).any { it.contains(q.trim(), ignoreCase = true) } }
-    UmbraScreen(
+    QuetailScreen(
         title = VaultTreeUi.title(n),
         onBack = { router.back() },
         refreshing = st.loading,
         onRefresh = { AppGraph.scope.launch { VaultStore.syncNow() } },
         actions = {
-            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.vtree_add_acct), { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:new")) }, tint = c.orange)
-            UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { moreMenu(n, t) }, tint = c.orange)
+            QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.vtree_add_acct), { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:new")) }, tint = c.orange)
+            QuetailTopBarIcon(QuetailExtraIcons.more, uiStr(R.string.common_more), { moreMenu(n, t) }, tint = c.orange)
         },
     ) {
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
         item("sub") { SubHead(uiStr(R.string.vtree_multi, live.size)) }
-        if (live.isNotEmpty()) item("find") { UmbraSearchField(q, { q = it }, placeholder = uiStr(R.string.vtree_search_accts, live.size)) }
+        if (live.isNotEmpty()) item("find") { QuetailSearchField(q, { q = it }, placeholder = uiStr(R.string.vtree_search_accts, live.size)) }
         when {
             live.isEmpty() -> item("empty") {
-                UmbraEmptyState(UmbraExtraIcons.users, uiStr(R.string.vtree_no_accts, VaultTreeUi.title(n)), hint = uiStr(R.string.vtree_acct_hint),
+                QuetailEmptyState(QuetailExtraIcons.users, uiStr(R.string.vtree_no_accts, VaultTreeUi.title(n)), hint = uiStr(R.string.vtree_acct_hint),
                     action = uiStr(R.string.vtree_add_one), onAction = { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:new")) })
             }
             shown.isEmpty() -> item("none") { VaultNote(uiStr(R.string.vtree_no_acct_match, q.trim()), size = 13f) }
@@ -437,9 +437,9 @@ private fun MultiScreen(st: VaultState, t: Tree3, n: Node3, find: String) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun EntryRow(n: Node3, e: Entry3) {
-    val c = UmbraTheme.colors
-    UmbraRevealSwipeRow(
-        trailing = listOf(UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { confirmTrashEntry(n, e, leaving = false) }),
+    val c = QuetailTheme.colors
+    QuetailRevealSwipeRow(
+        trailing = listOf(QuetailSwipeAction(uiStr(R.string.chat_menu_delete), QuetailIconPaths.trash, c.danger, c.onDanger) { confirmTrashEntry(n, e, leaving = false) }),
         resetKey = e.id, modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -447,10 +447,10 @@ private fun EntryRow(n: Node3, e: Entry3) {
                 .combinedClickable(
                     onClick = { AppGraph.router.go(Route.VaultRecord("${n.id}:${e.id}")) },
                     onLongClick = {
-                        UmbraChoice.present(title = e.name, items = buildList {
-                            if (e.user.isNotEmpty()) add(UmbraChoiceItem(uiStr(R.string.vtree_copy_acct)) { copied(uiStr(R.string.vtree_acct), e.user) })
-                            if (e.pwd.isNotEmpty()) add(UmbraChoiceItem(uiStr(R.string.s_5675640b)) { copied(uiStr(R.string.s_c839a8ff), e.pwd) })
-                            add(UmbraChoiceItem(uiStr(R.string.chat_menu_delete), destructive = true) { confirmTrashEntry(n, e, leaving = false) })
+                        QuetailChoice.present(title = e.name, items = buildList {
+                            if (e.user.isNotEmpty()) add(QuetailChoiceItem(uiStr(R.string.vtree_copy_acct)) { copied(uiStr(R.string.vtree_acct), e.user) })
+                            if (e.pwd.isNotEmpty()) add(QuetailChoiceItem(uiStr(R.string.s_5675640b)) { copied(uiStr(R.string.s_c839a8ff), e.pwd) })
+                            add(QuetailChoiceItem(uiStr(R.string.chat_menu_delete), destructive = true) { confirmTrashEntry(n, e, leaving = false) })
                         })
                     },
                 )
@@ -462,11 +462,11 @@ private fun EntryRow(n: Node3, e: Entry3) {
                 Text(e.user.ifEmpty { uiStr(R.string.af_no_account) }, color = c.faint, style = TextStyle(fontSize = 13.sp, fontFamily = FontFamily.Monospace), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (e.pwd.isNotEmpty()) {
-                Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { copied(uiStr(R.string.s_c839a8ff), e.pwd) }, contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = uiStr(R.string.s_5675640b))
+                Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { copied(uiStr(R.string.s_c839a8ff), e.pwd) }, contentAlignment = Alignment.Center) {
+                    QuetailIcon(QuetailIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = uiStr(R.string.s_5675640b))
                 }
             }
-            UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
+            QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
         }
     }
 }
@@ -475,15 +475,15 @@ private fun EntryRow(n: Node3, e: Entry3) {
 @Composable
 private fun DetailScreen(st: VaultState, t: Tree3, n: Node3) {
     val router = AppGraph.router
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     // 节点卡读附件元数据走 VItem.attachments：拿库这一层的 atts 拼一个只读的壳。
     val shell = remember(t) { VItem("tree", "", "", attachments = t.atts.filter { !it.gone }.map { it.asVAtt() }) }
-    UmbraScreen(
+    QuetailScreen(
         title = VaultTreeUi.title(n),
         onBack = { router.back() },
         actions = {
-            if (n.kind in VaultTreeUi.ADDABLE) UmbraTopBarText(uiStr(R.string.insp_edit), { if (VaultStore.guardWritable()) router.go(Route.VaultEdit(n.id)) }, strong = true)
-            UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { moreMenu(n, t) }, tint = c.orange)
+            if (n.kind in VaultTreeUi.ADDABLE) QuetailTopBarText(uiStr(R.string.insp_edit), { if (VaultStore.guardWritable()) router.go(Route.VaultEdit(n.id)) }, strong = true)
+            QuetailTopBarIcon(QuetailExtraIcons.more, uiStr(R.string.common_more), { moreMenu(n, t) }, tint = c.orange)
         },
     ) {
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
@@ -497,7 +497,7 @@ private fun DetailScreen(st: VaultState, t: Tree3, n: Node3) {
         val links = t.links.filter { !it.gone && (it.a == n.id || it.b == n.id) }
             .mapNotNull { l -> t.node(if (l.a == n.id) l.b else l.a)?.takeIf { it.live }?.let { it to l.label } }
         if (links.isNotEmpty()) {
-            item("linksHead") { UmbraFieldLabel(uiStr(R.string.vtree_relations), Modifier.padding(horizontal = 4.dp)) }
+            item("linksHead") { QuetailFieldLabel(uiStr(R.string.vtree_relations), Modifier.padding(horizontal = 4.dp)) }
             item("links") {
                 RowsCard(links.map { (o, label) ->
                     @Composable {
@@ -505,7 +505,7 @@ private fun DetailScreen(st: VaultState, t: Tree3, n: Node3) {
                             Text(VaultTreeUi.title(o), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (label.isNotEmpty()) Text(label, color = c.faint, style = TextStyle(fontSize = 13.sp))
                             Spacer(Modifier.width(6.dp))
-                            UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
+                            QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
                         }
                     }
                 })
@@ -515,7 +515,7 @@ private fun DetailScreen(st: VaultState, t: Tree3, n: Node3) {
         // 旧记录详情底部的「记录信息」（创建 / 更新时间）在树形详情里照样给，按这个节点自己的时间。
         item("info") {
             Column {
-                UmbraFieldLabel(uiStr(R.string.vtree_node_info), Modifier.padding(horizontal = 4.dp, vertical = 6.dp))
+                QuetailFieldLabel(uiStr(R.string.vtree_node_info), Modifier.padding(horizontal = 4.dp, vertical = 6.dp))
                 VaultRowsCard(rows = listOf({ InfoRow(uiStr(R.string.vtree_created), fmtTime(n.createdAt)) }, { InfoRow(uiStr(R.string.vtree_updated), fmtTime(n.updatedAt)) }))
             }
         }
@@ -528,7 +528,7 @@ private fun DetailScreen(st: VaultState, t: Tree3, n: Node3) {
 /** 敏感值一行：点眼睛看 8 秒，真的倒数（「N 秒后遮盖」），到 0 自动遮回；复制走敏感剪贴板。 */
 @Composable
 private fun SecretRow(label: String, value: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var left by remember { mutableIntStateOf(0) }
     LaunchedEffect(left > 0) { while (left > 0) { delay(1_000); left-- } }
     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -539,11 +539,11 @@ private fun SecretRow(label: String, value: String) {
         }
         if (value.isNotEmpty()) {
             if (left > 0) Text(uiStr(R.string.vtree_mask_in, left), color = c.faint, style = TextStyle(fontSize = 12.sp))
-            Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { left = if (left > 0) 0 else 8 }, contentAlignment = Alignment.Center) {
-                UmbraIcon(if (left > 0) UmbraIconPaths.eyeOff else UmbraIconPaths.eye, c.muted, size = 19.dp, contentDescription = if (left > 0) uiStr(R.string.vtree_mask) else uiStr(R.string.s_71b6771b))
+            Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { left = if (left > 0) 0 else 8 }, contentAlignment = Alignment.Center) {
+                QuetailIcon(if (left > 0) QuetailIconPaths.eyeOff else QuetailIconPaths.eye, c.muted, size = 19.dp, contentDescription = if (left > 0) uiStr(R.string.vtree_mask) else uiStr(R.string.s_71b6771b))
             }
-            Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { copied(label, value) }, contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = uiStr(R.string.vtree_copy, label))
+            Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { copied(label, value) }, contentAlignment = Alignment.Center) {
+                QuetailIcon(QuetailIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = uiStr(R.string.vtree_copy, label))
             }
         }
     }
@@ -551,7 +551,7 @@ private fun SecretRow(label: String, value: String) {
 
 @Composable
 private fun PlainRow(label: String, value: String, mono: Boolean = false, copy: Boolean = false, multiline: Boolean = false) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, color = c.faint, style = TextStyle(fontSize = 12.5.sp))
@@ -564,8 +564,8 @@ private fun PlainRow(label: String, value: String, mono: Boolean = false, copy: 
             if (value.isNotEmpty()) SelectionContainer { valueText() } else valueText()
         }
         if (copy && value.isNotEmpty()) {
-            Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { copied(label, value) }, contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = uiStr(R.string.vtree_copy, label))
+            Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { copied(label, value) }, contentAlignment = Alignment.Center) {
+                QuetailIcon(QuetailIconPaths.copy, c.muted, size = 18.dp, strokeWidth = 1.8f, contentDescription = uiStr(R.string.vtree_copy, label))
             }
         }
     }
@@ -575,14 +575,14 @@ private fun PlainRow(label: String, value: String, mono: Boolean = false, copy: 
 private fun EntryScreen(st: VaultState, t: Tree3, n: Node3, entryId: String) {
     val router = AppGraph.router
     val e = n.entries.firstOrNull { it.id == entryId && it.live }
-    UmbraScreen(
+    QuetailScreen(
         title = e?.name ?: "",
         onBack = { router.back() },
-        actions = { if (e != null) UmbraTopBarText(uiStr(R.string.insp_edit), { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:${e.id}")) }, strong = true) },
+        actions = { if (e != null) QuetailTopBarText(uiStr(R.string.insp_edit), { if (VaultStore.guardWritable()) router.go(Route.VaultEdit("${n.id}:${e.id}")) }, strong = true) },
     ) {
         if (e == null) {
-            item("missing") { UmbraEmptyState(UmbraExtraIcons.users, uiStr(R.string.vtree_acct_gone), hint = uiStr(R.string.vtree_gone_hint), action = uiStr(R.string.vtree_back_up), onAction = { router.back() }) }
-            return@UmbraScreen
+            item("missing") { QuetailEmptyState(QuetailExtraIcons.users, uiStr(R.string.vtree_acct_gone), hint = uiStr(R.string.vtree_gone_hint), action = uiStr(R.string.vtree_back_up), onAction = { router.back() }) }
+            return@QuetailScreen
         }
         if (st.upgradeRequired) item("upgrade") { VaultUpgradeBanner() }
         item("sub") { SubHead((VaultTreeIndex.ancestors(t.nodes, n.id).map { VaultTreeUi.title(it) } + VaultTreeUi.title(n)).joinToString(" › ")) }
@@ -631,7 +631,7 @@ internal fun VaultTreeEditContent(id: String?) {
 @Composable
 private fun NodeEditorScreen(base: Node3, isNew: Boolean) {
     val router = AppGraph.router
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var draft by remember(base.id, isNew) { mutableStateOf(base) }
     var dirty by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
@@ -647,29 +647,29 @@ private fun NodeEditorScreen(base: Node3, isNew: Boolean) {
     // 改动自动保存（293 §四「没有保存按钮」那一条在手机上落成「离开就存」，右上「完成」是现在就存）。
     OnLeave { if (dirty && !done) { val n = draft; AppGraph.scope.launch { if (isNew) VaultStore.createNode(n.kind, n.parent, n.title.trim(), n.data, n.set) else VaultStore.saveNode(n.copy(title = n.title.trim())) } } }
 
-    UmbraScreen(
+    QuetailScreen(
         title = if (isNew) uiStr(R.string.vtree_new_kind, Fmt3.kindName(draft.kind)) else uiStr(R.string.vtree_edit_kind, Fmt3.kindName(draft.kind)),
         onBack = { router.back() },
-        actions = { UmbraTopBarText(uiStr(R.string.chat_input_done), { AppGraph.scope.launch { if (dirty || isNew) save(); dirty = false; router.back() } }, strong = true) },
+        actions = { QuetailTopBarText(uiStr(R.string.chat_input_done), { AppGraph.scope.launch { if (dirty || isNew) save(); dirty = false; router.back() } }, strong = true) },
     ) {
         item("title") {
-            Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                UmbraFieldLabel(uiStr(R.string.reminder_place_name))
+            Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                QuetailFieldLabel(uiStr(R.string.reminder_place_name))
                 VaultInput(draft.title, { edit(draft.copy(title = it)) }, placeholder = Fmt3.kindName(draft.kind), onCard = false, height = 44.dp)
             }
         }
         when (draft.kind) {
             "cat" -> item("sub") {
-                Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                    UmbraFieldLabel(uiStr(R.string.vtree_subtitle))
+                Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                    QuetailFieldLabel(uiStr(R.string.vtree_subtitle))
                     VaultInput(draft.data["sub"].vString, { edit(draft.copy(data = draft.data + ("sub" to js(it)))) }, placeholder = uiStr(R.string.vtree_subtitle_hint), onCard = false, height = 44.dp)
                 }
             }
             "multi" -> item("autofill") {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
                         Text(uiStr(R.string.vtree_autofill_part), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
-                        UmbraSwitch(draft.flag("autofill", true), { edit(draft.copy(set = draft.set + ("autofill" to jb(it)))) })
+                        QuetailSwitch(draft.flag("autofill", true), { edit(draft.copy(set = draft.set + ("autofill" to jb(it)))) })
                     }
                     VaultNote(VaultTreeUi.multiFoot(draft))
                 }
@@ -685,7 +685,7 @@ private fun NodeEditorScreen(base: Node3, isNew: Boolean) {
 @Composable
 private fun EntryEditor(n: Node3, existing: Entry3?) {
     val router = AppGraph.router
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var e by remember(existing?.id) { mutableStateOf(existing ?: Entry3(VaultCrypto.rid("e"))) }
     var showError by remember { mutableStateOf(false) }
     fun set(x: Entry3) { e = x; VaultSession.touch(); if (x.name.isNotBlank()) showError = false }
@@ -694,11 +694,11 @@ private fun EntryEditor(n: Node3, existing: Entry3?) {
         val toSave = e.copy(name = e.name.trim(), url = e.url.trim())
         AppGraph.scope.launch { if (VaultStore.saveEntry(n.id, toSave)) router.back() }
     }
-    UmbraScreen(title = if (existing == null) uiStr(R.string.vtree_add_acct) else uiStr(R.string.vtree_edit_acct), onBack = { router.back() }) {
+    QuetailScreen(title = if (existing == null) uiStr(R.string.vtree_add_acct) else uiStr(R.string.vtree_edit_acct), onBack = { router.back() }) {
         item("name") {
-            Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
+            Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    UmbraFieldLabel(uiStr(R.string.reminder_place_name))
+                    QuetailFieldLabel(uiStr(R.string.reminder_place_name))
                     Spacer(Modifier.width(8.dp))
                     Text(uiStr(R.string.vtree_name_req), color = c.faint, style = TextStyle(fontSize = 12.sp))
                 }
@@ -707,9 +707,9 @@ private fun EntryEditor(n: Node3, existing: Entry3?) {
             }
         }
         item("url") {
-            Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
+            Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    UmbraFieldLabel(uiStr(R.string.s_33fa921b))
+                    QuetailFieldLabel(uiStr(R.string.s_33fa921b))
                     Spacer(Modifier.width(8.dp))
                     Text(uiStr(R.string.vtree_url_opt), color = c.faint, style = TextStyle(fontSize = 12.sp))
                 }
@@ -721,8 +721,8 @@ private fun EntryEditor(n: Node3, existing: Entry3?) {
         item("note") { EditField(uiStr(R.string.s_e0361480), e.note, multiline = true) { set(e.copy(note = it)) } }
         item("buttons") {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                UmbraButton(uiStr(R.string.vtree_discard), { router.back() }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
-                UmbraButton(uiStr(R.string.common_save), { save() }, Modifier.weight(1f))
+                QuetailButton(uiStr(R.string.vtree_discard), { router.back() }, Modifier.weight(1f), kind = QuetailButtonKind.Secondary)
+                QuetailButton(uiStr(R.string.common_save), { save() }, Modifier.weight(1f))
             }
         }
     }

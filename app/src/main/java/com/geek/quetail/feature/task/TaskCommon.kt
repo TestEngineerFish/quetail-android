@@ -1,11 +1,12 @@
 // 任务 / 灵感两页共用的小件：可收起搜索、首屏三态的错误卡与离线条、行内 Markdown、剪贴板、外链、轮询生命周期。
-// 都是地基里暂时没有的（iOS 在 DesignSystem/UmbraPrimitives.swift、UmbraStates.swift 等处）；只在本包里用，
+// 都是地基里暂时没有的（iOS 在 DesignSystem/QuetailPrimitives.swift、QuetailStates.swift 等处）；只在本包里用，
 // 合并时宜挪进 designsystem（见交回报告）。
 package com.geek.quetail.feature.task
 
+import com.geek.quetail.app.Brand
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraDimens
+import com.geek.quetail.designsystem.QuetailDimens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -59,29 +60,29 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraMotion
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailMotion
+import com.geek.quetail.designsystem.QuetailTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import java.net.URI
 
 /**
- * 可收起的搜索（iOS: UmbraPrimitives.swift:803 `UmbraCollapsingSearch`）：默认收成一个放大镜，点开才占一行；
+ * 可收起的搜索（iOS: QuetailPrimitives.swift:803 `QuetailCollapsingSearch`）：默认收成一个放大镜，点开才占一行；
  * 失焦且没内容才收回 —— 有内容说明筛选还在生效，收掉框会让人找不到条件在哪。
  * [trailingNote] 只在展开且没输入时显示（灵感列表挂当前排序）。
  */
 @Composable
 fun CollapsingSearch(placeholder: String, text: String, onText: (String) -> Unit, modifier: Modifier = Modifier, trailingNote: String? = null) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var expanded by remember { mutableStateOf(text.isNotBlank()) }
     val focus = remember { FocusRequester() }
     var wantFocus by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     Row(
         modifier.then(if (expanded) Modifier.fillMaxWidth() else Modifier).height(38.dp).clip(shape).background(c.chip)
-            .animateContentSize(tween(UmbraMotion.push)),
+            .animateContentSize(tween(QuetailMotion.push)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // 38 宽的视觉 + 外扩热区：收起态它就是整个控件，撑热区不撑视觉。
@@ -90,7 +91,7 @@ fun CollapsingSearch(placeholder: String, text: String, onText: (String) -> Unit
                 if (!expanded) { expanded = true; wantFocus = true }
             },
             contentAlignment = Alignment.Center,
-        ) { UmbraIcon(UmbraIconPaths.search, c.faint, size = 16.dp, strokeWidth = 2f, contentDescription = uiStr(R.string.tc_search)) }
+        ) { QuetailIcon(QuetailIconPaths.search, c.faint, size = 16.dp, strokeWidth = 2f, contentDescription = uiStr(R.string.tc_search)) }
         if (expanded) {
             BasicTextField(
                 value = text, onValueChange = onText, singleLine = true,
@@ -106,8 +107,8 @@ fun CollapsingSearch(placeholder: String, text: String, onText: (String) -> Unit
                 },
             )
             if (text.isNotEmpty()) {
-                Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { onText("") }, contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.xCircle, c.faint, size = 16.dp, contentDescription = uiStr(R.string.tc_clear_search))
+                Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { onText("") }, contentAlignment = Alignment.Center) {
+                    QuetailIcon(QuetailIconPaths.xCircle, c.faint, size = 16.dp, contentDescription = uiStr(R.string.tc_clear_search))
                 }
             } else if (trailingNote != null) {
                 Text(trailingNote, color = c.faint, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(end = 12.dp))
@@ -127,7 +128,7 @@ fun CollapsingSearch(placeholder: String, text: String, onText: (String) -> Unit
 /** 进程级剪贴板写入（普通文本，不是保险箱那种敏感值）。 */
 fun copyPlain(text: String) {
     val cm = AppGraph.context.getSystemService(ClipboardManager::class.java) ?: return
-    cm.setPrimaryClip(ClipData.newPlainText("Umbra", text))
+    cm.setPrimaryClip(ClipData.newPlainText(Brand.productNameEn, text))
 }
 
 /** 交给系统浏览器打开（去充值这类外链）。只收 http(s) 的调用方已经判过。 */
@@ -235,11 +236,11 @@ internal fun safeLink(label: String, url: String): Boolean {
 
 /**
  * 块级 Markdown 的极简渲染（调研纪要用）：`#` 标题加粗、`-` / `*` / `1.` 列表加圆点、``` 代码块等宽、
- * `>` 引用去掉标记，其余段落走行内。iOS 这里复用聊天的 UmbraMarkdownText；聊天模块落地后应改调那一份（见交回报告）。
+ * `>` 引用去掉标记，其余段落走行内。iOS 这里复用聊天的 QuetailMarkdownText；聊天模块落地后应改调那一份（见交回报告）。
  */
 @Composable
 fun SimpleMarkdown(raw: String, fontSize: Float = 15f) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val lines = raw.replace("\r\n", "\n").split("\n")
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         var inCode = false

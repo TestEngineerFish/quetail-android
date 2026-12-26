@@ -5,9 +5,9 @@ import com.geek.quetail.app.AppGraph
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.HttpResult
 import com.geek.quetail.net.ServerSettings
-import com.geek.quetail.net.UmbraHttp
-import com.geek.quetail.net.UmbraJson
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailHttp
+import com.geek.quetail.net.QuetailJson
+import com.geek.quetail.net.QuetailUrl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -24,7 +24,7 @@ object MemoryApi {
      * [timeoutMs]：告诉秘书 90 秒、导入 120 秒（模型那一趟可能要几十秒）。
      */
     private suspend fun call(path: String, method: String, body: JsonObject?, timeoutMs: Long? = null): Pair<Int?, JsonObject?> {
-        val rb = body?.toString()?.toRequestBody(UmbraHttp.JSON)
+        val rb = body?.toString()?.toRequestBody(QuetailHttp.JSON)
         return when (val r = AppGraph.http.raw(method, path, body = rb, timeoutMs = timeoutMs)) {
             is HttpResult.Ok -> r.status to parse(r.body)
             is HttpResult.Fail -> r.status to parse(r.body)
@@ -32,7 +32,7 @@ object MemoryApi {
         }
     }
 
-    private fun parse(s: String): JsonObject? = runCatching { UmbraJson.parseToJsonElement(s) as? JsonObject }.getOrNull()
+    private fun parse(s: String): JsonObject? = runCatching { QuetailJson.parseToJsonElement(s) as? JsonObject }.getOrNull()
 
     suspend fun fetch(): List<MemoryItemDTO>? {
         val (status, json) = call("/memory", "GET", null)
@@ -52,13 +52,13 @@ object MemoryApi {
             title?.let { put("title", it) }; summary?.let { put("summary", it) }
             body?.let { put("body", it) }; base?.let { put("base", it) }
         }
-        val (s, j) = call("/memory/${UmbraUrl.value(id)}", "PUT", b)
+        val (s, j) = call("/memory/${QuetailUrl.value(id)}", "PUT", b)
         return MemoryRules.write(s, j)
     }
 
     /** 删一条（偏好 / 档案是清空内容）。 */
     suspend fun delete(id: String): MemoryWrite {
-        val (s, j) = call("/memory/${UmbraUrl.value(id)}", "DELETE", null)
+        val (s, j) = call("/memory/${QuetailUrl.value(id)}", "DELETE", null)
         return MemoryRules.write(s, j)
     }
 
@@ -103,14 +103,14 @@ object MemoryStore {
     val telling = MutableStateFlow<String?>(null)
     val fullNote = MutableStateFlow<FullNote?>(null)
 
-    /** 屏上这份是替哪个会话读的（服务端地址 + 令牌的摘要）。换账号 / 换服务端后对不上，load() 先清再读（umbra-ios#86）。 */
+    /** 屏上这份是替哪个会话读的（服务端地址 + 令牌的摘要）。换账号 / 换服务端后对不上，load() 先清再读（quetail-ios#86）。 */
     private var loadedFor: Int? = null
 
     /** 当前会话的摘要。不存令牌本身 —— 只需要「是不是同一个」。 */
     private fun sessionKey(): Int = (AppGraph.prefs.serverUrl + "\u0000" + AppGraph.session.token).hashCode()
 
     /**
-     * 清掉屏上的记忆（umbra-ios#86）。守卫「关」调它：A 登出、B 登录后进「我 › 记忆」，首帧不许画 A 的；
+     * 清掉屏上的记忆（quetail-ios#86）。守卫「关」调它：A 登出、B 登录后进「我 › 记忆」，首帧不许画 A 的；
      * 更糟的是偏好 / 档案两条的 id 每个账号都一样 —— B 在 A 的旧数据上「覆盖保存」，A 的正文就写进了 B 的账号。
      */
     fun reset() {

@@ -1,9 +1,9 @@
-// 主题包 `tokens.json` 的判据（主题规格 v1.1，umbra-plugins `sdk/theme-keys.json`；设计侧 themeKit 3.48.0 / 批次 267）。
+// 主题包 `tokens.json` 的判据（主题规格 v1.1，quetail-plugins `sdk/theme-keys.json`；设计侧 themeKit 3.48.0 / 批次 267）。
 //
-// 逐条照抄 iOS `Features/Theme/ThemeRules.swift`（它又照搬 umbra-plugins `scripts/lib/theme.mjs`），规则编号 T1～T4 与 T7 同那边；
+// 逐条照抄 iOS `Features/Theme/ThemeRules.swift`（它又照搬 quetail-plugins `scripts/lib/theme.mjs`），规则编号 T1～T4 与 T7 同那边；
 // PC `electron/core/shared/theme/tokens.ts`、服务端 `theme_tokens.py` 是同一套判据的另外两份。
 // 那边 25 条跨语言用例（`cases.json`）和规格文件复制在 `app/src/test/resources/theme/`，`ThemeRulesTest` 逐条比
-// expect / paths / pairs / warnings，并钉住这里抄的常量和复制件一致、复制件和 umbra-plugins 正本一致。**正本改了就重新复制，再改到全过**。
+// expect / paths / pairs / warnings，并钉住这里抄的常量和复制件一致、复制件和 quetail-plugins 正本一致。**正本改了就重新复制，再改到全过**。
 //
 // 和 iOS 唯一的不同：本端读 `platforms.android` 那一档覆盖（[PLATFORM]）。
 //

@@ -1,9 +1,9 @@
-// 系统分享面板里的「记到 Umbra 灵感」与「用电脑转换」入口 —— 对应 iOS ShareExtension/ShareViewController.swift + ShareInspirationView。
+// 系统分享面板里的「记到 Quetail 灵感」与「用电脑转换」入口 —— 对应 iOS ShareExtension/ShareViewController.swift + ShareInspirationView。
 //
-// 在浏览器读到一段、在聊天 App 看到一条、在相册里翻到一张截图 —— 分享里点 Umbra，
+// 在浏览器读到一段、在聊天 App 看到一条、在相册里翻到一张截图 —— 分享里点 Quetail，
 // 一张底部卡片预填好分享进来的东西，点保存就记成一条灵感，人留在原来那个 App 里。
 //
-// 透明 Activity（Theme.Umbra.Share）+ Compose 画底部卡片；excludeFromRecents + 空 taskAffinity，
+// 透明 Activity（Theme.Quetail.Share）+ Compose 画底部卡片；excludeFromRecents + 空 taskAffinity，
 // 关掉就回到分享来源，不在最近任务里留一张。**只有存上了才 finish**；取消 / 返回键直接关。
 package com.geek.quetail.feature.share
 
@@ -60,21 +60,21 @@ import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.MainActivity
 import com.geek.quetail.designsystem.Appearance
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraErrorStrip
-import com.geek.quetail.designsystem.UmbraFixedColors
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraSwitch
-import com.geek.quetail.designsystem.UmbraTextField
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailErrorStrip
+import com.geek.quetail.designsystem.QuetailFixedColors
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailSwitch
+import com.geek.quetail.designsystem.QuetailTextField
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
 import com.geek.quetail.feature.convert.ConvertModel
 import com.geek.quetail.feature.convert.ConvertPanel
 import androidx.compose.runtime.mutableStateOf
@@ -92,7 +92,7 @@ class ShareActivity : AppCompatActivity() {
         model.load(contentResolver, intent)
         setContent {
             val prefs by AppGraph.prefs.snapshot.collectAsState()
-            UmbraTheme(Appearance.of(prefs[Prefs.K.appearance])) {
+            QuetailTheme(Appearance.of(prefs[Prefs.K.appearance])) {
                 LaunchedEffect(model.finished) {
                     if (model.finished) {
                         // 面板关了人就回到原来的 App：给一句系统吐司说「记下了」（App 内吐司在这里看不见）。
@@ -112,7 +112,7 @@ class ShareActivity : AppCompatActivity() {
 
 /**
  * 面板的根（iOS ShareViewController.ShareRootView，批次 269 §四）：分享进来的是**文件** → 第一屏直接是「用电脑转换」
- * （Umbra 现有的那几件只收文字、网址、图片，文件进来只有转换这一件事）；有图 → 底部一个切换（记灵感 / 用电脑转换），默认记灵感；
+ * （Quetail 现有的那几件只收文字、网址、图片，文件进来只有转换这一件事）；有图 → 底部一个切换（记灵感 / 用电脑转换），默认记灵感；
  * 只有文字 / 链接 → 只有记灵感（和原来一样）。
  */
 @Composable
@@ -121,10 +121,10 @@ private fun ShareRoot(model: ShareModel, onClose: () -> Unit, onOpenApp: () -> U
     val canSwitch = !model.loading && !model.fileOnly && model.convertInput != null
     val switcher: @Composable () -> Unit = {
         if (canSwitch) {
-            UmbraSegmentedControl(
-                listOf(UmbraSegment(stringResource(R.string.share_conv_modeInsp)), UmbraSegment(stringResource(R.string.share_conv_modeConvert))),
+            QuetailSegmentedControl(
+                listOf(QuetailSegment(stringResource(R.string.share_conv_modeInsp)), QuetailSegment(stringResource(R.string.share_conv_modeConvert))),
                 if (converting) 1 else 0, { converting = it == 1 },
-                Modifier.padding(horizontal = UmbraDimens.pagePadX, vertical = 8.dp),
+                Modifier.padding(horizontal = QuetailDimens.pagePadX, vertical = 8.dp),
             )
         }
     }
@@ -135,10 +135,10 @@ private fun ShareRoot(model: ShareModel, onClose: () -> Unit, onOpenApp: () -> U
 /** 转换面板放进同一张底部卡片（同记灵感那张的外形：scrim + 顶部圆角 card）。「打开远程控制」「选文件」不给（见 ConvertPanel 的参数说明）。 */
 @Composable
 private fun ConvertCard(cm: ConvertModel, onClose: () -> Unit, switcher: @Composable () -> Unit) {
-    val c = UmbraTheme.colors
-    val sheet = RoundedCornerShape(topStart = UmbraDimens.radiusSheet, topEnd = UmbraDimens.radiusSheet)
+    val c = QuetailTheme.colors
+    val sheet = RoundedCornerShape(topStart = QuetailDimens.radiusSheet, topEnd = QuetailDimens.radiusSheet)
     Box(
-        Modifier.fillMaxSize().background(UmbraFixedColors.scrim).clickable(remember { MutableInteractionSource() }, indication = null) {},
+        Modifier.fillMaxSize().background(QuetailFixedColors.scrim).clickable(remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(
@@ -176,10 +176,10 @@ private fun shareText(key: String): String = stringResource(
 /** 面板本体：标题栏（取消 / 标题 / 保存）、失败那一句、正文、缩略图、「帮我查查」。 */
 @Composable
 private fun ShareSheet(model: ShareModel, onCancel: () -> Unit, onOpenApp: () -> Unit, switcher: @Composable () -> Unit = {}) {
-    val c = UmbraTheme.colors
-    val sheet = RoundedCornerShape(topStart = UmbraDimens.radiusSheet, topEnd = UmbraDimens.radiusSheet)
+    val c = QuetailTheme.colors
+    val sheet = RoundedCornerShape(topStart = QuetailDimens.radiusSheet, topEnd = QuetailDimens.radiusSheet)
     Box(
-        Modifier.fillMaxSize().background(UmbraFixedColors.scrim)
+        Modifier.fillMaxSize().background(QuetailFixedColors.scrim)
             // 点卡片外面不关：误触一下内容就没了，没有草稿可找（iOS 系统面板也要明确点「取消」或下拉）。
             .clickable(remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.BottomCenter,
@@ -191,26 +191,26 @@ private fun ShareSheet(model: ShareModel, onCancel: () -> Unit, onOpenApp: () ->
         ) {
             // 标题栏
             Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                UmbraTopBarText(stringResource(R.string.share_insp_cancel), onCancel, enabled = !model.saving)
+                QuetailTopBarText(stringResource(R.string.share_insp_cancel), onCancel, enabled = !model.saving)
                 Text(
-                    stringResource(R.string.share_insp_title), color = c.text, style = UmbraType.sectionTitle,
+                    stringResource(R.string.share_insp_title), color = c.text, style = QuetailType.sectionTitle,
                     modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1,
                 )
                 if (model.saving) {
-                    Box(Modifier.size(UmbraDimens.tapMin), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(QuetailDimens.tapMin), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(Modifier.size(18.dp), color = c.orange, strokeWidth = 2.dp)
                     }
-                } else UmbraTopBarText(stringResource(R.string.share_insp_save), { model.save() }, enabled = !model.loading, strong = true)
+                } else QuetailTopBarText(stringResource(R.string.share_insp_save), { model.save() }, enabled = !model.loading, strong = true)
             }
             model.messageKey?.let { key ->
-                UmbraErrorStrip(shareText(key), tone = UmbraTone.Warning)
+                QuetailErrorStrip(shareText(key), tone = QuetailTone.Warning)
             }
             Column(
                 Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState())
-                    .padding(horizontal = UmbraDimens.pagePadX, vertical = UmbraDimens.sp4),
+                    .padding(horizontal = QuetailDimens.pagePadX, vertical = QuetailDimens.sp4),
             ) {
                 Box {
-                    UmbraTextField(
+                    QuetailTextField(
                         model.text, { model.text = it }, singleLine = false, minHeight = 140.dp,
                         placeholder = if (model.loading) "" else stringResource(R.string.share_insp_placeholder),
                     )
@@ -219,24 +219,24 @@ private fun ShareSheet(model: ShareModel, onCancel: () -> Unit, onOpenApp: () ->
                     }
                 }
                 if (model.images.isNotEmpty() || model.dropped > 0) {
-                    Spacer(Modifier.height(UmbraDimens.sp4))
+                    Spacer(Modifier.height(QuetailDimens.sp4))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         model.images.forEach { img -> Thumb(img, tooLarge = model.tooLargeId == img.id, enabled = !model.saving) { model.remove(img.id) } }
                     }
                     ShareInspRules.droppedKey(model.dropped)?.let {
                         Spacer(Modifier.height(6.dp))
-                        Text(stringResource(R.string.share_insp_dropped, model.dropped), color = c.muted, style = UmbraType.rowSub)
+                        Text(stringResource(R.string.share_insp_dropped, model.dropped), color = c.muted, style = QuetailType.rowSub)
                     }
                 }
-                Spacer(Modifier.height(UmbraDimens.sp4))
-                Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.rowMinH), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.share_insp_research), color = c.text, style = UmbraType.rowTitle, modifier = Modifier.weight(1f))
-                    UmbraSwitch(model.research, { model.research = it }, enabled = !model.saving)
+                Spacer(Modifier.height(QuetailDimens.sp4))
+                Row(Modifier.fillMaxWidth().heightIn(min = QuetailDimens.rowMinH), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.share_insp_research), color = c.text, style = QuetailType.rowTitle, modifier = Modifier.weight(1f))
+                    QuetailSwitch(model.research, { model.research = it }, enabled = !model.saving)
                 }
-                // Android 独有：未登录时给一颗「打开 Umbra」（iOS 扩展打不开宿主 App，只能说一句）。
+                // Android 独有：未登录时给一颗「打开长尾雀」（iOS 扩展打不开宿主 App，只能说一句）。
                 if (model.messageKey == "share.insp.signedOut") {
-                    Spacer(Modifier.height(UmbraDimens.sp4))
-                    UmbraButton(stringResource(R.string.share_insp_openApp, stringResource(R.string.brand_name)), onOpenApp, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+                    Spacer(Modifier.height(QuetailDimens.sp4))
+                    QuetailButton(stringResource(R.string.share_insp_openApp, stringResource(R.string.brand_name)), onOpenApp, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary)
                 }
             }
             switcher()
@@ -247,7 +247,7 @@ private fun ShareSheet(model: ShareModel, onCancel: () -> Unit, onOpenApp: () ->
 /** 一格缩略图（64）。读不出缩略图时画一个占位 —— 图照样会传，只是这里看不到。右上角「去掉这张」热区撑到 44。 */
 @Composable
 private fun Thumb(img: ShareImage, tooLarge: Boolean, enabled: Boolean, onRemove: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(8.dp)
     Box(Modifier.padding(top = 10.dp, end = 10.dp)) {
         Box(
@@ -258,15 +258,15 @@ private fun Thumb(img: ShareImage, tooLarge: Boolean, enabled: Boolean, onRemove
         ) {
             val t = img.thumb
             if (t != null) Image(t, contentDescription = stringResource(R.string.share_insp_image), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            else UmbraIcon(UmbraIconPaths.image, c.muted, size = 22.dp, contentDescription = stringResource(R.string.share_insp_image))
+            else QuetailIcon(QuetailIconPaths.image, c.muted, size = 22.dp, contentDescription = stringResource(R.string.share_insp_image))
         }
         Box(
-            Modifier.align(Alignment.TopEnd).offset(x = 17.dp, y = (-17).dp).size(UmbraDimens.tapMin)
+            Modifier.align(Alignment.TopEnd).offset(x = 17.dp, y = (-17).dp).size(QuetailDimens.tapMin)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onRemove),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(20.dp).clip(CircleShape).background(UmbraFixedColors.scrim), contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.x, UmbraFixedColors.onNavText, size = 12.dp, contentDescription = stringResource(R.string.share_insp_removeImage))
+            Box(Modifier.size(20.dp).clip(CircleShape).background(QuetailFixedColors.scrim), contentAlignment = Alignment.Center) {
+                QuetailIcon(QuetailIconPaths.x, QuetailFixedColors.onNavText, size = 12.dp, contentDescription = stringResource(R.string.share_insp_removeImage))
             }
         }
     }

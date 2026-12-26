@@ -48,15 +48,15 @@ import androidx.navigation3.ui.NavDisplay
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraStates
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailStates
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.feature.auth.AuthScreen
 import com.geek.quetail.net.Gate
 import com.geek.quetail.net.SessionGuardRules
@@ -73,11 +73,11 @@ import com.geek.quetail.net.SessionGuardRules
 @Composable
 fun AppShell() {
     val router = AppGraph.router
-    // 三态错误卡第二颗钮「检查服务端」的出口：设计系统不认路由，由外壳注入一次（iOS AppShell `.environment(\.umbraCheckServer)`）。
-    UmbraStates.checkServer = { router.jump(Route.SetConn) }
+    // 三态错误卡第二颗钮「检查服务端」的出口：设计系统不认路由，由外壳注入一次（iOS AppShell `.environment(\.quetailCheckServer)`）。
+    QuetailStates.checkServer = { router.jump(Route.SetConn) }
     val gate by AppGraph.auth.gate.collectAsState()
     val standalone = AppGraph.prefs.snapshot.collectAsState().value[com.geek.quetail.net.Prefs.K.standalone] ?: false
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
 
     if (SessionGuardRules.showsAuthScreen(gate, standalone)) {
         AuthScreen(gate)
@@ -121,15 +121,15 @@ fun GuardedRoute(r: Route) {
 fun NeedLoginScreen(r: Route) {
     val router = AppGraph.router
     val isRoot = Tab.entries.any { it.root == r }
-    UmbraScreen(title = titleOf(r), onBack = if (isRoot) null else ({ router.back() })) {
+    QuetailScreen(title = titleOf(r), onBack = if (isRoot) null else ({ router.back() })) {
         item {
-            UmbraErrorCard(
+            QuetailErrorCard(
                 title = uiStr(R.string.shell_login_required_title),
                 body = uiStr(R.string.shell_login_required_body),
-                tone = UmbraTone.Warning,
+                tone = QuetailTone.Warning,
             )
         }
-        item { UmbraButton(uiStr(R.string.shell_login_action), { AppGraph.auth.goToLogin() }, Modifier.fillMaxWidth()) }
+        item { QuetailButton(uiStr(R.string.shell_login_action), { AppGraph.auth.goToLogin() }, Modifier.fillMaxWidth()) }
     }
 }
 
@@ -145,12 +145,12 @@ private fun titleOf(r: Route): String = when (r) {
 }
 
 /**
- * 底栏。iOS 稿是液态玻璃胶囊（系统私有渲染），Android 没有对等物 —— 这里画不透明的 Umbra 色底栏：
+ * 底栏。iOS 稿是液态玻璃胶囊（系统私有渲染），Android 没有对等物 —— 这里画不透明的 Quetail 色底栏：
  * bg 底（344）、顶部 0.5 borderSoft、选中橙色、标签 10.5。形制交 Claude Design 裁定（docs/design 交办单）。
  */
 @Composable
 private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val badges = TabBadges.counts
     // tab 栏和窗口底同色、顶上一根 0.5 细线（设计侧 344 四.5：深色下 card 色的 tab 栏像多出一条亮带）
     Column(Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding()) {
@@ -169,17 +169,17 @@ private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Box {
-                        UmbraIcon(t.icon, tint, size = 23.dp, strokeWidth = if (on) 2.1f else 1.9f)
+                        QuetailIcon(t.icon, tint, size = 23.dp, strokeWidth = if (on) 2.1f else 1.9f)
                         val n = badges[t] ?: 0
                         if (n != 0) {
                             Box(Modifier.align(Alignment.TopEnd).padding(start = 14.dp)) {
                                 if (n < 0) Box(Modifier.size(8.dp).clip(CircleShape).background(c.badgeRed))
-                                else com.geek.quetail.designsystem.UmbraCountBadge(n)
+                                else com.geek.quetail.designsystem.QuetailCountBadge(n)
                             }
                         }
                     }
                     Spacer(Modifier.height(3.dp))
-                    Text(stringResource(t.labelRes), color = tint, style = UmbraType.tabLabel.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal))
+                    Text(stringResource(t.labelRes), color = tint, style = QuetailType.tabLabel.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal))
                 }
             }
         }
@@ -198,7 +198,7 @@ object TabBadges {
 @Composable
 fun Overlays() {
     val router = AppGraph.router
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val revokeNotice by AppGraph.auth.revokeNotice.collectAsState()
 
     router.sheets.forEach { sheet ->
@@ -208,7 +208,7 @@ fun Overlays() {
                 onDismissRequest = { router.sheets.remove(sheet) },
                 sheetState = state,
                 containerColor = c.bg,
-                shape = RoundedCornerShape(topStart = UmbraDimens.radiusSheet, topEnd = UmbraDimens.radiusSheet),
+                shape = RoundedCornerShape(topStart = QuetailDimens.radiusSheet, topEnd = QuetailDimens.radiusSheet),
                 // 把手 36×4、圆角 999、border 色（设计侧 199 答复第 6 条）
                 dragHandle = {
                     Box(Modifier.padding(top = 10.dp, bottom = 6.dp).size(36.dp, 4.dp).clip(RoundedCornerShape(50)).background(c.border))
@@ -223,7 +223,7 @@ fun Overlays() {
         AlertDialog(
             onDismissRequest = { router.alert = null; a.onCancel?.invoke() },
             containerColor = c.card,
-            shape = RoundedCornerShape(UmbraDimens.radiusDialog),
+            shape = RoundedCornerShape(QuetailDimens.radiusDialog),
             title = { Text(a.title, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), color = c.text) },
             text = a.message?.let { { Text(it, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp), color = c.muted) } },
             confirmButton = {
@@ -263,7 +263,7 @@ fun Overlays() {
             val toast = t ?: return@AnimatedVisibility
             Row(
                 Modifier.navigationBarsPadding().padding(bottom = if (router.stack().isEmpty()) 84.dp else 32.dp, start = 24.dp, end = 24.dp)
-                    .clip(RoundedCornerShape(50)).background(UmbraTheme.colors.toastGlass).padding(horizontal = 16.dp, vertical = 10.dp),
+                    .clip(RoundedCornerShape(50)).background(QuetailTheme.colors.toastGlass).padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(toast.text, color = Color.White, style = TextStyle(fontSize = 13.5.sp))

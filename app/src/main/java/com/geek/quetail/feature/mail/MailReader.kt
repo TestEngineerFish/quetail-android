@@ -13,7 +13,7 @@ import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.designsystem.*
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.Prefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -75,7 +75,7 @@ internal fun MailReader(
             }
         }
         if (AppGraph.prefs[Prefs.K.mailTranslationConsent] == approved) perform()
-        else AppGraph.router.confirm(UmbraAlert(uiStr(R.string.mail_consent), uiStr(R.string.mail_consent_hint),
+        else AppGraph.router.confirm(QuetailAlert(uiStr(R.string.mail_consent), uiStr(R.string.mail_consent_hint),
             confirmLabel = uiStr(R.string.mail_translate), onConfirm = ::perform))
     }
 
@@ -114,25 +114,25 @@ internal fun MailReader(
         return
     }
     val current = detail
-    UmbraScreen(uiStr(R.string.mail_title), onBack = back, actions = {
+    QuetailScreen(uiStr(R.string.mail_title), onBack = back, actions = {
         if (current != null && row != null && !busy) {
-            UmbraTopBarIcon(UmbraIconPaths.star, uiStr(if (row.star) R.string.mail_unstar else R.string.mail_star), {
+            QuetailTopBarIcon(QuetailIconPaths.star, uiStr(if (row.star) R.string.mail_unstar else R.string.mail_star), {
                 act {
                     MailStore.flag(row.ref, true, !row.star)
                     header = header?.copy(star = !row.star)
                 }
-            }, tint = if (row.star) UmbraTheme.colors.warning else UmbraTheme.colors.muted)
-            UmbraMoreMenu(listOfNotNull(
-                if (marking) null else UmbraMenuItem(uiStr(if (row.read) R.string.mail_mark_unread else R.string.mail_mark_read)) {
+            }, tint = if (row.star) QuetailTheme.colors.warning else QuetailTheme.colors.muted)
+            QuetailMoreMenu(listOfNotNull(
+                if (marking) null else QuetailMenuItem(uiStr(if (row.read) R.string.mail_mark_unread else R.string.mail_mark_read)) {
                     act {
                         MailStore.flag(row.ref, false, !row.read)
                         header = header?.copy(read = !row.read)
                         if (row.read) back()
                     }
                 },
-                UmbraMenuItem(uiStr(R.string.mail_move)) { moving = true },
-                if (folderRole == "trash") null else UmbraMenuItem(delete, true) {
-                    AppGraph.router.confirm(UmbraAlert(delete, uiStr(R.string.mail_delete_hint),
+                QuetailMenuItem(uiStr(R.string.mail_move)) { moving = true },
+                if (folderRole == "trash") null else QuetailMenuItem(delete, true) {
+                    AppGraph.router.confirm(QuetailAlert(delete, uiStr(R.string.mail_delete_hint),
                         confirmLabel = delete, destructive = true) {
                         act { MailStore.move(row.ref, null); back() }
                     })
@@ -141,10 +141,10 @@ internal fun MailReader(
         }
     }) {
         if (row != null) item {
-            UmbraCard {
-                Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                    Text(mailSubject(row.subject), style = UmbraType.detailTitle, color = UmbraTheme.colors.text)
-                    Text(row.sender, style = UmbraType.rowTitle, color = UmbraTheme.colors.text)
+            QuetailCard {
+                Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                    Text(mailSubject(row.subject), style = QuetailType.detailTitle, color = QuetailTheme.colors.text)
+                    Text(row.sender, style = QuetailType.rowTitle, color = QuetailTheme.colors.text)
                     if (current != null) {
                         if (current.from.isNotBlank() && current.from != row.sender) MailNote(current.from)
                         if (current.replyTo.isNotBlank() && current.replyTo != current.from)
@@ -159,7 +159,7 @@ internal fun MailReader(
         val failure = issue
         if (failure != null) item {
             when {
-                failure == MailIssue.Login -> UmbraErrorCard(mailErrorText(failure),
+                failure == MailIssue.Login -> QuetailErrorCard(mailErrorText(failure),
                     actions = listOf(uiStr(R.string.shell_login_action) to { AppGraph.auth.goToLogin() }))
                 current == null -> MailError(failure) { refresh += 1 }
                 else -> MailError(failure)
@@ -167,17 +167,17 @@ internal fun MailReader(
         }
         if (current == null) {
             if (failure == null) item { MailBusy() }
-            return@UmbraScreen
+            return@QuetailScreen
         }
         item {
             val self = MailStore.snapshot.value?.accounts?.find { it.id == target.ref.account }?.email.orEmpty()
-            UmbraFilterChips {
-                UmbraButton(uiStr(R.string.mail_reply),
+            QuetailFilterChips {
+                QuetailButton(uiStr(R.string.mail_reply),
                     { compose(MailRules.reply(current, false, false, self), null) }, enabled = !busy)
-                UmbraButton(uiStr(R.string.mail_reply_all),
-                    { compose(MailRules.reply(current, false, true, self), null) }, kind = UmbraButtonKind.Secondary, enabled = !busy)
-                UmbraButton(uiStr(R.string.mail_forward),
-                    { compose(MailRules.reply(current, true, false, self), current) }, kind = UmbraButtonKind.Secondary, enabled = !busy)
+                QuetailButton(uiStr(R.string.mail_reply_all),
+                    { compose(MailRules.reply(current, false, true, self), null) }, kind = QuetailButtonKind.Secondary, enabled = !busy)
+                QuetailButton(uiStr(R.string.mail_forward),
+                    { compose(MailRules.reply(current, true, false, self), current) }, kind = QuetailButtonKind.Secondary, enabled = !busy)
             }
         }
         if (busy) item { MailBusy(R.string.mail_busy) }
@@ -188,20 +188,20 @@ internal fun MailReader(
                 translated.isNotBlank() -> R.string.mail_translated
                 else -> R.string.mail_translate
             }
-            UmbraButton(uiStr(label), { requestTranslation(current.text) }, Modifier.fillMaxWidth(),
-                UmbraButtonKind.Secondary, enabled = !busy)
+            QuetailButton(uiStr(label), { requestTranslation(current.text) }, Modifier.fillMaxWidth(),
+                QuetailButtonKind.Secondary, enabled = !busy)
         }
         val text = if (showTranslation) translated else current.text
         if (text.isBlank()) item { MailNote(uiStr(R.string.mail_empty_body)) }
         // 超长邮件分块排版，避免单个 Text 在大字号设备上超过 Compose 的最大布局尺寸。
         items(MailRules.paragraphs(text)) { part ->
-            SelectionContainer { Text(part, style = UmbraType.body, color = UmbraTheme.colors.text) }
+            SelectionContainer { Text(part, style = QuetailType.body, color = QuetailTheme.colors.text) }
         }
-        if (current.files.isNotEmpty()) item { UmbraSectionLabel(uiStr(R.string.mail_attached)) }
+        if (current.files.isNotEmpty()) item { QuetailSectionLabel(uiStr(R.string.mail_attached)) }
         items(current.files) { item ->
-            UmbraGroupCard {
-                UmbraListRow(item.name, sub = uiStr(R.string.mail_save_file),
-                    leading = { UmbraIcon(UmbraIconPaths.paperclip, UmbraTheme.colors.muted) },
+            QuetailGroupCard {
+                QuetailListRow(item.name, sub = uiStr(R.string.mail_save_file),
+                    leading = { QuetailIcon(QuetailIconPaths.paperclip, QuetailTheme.colors.muted) },
                     onClick = if (busy) null else ({
                         pending = item
                         save.launch(item.name)
@@ -222,7 +222,7 @@ private fun MoveMail(ref: MailRef, back: () -> Unit, done: () -> Unit) {
         try { folders = MailStore.folders(ref.account).filterNot { it.path == ref.folder } }
         catch (e: MailFailure) { issue = e.issue }
     }
-    UmbraScreen(uiStr(R.string.mail_move), onBack = back) {
+    QuetailScreen(uiStr(R.string.mail_move), onBack = back) {
         val problem = issue
         if (problem != null) item { MailError(problem) }
         if (busy || (problem == null && folders == null)) item { MailBusy() }
@@ -238,9 +238,9 @@ private fun MoveMail(ref: MailRef, back: () -> Unit, done: () -> Unit) {
                     finally { busy = false }
                 }
             }
-            UmbraGroupCard {
-                UmbraListRow(mailFolderName(folder), onClick = {
-                    if (folder.role == "trash") AppGraph.router.confirm(UmbraAlert(uiStr(R.string.mail_delete),
+            QuetailGroupCard {
+                QuetailListRow(mailFolderName(folder), onClick = {
+                    if (folder.role == "trash") AppGraph.router.confirm(QuetailAlert(uiStr(R.string.mail_delete),
                         uiStr(R.string.mail_delete_hint), confirmLabel = uiStr(R.string.mail_delete),
                         destructive = true, onConfirm = ::move))
                     else move()

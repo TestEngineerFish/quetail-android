@@ -11,7 +11,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 /**
- * 输入输出照抄 iOS Tools/swifttests/WidgetSnapshotTests.swift（umbra-ios#85）：写入 10/15 22:00，渲染次日 / 第三天。
+ * 输入输出照抄 iOS Tools/swifttests/WidgetSnapshotTests.swift（quetail-ios#85）：写入 10/15 22:00，渲染次日 / 第三天。
  * 「旧快照 JSON 解得出来」那一条 Android 没有（提醒不落快照文件），换成任务快照 JSON 缺键也解得出来。
  */
 class WidgetTimeRulesTest {
@@ -112,7 +112,7 @@ class WidgetTimeRulesTest {
         )
         val s = WidgetTaskRules.snapshot(items, write, zone)
         assertEquals("r", s.runningId)
-        assertEquals("存短标题不存 goal（umbra-ios#23）", "连连看网页游戏", s.runningTitle)
+        assertEquals("存短标题不存 goal（quetail-ios#23）", "连连看网页游戏", s.runningTitle)
         assertEquals(2, s.stepsDone); assertEquals(5, s.stepsTotal)
         assertEquals("已完成 2/5 步", s.statusLine)
         assertEquals(1, s.todayDone)

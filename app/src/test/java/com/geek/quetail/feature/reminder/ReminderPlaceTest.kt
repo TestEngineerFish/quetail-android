@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.reminder
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -23,8 +23,8 @@ class ReminderPlaceTest {
          "place":{"lat":31.2304,"lng":121.4737,"radius_m":150,"on":"arrive","name":"公司","address":"人民广场 1 号","future_key":{"x":[1,2]}}}
     """.trimIndent()
 
-    private fun parse(json: String): ReminderDTO = UmbraJson.decodeFromString(ReminderDTO.serializer(), json)
-    private val original: JsonObject get() = UmbraJson.parseToJsonElement(serverRow).jsonObject["place"]!!.jsonObject
+    private fun parse(json: String): ReminderDTO = QuetailJson.decodeFromString(ReminderDTO.serializer(), json)
+    private val original: JsonObject get() = QuetailJson.parseToJsonElement(serverRow).jsonObject["place"]!!.jsonObject
 
     @Test fun placeSurvivesEditAndWriteBack() {
         val fromServer = Reminder.fromDto(parse(serverRow))
@@ -68,7 +68,7 @@ class ReminderPlaceTest {
 
     /** 批次 288 的字面：行上一句、英文、到达 / 离开、地名截 10 字、范围 米 / 公里。 */
     @Test fun placeCopyFollowsBatch288() {
-        fun p(json: String) = UmbraJson.parseToJsonElement(json).jsonObject
+        fun p(json: String) = QuetailJson.parseToJsonElement(json).jsonObject
         val home = p("""{"on":"arrive","name":"家","radius_m":200}""")
         assertEquals("到达 家 时 · 在手机上提醒", ReminderPlace.row(home, english = false))
         assertEquals("Arriving at 家 · Reminds on iPhone", ReminderPlace.row(home, english = true))

@@ -25,7 +25,7 @@ class NotificationIconsTest {
     @Test fun taskListIsSeparateFromLauncherArtwork() {
         val res = main.resolve("res")
         val task = res.resolve("drawable/ic_task_list_notification.xml").readText()
-        assertTrue(task.contains("android:pathData=\"${UmbraIconPaths.task}\""))
+        assertTrue(task.contains("android:pathData=\"${QuetailIconPaths.task}\""))
         for (name in listOf("ic_launcher", "ic_launcher_round")) {
             val launcher = res.resolve("mipmap-anydpi-v26/$name.xml").readText()
             assertTrue(launcher.contains("@drawable/ic_task_notification\""))

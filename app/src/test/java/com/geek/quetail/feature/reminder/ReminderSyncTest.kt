@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.reminder
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -72,10 +72,10 @@ class ReminderSyncTest {
 
     @Test fun legacyCache() {
         val legacy = """{"id":"r1","text":"交房租","at":780000000,"repeatRule":"不重复","customFreq":"天","customN":1,"aheadMinutes":0,"note":"","done":true,"source":"手动添加","createdAt":780000000,"updatedAtMs":1790000000000,"dirty":true,"atts":[]}"""
-        val r = ReminderCodec.decode(UmbraJson.parseToJsonElement(legacy))!!
+        val r = ReminderCodec.decode(QuetailJson.parseToJsonElement(legacy))!!
         assertFalse("旧缓存的 attsTouched 应默认 false", r.attsTouched)
         assertFalse(wire(r).containsKey("atts"))
-        val v1 = ReminderCodec.decode(UmbraJson.parseToJsonElement("""{"id":"r0","text":"老的","at":780000000,"repeatRule":"每年"}"""))!!
+        val v1 = ReminderCodec.decode(QuetailJson.parseToJsonElement("""{"id":"r0","text":"老的","at":780000000,"repeatRule":"每年"}"""))!!
         assertTrue(!v1.attsTouched && v1.atts.isEmpty())
         assertEquals("自定义", v1.repeatRule); assertEquals("年", v1.customFreq); assertEquals(1L, v1.customN)
         assertTrue("缺 dirty / updatedAtMs 的存量行按 createdAt 标脏", v1.dirty && v1.updatedAtMs == 780000000L)
@@ -139,15 +139,15 @@ class ReminderSyncTest {
             assertEquals("下行 anchor_day = $raw", want, Reminder.fromDto(serverDTO(anchor = raw)).anchorDay)
         }
         val json = """{"id":"r1","text":"x","note":"","at_ms":1,"repeat_rule":"monthly","custom_freq":"day","custom_n":1,"ahead_minutes":0,"done":false,"source":"manual","tz":"","updated_at_ms":1,"deleted":false,"anchor_day":31}"""
-        assertEquals(31, UmbraJson.decodeFromString(ReminderDTO.serializer(), json).anchor_day)
+        assertEquals(31, QuetailJson.decodeFromString(ReminderDTO.serializer(), json).anchor_day)
         val r = Reminder.fromDto(serverDTO())
         assertFalse("本机没有锚定日时上行不该带 anchor_day 键", wire(r).containsKey("anchor_day"))
         assertEquals(31, wire(r.copy(anchorDay = 31))["anchor_day"]!!.jsonPrimitive.int)
         for (bad in listOf(0, 32, -1)) assertFalse(wire(r.copy(anchorDay = bad)).containsKey("anchor_day"))
         assertEquals(31, ReminderCodec.decode(ReminderCodec.encode(r.copy(anchorDay = 31)))?.anchorDay)
-        val legacy = ReminderCodec.decode(UmbraJson.parseToJsonElement("""{"id":"r1","text":"交房租","at":780000000,"repeatRule":"每月"}"""))!!
+        val legacy = ReminderCodec.decode(QuetailJson.parseToJsonElement("""{"id":"r1","text":"交房租","at":780000000,"repeatRule":"每月"}"""))!!
         assertNull(legacy.anchorDay)
-        val bad = ReminderCodec.decode(UmbraJson.parseToJsonElement("""{"id":"r1","text":"交房租","at":780000000,"repeatRule":"每月","anchorDay":"31"}"""))
+        val bad = ReminderCodec.decode(QuetailJson.parseToJsonElement("""{"id":"r1","text":"交房租","at":780000000,"repeatRule":"每月","anchorDay":"31"}"""))
         assertNotNull("anchorDay 写坏了应只丢这一格", bad); assertNull(bad!!.anchorDay)
     }
 
@@ -155,14 +155,14 @@ class ReminderSyncTest {
         assertEquals(listOf(0, 2, 4), Reminder.fromDto(serverDTO(weekDays = listOf(4, 0, 2, 2, 7, -1))).weekDays)
         assertNull(Reminder.fromDto(serverDTO(weekDays = null)).weekDays)
         val json = """{"id":"r1","text":"x","note":"","at_ms":1,"repeat_rule":"weekly","custom_freq":"day","custom_n":1,"ahead_minutes":0,"done":false,"source":"manual","tz":"","updated_at_ms":1,"deleted":false,"week_days":[1,3]}"""
-        assertEquals(listOf(1, 3), UmbraJson.decodeFromString(ReminderDTO.serializer(), json).week_days)
+        assertEquals(listOf(1, 3), QuetailJson.decodeFromString(ReminderDTO.serializer(), json).week_days)
         val r = Reminder.fromDto(serverDTO())
         assertFalse(wire(r).containsKey("week_days"))
         assertEquals(0, (wire(r.copy(weekDays = emptyList()))["week_days"] as JsonArray).size)
         assertEquals(listOf(0, 2, 4), (wire(r.copy(weekDays = listOf(0, 2, 4)))["week_days"] as JsonArray).map { it.jsonPrimitive.int })
         assertEquals(listOf(0, 2, 4), ReminderCodec.decode(ReminderCodec.encode(r.copy(weekDays = listOf(0, 2, 4))))?.weekDays)
-        assertNull(ReminderCodec.decode(UmbraJson.parseToJsonElement("""{"id":"r1","text":"健身","at":780000000,"repeatRule":"每周"}"""))!!.weekDays)
-        val bad = ReminderCodec.decode(UmbraJson.parseToJsonElement("""{"id":"r1","text":"健身","at":780000000,"repeatRule":"每周","weekDays":"一三五"}"""))
+        assertNull(ReminderCodec.decode(QuetailJson.parseToJsonElement("""{"id":"r1","text":"健身","at":780000000,"repeatRule":"每周"}"""))!!.weekDays)
+        val bad = ReminderCodec.decode(QuetailJson.parseToJsonElement("""{"id":"r1","text":"健身","at":780000000,"repeatRule":"每周","weekDays":"一三五"}"""))
         assertNotNull(bad); assertNull(bad!!.weekDays)
         val base = r.copy(weekDays = listOf(0))
         val latest = base.copy(weekDays = listOf(1, 3))
@@ -181,9 +181,9 @@ class ReminderSyncTest {
         assertEquals(ReminderPushResult.Refused(ReminderPushRejection(422, "提醒正文不能为空")), ReminderPushFail.failure<Int>(422, """{"detail":"提醒正文不能为空"}"""))
         assertEquals(ReminderPushResult.RetryLater, ReminderPushFail.failure<Int>(503, """{"detail":"提醒同步未启用"}"""))
         assertEquals(ReminderPushResult.RetryLater, ReminderPushFail.failure<Int>(401, ""))
-        val old = ReminderCodec.decode(UmbraJson.parseToJsonElement("""{"id":"r1","text":"x","at":0,"repeatRule":"不重复"}"""))
+        val old = ReminderCodec.decode(QuetailJson.parseToJsonElement("""{"id":"r1","text":"x","at":0,"repeatRule":"不重复"}"""))
         assertTrue(old != null && old.pushRejection == null)
-        val bad = ReminderCodec.decode(UmbraJson.parseToJsonElement("""{"id":"r1","text":"x","at":0,"repeatRule":"不重复","pushRejection":"坏"}"""))
+        val bad = ReminderCodec.decode(QuetailJson.parseToJsonElement("""{"id":"r1","text":"x","at":0,"repeatRule":"不重复","pushRejection":"坏"}"""))
         assertTrue(bad != null && bad.pushRejection == null)
         val r = row().copy(pushRejection = ReminderPushRejection(400, null))
         assertEquals(ReminderPushRejection(400, null), ReminderCodec.decode(ReminderCodec.encode(r))?.pushRejection)
@@ -191,12 +191,31 @@ class ReminderSyncTest {
         assertNull(ReminderMerge.fromServer(serverDTO(), r).pushRejection)
     }
 
+    @Test fun freshClientRecoversReminders() {
+        val remote = serverDTO(atts = listOf(ReminderAttDTO("f1", "图片")), weekDays = listOf(1, 4))
+            .copy(repeat_rule = "weekly", ahead_minutes = 15)
+        val copy = ReminderMerge.apply(emptyList(), listOf(remote), emptyList()).single()
+        assertEquals("r1", copy.id)
+        assertEquals("Asia/Shanghai", copy.tz)
+        assertEquals(15, copy.aheadMinutes)
+        assertEquals(listOf(1, 4), copy.weekDays)
+        assertEquals("f1", copy.atts.single().fileId)
+        assertFalse(copy.dirty || copy.attsTouched)
+    }
+
     @Test fun serverSwitch() {
         val a = "https://a.example"; val b = "https://b.example"
-        val old = "https://umbra.tingyusha.xyz"
+        val old = "https://previous.example.invalid"
         val current = "https://api.quetail.com"
-        assertFalse(ReminderServerSwitch.switched(old, current))
-        assertEquals(800L, ReminderWatermark.since(800, old, current))
+        assertTrue(ReminderServerSwitch.switched(old, current))
+        assertTrue(ReminderServerSwitch.switched("$old:443/", current))
+        assertTrue(ReminderServerSwitch.switched(current, old))
+        assertTrue(ReminderServerSwitch.switched("$old/proxy", current))
+        assertTrue(ReminderServerSwitch.switched("$old:8443", current))
+        assertTrue(ReminderServerSwitch.switched("$old.example", current))
+        assertEquals(0L, ReminderWatermark.since(800, old, current))
+        assertEquals(0L, ReminderWatermark.since(800, null, current))
+        assertEquals(800L, ReminderWatermark.since(800, "$current:443/", current))
         assertFalse(ReminderServerSwitch.switched(null, a)); assertFalse(ReminderServerSwitch.switched("", a))
         assertFalse(ReminderServerSwitch.switched(a, a)); assertTrue(ReminderServerSwitch.switched(a, b))
         val clean = row().copy(id = "clean")
@@ -297,7 +316,7 @@ class ReminderSyncTest {
         assertEquals(TimeZone.getDefault().id, wire(Reminder.fromDto(dto("t2", updated = 1, tz = "")))["tz"]!!.jsonPrimitive.content)
         assertEquals(TimeZone.getDefault().id, Reminder(id = "n", text = "x", atMs = 0).tz)
         assertEquals(other, ReminderCodec.decode(ReminderCodec.encode(r))?.tz)
-        assertEquals("", ReminderCodec.decode(UmbraJson.parseToJsonElement("""{"id":"l","text":"老","at":0,"repeatRule":"不重复"}"""))?.tz)
+        assertEquals("", ReminderCodec.decode(QuetailJson.parseToJsonElement("""{"id":"l","text":"老","at":0,"repeatRule":"不重复"}"""))?.tz)
     }
 
     @Test fun ahead() {
@@ -311,10 +330,10 @@ class ReminderSyncTest {
     @Test fun cacheDecode() {
         val good = local("g", updated = 1, dirty = true)
         val raw = "[${ReminderCodec.encode(good)}, {\"id\":\"bad\"}, {\"id\":\"bad2\",\"text\":\"x\",\"at\":\"不是数\",\"repeatRule\":\"不重复\"}]"
-        val got = ReminderCodec.decodeList(UmbraJson.parseToJsonElement(raw))!!
+        val got = ReminderCodec.decodeList(QuetailJson.parseToJsonElement(raw))!!
         assertEquals(listOf("g"), got.first.map { it.id }); assertEquals(2, got.second); assertTrue(got.first.first().dirty)
-        assertNull(ReminderCodec.decodeList(UmbraJson.parseToJsonElement("{}")))
-        assertTrue(ReminderCodec.decodeList(UmbraJson.parseToJsonElement("[]"))!!.first.isEmpty())
+        assertNull(ReminderCodec.decodeList(QuetailJson.parseToJsonElement("{}")))
+        assertTrue(ReminderCodec.decodeList(QuetailJson.parseToJsonElement("[]"))!!.first.isEmpty())
         assertEquals(JsonPrimitive("g"), ReminderCodec.encode(good)["id"])
     }
 }

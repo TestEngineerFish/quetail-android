@@ -87,7 +87,7 @@ class VaultFmt3SyncTest {
         val b = VaultSyncRules.Fmt2Backup.name(now - 10 * day)
         val c = VaultSyncRules.Fmt2Backup.name(now - day)
         assertEquals(now - day, VaultSyncRules.Fmt2Backup.timeOf(c))
-        val other = listOf("umbra-vault-cache.json", VaultSyncRules.CacheBackup.name(now))
+        val other = listOf("quetail-vault-cache.json", VaultSyncRules.CacheBackup.name(now))
         assertEquals("只留最近一份，别的文件不碰", setOf(a, b), VaultSyncRules.Fmt2Backup.prune(listOf(a, c, b) + other, now).toSet())
         assertEquals("最近那份也过了 90 天就清", listOf(a), VaultSyncRules.Fmt2Backup.prune(listOf(a), now))
         assertFalse("两组备份互不清理", VaultSyncRules.CacheBackup.isBackup(c))

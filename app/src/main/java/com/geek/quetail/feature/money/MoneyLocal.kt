@@ -16,7 +16,7 @@ import com.geek.quetail.net.AccountSwitchPlan
 import com.geek.quetail.net.AccountSwitchRules
 import com.geek.quetail.net.BackgroundWork
 import com.geek.quetail.net.Uploads
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -91,7 +91,7 @@ object MoneyLocal {
         val f = file(name)
         if (!f.exists()) return null
         val text = runCatching { f.readText() }.getOrNull() ?: return null
-        return runCatching { UmbraJson.decodeFromString(ser, text) }.getOrElse {
+        return runCatching { QuetailJson.decodeFromString(ser, text) }.getOrElse {
             val backup = file("$name.corrupt-${now() / 1000}")
             runCatching { f.copyTo(backup, overwrite = true) }
             Log.w(TAG, uiStr(R.string.ml_read_fail, name, backup.name))
@@ -101,7 +101,7 @@ object MoneyLocal {
 
     /** 原子写：先写临时文件再改名 —— 写到一半被杀，留下的是旧的完整文件，不是半截 JSON。 */
     private fun <T> write(name: String, ser: KSerializer<T>, v: T) {
-        val text = UmbraJson.encodeToString(ser, v)
+        val text = QuetailJson.encodeToString(ser, v)
         AppGraph.scope.launch(io) {
             runCatching {
                 dir.mkdirs()
@@ -511,7 +511,7 @@ object MoneyLocal {
     private suspend fun syncOnce() {
         val server = AppGraph.prefs.serverUrl
         val user = whoami() ?: return
-        // 换了账号（umbra-ios#89）：不静默合并两个人的账。**必须在一切推送之前**：下面 ① 推分类、③ 推 dirty 正是「带过去」。
+        // 换了账号（quetail-ios#89）：不静默合并两个人的账。**必须在一切推送之前**：下面 ① 推分类、③ 推 dirty 正是「带过去」。
         when (AccountSwitchRules.plan(meta.lastSyncUser, meta.lastSyncServer, user, server, pendingCount)) {
             AccountSwitchPlan.Adopt, AccountSwitchPlan.Same -> Unit
             AccountSwitchPlan.Replace -> rebaseForAccount(false, server, user)

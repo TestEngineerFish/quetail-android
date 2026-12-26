@@ -6,7 +6,7 @@
 //   · 通知页没有分类开关 —— 服务端没有推送订阅接口，这一页只做本机通知权限的入口。
 package com.geek.quetail.feature.me
 
-import com.geek.quetail.designsystem.UmbraDateText
+import com.geek.quetail.designsystem.QuetailDateText
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Text
@@ -40,30 +40,30 @@ import com.geek.quetail.BuildConfig
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.designsystem.Appearance
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraHeroCard
-import com.geek.quetail.designsystem.UmbraTile
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraMenuItem
-import com.geek.quetail.designsystem.UmbraMoreMenu
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSettingRow
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailHeroCard
+import com.geek.quetail.designsystem.QuetailTile
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailMenuItem
+import com.geek.quetail.designsystem.QuetailMoreMenu
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSettingRow
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.designsystem.settingSection
 import com.geek.quetail.feature.engine.EngineFeatureState
 import com.geek.quetail.feature.engine.EngineStore
 import com.geek.quetail.feature.task.TaskTime
 import com.geek.quetail.model.KnownDevice
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.ImagePurpose
 import com.geek.quetail.net.LoginState
 import com.geek.quetail.net.Prefs
 import com.geek.quetail.net.ServerSettings
 import com.geek.quetail.net.SocketState
-import com.geek.quetail.net.UmbraHttp
+import com.geek.quetail.net.QuetailHttp
 import kotlinx.coroutines.launch
 import java.net.URI
 
@@ -76,7 +76,7 @@ private fun str(id: Int, vararg args: Any): String = AppGraph.context.getString(
 
 @Composable
 fun MeHomeScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val look = appearanceValue()
     // 账号那一行要跟着登录状态变：**订阅它**，登出之后不许还显示上一个人（MeViews.swift:22）。
     val login by AppGraph.auth.login.collectAsState()
@@ -97,52 +97,52 @@ fun MeHomeScreen() {
     }
     val conn = connRow(ws, verdict, revoked)
 
-    UmbraScreen(
+    QuetailScreen(
         title = str(R.string.me_home_title),
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); refreshing = false } },
     ) {
         item(key = "hero") {
-            UmbraHeroCard(
-                UmbraIconPaths.smartphone, AppGraph.prefs.deviceName,
+            QuetailHeroCard(
+                QuetailIconPaths.smartphone, AppGraph.prefs.deviceName,
                 badge = str(R.string.me_this_device), badgeOn = false, sub = serverHost(), subMono = true,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
         // 账号排在最前：它是「我是谁」，其余是「这台设备怎么用」。它和「连接」是两节，不合并（MeViews.swift:109）。
         settingSection("acct", str(R.string.account_title), listOf(
-            UmbraSettingRow(str(R.string.account_title), tile = UmbraTile(UmbraIconPaths.user, c.c1), value = accountValue, chevron = true, action = { router.go(Route.SetAccount) }),
+            QuetailSettingRow(str(R.string.account_title), tile = QuetailTile(QuetailIconPaths.user, c.c1), value = accountValue, chevron = true, action = { router.go(Route.SetAccount) }),
             // 商城（2026-10-11 sam：要独立入口）。联网页：未登录由路由拦截画「要登录」。
-            UmbraSettingRow(AppGraph.context.getString(R.string.me_shop), tile = UmbraTile(UmbraIconPaths.star, c.c3), chevron = true, action = { router.go(Route.SetShop) }),
+            QuetailSettingRow(AppGraph.context.getString(R.string.me_shop), tile = QuetailTile(QuetailIconPaths.star, c.c3), chevron = true, action = { router.go(Route.SetShop) }),
         ))
         settingSection("dev", str(R.string.account_devices_section), listOf(
-            UmbraSettingRow(str(R.string.me_devices_capabilities), tile = UmbraTile(UmbraExtraIcons.cpu, c.c7), value = if (devices.isEmpty()) null else str(R.string.me_device_count, devices.size), chevron = true, action = { router.go(Route.MeDevices) }),
+            QuetailSettingRow(str(R.string.me_devices_capabilities), tile = QuetailTile(QuetailExtraIcons.cpu, c.c7), value = if (devices.isEmpty()) null else str(R.string.me_device_count, devices.size), chevron = true, action = { router.go(Route.MeDevices) }),
         ))
         settingSection("assist", str(R.string.me_assistant), listOf(
-            UmbraSettingRow(str(R.string.me_memory), tile = UmbraTile(UmbraIconPaths.memory, c.orange), chevron = true, action = { router.go(Route.MeMemory) }),
-            UmbraSettingRow(AppGraph.context.getString(R.string.kb_title), tile = UmbraTile(UmbraExtraIcons.book, c.c5), chevron = true, action = { router.go(Route.KbList) }),
-            UmbraSettingRow(AppGraph.context.getString(R.string.duty_title), tile = UmbraTile(UmbraExtraIcons.duty, c.c1), chevron = true, action = { router.go(Route.MeDuty) }),
+            QuetailSettingRow(str(R.string.me_memory), tile = QuetailTile(QuetailIconPaths.memory, c.orange), chevron = true, action = { router.go(Route.MeMemory) }),
+            QuetailSettingRow(AppGraph.context.getString(R.string.kb_title), tile = QuetailTile(QuetailExtraIcons.book, c.c5), chevron = true, action = { router.go(Route.KbList) }),
+            QuetailSettingRow(AppGraph.context.getString(R.string.duty_title), tile = QuetailTile(QuetailExtraIcons.duty, c.c1), chevron = true, action = { router.go(Route.MeDuty) }),
         ))
         // 秘书赋能 P1：只有服务端明确回 feature_disabled(engine_chains_off) 才整行隐藏；
         // 离线 / 还没问完不隐藏，进去后页面会如实显示拉取失败。
         if (engineFeature != EngineFeatureState.ChainsOff) {
             settingSection("secretary", str(R.string.chat_conv_secretary), listOf(
-                UmbraSettingRow(str(R.string.me_model), tile = UmbraTile(UmbraExtraIcons.cpu, c.c4), chevron = true, action = { router.go(Route.MeEngines) }),
+                QuetailSettingRow(str(R.string.me_model), tile = QuetailTile(QuetailExtraIcons.cpu, c.c4), chevron = true, action = { router.go(Route.MeEngines) }),
             ))
         }
         settingSection("set", str(R.string.me_settings), listOf(
-            UmbraSettingRow(
-                str(R.string.me_connection), tile = UmbraTile(UmbraIconPaths.link, c.c2), value = conn.text, valueIcon = conn.icon, valueIconSpins = conn.spins,
+            QuetailSettingRow(
+                str(R.string.me_connection), tile = QuetailTile(QuetailIconPaths.link, c.c2), value = conn.text, valueIcon = conn.icon, valueIconSpins = conn.spins,
                 valueTint = if (conn.online) c.success else c.muted,
                 chevron = true, action = { router.go(Route.SetConn) },
             ),
-            UmbraSettingRow(str(R.string.me_notifications), tile = UmbraTile(UmbraIconPaths.bell, c.c4), chevron = true, action = { router.go(Route.SetNotify) }),
-            UmbraSettingRow(str(R.string.me_general), tile = UmbraTile(UmbraExtraIcons.sliders, c.c8), chevron = true, action = { router.go(Route.SetGeneral) }),
+            QuetailSettingRow(str(R.string.me_notifications), tile = QuetailTile(QuetailIconPaths.bell, c.c4), chevron = true, action = { router.go(Route.SetNotify) }),
+            QuetailSettingRow(str(R.string.me_general), tile = QuetailTile(QuetailExtraIcons.sliders, c.c8), chevron = true, action = { router.go(Route.SetGeneral) }),
             // 外观（主题插件化二期，iOS MeViews.swift:143）：浅 / 深 / 跟随系统 + 主题。值写「跟随系统 · 默认」这种两段，两个独立选项一眼都看得见。
-            UmbraSettingRow(str(R.string.theme_appearance), tile = UmbraTile(UmbraExtraIcons.palette, c.c6), value = look, chevron = true, action = { router.go(Route.SetAppearance) }),
+            QuetailSettingRow(str(R.string.theme_appearance), tile = QuetailTile(QuetailExtraIcons.palette, c.c6), value = look, chevron = true, action = { router.go(Route.SetAppearance) }),
             // 回收站的正门（原来只能从保险箱里进）。
-            UmbraSettingRow(str(R.string.me_trash), tile = UmbraTile(UmbraIconPaths.trash, c.c8), chevron = true, action = { router.go(Route.VaultTrash) }),
-            UmbraSettingRow(str(R.string.me_about), tile = UmbraTile(UmbraIconPaths.info, c.c8), chevron = true, action = { router.go(Route.SetAbout) }),
+            QuetailSettingRow(str(R.string.me_trash), tile = QuetailTile(QuetailIconPaths.trash, c.c8), chevron = true, action = { router.go(Route.VaultTrash) }),
+            QuetailSettingRow(str(R.string.me_about), tile = QuetailTile(QuetailIconPaths.info, c.c8), chevron = true, action = { router.go(Route.SetAbout) }),
         ))
         footnoteItem(str(R.string.me_home_footnote))
     }
@@ -159,15 +159,15 @@ private data class ConnFace(val text: String, val icon: String, val spins: Boole
  * （authVerdict / revoked）在 iOS 是由 markWebSocketRejected 同步过去的 —— 这里两样一起看，免得长连接还挂着
  * 「连接中」时把一台登录已失效的手机说成在连。
  */
-private fun connRow(ws: SocketState, verdict: UmbraHttp.AuthVerdict, revoked: Boolean): ConnFace {
-    if (revoked || verdict == UmbraHttp.AuthVerdict.SessionInvalid || ws == SocketState.Unauthorized) {
-        return ConnFace(str(R.string.conn_loginNotRecognized), UmbraIconPaths.alertTriangle, false)
+private fun connRow(ws: SocketState, verdict: QuetailHttp.AuthVerdict, revoked: Boolean): ConnFace {
+    if (revoked || verdict == QuetailHttp.AuthVerdict.SessionInvalid || ws == SocketState.Unauthorized) {
+        return ConnFace(str(R.string.conn_loginNotRecognized), QuetailIconPaths.alertTriangle, false)
     }
     return when (ws) {
-        SocketState.Online -> ConnFace(str(R.string.me_conn_connected), UmbraIconPaths.check, false, online = true)
-        SocketState.Connecting -> ConnFace(str(R.string.remote_path_connecting), UmbraIconPaths.spinnerArc, true)
-        SocketState.Offline -> ConnFace(str(R.string.me_conn_disconnected), UmbraIconPaths.xCircle, false)
-        SocketState.Unauthorized -> ConnFace(str(R.string.conn_loginNotRecognized), UmbraIconPaths.alertTriangle, false)
+        SocketState.Online -> ConnFace(str(R.string.me_conn_connected), QuetailIconPaths.check, false, online = true)
+        SocketState.Connecting -> ConnFace(str(R.string.remote_path_connecting), QuetailIconPaths.spinnerArc, true)
+        SocketState.Offline -> ConnFace(str(R.string.me_conn_disconnected), QuetailIconPaths.xCircle, false)
+        SocketState.Unauthorized -> ConnFace(str(R.string.conn_loginNotRecognized), QuetailIconPaths.alertTriangle, false)
     }
 }
 
@@ -187,7 +187,7 @@ fun DevicesScreen() {
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { DevicesStore.load() }
-    UmbraScreen(
+    QuetailScreen(
         title = str(R.string.me_devices_capabilities), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); refreshing = false } },
     ) {
@@ -198,7 +198,7 @@ fun DevicesScreen() {
             item(key = "none") { MeNote(footer) }
         } else {
             settingSection("devs", str(R.string.account_devices_section), devices.map { d ->
-                UmbraSettingRow(d.device_name, sub = deviceSub(d), chevron = true, action = { router.go(Route.DeviceDetail(d.device_id)) })
+                QuetailSettingRow(d.device_name, sub = deviceSub(d), chevron = true, action = { router.go(Route.DeviceDetail(d.device_id)) })
             }, footer = footer)
         }
     }
@@ -214,14 +214,14 @@ private fun deviceSub(d: KnownDevice): String {
 
 @Composable
 fun DeviceDetailScreen(id: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val devices by DevicesStore.devices.collectAsState()
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { DevicesStore.load() }
     val d = devices.firstOrNull { it.device_id == id }
     if (d == null) {
-        UmbraScreen(title = str(R.string.account_devices_section), onBack = { router.back() }) {
+        QuetailScreen(title = str(R.string.account_devices_section), onBack = { router.back() }) {
             introItem(str(R.string.me_device_missing))
         }
         return
@@ -233,13 +233,13 @@ fun DeviceDetailScreen(id: String) {
     // 「用这台电脑转换文件」（批次 269 §四）：先开系统文件选择器，选完弹面板（电脑已选好）；横条续看也走同一张面板。
     val convert = com.geek.quetail.feature.convert.rememberConvertEntry(d)
     val banners by com.geek.quetail.feature.convert.ConvertCenter.banners.collectAsState()
-    UmbraScreen(
+    QuetailScreen(
         title = d.device_name, onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); com.geek.quetail.feature.convert.ConvertCenter.refresh(); refreshing = false } },
         actions = {
             // 破坏性动作收在右上 ⋯（iosShell.toolbar.noDestructiveAtBottom）；点了仍要再过确认弹窗。
-            UmbraMoreMenu(listOf(UmbraMenuItem(str(R.string.chat_device_forget), danger = true) {
-                router.confirm(UmbraAlert(
+            QuetailMoreMenu(listOf(QuetailMenuItem(str(R.string.chat_device_forget), danger = true) {
+                router.confirm(QuetailAlert(
                     title = str(R.string.me_device_remove_title, d.device_name),
                     message = str(R.string.me_device_remove_body),
                     confirmLabel = str(R.string.me_remove_action), destructive = true,
@@ -261,8 +261,8 @@ fun DeviceDetailScreen(id: String) {
             }
         }
         item(key = "hero") {
-            UmbraHeroCard(
-                UmbraIconPaths.monitor, d.device_name,
+            QuetailHeroCard(
+                QuetailIconPaths.monitor, d.device_name,
                 badge = if (d.online) str(R.string.me_online) else str(R.string.chat_device_offline), badgeOn = d.online,
                 sub = if (d.online) str(R.string.me_online_now) else str(R.string.chat_device_lastSeen, TaskTime.relative(d.last_seen)),
             )
@@ -271,7 +271,7 @@ fun DeviceDetailScreen(id: String) {
         item(key = "remote") { com.geek.quetail.feature.remote.RemoteDeviceSections(d) }
         // 「用这台电脑转换文件」：离线时整行置灰、点不动，副行说为什么（转换要那台电脑在线）。
         settingSection("convert", null, listOf(
-            UmbraSettingRow(
+            QuetailSettingRow(
                 AppGraph.context.getString(R.string.convert_entry),
                 sub = if (d.online) null else AppGraph.context.getString(R.string.convert_entryOffline),
                 tint = if (d.online) null else c.faint, chevron = d.online,
@@ -279,15 +279,15 @@ fun DeviceDetailScreen(id: String) {
             ),
         ))
         settingSection("info", str(R.string.me_info_section), listOf(
-            UmbraSettingRow(str(R.string.chat_device_platform), value = d.platform),
-            UmbraSettingRow(str(R.string.chat_device_id), value = d.device_id, mono = true, action = {
+            QuetailSettingRow(str(R.string.chat_device_platform), value = d.platform),
+            QuetailSettingRow(str(R.string.chat_device_id), value = d.device_id, mono = true, action = {
                 copyPlainText(d.device_id); router.showToast(str(R.string.me_device_id_copied))
             }),
-            UmbraSettingRow(str(R.string.me_last_online), value = if (d.last_seen == null) "—" else TaskTime.absolute(d.last_seen)),
+            QuetailSettingRow(str(R.string.me_last_online), value = if (d.last_seen == null) "—" else TaskTime.absolute(d.last_seen)),
         ))
         capabilitySection(d)
         settingSection("sess", str(R.string.me_session_section), listOf(
-            UmbraSettingRow(
+            QuetailSettingRow(
                 str(R.string.me_allow_device_send), sub = str(R.string.me_allow_device_send_sub), toggle = allowSend,
                 onToggle = { AppGraph.prefs.allowDeviceSend = it },
             ),
@@ -299,11 +299,11 @@ fun DeviceDetailScreen(id: String) {
 /** 「能力」一组（MeViews.swift:266）。 */
 private fun androidx.compose.foundation.lazy.LazyListScope.capabilitySection(d: KnownDevice) {
     if (d.providers.isEmpty()) {
-        settingSection("caps", str(R.string.chat_device_capabilities), listOf(UmbraSettingRow(str(R.string.me_caps_none_row), enabled = false)), footer = str(R.string.me_caps_none_footer))
+        settingSection("caps", str(R.string.chat_device_capabilities), listOf(QuetailSettingRow(str(R.string.me_caps_none_row), enabled = false)), footer = str(R.string.me_caps_none_footer))
         return
     }
     settingSection("caps", str(R.string.chat_device_capabilities), d.providers.map { p ->
-        UmbraSettingRow(
+        QuetailSettingRow(
             p.display_name.ifEmpty { p.provider },
             sub = str(R.string.me_skill_count, p.kind, p.skills.size),
             value = if (p.available) str(R.string.me_ready) else p.unavailable_reason.ifEmpty { str(R.string.skills_unavailable) },
@@ -322,7 +322,7 @@ fun CapsScreen() {
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { CapsStore.load() }
-    UmbraScreen(
+    QuetailScreen(
         title = str(R.string.chat_device_capabilities), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; CapsStore.load(); refreshing = false } },
     ) {
@@ -331,21 +331,21 @@ fun CapsScreen() {
             // 「读不出来」和「没有」分开说（台账 capabilities-failure-shown-empty）：拉失败时写「还没有能力上报」，
             // 人会以为电脑那边的引擎出了事，去查一个没坏的东西。
             if (failed && !loading) {
-                settingSection("caps", str(R.string.chat_device_capabilities), listOf(UmbraSettingRow(str(R.string.me_caps_not_read), enabled = false)),
+                settingSection("caps", str(R.string.chat_device_capabilities), listOf(QuetailSettingRow(str(R.string.me_caps_not_read), enabled = false)),
                     footer = str(R.string.me_caps_read_failed_footer))
             } else {
-                settingSection("caps", str(R.string.chat_device_capabilities), listOf(UmbraSettingRow(if (loading) str(R.string.me_caps_loading) else str(R.string.me_caps_empty), enabled = false)),
+                settingSection("caps", str(R.string.chat_device_capabilities), listOf(QuetailSettingRow(if (loading) str(R.string.me_caps_loading) else str(R.string.me_caps_empty), enabled = false)),
                     footer = str(R.string.me_caps_empty_footer))
             }
-            return@UmbraScreen
+            return@QuetailScreen
         }
         // 一台设备的一个 provider = 一组。组头带设备名：两台机器可能都有同名 provider（MeViews.swift:318）。
         caps.forEachIndexed { ci, cap ->
             cap.providers.forEachIndexed { pi, p ->
                 settingSection(
                     "p-$ci-$pi", "${p.display_name.ifEmpty { p.provider }} · ${cap.device_name}",
-                    if (p.skills.isEmpty()) listOf(UmbraSettingRow(str(R.string.me_provider_no_skills), enabled = false))
-                    else p.skills.map { s -> UmbraSettingRow(s.name, sub = s.description.ifEmpty { null }, value = if (p.available) str(R.string.me_ready) else str(R.string.skills_unavailable)) },
+                    if (p.skills.isEmpty()) listOf(QuetailSettingRow(str(R.string.me_provider_no_skills), enabled = false))
+                    else p.skills.map { s -> QuetailSettingRow(s.name, sub = s.description.ifEmpty { null }, value = if (p.available) str(R.string.me_ready) else str(R.string.skills_unavailable)) },
                     footer = if (p.available) null else p.unavailable_reason.ifEmpty { str(R.string.me_unavailable_now) },
                 )
             }
@@ -357,12 +357,12 @@ fun CapsScreen() {
 
 @Composable
 fun ConnScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ws by AppGraph.socket.state.collectAsState()
     val verdict by AppGraph.http.authVerdict.collectAsState()
     val revoked by AppGraph.auth.revoked.collectAsState()
-    val badToken = verdict == UmbraHttp.AuthVerdict.BadToken
-    val sessionInvalid = revoked || verdict == UmbraHttp.AuthVerdict.SessionInvalid
+    val badToken = verdict == QuetailHttp.AuthVerdict.BadToken
+    val sessionInvalid = revoked || verdict == QuetailHttp.AuthVerdict.SessionInvalid
     // 服务端不认这台手机带的凭证（总闸 401 或会话失效）：两档的下一步都只有重新登录（MeViews.swift:394）。
     val credentialRejected = sessionInvalid || badToken
     val notRecognized = stringResource(R.string.conn_loginNotRecognized)
@@ -383,18 +383,18 @@ fun ConnScreen() {
         ws == SocketState.Offline -> str(R.string.me_conn_offline_why)
         else -> null
     }
-    UmbraScreen(title = str(R.string.me_connection), onBack = { router.back() }) {
+    QuetailScreen(title = str(R.string.me_connection), onBack = { router.back() }) {
         // 地址只读：不给 chevron、不给点击 —— 一个点了没反应的箭头比没有箭头更糟。留在页面上是为了报障。
         settingSection("srv", str(R.string.me_server_section), listOf(
-            UmbraSettingRow(str(R.string.me_serverUrl), value = AppGraph.prefs.serverUrl, mono = true),
-            UmbraSettingRow(str(R.string.me_conn_status), sub = why, value = status),
+            QuetailSettingRow(str(R.string.me_serverUrl), value = AppGraph.prefs.serverUrl, mono = true),
+            QuetailSettingRow(str(R.string.me_conn_status), sub = why, value = status),
         ), footer = str(R.string.me_conn_server_fixed_footer))
         settingSection("act", null, listOf(
             if (credentialRejected) {
                 // 凭证被拒那两档的钮是**重新登录**，不是重连（稿 062：标题、原因、钮三样一起跟着分）。
-                UmbraSettingRow(str(R.string.auth_sessionRevoked_ok), tint = c.orangeText, action = { goToLogin() })
+                QuetailSettingRow(str(R.string.auth_sessionRevoked_ok), tint = c.orangeText, action = { goToLogin() })
             } else {
-                UmbraSettingRow(str(R.string.remote_ended_retry), tint = c.orangeText, action = {
+                QuetailSettingRow(str(R.string.remote_ended_retry), tint = c.orangeText, action = {
                     AppGraph.socket.reconnect()
                     router.showToast(str(R.string.me_reconnecting))
                 })
@@ -419,7 +419,7 @@ fun goToLogin() {
 
 @Composable
 fun NotifyScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = AppGraph.context
     // 订阅权限变化（结果回来 / 回到前台）并读它重算状态
     val tick by com.geek.quetail.app.NotificationPermission.tick.collectAsState()
@@ -435,12 +435,12 @@ fun NotifyScreen() {
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
-    UmbraScreen(title = str(R.string.me_notifications), onBack = { router.back() }) {
+    QuetailScreen(title = str(R.string.me_notifications), onBack = { router.back() }) {
         settingSection("perm", str(R.string.me_system_permission), listOf(
             // Android 13+ 是 POST_NOTIFICATIONS 运行时权限；12 及以下默认开、用户可在系统设置里关 —— 两种都由 areNotificationsEnabled 说了算。
-            UmbraSettingRow(str(R.string.me_notification_permission), value = if (authorized) str(R.string.me_authorized) else str(R.string.me_unauthorized)),
+            QuetailSettingRow(str(R.string.me_notification_permission), value = if (authorized) str(R.string.me_authorized) else str(R.string.me_unauthorized)),
             // 没问过时写「开启通知」并当场弹授权框；问过了才跳系统设置（iOS 4bad681）
-            UmbraSettingRow(
+            QuetailSettingRow(
                 if (status == com.geek.quetail.app.NotificationPermission.Status.NotAsked) str(R.string.me_enable_notifications) else str(R.string.me_open_system_settings),
                 tint = c.orangeText, chevron = true, action = { com.geek.quetail.app.NotificationPermission.enableTapped() },
             ),
@@ -496,7 +496,7 @@ internal fun appearanceValue(): String {
     return "${Appearance.of(prefs[Prefs.K.appearance]).label()} · ${com.geek.quetail.feature.theme.ThemeStore.shownName(applied.id, applied.name)}"
 }
 
-/** 外观的显示名（iOS UmbraAppearance.label）。 */
+/** 外观的显示名（iOS QuetailAppearance.label）。 */
 internal fun Appearance.label() = when (this) {
     Appearance.Light -> str(R.string.me_appearance_light)
     Appearance.Dark -> str(R.string.me_appearance_dark)
@@ -518,22 +518,22 @@ fun GeneralScreen() {
         AppLanguage.English -> "English"
         AppLanguage.System -> str(R.string.me_language_follow_system_actual, if (systemIsEnglish()) "English" else str(R.string.me_language_chinese))
     }
-    UmbraScreen(title = str(R.string.me_general), onBack = { router.back() }) {
+    QuetailScreen(title = str(R.string.me_general), onBack = { router.back() }) {
         settingSection("look", str(R.string.me_look_language_section), listOf(
-            UmbraSettingRow(str(R.string.me_interface_language), value = langLabel, chevron = true, action = {
+            QuetailSettingRow(str(R.string.me_interface_language), value = langLabel, chevron = true, action = {
                 // 设计稿只列了中文 / English，多一项「跟随系统」—— 系统本来就有这一档，藏起来等于把已有能力关掉。
-                UmbraChoice.present(
+                QuetailChoice.present(
                     title = str(R.string.me_interface_language),
                     items = listOf(
-                    UmbraChoiceItem(str(R.string.me_language_chinese), checked = lang == AppLanguage.Chinese) { applyLanguage(AppLanguage.Chinese) },
-                    UmbraChoiceItem("English", checked = lang == AppLanguage.English) { applyLanguage(AppLanguage.English) },
-                    UmbraChoiceItem(str(R.string.settings_followSystem), checked = lang == AppLanguage.System) { applyLanguage(AppLanguage.System) },
+                    QuetailChoiceItem(str(R.string.me_language_chinese), checked = lang == AppLanguage.Chinese) { applyLanguage(AppLanguage.Chinese) },
+                    QuetailChoiceItem("English", checked = lang == AppLanguage.English) { applyLanguage(AppLanguage.English) },
+                    QuetailChoiceItem(str(R.string.settings_followSystem), checked = lang == AppLanguage.System) { applyLanguage(AppLanguage.System) },
                 ),
                     subtitle = str(R.string.me_language_change_now),
                 )
             }),
             // 外观（含主题）挪成了一页（主题插件化二期，iOS MeViews.swift:565）：这一行推过去，不再就地弹三档。
-            UmbraSettingRow(str(R.string.theme_appearance), value = look, chevron = true, action = { router.go(Route.SetAppearance) }),
+            QuetailSettingRow(str(R.string.theme_appearance), value = look, chevron = true, action = { router.go(Route.SetAppearance) }),
         ), footer = str(R.string.me_language_footer))
         // 发图画质自成一组：组尾那三句只跟它有关，挂在「外观与语言」下面会解释错上面两行（MeViews.swift:532）。
         settingSection("img", AppGraph.context.getString(R.string.imgQ_secSend), listOf(
@@ -549,20 +549,20 @@ fun AboutScreen() {
     // 版本号从构建配置读，**不写死** —— 写死的版本号在下一次发版时一定忘了改（MeViews.swift:619）。
     val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Android"
     val name = stringResource(R.string.brand_name)
-    val c = UmbraTheme.colors
-    UmbraScreen(title = str(R.string.me_about), onBack = { router.back() }) {
+    val c = QuetailTheme.colors
+    QuetailScreen(title = str(R.string.me_about), onBack = { router.back() }) {
         settingSection("about", null, listOf(
-            UmbraSettingRow(name, value = version),
-            UmbraSettingRow(str(R.string.me_client_id), value = AppGraph.prefs.clientId, mono = true, action = {
+            QuetailSettingRow(name, value = version),
+            QuetailSettingRow(str(R.string.me_client_id), value = AppGraph.prefs.clientId, mono = true, action = {
                 copyPlainText(AppGraph.prefs.clientId); router.showToast(str(R.string.chat_copied))
             }),
         ))
         // #34：隐私政策与用户协议的常驻入口（市场审核要求 App 内可访问；iOS 同，MeViews.swift 关于页）。
         settingSection("legal", null, listOf(
-            UmbraSettingRow(str(R.string.privacy_policy_title), tile = UmbraTile(UmbraIconPaths.externalLink, c.c8), action = {
+            QuetailSettingRow(str(R.string.privacy_policy_title), tile = QuetailTile(QuetailIconPaths.externalLink, c.c8), action = {
                 openLegalUrl("https://www.quetail.com/privacy")
             }),
-            UmbraSettingRow(str(R.string.user_agreement_title), tile = UmbraTile(UmbraIconPaths.externalLink, c.c8), action = {
+            QuetailSettingRow(str(R.string.user_agreement_title), tile = QuetailTile(QuetailIconPaths.externalLink, c.c8), action = {
                 openLegalUrl("https://www.quetail.com/terms")
             }),
         ))
@@ -570,7 +570,7 @@ fun AboutScreen() {
         // 手写：iOS 关于页这两句也是 Swift 字面拼品牌常量，文案表里没有 key。
         // ⚠️ 稿上还有一颗［检查更新］：Android 现在没有更新渠道（不走应用商店、也没有版本接口），一颗点了什么都不发生的钮比不放更糟，先不放。
         item("intro") {
-            val en = UmbraDateText.english
+            val en = QuetailDateText.english
             Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(str(R.string.about_intro, Brand.displayName, Brand.nickname),
                     color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp))

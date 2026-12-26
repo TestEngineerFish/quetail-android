@@ -1,7 +1,7 @@
 package com.geek.quetail.feature.task
 
 import com.geek.quetail.model.TaskEvent
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -9,27 +9,27 @@ import java.net.URI
 
 /** 输入输出照抄 iOS Tools/swifttests/TaskStepRulesTests.swift。 */
 class TaskStepRulesTest {
-    private fun shot(raw: String, base: String = "https://umbra.example") = TaskStepRules.shotUrl(raw, base)
+    private fun shot(raw: String, base: String = "https://quetail.example") = TaskStepRules.shotUrl(raw, base)
 
     @Test fun shotNormal() {
-        assertEquals("https://umbra.example/files/abc", shot("/files/abc"))
-        assertEquals("https://umbra.example/files/abc", shot("/files/abc", "https://umbra.example/"))
-        assertEquals("https://h.example/umbra/files/abc", shot("/files/abc", "https://h.example/umbra"))
+        assertEquals("https://quetail.example/files/abc", shot("/files/abc"))
+        assertEquals("https://quetail.example/files/abc", shot("/files/abc", "https://quetail.example/"))
+        assertEquals("https://h.example/quetail/files/abc", shot("/files/abc", "https://h.example/quetail"))
         assertEquals("http://192.168.1.5:8000/files/abc", shot("/files/abc", "http://192.168.1.5:8000"))
-        assertEquals("https://umbra.example/files/abc", shot("  /files/abc \n"))
-        assertEquals("https://umbra.example/files/abc", shot("https://umbra.example/files/abc"))
-        assertEquals("同主机 http → https 升级算同源", "https://umbra.example/files/abc", shot("https://umbra.example/files/abc", "http://umbra.example"))
+        assertEquals("https://quetail.example/files/abc", shot("  /files/abc \n"))
+        assertEquals("https://quetail.example/files/abc", shot("https://quetail.example/files/abc"))
+        assertEquals("同主机 http → https 升级算同源", "https://quetail.example/files/abc", shot("https://quetail.example/files/abc", "http://quetail.example"))
     }
 
     @Test fun shotHostSwaps() {
         for (bad in listOf(
             "@evil.com/x.png", ".evil.com/x.png", "httpx://evil.com/x.png", "http-evil:x.png",
-            "//evil.com/x.png", "/\\evil.com/x.png", "https://evil.com/files/abc", "https://umbra.example.evil.com/x",
-            "https://umbra.example@evil.com/x", "https://u:p@umbra.example/x", "https://umbra.example:8443/x",
-            "http://umbra.example/x", "javascript:alert(1)", "file:///etc/passwd", "files/abc", "",
+            "//evil.com/x.png", "/\\evil.com/x.png", "https://evil.com/files/abc", "https://quetail.example.evil.com/x",
+            "https://quetail.example@evil.com/x", "https://u:p@quetail.example/x", "https://quetail.example:8443/x",
+            "http://quetail.example/x", "javascript:alert(1)", "file:///etc/passwd", "files/abc", "",
         )) assertNull("「$bad」不该被认", shot(bad))
         assertNull("服务端地址为空时不画", shot("/files/abc", ""))
-        assertEquals("以 / 开头的路径里有 @ 也换不了主机", "umbra.example", URI(shot("/@evil.com/x")!!).host)
+        assertEquals("以 / 开头的路径里有 @ 也换不了主机", "quetail.example", URI(shot("/@evil.com/x")!!).host)
     }
 
     @Test fun tones() {
@@ -53,7 +53,7 @@ class TaskStepRulesTest {
         assertEquals(TaskEventTone.Neutral, t("unknown_type", null))
     }
 
-    private fun decode(json: String) = TaskEventPayload.parse(UmbraJson.parseToJsonElement(json))
+    private fun decode(json: String) = TaskEventPayload.parse(QuetailJson.parseToJsonElement(json))
 
     @Test fun payloads() {
         assertEquals("JSON 文本里的 status 解得出来", "failed", decode("\"{\\\"status\\\": \\\"failed\\\", \\\"reason_kind\\\": \\\"quota\\\"}\"").status)
@@ -67,7 +67,7 @@ class TaskStepRulesTest {
         assertEquals("run_id 一并读出", "r-9", decode("\"{\\\"run_id\\\": \\\"r-9\\\"}\"").runId)
 
         // 挂在一条事件上：payload 坏了，事件本身照样解得出来（不能拖垮整个详情）。
-        fun ev(json: String) = UmbraJson.decodeFromString(TaskEvent.serializer(), json)
+        fun ev(json: String) = QuetailJson.decodeFromString(TaskEvent.serializer(), json)
         assertEquals("done", TaskEventPayload.parse(ev("{\"id\":1,\"type\":\"status\",\"payload\":\"{\\\"status\\\":\\\"done\\\"}\"}").payload).status)
         assertEquals(2L, ev("{\"id\":2,\"type\":\"status\",\"payload\":\"oops\"}").id)
         assertEquals(3L, ev("{\"id\":3,\"type\":\"status\",\"payload\":null}").id)

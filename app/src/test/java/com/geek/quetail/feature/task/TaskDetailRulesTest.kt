@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.task
 
-import com.geek.quetail.designsystem.UmbraScreenPhase
+import com.geek.quetail.designsystem.QuetailScreenPhase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -74,10 +74,10 @@ class TaskDetailRulesTest {
     }
 
     @Test fun screenPhase() {
-        assertEquals(UmbraScreenPhase.Content(false), UmbraScreenPhase.resolve(true, true, false, false))
-        assertEquals(UmbraScreenPhase.Skeleton, UmbraScreenPhase.resolve(false, true, false, false))
-        assertEquals(UmbraScreenPhase.Failed(true), UmbraScreenPhase.resolve(false, false, false, true))
-        assertEquals("拉完确实是空的 → 内容（页面画空态）", UmbraScreenPhase.Content(false), UmbraScreenPhase.resolve(false, false, true, false))
+        assertEquals(QuetailScreenPhase.Content(false), QuetailScreenPhase.resolve(true, true, false, false))
+        assertEquals(QuetailScreenPhase.Skeleton, QuetailScreenPhase.resolve(false, true, false, false))
+        assertEquals(QuetailScreenPhase.Failed(true), QuetailScreenPhase.resolve(false, false, false, true))
+        assertEquals("拉完确实是空的 → 内容（页面画空态）", QuetailScreenPhase.Content(false), QuetailScreenPhase.resolve(false, false, true, false))
     }
 
     @Test fun statusMapping() {

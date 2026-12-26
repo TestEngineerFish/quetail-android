@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 private val cache = ConcurrentHashMap<String, ImageVector>()
 
-fun umbraVector(d: String, strokeWidth: Float = 1.9f): ImageVector =
+fun quetailVector(d: String, strokeWidth: Float = 1.9f): ImageVector =
     cache.getOrPut("$strokeWidth|$d") {
         ImageVector.Builder(
             defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
@@ -57,7 +57,7 @@ fun umbraVector(d: String, strokeWidth: Float = 1.9f): ImageVector =
  * contentDescription 默认 null（装饰性）；**纯图标按钮必须给读屏名称**，由按钮那一层给。
  */
 @Composable
-fun UmbraIcon(
+fun QuetailIcon(
     d: String,
     tint: Color,
     modifier: Modifier = Modifier,
@@ -66,7 +66,7 @@ fun UmbraIcon(
     contentDescription: String? = null,
 ) {
     Icon(
-        imageVector = umbraVector(d, strokeWidth),
+        imageVector = quetailVector(d, strokeWidth),
         contentDescription = contentDescription,
         tint = tint,
         modifier = modifier.size(size),
@@ -75,26 +75,26 @@ fun UmbraIcon(
 
 /** 匀速旋转图标（1s linear 无限）。「看起来在动的东西必须真的在动」—— 做成组件免得哪页忘了加动画。 */
 @Composable
-fun UmbraSpinningIcon(d: String, tint: Color, size: Dp = 16.dp, modifier: Modifier = Modifier) {
+fun QuetailSpinningIcon(d: String, tint: Color, size: Dp = 16.dp, modifier: Modifier = Modifier) {
     val t = rememberInfiniteTransition(label = "spin")
     val deg = t.animateFloat(
-        0f, 360f, infiniteRepeatable(tween(UmbraMotion.spin, easing = LinearEasing), RepeatMode.Restart),
+        0f, 360f, infiniteRepeatable(tween(QuetailMotion.spin, easing = LinearEasing), RepeatMode.Restart),
         label = "deg",
     )
-    UmbraIcon(d, tint, modifier.rotate(deg.value), size)
+    QuetailIcon(d, tint, modifier.rotate(deg.value), size)
 }
 
 /**
  * 圆角方块里的图标（行徽标 34、详情头 44、48）。图标为块的 0.45；块 ≥40 圆角 18，否则 10（iOS 同）。
  */
 @Composable
-fun UmbraIconBlock(
+fun QuetailIconBlock(
     d: String,
     modifier: Modifier = Modifier,
-    block: Dp = UmbraDimens.iconBlockMD,
+    block: Dp = QuetailDimens.iconBlockMD,
     // 白面上的图标方块一律 track（设计侧 344 四.3：深色下 chip 和白面几乎同色）
-    bg: Color = UmbraTheme.colors.track,
-    fg: Color = UmbraTheme.colors.muted,
+    bg: Color = QuetailTheme.colors.track,
+    fg: Color = QuetailTheme.colors.muted,
     icon: Dp? = null,
 ) {
     val corner = if (block >= 40.dp) 18.dp else 10.dp
@@ -102,16 +102,16 @@ fun UmbraIconBlock(
         modifier.size(block).clip(RoundedCornerShape(corner)).background(bg),
         contentAlignment = Alignment.Center,
     ) {
-        UmbraIcon(d, fg, size = icon ?: (block * 0.45f))
+        QuetailIcon(d, fg, size = icon ?: (block * 0.45f))
     }
 }
 
 /**
  * iOS 图标表里没有、Android 侧要用的少数图标。同样是 24 viewBox 的 Lucide 描边形，
- * 等 iOS 也用上时挪进 UmbraIconPath.swift 再重新生成。
+ * 等 iOS 也用上时挪进 QuetailIconPath.swift 再重新生成。
  */
-object UmbraExtraIcons {
-    /** coins：两枚错开的硬币（设计侧 328 c，umbra-icons.json 1.24.0，stroke 1.8）。iOS 还没进生成表，先放这里。 */
+object QuetailExtraIcons {
+    /** coins：两枚错开的硬币（设计侧 328 c，图标清单 1.24.0，stroke 1.8）。iOS 还没进生成表，先放这里。 */
     const val coins = "M15 9a6 6 0 1 1-6 6M3 9a6 6 0 1 0 12 0A6 6 0 1 0 3 9M9 7.4v3.2"
     /** 两个人（保险箱「多账号」节点；设计侧 293 稿上的 multi 图标，逐字照抄）。 */
     const val users = "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M15.5 4.3a3.5 3.5 0 0 1 0 6.4M17.5 14.2A6.5 6.5 0 0 1 21.5 20"
@@ -123,7 +123,7 @@ object UmbraExtraIcons {
         "M17,12C17,11.45 17.45,11 18,11C18.55,11 19,11.45 19,12C19,12.55 18.55,13 18,13C17.45,13 17,12.55 17,12Z"
     /** 拖动排序把手（六点）。 */
     const val grip = "M9,6L9.01,6M15,6L15.01,6M9,12L9.01,12M15,12L15.01,12M9,18L9.01,18M15,18L15.01,18"
-    // 下面四颗是左滑钮用的（设计侧批次 283 §二：左滑图标只能用 umbra-icons.json 登记过的名字）。
+    // 下面四颗是左滑钮用的（设计侧批次 283 §二：左滑图标只能用 图标清单 登记过的名字）。
     // d 逐字取自登记表 1.22.1 —— PathParser 认相对坐标和弧线，不必像 iOS 生成表那样归一成 M/L/C；照抄原文才不会在比对闸上变成「另一颗字形」。
     /** refresh-cw：一次性的「重新取一遍」（重试）。不用双向箭头环 repeat —— 那是状态家族的「同步 / 周期」。 */
     const val refreshCw = "M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"
@@ -143,7 +143,7 @@ object UmbraExtraIcons {
     const val bellRing = "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0M4 2C2.8 3.7 2 5.7 2 8M22 8c0-2.3-.8-4.3-2-6"
     /** map-pin：地点提醒在列表行 / 详情里代替时间那一格（批次 288，登记表 1.23.0；circle 展开成两段弧线）。 */
     const val mapPin = "M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0M9 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0"
-    /** sliders：「我」页「通用」的目录图标（设计侧 342 全量表，path 同 iOS UmbraIconPath.sliders）。 */
+    /** sliders：「我」页「通用」的目录图标（设计侧 342 全量表，path 同 iOS QuetailIconPath.sliders）。 */
     const val sliders = "M4,7L14,7M18,7L20,7M4,12L8,12M12,12L20,12M4,17L16,17M20,17L20,17M16,5C17.1,5 18,5.9 18,7C18,8.1 17.1,9 16,9C14.9,9 14,8.1 14,7C14,5.9 14.9,5 16,5ZM10,10C11.1,10 12,10.9 12,12C12,13.1 11.1,14 10,14C8.9,14 8,13.1 8,12C8,10.9 8.9,10 10,10ZM18,15C19.1,15 20,15.9 20,17C20,18.1 19.1,19 18,19C16.9,19 16,18.1 16,17C16,15.9 16.9,15 18,15Z"
     /** palette：「我」页「外观」。 */
     const val palette = "M12,3C7.03,3 3,7.03 3,12C3,16.97 7.03,21 12,21C13.1,21 13.8,20.2 13.8,19.2C13.8,18.7 13.6,18.3 13.3,18C13,17.7 12.8,17.3 12.8,16.8C12.8,15.8 13.6,15 14.6,15L17,15C19.21,15 21,13.21 21,11C21,6.6 17,3 12,3ZM7.5,9.8C8.16,9.8 8.7,10.34 8.7,11C8.7,11.66 8.16,12.2 7.5,12.2C6.84,12.2 6.3,11.66 6.3,11C6.3,10.34 6.84,9.8 7.5,9.8ZM10.5,5.8C11.16,5.8 11.7,6.34 11.7,7C11.7,7.66 11.16,8.2 10.5,8.2C9.84,8.2 9.3,7.66 9.3,7C9.3,6.34 9.84,5.8 10.5,5.8ZM15,6.3C15.66,6.3 16.2,6.84 16.2,7.5C16.2,8.16 15.66,8.7 15,8.7C14.34,8.7 13.8,8.16 13.8,7.5C13.8,6.84 14.34,6.3 15,6.3Z"

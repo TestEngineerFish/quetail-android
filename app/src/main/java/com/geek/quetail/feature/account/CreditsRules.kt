@@ -398,7 +398,7 @@ object PayRules {
     }
 
     /**
-     * `GET /shop/orders/{id}` 的回包（umbra-ios#88）：服务端回 `{"order": {...}}` 信封，也可能平铺 —— **两种都认**。
+     * `GET /shop/orders/{id}` 的回包（quetail-ios#88）：服务端回 `{"order": {...}}` 信封，也可能平铺 —— **两种都认**。
      * 有 `order` 键就拆它；`id` / `status` 缺一样算解不出（不猜）。
      */
     fun parseOrder(json: String): ShopOrderDTO? {

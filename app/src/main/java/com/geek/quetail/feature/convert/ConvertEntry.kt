@@ -24,7 +24,7 @@ import com.geek.quetail.app.AppForeground
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.model.KnownDevice
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.navigation.QuetailSheet
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -82,7 +82,7 @@ class ConvertEntry internal constructor(private val device: KnownDevice, private
     /** 弹面板（选好的文件 / 续看的作业）。 */
     fun present(input: ConvertInput?, resumeJob: String? = null, preferDevice: String? = null, preferTarget: String? = null) {
         val model = ConvertModel(input, preferDevice ?: device.device_id, preferTarget, resumeJob)
-        AppGraph.router.present(UmbraSheet("convert-${System.nanoTime()}") { dismiss ->
+        AppGraph.router.present(QuetailSheet("convert-${System.nanoTime()}") { dismiss ->
             ConvertPanel(
                 model, onClose = dismiss, modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f),
                 // 「文件太大」→ 关面板、开远程连接的动作表（远程控制的文件面板能直接把文件传到电脑上）。

@@ -1,4 +1,4 @@
-// 会话列表右上角的时间（iOS: ChatContactsView.swift:202 `timeLabel` + UmbraShared.parseServerDate）。
+// 会话列表右上角的时间（iOS: ChatContactsView.swift:202 `timeLabel` + QuetailShared.parseServerDate）。
 //
 // 服务端时间两种写法：/history 的 SQLite `2026-08-08 14:15:09`（UTC，无时区）和广播的 ISO（带时区 / 微秒）。
 // iOS 原来自己挂 ISO 解析器，吃不下 SQLite 那种，会话列表就直接显示一串原始时间戳 —— 这里两种都认（同 ChatHistoryMerge.epoch）。

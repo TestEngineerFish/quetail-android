@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.mail
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.Serializable
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -93,7 +93,7 @@ internal object MailRules {
     /** 服务器目录识别词与界面语言无关。单独维护双语词表，仅在缺失 SPECIAL-USE 及预设路径时匹配。 */
     private val roles by lazy {
         val stream = requireNotNull(MailRules::class.java.getResourceAsStream("/mail/folder-aliases.json"))
-        stream.bufferedReader().use { UmbraJson.decodeFromString<Map<String, List<String>>>(it.readText()) }
+        stream.bufferedReader().use { QuetailJson.decodeFromString<Map<String, List<String>>>(it.readText()) }
     }
 
     /** 只识别有用户名的完整地址。未知域名不能把凭据交给预设列表里的第一家。 */

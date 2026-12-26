@@ -683,7 +683,7 @@ class RemoteRulesTest {
         assertNull("缺字节数不算", RemoteRelayStatus.parse(buildJsonObject { put("month", "x") }))
     }
 
-    // MARK: 落盘名（iOS UmbraShareName.base + RemoteClient.localName）
+    // MARK: 落盘名（iOS QuetailShareName.base + RemoteClient.localName）
 
     @Test fun localFileName() {
         assertEquals("../ 逃不出去、后缀接回", "etc_passwd.txt", RemoteFileName.local("../etc/passwd.txt"))
@@ -693,7 +693,7 @@ class RemoteRulesTest {
         assertEquals("中文名照留", "报告.docx", RemoteFileName.local("报告.docx"))
     }
 
-    // MARK: 无人值守的顺序（refs umbra-ios#95）
+    // MARK: 无人值守的顺序（refs quetail-ios#95）
 
     /** 先核短码、后给 PIN：没核过时 needPin 先到也停在短码；核过才出键盘；PIN 没核过不发。 */
     @Test fun unattendedCodeBeforePin() {

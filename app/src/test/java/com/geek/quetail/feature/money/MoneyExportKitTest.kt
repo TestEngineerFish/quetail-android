@@ -74,7 +74,7 @@ class MoneyExportKitTest {
         assertEquals("一行的格数要和表头对上", k.columns.size, row.cells.size)
     }
 
-    /** umbra-ios#26：CSV 公式注入中和，规则与 PC 端 buildCsv 逐字一致。 */
+    /** quetail-ios#26：CSV 公式注入中和，规则与 PC 端 buildCsv 逐字一致。 */
     @Test fun formulaCases() {
         val n = MoneyExportKit::neutralizeFormula
         assertEquals("= 开头", "'=1+1", n("=1+1"))
@@ -123,17 +123,17 @@ class MoneyExportKitTest {
     /** 台账 export-plaintext-left-in-tmp：清理只认导出自己的东西。 */
     @Test fun tmpCases() {
         val k = MoneyExportKit
+        assertEquals("quetail-money-export-", k.TMP_DIR_PREFIX)
+        assertTrue("不清理其他应用的目录", !k.isExportTmp("other-money-export-bak"))
+        assertTrue("不清理其他应用的文件", !k.isExportTmp("other-账目-2026-08.csv"))
+        assertTrue("新版相似目录不能误删", !k.isExportTmp("quetail-money-exportx"))
         assertTrue("这一版的导出目录要被清", k.isExportTmp(k.TMP_DIR_PREFIX + "3F2A-..."))
-        assertTrue("旧版散在 tmp 根上的 csv 要被清", k.isExportTmp("umbra-账目-2026-08.csv"))
-        assertTrue("旧版的 zip 要被清", k.isExportTmp("umbra-账目-全部-凭证图.zip"))
-        assertTrue("旧版打包前的原图目录要被清", k.isExportTmp("umbra-账目-2026-08"))
         assertTrue("清到了图片预览器的分享目录", !k.isExportTmp("share"))
         assertTrue("清到了知识库预览的临时目录", !k.isExportTmp("kb-preview"))
-        assertTrue("前缀差一个字也被当成了导出目录", !k.isExportTmp("umbra-money-exportx"))
+        assertTrue("前缀差一个字也被当成了导出目录", !k.isExportTmp("quetail-money-exportx"))
         assertTrue("清到了系统的临时文件", !k.isExportTmp("CFNetworkDownload_x.tmp"))
         assertTrue("只有前缀本身不该算", !k.isExportTmp(k.TMP_DIR_PREFIX))
         assertTrue("这一版的 csv 文件名不在清理范围里", k.isExportTmp(range(MoneyExportScope.Filtered).fileBase + ".csv"))
-        // 品牌改名（10-22）：这一版的前缀跟着 Brand 走，旧前缀照样认（升级前留下的那几份明文）。
         assertTrue("改名后这一版的 zip 要被清", k.isExportTmp("${Brand.productName}-账目-全部-凭证图.zip"))
         assertTrue("只有新前缀本身不该算", !k.isExportTmp(k.FILE_PREFIX))
     }

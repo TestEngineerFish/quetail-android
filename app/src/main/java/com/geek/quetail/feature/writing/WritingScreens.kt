@@ -44,9 +44,9 @@ fun WritingScreen() {
     val epoch = generation
     if (owner == null || epoch == null) {
         val scope = rememberCoroutineScope()
-        UmbraScreen(uiStr(R.string.writing_title), onBack = { AppGraph.router.back() }) {
+        QuetailScreen(uiStr(R.string.writing_title), onBack = { AppGraph.router.back() }) {
             item {
-                UmbraErrorCard(uiStr(R.string.writing_session_error),
+                QuetailErrorCard(uiStr(R.string.writing_session_error),
                     actions = listOf(uiStr(R.string.writing_retry) to { scope.launch { AppGraph.auth.refresh() }; Unit }))
             }
         }
@@ -76,13 +76,13 @@ internal fun writeDate(stamp: Long) = DateFormat.getDateTimeInstance(DateFormat.
 
 /** 辅助文案落在中性灰上，保留大字号换行。 */
 @Composable
-internal fun Note(text: String) = Text(text, style = UmbraType.rowSub, color = UmbraTheme.colors.muted)
+internal fun Note(text: String) = Text(text, style = QuetailType.rowSub, color = QuetailTheme.colors.muted)
 
 /** 进度与结果同时有文字和图标，不依赖颜色区分。 */
 @Composable
-internal fun Notice(text: String, icon: String = UmbraIconPaths.clock) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-        UmbraIcon(icon, UmbraTheme.colors.muted)
+internal fun Notice(text: String, icon: String = QuetailIconPaths.clock) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+        QuetailIcon(icon, QuetailTheme.colors.muted)
         Note(text)
     }
 }
@@ -93,7 +93,7 @@ internal fun Loading() = Notice(uiStr(R.string.writing_loading))
 
 /** 失败提供原地重试，写入请求不能被这个读操作自动重放。 */
 @Composable
-internal fun ReadError(reload: () -> Unit) = UmbraErrorCard(
+internal fun ReadError(reload: () -> Unit) = QuetailErrorCard(
     uiStr(R.string.writing_error), actions = listOf(uiStr(R.string.writing_retry) to reload),
 )
 
@@ -141,30 +141,30 @@ private fun Library(api: WritingApi) {
         }
     }
     val reload = { offset = 0; refresh += 1 }
-    UmbraScreen(
+    QuetailScreen(
         uiStr(R.string.writing_title), onBack = back, listState = list, refreshing = busy, onRefresh = reload,
-        actions = { UmbraTopBarText(uiStr(R.string.writing_new), { tab = 2 }, strong = true) },
+        actions = { QuetailTopBarText(uiStr(R.string.writing_new), { tab = 2 }, strong = true) },
     ) {
-        item { UmbraSearchField(query, { if (WritingRules.length(it) <= 500) query = it }, placeholder = uiStr(R.string.writing_search)) }
+        item { QuetailSearchField(query, { if (WritingRules.length(it) <= 500) query = it }, placeholder = uiStr(R.string.writing_search)) }
         item {
-            UmbraGroupCard {
-                UmbraListRow(uiStr(R.string.writing_jobs), leading = { UmbraIcon(UmbraIconPaths.task, UmbraTheme.colors.muted) },
+            QuetailGroupCard {
+                QuetailListRow(uiStr(R.string.writing_jobs), leading = { QuetailIcon(QuetailIconPaths.task, QuetailTheme.colors.muted) },
                     chevron = true, onClick = { tab = 1 })
             }
         }
         if (failed) item { ReadError(reload) }
         if (busy && page == null) item { Loading() }
-        val loaded = page ?: return@UmbraScreen
+        val loaded = page ?: return@QuetailScreen
         if (loaded.items.isEmpty()) item {
-            UmbraEmptyState(UmbraIconPaths.file, uiStr(if (query.isBlank()) R.string.writing_empty else R.string.writing_no_match))
+            QuetailEmptyState(QuetailIconPaths.file, uiStr(if (query.isBlank()) R.string.writing_empty else R.string.writing_no_match))
         } else {
-            item { UmbraSectionLabel(uiStr(R.string.writing_library), trailing = loaded.total.toString()) }
+            item { QuetailSectionLabel(uiStr(R.string.writing_library), trailing = loaded.total.toString()) }
             items(loaded.items) { manuscript ->
-                UmbraCard(onClick = { opened = manuscript.article_id to manuscript.matched_channel }) {
-                    Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                        Text(manuscript.title, style = UmbraType.rowTitle, color = UmbraTheme.colors.text)
-                        if (manuscript.summary.isNotBlank()) Text(manuscript.summary, style = UmbraType.rowSub,
-                            color = UmbraTheme.colors.muted, maxLines = 2)
+                QuetailCard(onClick = { opened = manuscript.article_id to manuscript.matched_channel }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                        Text(manuscript.title, style = QuetailType.rowTitle, color = QuetailTheme.colors.text)
+                        if (manuscript.summary.isNotBlank()) Text(manuscript.summary, style = QuetailType.rowSub,
+                            color = QuetailTheme.colors.muted, maxLines = 2)
                         Note((listOf(writeDate(manuscript.updated_at), versionName(manuscript.revision)) +
                             manuscript.channels.map(::channelName)).joinToString(" · "))
                     }
@@ -180,7 +180,7 @@ private fun Library(api: WritingApi) {
 /** 翻页用显式操作，避免在弱网连续拉取长文。 */
 @Composable
 private fun More(enabled: Boolean, click: () -> Unit) =
-    UmbraButton(uiStr(R.string.writing_more), click, Modifier.fillMaxWidth(), UmbraButtonKind.Secondary, enabled)
+    QuetailButton(uiStr(R.string.writing_more), click, Modifier.fillMaxWidth(), QuetailButtonKind.Secondary, enabled)
 
 /** 用户输入主题并明确选择是否联网。超时后保留同一组参数的请求号，避免重复计费。 */
 @Composable
@@ -193,27 +193,27 @@ private fun ComposeTopic(api: WritingApi, back: () -> Unit, tasks: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     val requests = remember { mutableMapOf<Pair<String, Boolean>, String>() }
     val scope = rememberCoroutineScope()
-    UmbraScreen(uiStr(R.string.writing_new), onBack = back) {
+    QuetailScreen(uiStr(R.string.writing_new), onBack = back) {
         item {
-            UmbraCard {
-                Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp3)) {
-                    UmbraFieldLabel(uiStr(R.string.writing_topic))
-                    UmbraTextField(topic, { if (!sending && WritingRules.length(it) <= 300) topic = it },
+            QuetailCard {
+                Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp3)) {
+                    QuetailFieldLabel(uiStr(R.string.writing_topic))
+                    QuetailTextField(topic, { if (!sending && WritingRules.length(it) <= 300) topic = it },
                         Modifier.fillMaxWidth(), placeholder = uiStr(R.string.writing_placeholder),
-                        singleLine = false, minHeight = UmbraDimens.rowMinHSub)
+                        singleLine = false, minHeight = QuetailDimens.rowMinHSub)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(uiStr(R.string.writing_online), Modifier.weight(1f), color = UmbraTheme.colors.text, style = UmbraType.rowTitle)
-                        UmbraSwitch(online, { online = it }, enabled = !sending)
+                        Text(uiStr(R.string.writing_online), Modifier.weight(1f), color = QuetailTheme.colors.text, style = QuetailType.rowTitle)
+                        QuetailSwitch(online, { online = it }, enabled = !sending)
                     }
                     if (online) Note(uiStr(R.string.writing_online_hint))
                     Note(uiStr(R.string.writing_billing))
                 }
             }
         }
-        if (failed) item { UmbraErrorCard(uiStr(R.string.writing_start_failed),
+        if (failed) item { QuetailErrorCard(uiStr(R.string.writing_start_failed),
             actions = listOf(uiStr(R.string.writing_jobs) to tasks)) }
         item {
-            UmbraButton(uiStr(if (sending) R.string.writing_starting else R.string.writing_start), {
+            QuetailButton(uiStr(if (sending) R.string.writing_starting else R.string.writing_start), {
                 if (!sending) {
                     sending = true
                     val request = topic.trim() to online
@@ -273,19 +273,19 @@ private fun Tasks(api: WritingApi, back: () -> Unit, start: () -> Unit, open: (S
         }
     }
     val reload = { refresh += 1 }
-    UmbraScreen(uiStr(R.string.writing_jobs), onBack = back, onRefresh = reload,
-        actions = { UmbraTopBarText(uiStr(R.string.writing_new), start, strong = true) }) {
+    QuetailScreen(uiStr(R.string.writing_jobs), onBack = back, onRefresh = reload,
+        actions = { QuetailTopBarText(uiStr(R.string.writing_new), start, strong = true) }) {
         if (failed) item { ReadError(reload) }
         if (!failed && jobs == null) item { Loading() }
-        if (jobs?.isEmpty() == true) item { UmbraEmptyState(UmbraIconPaths.task, uiStr(R.string.writing_no_jobs)) }
+        if (jobs?.isEmpty() == true) item { QuetailEmptyState(QuetailIconPaths.task, uiStr(R.string.writing_no_jobs)) }
         items(jobs.orEmpty()) { job ->
-            UmbraCard(onClick = if (job.readable) ({ open(job.article_id) }) else null) {
-                Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                    Text(job.topic, style = UmbraType.rowTitle, color = UmbraTheme.colors.text)
+            QuetailCard(onClick = if (job.readable) ({ open(job.article_id) }) else null) {
+                Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                    Text(job.topic, style = QuetailType.rowTitle, color = QuetailTheme.colors.text)
                     Notice(progress(job.stage), when {
-                        job.readable -> UmbraIconPaths.arrowRight
-                        job.running -> UmbraIconPaths.clock
-                        else -> UmbraIconPaths.alertTriangle
+                        job.readable -> QuetailIconPaths.arrowRight
+                        job.running -> QuetailIconPaths.clock
+                        else -> QuetailIconPaths.alertTriangle
                     })
                 }
             }
@@ -333,7 +333,7 @@ private fun Article(api: WritingApi, id: String, initial: String, back: () -> Un
         return
     }
     if (history != null) {
-        UmbraScreen(versionName(history.revision), onBack = leave) {
+        QuetailScreen(versionName(history.revision), onBack = leave) {
             item { Notice(uiStr(R.string.writing_readonly)) }
             content(api, history)
         }
@@ -356,38 +356,38 @@ private fun Article(api: WritingApi, id: String, initial: String, back: () -> Un
     }
     val reload = { refresh += 1 }
     key(selected) {
-        UmbraScreen(uiStr(R.string.writing_title), onBack = leave, onRefresh = reload, actions = {
+        QuetailScreen(uiStr(R.string.writing_title), onBack = leave, onRefresh = reload, actions = {
             if (current != null) {
-                val options = mutableListOf(UmbraMenuItem(uiStr(R.string.writing_history)) { browsing = true })
+                val options = mutableListOf(QuetailMenuItem(uiStr(R.string.writing_history)) { browsing = true })
                 val missing = WritingRules.editors.keys.filter { key -> versions.orEmpty().none { it.channel == key } }
                 if (current.channel == "main") missing.forEach { channel ->
-                    options += UmbraMenuItem(uiStr(R.string.writing_create_channel, channelName(channel))) {
+                    options += QuetailMenuItem(uiStr(R.string.writing_create_channel, channelName(channel))) {
                         editor = EditSession(api, current, channel).also { WritingModule.edit = it }
                     }
                 }
-                UmbraTopBarText(uiStr(R.string.writing_edit), {
+                QuetailTopBarText(uiStr(R.string.writing_edit), {
                     editor = EditSession(api, current, current.channel).also { WritingModule.edit = it }
                 })
-                UmbraMoreMenu(options)
+                QuetailMoreMenu(options)
             }
         }) {
             if (failed) item { ReadError(reload) }
             else if (current == null) item { Loading() }
             else {
                 item {
-                    UmbraFilterChips {
+                    QuetailFilterChips {
                         versions.orEmpty().forEach { v ->
-                            UmbraTagPill(channelName(v.channel), selected == v.channel, { selected = v.channel })
+                            QuetailTagPill(channelName(v.channel), selected == v.channel, { selected = v.channel })
                         }
                     }
                 }
                 val main = versions?.firstOrNull { it.channel == "main" }
                 if (main != null && current.base_revision < main.revision) item {
-                    Notice(uiStr(R.string.writing_old, current.base_revision, main.revision), UmbraIconPaths.alertTriangle)
+                    Notice(uiStr(R.string.writing_old, current.base_revision, main.revision), QuetailIconPaths.alertTriangle)
                 }
                 content(api, current)
                 if (current.channel in WritingRules.editors) item {
-                    UmbraButton(uiStr(R.string.writing_deliver), { delivering = current }, Modifier.fillMaxWidth())
+                    QuetailButton(uiStr(R.string.writing_deliver), { delivering = current }, Modifier.fillMaxWidth())
                 }
             }
         }
@@ -415,13 +415,13 @@ private fun History(api: WritingApi, v: Edition, back: () -> Unit, open: (Editio
             busy = false
         }
     }
-    UmbraScreen(uiStr(R.string.writing_history), onBack = back) {
+    QuetailScreen(uiStr(R.string.writing_history), onBack = back) {
         if (failed) item { ReadError { refresh += 1 } }
         if (busy) item { Loading() }
-        val page = loaded ?: return@UmbraScreen
+        val page = loaded ?: return@QuetailScreen
         items(page.items) { old ->
-            UmbraGroupCard {
-                UmbraListRow(old.title, sub = versionName(old.revision) + " · " + writeDate(old.updated_at),
+            QuetailGroupCard {
+                QuetailListRow(old.title, sub = versionName(old.revision) + " · " + writeDate(old.updated_at),
                     chevron = true, onClick = { open(old) })
             }
         }
@@ -434,10 +434,10 @@ private fun History(api: WritingApi, v: Edition, back: () -> Unit, open: (Editio
 internal fun CopyActions(api: WritingApi, v: Edition) {
     val sources = v.sources.joinToString("\n") { (it.title + " " + it.url).trim() }
     val body = if (sources.isBlank()) v.body else v.body + "\n\n" + uiStr(R.string.writing_sources) + "\n" + sources
-    UmbraFilterChips {
+    QuetailFilterChips {
         listOf(R.string.writing_copy_title to v.title, R.string.writing_copy_summary to v.summary,
             R.string.writing_copy_body to body).filter { it.second.isNotBlank() }.forEach { (label, text) ->
-            UmbraButton(uiStr(label), {
+            QuetailButton(uiStr(label), {
                 if (api.current()) {
                     val ok = runCatching {
                         val service = checkNotNull(AppGraph.context.getSystemService(ClipboardManager::class.java))
@@ -445,7 +445,7 @@ internal fun CopyActions(api: WritingApi, v: Edition) {
                     }.isSuccess
                     AppGraph.router.showToast(uiStr(if (ok) R.string.writing_copied else R.string.writing_copy_failed))
                 }
-            }, kind = UmbraButtonKind.Secondary)
+            }, kind = QuetailButtonKind.Secondary)
         }
     }
 }
@@ -453,26 +453,26 @@ internal fun CopyActions(api: WritingApi, v: Edition) {
 /** 当前和历史共用正文渲染，不在 WebView 里执行 HTML，不加载 Markdown 外部图片。 */
 private fun LazyListScope.content(api: WritingApi, v: Edition) {
     item {
-        Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-            Text(v.title, style = UmbraType.detailTitle, color = UmbraTheme.colors.text)
+        Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+            Text(v.title, style = QuetailType.detailTitle, color = QuetailTheme.colors.text)
             Note(listOf(channelName(v.channel), versionName(v.revision), writeDate(v.updated_at)).joinToString(" · "))
             if (v.summary.isNotBlank()) Note(v.summary)
         }
     }
     if (v.cover_id.isNotEmpty()) item { Picture(api, v.cover_id, uiStr(R.string.writing_cover)) }
     if (v.body.isNotBlank()) item {
-        UmbraCard {
+        QuetailCard {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                ChatMarkdownText(v.body, maxWidth, size = UmbraType.body.fontSize.value)
+                ChatMarkdownText(v.body, maxWidth, size = QuetailType.body.fontSize.value)
             }
         }
     }
     items(v.images) { Picture(api, it.file_id, it.caption) }
-    if (v.sources.isNotEmpty()) item { UmbraSectionLabel(uiStr(R.string.writing_sources)) }
+    if (v.sources.isNotEmpty()) item { QuetailSectionLabel(uiStr(R.string.writing_sources)) }
     items(v.sources) { source ->
         val safe = WritingRules.source(source.url)
-        UmbraGroupCard {
-            UmbraListRow(source.title.ifBlank { source.url }, sub = source.url.takeIf { source.title.isNotBlank() },
+        QuetailGroupCard {
+            QuetailListRow(source.title.ifBlank { source.url }, sub = source.url.takeIf { source.title.isNotBlank() },
                 chevron = safe, onClick = if (safe) ({ if (api.current()) openSafeLink(source.url) }) else null)
         }
     }
@@ -492,12 +492,12 @@ internal fun Picture(api: WritingApi, id: String, caption: String) {
     }
     val image = bitmap
     when {
-        failed -> UmbraErrorCard(uiStr(R.string.writing_image_fail),
+        failed -> QuetailErrorCard(uiStr(R.string.writing_image_fail),
             actions = listOf(uiStr(R.string.writing_retry) to { refresh += 1 }))
         image == null -> Loading()
-        else -> Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp1)) {
+        else -> Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp1)) {
             Image(image, caption.ifBlank { uiStr(R.string.writing_image) },
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusCard)), contentScale = ContentScale.Fit)
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(QuetailDimens.radiusCard)), contentScale = ContentScale.Fit)
             if (caption.isNotBlank()) Note(caption)
         }
     }

@@ -6,7 +6,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * 品牌名收口（sam 10-22）：对外叫 [Brand.productName]，代号 [Brand.codename] 不上界面，产品名只在 Brand.kt 一处。
+ * 品牌名收口（10-22）：对外叫 [Brand.productName]，旧代号不上界面，产品名只在 Brand.kt 一处。
  * 单测在 JVM 上拿不到 Android 资源，直接读 res 与源码（同 DesignSystemCopyTest 的做法）。
  */
 class BrandTest {
@@ -16,11 +16,37 @@ class BrandTest {
     private fun value(dir: String, file: String, key: String): String? =
         Regex("<string name=\"${Regex.escape(key)}\"[^>]*>([^<]*)</string>").find(file("src/main/res/$dir/$file").readText())?.groupValues?.get(1)
 
-    /** 代号整词（UmbraTheme、X-Umbra-Session 这类标识符里的不算）。 */
-    // 后面只排除字母：「Umbra-账目-」这种代号后跟连字符的文件名也是对外显示，第一版排除了连字符，漏掉了导出文件名。
-    private val codename = Regex("(?<![A-Za-z\\-.])${Brand.codename}(?![A-Za-z])")
+    /** 代号整词（QuetailTheme、X-Quetail-Session 这类标识符里的不算）。 */
+    // 后面只排除字母：代号后跟连字符的文件名也是对外显示，第一版排除了连字符，漏掉了导出文件名。
+    private val codename = Regex("(?<![A-Za-z\\-.])Umbra(?![A-Za-z])")
 
-    /** brand.xml 是 tools/gen_brand.py 按 Brand.kt 生成的：改了 Brand.kt 忘了重跑，这里会红。 */
+    /** 深链只由当前协议唤起，自动填充服务必须和清单里的组件名匹配。 */
+    @Test fun systemIdentifiers() {
+        val manifest = file("src/main/AndroidManifest.xml").readText()
+        val schemes = Regex("android:scheme=\"([^\"]+)\"").findAll(manifest).map { it.groupValues[1] }.toList()
+        assertEquals(listOf("quetail"), schemes)
+        assertTrue("未登记新的自动填充服务", "android:name=\".feature.autofill.QuetailAutofillService\"" in manifest)
+        assertTrue("仍在登记旧自动填充服务", "UmbraAutofillService" !in manifest)
+    }
+
+    /** 旧协议、旧同步来源和旧数据标识都不得重新引入生产代码。 */
+    @Test fun onlyCurrentProtocols() {
+        val retired = Regex("""X-Umbra-|umbra://|\.umbraplugin|com\.umbra\.|journalctl -u umbra|umbra-(?:action|alarm)://|umbra-cn-holidays|umbra[-_.]vault|umbra\.(?:reminders?|phrases|clipboard|tingyusha)\b""", RegexOption.IGNORE_CASE)
+        val hits = file("src/main").walk()
+            .filter { it.isFile && it.extension in setOf("xml", "kt") }
+            .filter { retired.containsMatchIn(it.readText()) }
+            .map { it.name }.toList()
+        assertTrue("以下源文件又引用了旧协议：$hits", hits.isEmpty())
+    }
+
+    @Test fun reminderIdentifiers() {
+        val source = file("src/main/java/com/geek/quetail/feature/reminder/ReminderNotifier.kt").readText()
+        assertTrue("quetail-alarm://reminder/" in source && "quetail-action://reminder/" in source)
+        assertTrue("只处理现行通知地址", "i.data == alarmUri(" in source && "i.data == actionUri(" in source)
+        assertTrue("撤销不得创建闹钟", "PendingIntent.FLAG_NO_CREATE" in source.substringAfter("private fun cancelAlarm("))
+    }
+
+    /** 生成后的资源必须和品牌常量一致。 */
     @Test fun brandXmlMatchesBrandKt() {
         assertEquals(Brand.productName, value("values", "brand.xml", "app_name"))
         assertEquals(Brand.productName, value("values", "brand.xml", "brand_name"))
@@ -31,7 +57,7 @@ class BrandTest {
         assertTrue(value("values-en", "brand.xml", "share_insp_title")!!.contains(Brand.displayNameEn))
     }
 
-    /** 所有字符串资源的**值**里没有代号（name 属性不算，注释不算）—— strings_ios.xml 也一样：gen_strings.py 生成时换掉了。 */
+    /** 所有字符串资源的**值**里没有代号（name 属性不算，注释不算）—— strings_ios.xml 也一样：生成器根据占位符填入产品名。 */
     @Test fun noCodenameInStringResources() {
         val hits = file("src/main/res").walk().filter { it.isFile && it.extension == "xml" && it.parentFile.name.startsWith("values") }
             .flatMap { f ->
@@ -52,7 +78,7 @@ class BrandTest {
     }
 
     /**
-     * 英文界面显示英文名（sam 10-23 定 Quetail）：values-en 下所有字符串资源里没有中文名 —— 改了 Brand.kt 忘了重跑
+     * 英文界面显示英文名（10-23 定 Quetail）：values-en 下所有字符串资源里没有中文名 —— 改了 Brand.kt 忘了重跑
      * gen_brand.py / gen_strings.py，或 displayNameEn 又指回了中文名，这里会红。名字一律读常量，不写死。
      * 只有中文、没有英文的 iOS 条目不进 values-en（英文模式下整句回落中文，名字也是中文，与 iOS 一致），所以这里查得干净。
      */
@@ -88,6 +114,23 @@ class BrandTest {
         assertTrue("产品名和中文之间有空格：${resHits + ktHits}", resHits.isEmpty() && ktHits.isEmpty())
     }
 
+    // 这里要找的是显示给用户的字样。只豁免插值表达式开头这两个内部工具的名字，
+    // 例如日期和链接拼接。表达式前后真正写死的品牌名仍然报错。
+    private fun hasBrandLiteral(text: String): Boolean {
+        val copy = text.replace(Regex("\\$\\{QuetailDateText\\.|\\$\\{(?:com\\.geek\\.quetail\\.net\\.)?QuetailUrl\\."), "")
+        return Brand.productName in copy || Brand.productNameEn in copy
+    }
+
+    @Test fun distinguishInterpolatedUtilitiesFromDisplayText() {
+        val expr = "\${QuetailUrl.value(id)}"
+        assertTrue(!hasBrandLiteral("/devices/$expr"))
+        assertTrue(!hasBrandLiteral(expr.replace("QuetailUrl", "com.geek.quetail.net.QuetailUrl")))
+        assertTrue(!hasBrandLiteral("\${QuetailDateText.dayText(day)}"))
+        assertTrue(hasBrandLiteral("Quetail $expr"))
+        assertTrue(hasBrandLiteral("QuetailUrl.value(id)"))
+        assertTrue(hasBrandLiteral("长尾雀 $expr"))
+    }
+
     /** 产品名不在别处写死：手写的资源与 Kotlin 字面量一律引用（brand_name / Brand.productName），生成文件除外。注释不是界面文案，不算。 */
     @Test fun productNameOnlyInBrand() {
         val generated = setOf("brand.xml", "strings_ios.xml", "Brand.kt")
@@ -97,9 +140,12 @@ class BrandTest {
             .filter { f ->
                 if (f.extension == "kt") {
                     // 只扫字符串字面量：注释里提到协议头 / 迁移说明不会上界面，第一版扫全文把它们误报成写死文案。
-                    f.readLines().any { line -> literal.findAll(line.substringBefore("//")).any { Brand.productName in it.value || Brand.productNameEn in it.value } }
+                    f.readLines().any { line -> literal.findAll(line.substringBefore("//")).any { hasBrandLiteral(it.value) } }
                 } else {
-                    f.readText().let { Brand.productName in it || Brand.productNameEn in it }
+                    val xml = f.readText()
+                        .replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
+                        .replace(Regex("""(<style\s+name=")Theme\.Quetail(?:\.Share)?(")"""), "$1Theme.Internal$2")
+                    Brand.productName in xml || Brand.productNameEn in xml
                 }
             }
             .map { it.name }.toList()
@@ -127,19 +173,14 @@ class BrandTest {
         assertTrue("名单里的位置没在用昵称（删了就把名单也删掉）：${approved - used}", (approved - used).isEmpty())
     }
 
-    /**
-     * Kotlin 字面量里的代号只剩看不见的那几处：剪贴板 label（系统不展示）、相册目录（改名会把旧图和新图拆成两个相册，
-     * 用户可见、暂缓到名字定死再统一改，见开发文档第五节「品牌名」）。新加一处带代号的界面文案会在这里红。
-     */
+    /** 新存相册使用英文品牌名，无需为旧目录保留例外。 */
     @Test fun noCodenameInKotlinLiterals() {
-        val allowed = listOf("newPlainText(", "RELATIVE_PATH", "getExternalStoragePublicDirectory(", "const val codename")
         // 占有量词（++ / *+）：普通的 (a|b)* 每个字符递归一层，长字面量会把测试线程的栈撑爆（产品名改「长尾雀」那次就炸过）。
         val literal = Regex("\"(?:[^\"\\\\]++|\\\\.)*+\"")
         val hits = file("src/main/java").walk().filter { it.isFile && it.extension == "kt" }.flatMap { f ->
             f.readLines().mapIndexedNotNull { i, line ->
                 val code = if (line.trimStart().startsWith("*")) "" else line.substringBefore("//")
-                if (allowed.any { it in code }) null
-                else literal.findAll(code).firstOrNull { codename.containsMatchIn(it.value) }?.let { "${f.name}:${i + 1} ${it.value}" }
+                literal.findAll(code).firstOrNull { codename.containsMatchIn(it.value) }?.let { "${f.name}:${i + 1} ${it.value}" }
             }
         }.toList()
         assertTrue("界面文案里写死了代号，改用 Brand.productName：$hits", hits.isEmpty())

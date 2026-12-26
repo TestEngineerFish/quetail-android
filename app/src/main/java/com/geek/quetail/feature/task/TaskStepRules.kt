@@ -3,8 +3,8 @@
 // 纯 Kotlin，配 JUnit 用例（TaskStepRulesTest.kt，照抄 iOS Tools/swifttests/TaskStepRulesTests.swift）。
 package com.geek.quetail.feature.task
 
-import com.geek.quetail.net.UmbraJson
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailJson
+import com.geek.quetail.net.QuetailUrl
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -24,7 +24,7 @@ data class TaskEventPayload(val status: String?, val runId: String?) {
         fun parse(e: JsonElement?): TaskEventPayload {
             val obj: JsonObject? = when (e) {
                 is JsonObject -> e
-                is JsonPrimitive -> if (e.isString) runCatching { UmbraJson.parseToJsonElement(e.content) as? JsonObject }.getOrNull() else null
+                is JsonPrimitive -> if (e.isString) runCatching { QuetailJson.parseToJsonElement(e.content) as? JsonObject }.getOrNull() else null
                 else -> null
             }
             fun s(k: String) = (obj?.get(k) as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -59,11 +59,11 @@ object TaskStepRules {
         }
         val url = runCatching { URI(candidate) }.getOrNull() ?: return null
         if (url.userInfo != null || url.host == null) return null
-        if (!UmbraUrl.followsRedirect(serverBase, candidate)) return null
+        if (!QuetailUrl.followsRedirect(serverBase, candidate)) return null
         return url.toString()
     }
 
-    /** 像不像图（iOS: UmbraImageViewer.swift:25 `looksImage`）：/files/<id> 通常无扩展名，也按图处理。 */
+    /** 像不像图（iOS: QuetailImageViewer.swift:25 `looksImage`）：/files/<id> 通常无扩展名，也按图处理。 */
     fun looksImage(url: String): Boolean {
         val lower = url.lowercase()
         return lower.contains("/files/") || listOf(".png", ".jpg", ".jpeg", ".gif", ".webp").any { lower.contains(it) }

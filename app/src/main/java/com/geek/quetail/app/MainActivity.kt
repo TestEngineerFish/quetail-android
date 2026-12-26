@@ -10,12 +10,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.geek.quetail.designsystem.Appearance
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.feature.mail.MailNotices
 import com.geek.quetail.navigation.AppShell
-import com.geek.quetail.navigation.DeepLinkRules
 import com.geek.quetail.navigation.DeepLinks
 import com.geek.quetail.net.Initiator
+import com.geek.quetail.net.OidcRules
 import com.geek.quetail.net.Prefs
 import kotlinx.coroutines.launch
 
@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) handle(intent)
         setContent {
             val prefs by AppGraph.prefs.snapshot.collectAsState()
-            UmbraTheme(Appearance.of(prefs[Prefs.K.appearance])) {
+            QuetailTheme(Appearance.of(prefs[Prefs.K.appearance])) {
                 // #34：未同意先上全屏同意页，不挂壳 —— 壳里的一切初始化（页面、轮询）都不会起。
                 // 同意键写 DataStore 后 prefs 快照流翻转，这里自动换到壳，不用自己维护状态。
                 if (AppGraph.prefs.privacyConsented) {
@@ -70,14 +70,11 @@ class MainActivity : AppCompatActivity() {
         handle(intent)
     }
 
-    /** `<scheme>://auth/callback`（新旧 scheme 都收）交给 OIDC；其余深链交给 [DeepLinks]（门未定时先攥着）。 */
+    /** `quetail://auth/callback`交给 OIDC；其余深链交给 [DeepLinks]（门未定时先攥着）。 */
     private fun handle(intent: Intent?) {
         val data = intent?.dataString ?: return
         val u = runCatching { java.net.URI(data) }.getOrNull()
-        val isCallback = u != null &&
-            u.scheme?.lowercase()?.let { it in DeepLinkRules.SCHEMES } == true &&
-            u.host?.lowercase() == "auth" && u.path == "/callback"
-        if (isCallback) {
+        if (OidcRules.isCallback(u)) {
             AppGraph.scope.launch { AppGraph.auth.finishOidc(data) }
         } else {
             val payload = if (u?.host.equals("mail", true))

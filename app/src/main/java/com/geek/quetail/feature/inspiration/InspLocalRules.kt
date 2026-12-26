@@ -3,7 +3,7 @@
 // 纯 Kotlin，配 JUnit 用例（InspLocalRulesTest.kt）。
 package com.geek.quetail.feature.inspiration
 
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 
 object InspLocalRules {
     val statuses = setOf("open", "done", "archived")
@@ -84,8 +84,8 @@ object InspLocalRules {
         return Inspiration(
             id = tempId(uid), raw = raw.trim(), title = t, summary = summary.trim(),
             tags = tags.map { it.trim() }.filter { it.isNotEmpty() }, status = "open",
-            // iOS 写 "ios"；Android 报自己的端标识（服务端认不认见 docs/Android开发文档.md §六，改 UmbraUrl.CLIENT_SRC 一处）
-            source_channel = UmbraUrl.CLIENT_SRC, created_at = iso, updated_at = iso,
+            // iOS 写 "ios"；Android 报自己的端标识（服务端认不认见 docs/Android开发文档.md §六，改 QuetailUrl.CLIENT_SRC 一处）
+            source_channel = QuetailUrl.CLIENT_SRC, created_at = iso, updated_at = iso,
             organize_status = if (t.isEmpty()) "pending" else "done",
             research = "", research_status = if (research) "queued" else "idle", research_at = "",
             uid = uid, updated_at_ms = nowMs, atts = null, dirty = true,
@@ -96,7 +96,7 @@ object InspLocalRules {
     fun pendingCount(items: List<Inspiration>, tombs: List<InspTomb>): Int = items.count { it.dirty == true } + tombs.size
 
     /**
-     * 换账号之后本机留下什么（umbra-ios#89，§5.5.2）：已同步过的清掉；carry 才留下没推上去的，
+     * 换账号之后本机留下什么（quetail-ios#89，§5.5.2）：已同步过的清掉；carry 才留下没推上去的，
      * 整数 id 换回按 uid 算的临时 id —— 留着旧 id 的话「帮我查查」会拿它去问新账号的服务端。墓碑由调用方一律丢。
      */
     fun rebaseForAccount(carry: Boolean, items: List<Inspiration>): List<Inspiration> {

@@ -1,4 +1,4 @@
-// 小号桌面小组件 · 任务（iOS: UmbraWidgets/UmbraTaskWidget.swift，规范增补 4.3）。
+// 小号桌面小组件 · 任务（iOS: QuetailWidgets/QuetailTaskWidget.swift，规范增补 4.3）。
 //
 // 有执行中任务：进度环 + 任务名，点击直达任务详情；没有：显示今天完成数（也是真实数据，不摆假任务）。
 // 快照超过 10 分钟没更新，右上角显示「更新于 HH:mm」。
@@ -42,7 +42,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraLight
+import com.geek.quetail.designsystem.QuetailLight
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -65,7 +65,7 @@ class TaskWidget : GlanceAppWidget() {
             val tick by WidgetBridge.tick.collectAsState()
             val now = maxOf(tick, System.currentTimeMillis())
             val snap by WidgetBridge.taskSnapshot.collectAsState()
-            // 未登录：画「请登录 Umbra」占位，**不读快照**（iOS TaskProvider.current 同）。登出时快照也已删掉。
+            // 未登录：画「请登录长尾雀」占位，**不读快照**（iOS TaskProvider.current 同）。登出时快照也已删掉。
             val signedOut by AppGraph.guard.locked.collectAsState()
             TaskWidgetContent(context, snap, signedOut, now)
         }
@@ -132,7 +132,7 @@ private fun TaskWidgetContent(context: Context, snap: TaskWidgetSnapshot?, signe
         else -> Column(card.clickable(deepLinkAction(context, "quetail://tasks"))) {
             WHeader(uiStr(R.string.wg_task_title), trailing = WidgetTimeRules.staleText(snap.savedAtMs, now))
             Spacer(GlanceModifier.defaultWeight())
-            // 快照不是今天写的就是 0（umbra-ios#85）：那个数是写入那一天的。
+            // 快照不是今天写的就是 0（quetail-ios#85）：那个数是写入那一天的。
             Text("${WidgetTimeRules.todayDone(snap, now)}", style = TextStyle(color = WTheme.text, fontSize = 34.sp, fontWeight = FontWeight.Bold))
             Text(uiStr(R.string.wg_task_done_today), style = TextStyle(color = WTheme.muted, fontSize = 12.sp))
         }
@@ -141,7 +141,7 @@ private fun TaskWidgetContent(context: Context, snap: TaskWidgetSnapshot?, signe
 
 /**
  * 进度环：底圈矢量（tint chip）+ 橙色弧 Bitmap + 中间百分比（650 → Bold、orangeText）。
- * 服务端没给步骤数时不编百分比（「…」），弧画 30% 当「进行中」示意（iOS UmbraTaskWidget 同）。
+ * 服务端没给步骤数时不编百分比（「…」），弧画 30% 当「进行中」示意（iOS QuetailTaskWidget 同）。
  * stroke 是 62 单位 viewBox 里的描边（出图：2×2 是 7，4×2 是 6，都按 viewBox 62 缩放到实际边长）。
  */
 @Composable
@@ -171,7 +171,7 @@ private fun ringArc(ctx: Context, sideDp: Float, strokeUnits: Float, fraction: F
         style = Paint.Style.STROKE
         strokeWidth = strokeUnits * unit
         strokeCap = Paint.Cap.ROUND
-        color = UmbraLight.orange.toArgb()
+        color = QuetailLight.orange.toArgb()
     }
     val r = 26f * unit
     val c = px / 2f

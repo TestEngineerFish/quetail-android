@@ -1,4 +1,4 @@
-// 「工作日」重复认法定节假日与调休（umbra#93）—— 纯判据：日历怎么拼、回包怎么分档、本地缓存怎么并。
+// 「工作日」重复认法定节假日与调休（quetail-server#93）—— 纯判据：日历怎么拼、回包怎么分档、本地缓存怎么并。
 // 对应 iOS Features/Reminder/HolidayCalendar.swift（三端约定写在那个文件头）：
 //   GET /calendar/cn-holidays?year=YYYY → {year, days:[{date,name,isOffDay}], stale, published?, rev?}
 //   · 端上同步时拉当年 + 次年；502 / 断网 / 旧服务端 → 保留本地已有的，不清；
@@ -7,8 +7,8 @@
 // 纯 Kotlin，不 import android.*。
 package com.geek.quetail.feature.reminder
 
-import com.geek.quetail.net.OfficialServer
 import com.geek.quetail.R
+import com.geek.quetail.net.OfficialServer
 import com.geek.quetail.app.uiStr
 
 import kotlinx.serialization.json.Json
@@ -89,14 +89,14 @@ object HolidayRules {
 
     /** 一轮拉取之后本地该存成什么样：不是这台服务端的从空开始；拿到的整年替换；没拿到的保留。 */
     fun merged(stored: HolidayCacheFile?, server: String, results: List<Pair<Int, CnHolidayFetch>>): HolidayCacheFile {
-        val years = (if (stored != null && OfficialServer.same(stored.server, server)) stored.years else null)?.toMutableMap() ?: mutableMapOf()
+        val years = (if (stored != null && OfficialServer.normalized(stored.server) == OfficialServer.normalized(server)) stored.years else null)?.toMutableMap() ?: mutableMapOf()
         for ((y, f) in results) f.entry?.let { years[y.toString()] = it }
         return HolidayCacheFile(server, years)
     }
 
     /** 推进该用的日历：存的那份是这台服务端的才用，否则 null（只认周六日）。 */
     fun calendar(file: HolidayCacheFile?, server: String): HolidayCalendar? {
-        if (file == null || !OfficialServer.same(file.server, server)) return null
+        if (file == null || OfficialServer.normalized(file.server) != OfficialServer.normalized(server)) return null
         return from(file.years.mapValues { it.value.days })
     }
 

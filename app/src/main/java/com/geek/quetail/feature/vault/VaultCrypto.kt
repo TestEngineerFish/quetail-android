@@ -1,4 +1,4 @@
-// 保险箱加密内核 —— 逐字节照抄 iOS VaultCore.swift:15-117（它又对齐 PC `UmbraPC/electron/core/vault/crypto.ts`）。
+// 保险箱加密内核 —— 逐字节照抄 iOS VaultCore.swift:15-117（它又对齐 PC `quetail-pc/electron/core/vault/crypto.ts`）。
 //
 // ⚠️ 这个文件**只许用 JVM 标准库**（javax.crypto / java.security / java.util.Base64），不许 import android.*：
 // JUnit 用例（VaultCryptoTest）拿 PC 原件生成的向量逐字节比对它，引进 android.util.Base64 就跑不了单测，
@@ -6,8 +6,8 @@
 //
 // 派生链（2SKD）：
 //   pwKey = PBKDF2-HMAC-SHA256(主密码 UTF-8 字节, salt, 600000, 32)   —— 不做 NFC/NFKC
-//   AUK   = HKDF-SHA256(ikm = pwKey ‖ decodeSecretKey(SK) 16 字节, salt = 同一 salt, info = "umbra-vault-auk-v1", 32)
-//   authHash = HKDF-SHA256(AUK, salt, "umbra-vault-auth-v1", 32) → hex
+//   AUK   = HKDF-SHA256(ikm = pwKey ‖ decodeSecretKey(SK) 16 字节, salt = 同一 salt, info = "quetail-vault-auk-v1", 32)
+//   authHash = HKDF-SHA256(AUK, salt, "quetail-vault-auth-v1", 32) → hex
 //   verifier = hex(SHA256(authHash 原始 32 字节))
 // 字符串密文 "v1:" + b64(iv) + ":" + b64(tag) + ":" + b64(ct)（**tag 在 ct 前**）；附件密文裸字节 iv(12)‖tag(16)‖ct。
 package com.geek.quetail.feature.vault
@@ -104,10 +104,10 @@ object VaultCrypto {
     fun deriveAUK(password: String, secretKey: String, salt: ByteArray): ByteArray {
         val pwKey = pbkdf2(password, salt)
         val sk = decodeSecretKey(secretKey)
-        return hkdf(pwKey + sk, salt, "umbra-vault-auk-v1")
+        return hkdf(pwKey + sk, salt, "quetail-vault-auk-v1")
     }
 
-    fun authHash(auk: ByteArray, salt: ByteArray): String = hkdf(auk, salt, "umbra-vault-auth-v1").toHex()
+    fun authHash(auk: ByteArray, salt: ByteArray): String = hkdf(auk, salt, "quetail-vault-auth-v1").toHex()
 
     /** verifier = SHA256(authHash 的**原始字节**)，不是 SHA256(hex 字符串)。 */
     fun verifierOf(authHashHex: String): String =

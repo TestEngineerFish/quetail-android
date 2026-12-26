@@ -49,16 +49,16 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.navigation.QuetailSheet
 import kotlinx.coroutines.delay
 
-private val capShape = RoundedCornerShape(UmbraDimens.radiusCard)
+private val capShape = RoundedCornerShape(QuetailDimens.radiusCard)
 private val rowShape = RoundedCornerShape(8.dp)
 
 /** 一张能力卡：未定的画完整卡，定了的收成 38 高回执行（点开回看当时的预览）。 */
@@ -75,7 +75,7 @@ fun CapCardBlock(b: ChatBlock.Cap) {
     val card = CapBlockRules.effective(b.card, now)
     if (b.supersededBy == null && CapCardRules.isCard(card)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CapCardRules.turnHead(b.turnOpen)?.let { Text(it, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 12.5.sp)) }
+            CapCardRules.turnHead(b.turnOpen)?.let { Text(it, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 12.5.sp)) }
             CapFullCard(b, card)
         }
     } else CapReceiptRow(b, card)
@@ -83,13 +83,13 @@ fun CapCardBlock(b: ChatBlock.Cap) {
 
 @Composable
 private fun CapFullCard(b: ChatBlock.Cap, c: CapCard) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     // 确认卡用 chip 底、无描边（设计侧 342）；卡里的预览区反过来用白
     Column(Modifier.fillMaxWidth().clip(capShape).background(t.chip)) {
         // 头：22 图标块 + 能力名 + 右端胶囊（执行端是别的电脑时卡头不写「在哪」，改在标题下面那一条）
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).background(t.track), contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.shield, t.muted, size = 13.dp, strokeWidth = 2f)
+                QuetailIcon(QuetailIconPaths.shield, t.muted, size = 13.dp, strokeWidth = 2f)
             }
             Spacer(Modifier.width(8.dp))
             Text(CapCardRules.headName(c), color = t.muted, style = TextStyle(fontSize = 12.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -104,7 +104,7 @@ private fun CapFullCard(b: ChatBlock.Cap, c: CapCard) {
             CapCardRules.runOnLine(c)?.let { (text, offline) ->
                 Row(Modifier.fillMaxWidth().clip(rowShape).background(if (offline) t.warningSoft else t.chip).padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.Top) {
-                    UmbraIcon(UmbraIconPaths.monitor, if (offline) t.warningText else t.muted, Modifier.padding(top = 2.dp), size = 14.dp, strokeWidth = 2f)
+                    QuetailIcon(QuetailIconPaths.monitor, if (offline) t.warningText else t.muted, Modifier.padding(top = 2.dp), size = 14.dp, strokeWidth = 2f)
                     Spacer(Modifier.width(7.dp))
                     Text(text, color = if (offline) t.warningText else t.text, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp))
                 }
@@ -132,7 +132,7 @@ private fun CapFullCard(b: ChatBlock.Cap, c: CapCard) {
 /** 一种警告一行：找不回 / 花钱 danger-soft，外来内容 / 执行代码 warning-soft。外来内容下面列没信任的域名，每个给「以后信任它」。 */
 @Composable
 private fun CapWarningRow(w: CapWarning, c: CapCard) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     val text = CapCardRules.warningText(w, c) ?: return
     val danger = CapCardRules.isDanger(w.kind)
     val ink = if (danger) t.dangerText else t.warningText
@@ -141,12 +141,12 @@ private fun CapWarningRow(w: CapWarning, c: CapCard) {
         Row(verticalAlignment = Alignment.Top) {
             // 每种警告前一颗 13 的图标（iOS CapCardViews warnIcon）；要花钱用 coins（设计侧 328 c，iOS 从 wallet 换回来）。
             val (icon, sw) = when (w.kind) {
-                "costs_money" -> com.geek.quetail.designsystem.UmbraExtraIcons.coins to 1.8f
-                "runs_code" -> UmbraIconPaths.code to 2f
-                "external_content" -> UmbraIconPaths.globe to 2f
-                else -> UmbraIconPaths.alertTriangle to 2f
+                "costs_money" -> com.geek.quetail.designsystem.QuetailExtraIcons.coins to 1.8f
+                "runs_code" -> QuetailIconPaths.code to 2f
+                "external_content" -> QuetailIconPaths.globe to 2f
+                else -> QuetailIconPaths.alertTriangle to 2f
             }
-            UmbraIcon(icon, ink, Modifier.padding(top = 2.dp), size = 13.dp, strokeWidth = sw)
+            QuetailIcon(icon, ink, Modifier.padding(top = 2.dp), size = 13.dp, strokeWidth = sw)
             Spacer(Modifier.width(8.dp))
             Text(text, color = ink, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp))
         }
@@ -169,7 +169,7 @@ private fun CapWarningRow(w: CapWarning, c: CapCard) {
 /** 「总是允许」记的范围：两档以上单选（默认 0 = 最窄），一档只出一行。 */
 @Composable
 private fun CapScope(b: ChatBlock.Cap, c: CapCard) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     CapCardRules.scopeOneLine(c)?.let { Text(it, color = t.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp)); return }
     val title = CapCardRules.scopeTitle(c) ?: return
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -192,7 +192,7 @@ private fun CapScope(b: ChatBlock.Cap, c: CapCard) {
 /** 按钮一行三等分（稿 E）：不要（文字钮）· 总是允许 · 这一次（主）；高用本端按钮规格 48（点按下限，设计侧 324 §6d）。在发的时候整行不能再点。 */
 @Composable
 private fun CapButtons(b: ChatBlock.Cap, c: CapCard) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     val list = CapCardRules.buttons(c)
     if (list.isEmpty()) return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -201,9 +201,9 @@ private fun CapButtons(b: ChatBlock.Cap, c: CapCard) {
                 .clickable(enabled = !b.deciding, role = Role.Button) { ChatStore.decideCap(c.callId, "reject") }, contentAlignment = Alignment.Center) {
                 Text(CapCardRules.buttonLabel(k), color = if (b.deciding) t.faint else t.muted, style = TextStyle(fontSize = 14.sp))
             }
-            "always" -> UmbraButton(CapCardRules.buttonLabel(k), { ChatStore.decideCap(c.callId, "always") }, Modifier.weight(1f),
-                kind = UmbraButtonKind.Secondary, height = 48.dp, enabled = !b.deciding)
-            else -> UmbraButton(CapCardRules.buttonLabel(k), { ChatStore.decideCap(c.callId, "once") }, Modifier.weight(1f),
+            "always" -> QuetailButton(CapCardRules.buttonLabel(k), { ChatStore.decideCap(c.callId, "always") }, Modifier.weight(1f),
+                kind = QuetailButtonKind.Secondary, height = 48.dp, enabled = !b.deciding)
+            else -> QuetailButton(CapCardRules.buttonLabel(k), { ChatStore.decideCap(c.callId, "once") }, Modifier.weight(1f),
                 height = 48.dp, enabled = !b.deciding)
         }
     }
@@ -214,7 +214,7 @@ private fun CapButtons(b: ChatBlock.Cap, c: CapCard) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CapPreviewView(p: CapPreview, full: Boolean = false) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     Column(Modifier.fillMaxWidth().clip(rowShape).background(t.card)) {
         val head = CapCardRules.segHead(p)
         val code = p as? CapPreview.Code
@@ -231,7 +231,7 @@ private fun CapPreviewView(p: CapPreview, full: Boolean = false) {
                     p.nodes.forEachIndexed { i, (label, sub) ->
                         if (i > 0) Text("→", color = t.faint, style = TextStyle(fontSize = 12.sp), modifier = Modifier.align(Alignment.CenterVertically))
                         Text(label + (sub?.let { " $it" } ?: ""), color = t.text, style = TextStyle(fontSize = 12.sp),
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(t.card).border(UmbraDimens.borderW, t.borderSoft, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp))
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(t.card).border(QuetailDimens.borderW, t.borderSoft, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp))
                     }
                 }
                 is CapPreview.Code -> CodeLines(if (folds) p.text.lines().take(CapCardRules.CODE_FOLD_LINES) else p.text.lines())
@@ -263,7 +263,7 @@ private fun CapPreviewView(p: CapPreview, full: Boolean = false) {
 /** 等宽、带行号；长行横向滚，不折行（脚本折行会误读）。 */
 @Composable
 private fun CodeLines(lines: List<String>) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     Row(Modifier.horizontalScroll(rememberScrollState())) {
         Column { lines.forEachIndexed { i, _ -> Text("${i + 1}", color = t.faint, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp), textAlign = TextAlign.End, modifier = Modifier.width(22.dp)) } }
         Spacer(Modifier.width(8.dp))
@@ -273,8 +273,8 @@ private fun CodeLines(lines: List<String>) {
 
 /** 全屏只读页（底部弹层撑满）：只看，不给任何动作。 */
 private fun openFullCode(p: CapPreview.Code) {
-    AppGraph.router.present(UmbraSheet("cap-code-${p.hashCode()}") { _ ->
-        val t = UmbraTheme.colors
+    AppGraph.router.present(QuetailSheet("cap-code-${p.hashCode()}") { _ ->
+        val t = QuetailTheme.colors
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(CapCardRules.segHead(p), color = t.muted, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
             Box(Modifier.fillMaxWidth().heightIn(max = 640.dp).clip(rowShape).background(t.bg).padding(10.dp).verticalScroll(rememberScrollState())) {
@@ -291,7 +291,7 @@ private fun openFullCode(p: CapPreview.Code) {
  */
 @Composable
 private fun DiffCell(cell: FieldDiffRules.Cell.Diff) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     var original by remember { mutableStateOf(false) }
     var opened by remember { mutableStateOf(emptySet<Int>()) }
     val style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp)
@@ -345,7 +345,7 @@ private fun DiffCell(cell: FieldDiffRules.Cell.Diff) {
  */
 @Composable
 private fun FoldedFieldValue(v: String, modifier: Modifier) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     var open by remember { mutableStateOf(false) }
     val style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp)
     Column(modifier) {
@@ -389,7 +389,7 @@ private fun FoldedFieldValue(v: String, modifier: Modifier) {
 
 @Composable
 private fun CapReceiptRow(b: ChatBlock.Cap, card: CapCard) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     val r = CapCardRules.receipt(card, b.supersededBy)
     val (bg, fg) = when (r.pill) {
         CapPill.Ok -> t.successSoft to t.success
@@ -406,7 +406,7 @@ private fun CapReceiptRow(b: ChatBlock.Cap, card: CapCard) {
             .padding(start = 12.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.clip(CircleShape).background(bg).padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 // 正在做：12 的转圈（同一颗 spinnerArc，设计侧 324 §6a）
-                if (r.pill == CapPill.Busy) { com.geek.quetail.designsystem.UmbraSpinningIcon(UmbraIconPaths.spinnerArc, fg, 12.dp); Spacer(Modifier.width(4.dp)) }
+                if (r.pill == CapPill.Busy) { com.geek.quetail.designsystem.QuetailSpinningIcon(QuetailIconPaths.spinnerArc, fg, 12.dp); Spacer(Modifier.width(4.dp)) }
                 Text(r.label, color = fg, style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold), maxLines = 1)
             }
             Spacer(Modifier.width(8.dp))
@@ -415,7 +415,7 @@ private fun CapReceiptRow(b: ChatBlock.Cap, card: CapCard) {
             // 行尾［撤销］（330 五.1 稿 D）：12 muted 文字钮；点了换转圈「正在撤销」（faint），行的其他部分不动。
             if (b.undoing) {
                 Spacer(Modifier.width(8.dp))
-                com.geek.quetail.designsystem.UmbraSpinningIcon(UmbraIconPaths.spinnerArc, t.faint, 11.dp)
+                com.geek.quetail.designsystem.QuetailSpinningIcon(QuetailIconPaths.spinnerArc, t.faint, 11.dp)
                 Spacer(Modifier.width(4.dp))
                 Text(uiStr(R.string.ccp_undoing), color = t.faint, style = TextStyle(fontSize = 12.sp), maxLines = 1)
             } else if (CapCardRules.showsUndo(card, b.undoBlocked)) {
@@ -480,15 +480,15 @@ private fun ReceiptLine(parts: CapCardRules.ReceiptParts?, plain: String, tail: 
 /** 「看了 N 样东西」（314 a / 稿 L）：无框、12 muted、眼睛 13 + 小箭头；点开逐行「能力 · 动作　对象」。 */
 @Composable
 fun CapReadsRow(b: ChatBlock.CapReads) {
-    val t = UmbraTheme.colors
+    val t = QuetailTheme.colors
     var open by remember(b.id) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.heightIn(min = 32.dp).clickable(role = Role.Button) { open = !open }, verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(UmbraIconPaths.eye, t.muted, size = 13.dp, strokeWidth = 2f)
+            QuetailIcon(QuetailIconPaths.eye, t.muted, size = 13.dp, strokeWidth = 2f)
             Spacer(Modifier.width(5.dp))
             Text(CapCardRules.readHead(b.items.size), color = t.muted, style = TextStyle(fontSize = 12.sp))
             Spacer(Modifier.width(3.dp))
-            UmbraIcon(UmbraIconPaths.chevronRight, t.muted, Modifier.rotate(if (open) 90f else 0f), size = 12.dp, strokeWidth = 2f)
+            QuetailIcon(QuetailIconPaths.chevronRight, t.muted, Modifier.rotate(if (open) 90f else 0f), size = 12.dp, strokeWidth = 2f)
         }
         if (open) for (c in b.items) Text(CapCardRules.readLine(c), color = t.faint, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp),
             modifier = Modifier.padding(start = 18.dp))
@@ -498,11 +498,11 @@ fun CapReadsRow(b: ChatBlock.CapReads) {
 /** 带保险箱密钥的工作流说明卡（稿 I，手机用 body_remote）：锁 + 「工作流 · 秘书不能动」，无胶囊、无按钮。 */
 @Composable
 fun CapNoticeCard(n: CapNotice) {
-    val t = UmbraTheme.colors
-    Column(Modifier.fillMaxWidth().clip(capShape).background(t.card).border(UmbraDimens.borderW, t.border, capShape).padding(horizontal = 14.dp, vertical = 12.dp),
+    val t = QuetailTheme.colors
+    Column(Modifier.fillMaxWidth().clip(capShape).background(t.card).border(QuetailDimens.borderW, t.border, capShape).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(UmbraIconPaths.lock, t.muted, size = 14.dp, strokeWidth = 2f)
+            QuetailIcon(QuetailIconPaths.lock, t.muted, size = 14.dp, strokeWidth = 2f)
             Spacer(Modifier.width(7.dp))
             Text(CapNotice.HEAD, color = t.muted, style = TextStyle(fontSize = 12.5.sp))
         }

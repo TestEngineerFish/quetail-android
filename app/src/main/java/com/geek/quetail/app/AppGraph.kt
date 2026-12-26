@@ -9,7 +9,7 @@ import com.geek.quetail.net.Ledger
 import com.geek.quetail.net.Prefs
 import com.geek.quetail.net.SecureStore
 import com.geek.quetail.net.SessionStore
-import com.geek.quetail.net.UmbraHttp
+import com.geek.quetail.net.QuetailHttp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -55,7 +55,7 @@ object AppGraph {
     lateinit var prefs: Prefs; private set
     lateinit var secure: SecureStore; private set
     lateinit var session: SessionStore; private set
-    lateinit var http: UmbraHttp; private set
+    lateinit var http: QuetailHttp; private set
     lateinit var auth: AuthService; private set
     lateinit var socket: ChatSocket; private set
     lateinit var guard: SessionGuard; private set
@@ -67,7 +67,7 @@ object AppGraph {
         prefs = Prefs(context, scope)
         secure = SecureStore(context)
         session = SessionStore(secure)
-        http = UmbraHttp(prefs, session) { Ledger.of(prefs[Prefs.K.ledger]) }
+        http = QuetailHttp(prefs, session) { Ledger.of(prefs[Prefs.K.ledger]) }
         auth = AuthService(http, session, prefs, scope)
         socket = ChatSocket(http.client, prefs, session, auth, scope)
         guard = SessionGuard(prefs, auth, router, scope)

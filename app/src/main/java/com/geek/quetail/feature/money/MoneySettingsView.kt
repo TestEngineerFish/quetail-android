@@ -1,7 +1,7 @@
 // 记账设置页（018-补充 §一，文案按批次 019 §2.1 定稿）。照 iOS Features/Money/MoneySettingsView.swift。
 //
 // 入口是记账页页头的齿轮 —— **只影响一个功能的设置，归那个功能的齿轮**（settingsHome.moveOut）。
-// 走已有的设置分组渲染器（settingSection / UmbraSettingRow），不另画一套分组卡。
+// 走已有的设置分组渲染器（settingSection / QuetailSettingRow），不另画一套分组卡。
 //
 // ⚠️ 稿里的四组八行，这一期只做得出三组：「预算」这个功能整体还不存在（服务端没有表也没有路由），
 // 所以「预算」那一行、以及依赖它的「超支提醒」都做不出来 —— 摆一颗点了没有目的地的钮，正是设计侧反对的东西。
@@ -22,14 +22,14 @@ import androidx.compose.ui.res.stringResource
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraPhaseFailedCard
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraScreenPhase
-import com.geek.quetail.designsystem.UmbraSettingRow
-import com.geek.quetail.designsystem.UmbraSkeleton
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailPhaseFailedCard
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailScreenPhase
+import com.geek.quetail.designsystem.QuetailSettingRow
+import com.geek.quetail.designsystem.QuetailSkeleton
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.designsystem.settingSection
 import com.geek.quetail.navigation.Route
 import com.geek.quetail.net.ImagePurpose
@@ -50,7 +50,7 @@ private fun pickOptions(key: String): List<Pair<String, String>> = when (key) {
 
 private fun pickTitle(key: String) = if (key == "money.defaultCategory") uiStr(R.string.ms_def_cat) else uiStr(R.string.ms_def_dir)
 
-/** 记账设置。iOS: MoneySettingsView.swift UmbraMoneySettingsView */
+/** 记账设置。iOS: MoneySettingsView.swift QuetailMoneySettingsView */
 @Composable
 fun MoneySettingsView() {
     val scope = rememberCoroutineScope()
@@ -90,22 +90,22 @@ fun MoneySettingsView() {
     val running = rules.count { !it.paused && it.next_at_ms > 0 }
     val recurValue = if (!recurLoaded) uiStr(R.string.s_b705ce18) else if (running == 0) uiStr(R.string.ms_unset) else uiStr(R.string.ms_running, running)
     val catsRows = listOf(
-        UmbraSettingRow(label = if (readonly) uiStr(R.string.s_88c729a6) else uiStr(R.string.ms_cats), value = catsValue, chevron = true, action = { AppGraph.router.go(Route.MoneyCats) }),
-        UmbraSettingRow(label = uiStr(R.string.s_6bfdd1ac), value = recurValue, chevron = true, action = { AppGraph.router.go(Route.MoneyRecur) }),
+        QuetailSettingRow(label = if (readonly) uiStr(R.string.s_88c729a6) else uiStr(R.string.ms_cats), value = catsValue, chevron = true, action = { AppGraph.router.go(Route.MoneyCats) }),
+        QuetailSettingRow(label = uiStr(R.string.s_6bfdd1ac), value = recurValue, chevron = true, action = { AppGraph.router.go(Route.MoneyRecur) }),
     )
 
     // MARK: 记一笔（两个默认值**只作用于「新建」**：编辑既有账目时永远读那条账自己的值）
-    fun pickRow(label: String, key: String, fallback: String): UmbraSettingRow {
+    fun pickRow(label: String, key: String, fallback: String): QuetailSettingRow {
         // `values.let`：MoneySettings.string 读的是 values.value，这里经由订阅到的 values 读，值一变这一行跟着重画。
         val cur = values.let { MoneySettings.string(key, fallback) }
         val shown = pickOptions(key).firstOrNull { it.first == cur }?.second ?: cur
-        return UmbraSettingRow(
+        return QuetailSettingRow(
             label = label, value = shown, chevron = true, enabled = key !in busy,
             action = {
                 // 两个选项的选择器不值得一个新页面：iOS 用系统 confirmationDialog，这里用行式底部弹层。
-                UmbraChoice.present(
+                QuetailChoice.present(
                     title = pickTitle(key),
-                    items = pickOptions(key).map { (wire, text) -> UmbraChoiceItem(text) { put(key, JsonPrimitive(wire)) } },
+                    items = pickOptions(key).map { (wire, text) -> QuetailChoiceItem(text) { put(key, JsonPrimitive(wire)) } },
                     key = "money-set-$key",
                 )
             },
@@ -120,7 +120,7 @@ fun MoneySettingsView() {
     val visionOn = values.let { MoneySettings.bool("money.visionEnabled", true) }
     val visionFoot = stringResource(if (visionOn) R.string.moneySet_visionFootOn else R.string.moneySet_visionFootOff) +
         " " + stringResource(R.string.moneySet_shotQualityFoot)
-    val visionRow = UmbraSettingRow(
+    val visionRow = QuetailSettingRow(
         label = stringResource(R.string.moneySet_visionLabel),
         sub = stringResource(R.string.moneySet_visionSub),
         toggle = visionOn,
@@ -129,7 +129,7 @@ fun MoneySettingsView() {
     )
     val qualityRow = imageQualityRow(ImagePurpose.Money, stringResource(R.string.imgQ_rowShot), loadedOnce, tierPx, busy.keys, ::put)
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.s_47c10423),
         onBack = { AppGraph.router.back() },
         refreshing = refreshing,
@@ -144,19 +144,19 @@ fun MoneySettingsView() {
         },
     ) {
         // 首屏三态走公共判据：没拉到过时，在拉 → 骨架，拉失败 → 错误卡。错误卡照 iOS 用这一屏自己那句原因、只带「重试」。
-        when (val phase = UmbraScreenPhase.resolve(hasContent = loadedOnce, loading = !failed, loadedOnce = false, offline = false)) {
-            UmbraScreenPhase.Skeleton -> { item(key = "skeleton") { UmbraSkeleton() }; return@UmbraScreen }
-            is UmbraScreenPhase.Failed -> {
+        when (val phase = QuetailScreenPhase.resolve(hasContent = loadedOnce, loading = !failed, loadedOnce = false, offline = false)) {
+            QuetailScreenPhase.Skeleton -> { item(key = "skeleton") { QuetailSkeleton() }; return@QuetailScreen }
+            is QuetailScreenPhase.Failed -> {
                 item(key = "skeleton") {
-                    UmbraPhaseFailedCard(
+                    QuetailPhaseFailedCard(
                         phase.offline, { MoneyStore.launch { MoneySettings.retry() } }, Modifier.fillMaxWidth(),
                         title = uiStr(R.string.ms_load_fail), checkServer = false,
                         body = uiStr(R.string.ms_load_hint),
                     )
                 }
-                return@UmbraScreen
+                return@QuetailScreen
             }
-            is UmbraScreenPhase.Content -> Unit
+            is QuetailScreenPhase.Content -> Unit
         }
         // 稿里这一组叫「分类与预算」。预算不存在，组名跟着内容走。footer 只写人话，token 名进注释不进正文。
         settingSection("cats", uiStr(R.string.ms_cats_recur), catsRows, footer = uiStr(R.string.ms_recur_hint))
@@ -173,7 +173,7 @@ fun MoneySettingsView() {
 }
 
 /**
- * 画质那一行（iOS Features/Me/ImageQualityRow.swift UmbraImageQualityRow.row）。和聊天的「发图画质」是同一个件：
+ * 画质那一行（iOS Features/Me/ImageQualityRow.swift QuetailImageQualityRow.row）。和聊天的「发图画质」是同一个件：
  * 控件共用、**默认值不共用**（键是 image.quality.<用途>，默认值由服务端给）。
  * 设置还没拉到时**不画一个猜的档位**；像素数一个都不写死，从服务端那份 image_tiers 取，拿不到就说还没拿到。
  */
@@ -185,8 +185,8 @@ private fun imageQualityRow(
     tierPx: Map<String, Int>,
     busyKeys: Set<String>,
     put: (String, JsonPrimitive) -> Unit,
-): UmbraSettingRow {
-    val c = UmbraTheme.colors
+): QuetailSettingRow {
+    val c = QuetailTheme.colors
     val unknown = stringResource(R.string.imgQ_unknown)
     val labels = mapOf(
         ImageTier.Saver to stringResource(R.string.imgQ_tierSaver),
@@ -207,15 +207,15 @@ private fun imageQualityRow(
         }
     }
     val tier = MoneySettings.imageTier(purpose)
-    if (!loadedOnce || tier == null) return UmbraSettingRow(label = label, sub = unknown, tint = c.faint)
-    return UmbraSettingRow(
+    if (!loadedOnce || tier == null) return QuetailSettingRow(label = label, sub = unknown, tint = c.faint)
+    return QuetailSettingRow(
         label = label, sub = hints[tier], value = labels[tier], chevron = true, enabled = purpose.settingKey !in busyKeys,
         action = {
             // 弹出选择：每一项带那一档的人话，选之前就能比。
-            UmbraChoice.present(
+            QuetailChoice.present(
                 title = label,
                 items = ImageTier.entries.map { t ->
-                    UmbraChoiceItem(labels.getValue(t), note = hints[t], checked = t == tier) {
+                    QuetailChoiceItem(labels.getValue(t), note = hints[t], checked = t == tier) {
                         // 已经是这一档就别发请求：一次没有变化的 PUT 会让行白灰一下，看起来像点错了。
                         if (t != tier) put(purpose.settingKey, JsonPrimitive(t.wire))
                     }

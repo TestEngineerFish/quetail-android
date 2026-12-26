@@ -1,4 +1,4 @@
-// 小组件的快照模型与「随时间重算」的判据 —— 照抄 iOS Utils/WidgetSnapshot.swift（umbra-ios#85）。
+// 小组件的快照模型与「随时间重算」的判据 —— 照抄 iOS Utils/WidgetSnapshot.swift（quetail-ios#85）。
 // 纯 Kotlin（不 import android.*），配 JUnit 用例 WidgetTimeRulesTest.kt（输入输出照抄 Tools/swifttests/WidgetSnapshotTests.swift）。
 //
 // ## 为什么要「随时间重算」（iOS 文件头原话的要点）
@@ -52,7 +52,7 @@ data class TaskWidgetSnapshot(
     val percent: Double? get() = if (stepsTotal > 0) stepsDone.toDouble() / stepsTotal else null
 }
 
-/** 提醒快照的一行（iOS: UmbraReminderSnapshot.Row）。Android 只在内存里用，不落盘，所以没有旧快照兜底那一支。 */
+/** 提醒快照的一行（iOS: QuetailReminderSnapshot.Row）。Android 只在内存里用，不落盘，所以没有旧快照兜底那一支。 */
 data class ReminderWidgetRow(
     val id: String,
     val text: String,

@@ -33,9 +33,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * 「后台路径」标记 —— 对应 iOS 的 `@TaskLocal UmbraInitiator.background`。
+ * 「后台路径」标记 —— 对应 iOS 的 `@TaskLocal QuetailInitiator.background`。
  * 同步、轮询、重连补拉、续期、启动问门都包在 `withContext(BackgroundWork)` 里，统一出口就不会给它们打
- * `X-Umbra-Initiator: user`（作息统计「宁可少标」）。
+ * `X-Quetail-Initiator: user`（作息统计「宁可少标」）。
  */
 object BackgroundWork : AbstractCoroutineContextElement(Key) {
     object Key : CoroutineContext.Key<BackgroundWork>
@@ -56,7 +56,7 @@ sealed interface HttpResult {
     data class Blocked(val path: String) : HttpResult
 }
 
-/** [UmbraHttp.bytes] 的结果。Ok 的 [data] 是原样字节；TooLarge = 超过调用方给的上限，读到一半就停了。 */
+/** [QuetailHttp.bytes] 的结果。Ok 的 [data] 是原样字节；TooLarge = 超过调用方给的上限，读到一半就停了。 */
 sealed interface BytesResult {
     class Ok(val status: Int, val data: ByteArray, val headers: okhttp3.Headers) : BytesResult
     /** [body]：失败时服务端回的那段正文（JSON 原文；不是自己的服务端时为空），要读码以外字段（如 `state`）的调用方自己解。 */
@@ -81,15 +81,15 @@ val ApiResult<*>.isOk get() = this is ApiResult.Ok
  * 统一出口 —— 对应 iOS NetworkConfig 里那个「所有响应都经过一处」的出口。所有 HTTP 请求只走这里：
  *
  * 1. 请求闸：未登录只放行 `/auth/…` 与 `/health`；
- * 2. `Authorization: Bearer`（每次真读令牌）；不再带已退役的 `X-Umbra-Token`；
- * 3. 3 秒内有真实输入且不在后台路径 → `X-Umbra-Initiator: user`；
+ * 2. `Authorization: Bearer`（每次真读令牌）；
+ * 3. 3 秒内有真实输入且不在后台路径 → `X-Quetail-Initiator: user`；
  * 4. 记账路径自动追加 `ledger=`；
  * 5. 响应：会话失效 → 交给 [onSessionInvalid]（带上**发请求时那把**令牌）；401 普通码只记「凭证被拒」不登出；
  * 6. 连不上 → 记离线；2xx → 记在线。
  *
  * 重定向不交给 OkHttp：只跟同主机（含 http→https 升级），跨源 3xx 当失败。
  */
-class UmbraHttp(
+class QuetailHttp(
     private val prefs: Prefs,
     private val session: SessionStore,
     private val ledger: () -> Ledger,
@@ -127,7 +127,7 @@ class UmbraHttp(
         }
         if (q.isNotEmpty()) {
             sb.append(if (path.contains('?')) '&' else '?')
-            sb.append(q.entries.joinToString("&") { "${UmbraUrl.value(it.key)}=${UmbraUrl.value(it.value.toString())}" })
+            sb.append(q.entries.joinToString("&") { "${QuetailUrl.value(it.key)}=${QuetailUrl.value(it.value.toString())}" })
         }
         return sb.toString()
     }
@@ -244,7 +244,7 @@ class UmbraHttp(
         // 没人接就整个崩。这里当作一次失败返回，文案同 iOS NetworkError.invalidURL。
         val fullUrl = full.toHttpUrlOrNull() ?: return Exchange.Gave(HttpResult.Fail(0, "invalid_url", uiStr(R.string.uh_bad_url)))
         // raw 一律当自己的服务端（地址就是拿 server 拼的），行为与拆出这一段之前完全一样；bytes 才按地址判。
-        val ours = ours ?: UmbraUrl.isServer(server, fullUrl.toString())
+        val ours = ours ?: QuetailUrl.isServer(server, fullUrl.toString())
         if (ours) {
             val basePath = server.toHttpUrlOrNull()?.encodedPath ?: ""
             if (SessionRequestGate.blocks(prefs.signedOut, fullUrl.encodedPath, basePath)) return Exchange.Gave(HttpResult.Blocked(path))
@@ -278,7 +278,7 @@ class UmbraHttp(
                     val loc = resp.header("Location")
                     resp.close()
                     val next = loc?.let { req.url.resolve(it) }
-                    if (next != null && UmbraUrl.followsRedirect(req.url.toString(), next.toString())) {
+                    if (next != null && QuetailUrl.followsRedirect(req.url.toString(), next.toString())) {
                         req = req.newBuilder().url(next).build(); hops++; continue
                     }
                     if (next != null && followHttpsAway && next.isHttps) {
@@ -313,8 +313,8 @@ class UmbraHttp(
         val code = SessionRevokeRules.errorCode { resp.header(it) }
         note(resp, sentToken)
         if (resp.code in 200..299) return HttpResult.Ok(resp.code, text, resp.headers)
-        // 分档看错误头（先 X-Quetail-Error，回退 X-Umbra-Error），没有再看 body 的 code；detail 只用来显示
-        val parsed = runCatching { UmbraJson.parseToJsonElement(text).jsonObject }.getOrNull()
+        // 分档看错误头 X-Quetail-Error，没有再看 body 的 code；detail 只用来显示
+        val parsed = runCatching { QuetailJson.parseToJsonElement(text).jsonObject }.getOrNull()
         val bodyCode = parsed?.get("code")?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }
         val detail = parsed?.get("detail")?.let { d -> runCatching { d.jsonPrimitive.content }.getOrElse { d.toString() } }
         return HttpResult.Fail(resp.code, code ?: bodyCode, detail, text, resp.headers)
@@ -325,7 +325,7 @@ class UmbraHttp(
     /** GET 并解码。**null = 没拉到**（离线 / 失败 / 解不开），与「空」严格区分。 */
     suspend fun <T> get(path: String, ser: KSerializer<T>, query: Map<String, Any?> = emptyMap(), timeoutMs: Long? = null): T? =
         when (val r = raw("GET", path, query, timeoutMs = timeoutMs)) {
-            is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString(ser, r.body) }.getOrNull()
+            is HttpResult.Ok -> runCatching { QuetailJson.decodeFromString(ser, r.body) }.getOrNull()
             else -> null
         }
 
@@ -340,8 +340,8 @@ class UmbraHttp(
         val rb = body?.toString()?.toRequestBody(JSON)
         return when (val r = raw(method, path, query, rb, headers, timeoutMs)) {
             is HttpResult.Ok -> {
-                val v = if (r.body.isBlank()) runCatching { UmbraJson.decodeFromString(ser, "{}") }.getOrNull()
-                else runCatching { UmbraJson.decodeFromString(ser, r.body) }.getOrNull()
+                val v = if (r.body.isBlank()) runCatching { QuetailJson.decodeFromString(ser, "{}") }.getOrNull()
+                else runCatching { QuetailJson.decodeFromString(ser, r.body) }.getOrNull()
                 if (v != null) ApiResult.Ok(v) else ApiResult.Err(r.status, "decode", uiStr(R.string.uh_bad_format))
             }
             is HttpResult.Fail -> ApiResult.Err(r.status, r.code, r.detail)

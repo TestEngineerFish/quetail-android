@@ -9,7 +9,7 @@ package com.geek.quetail.feature.money
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraScreenPhase
+import com.geek.quetail.designsystem.QuetailScreenPhase
 import com.geek.quetail.net.Ledger
 import com.geek.quetail.net.Prefs
 import kotlinx.coroutines.async
@@ -62,7 +62,7 @@ object MoneyStore {
     val loadedLedger: StateFlow<Ledger?> = _loadedLedger
     private val reloadGate = MoneyReloadGate()
 
-    /** 当前账本。正本在 Prefs 的 `umbra.money.ledger`（统一出口读它补 ledger=），这里只是镜像。 */
+    /** 当前账本。正本在 Prefs 的 `quetail.money.ledger`（统一出口读它补 ledger=），这里只是镜像。 */
     val ledger: StateFlow<Ledger> = AppGraph.prefs.snapshot.map { Ledger.of(it[Prefs.K.ledger]) }
         .stateIn(AppGraph.scope, SharingStarted.Eagerly, Ledger.of(AppGraph.prefs[Prefs.K.ledger]))
     private val currentLedger: Ledger get() = Ledger.of(AppGraph.prefs[Prefs.K.ledger])
@@ -86,7 +86,7 @@ object MoneyStore {
         }
     val rcptTruncated: Boolean get() = (_rcptRows.value?.size ?: 0) < _rcptTotal.value
 
-    // MARK: 按 id 找一笔（umbra-ios#37）
+    // MARK: 按 id 找一笔（quetail-ios#37）
 
     /** 不在 entries / rcptRows 里、但被人打开过的那几笔（按它所在的月单独拉回来的）。 */
     private val looked = HashMap<String, MoneyEntryDTO>()
@@ -121,7 +121,7 @@ object MoneyStore {
     val hasContent: Boolean get() = _stats.value != null
 
     /** 这一屏该画什么。`.Idle` 也算 loading：中间这一帧画空态会闪一下假的「还没有记录」。 */
-    fun screenPhase(offline: Boolean): UmbraScreenPhase = UmbraScreenPhase.resolve(
+    fun screenPhase(offline: Boolean): QuetailScreenPhase = QuetailScreenPhase.resolve(
         hasContent, _phase.value == Phase.Loading || _phase.value == Phase.Idle, _loadedOnce.value, offline,
     )
 
@@ -129,7 +129,7 @@ object MoneyStore {
     val catsLoadedOnce: StateFlow<Boolean> = _catsLoadedOnce
 
     /** 只吃分类的页面用这个：统计挂了但分类好着的时候，分类管理页本身是能用的。 */
-    fun catsScreenPhase(offline: Boolean): UmbraScreenPhase = UmbraScreenPhase.resolve(
+    fun catsScreenPhase(offline: Boolean): QuetailScreenPhase = QuetailScreenPhase.resolve(
         _cats.value.isNotEmpty(), _phase.value == Phase.Loading || _phase.value == Phase.Idle, _catsLoadedOnce.value, offline,
     )
 
@@ -139,7 +139,7 @@ object MoneyStore {
     private val _recurFirstLoading = MutableStateFlow(true)
     val recurFirstLoading: StateFlow<Boolean> = _recurFirstLoading
 
-    fun recurScreenPhase(offline: Boolean): UmbraScreenPhase = UmbraScreenPhase.resolve(
+    fun recurScreenPhase(offline: Boolean): QuetailScreenPhase = QuetailScreenPhase.resolve(
         _recurRules.value.isNotEmpty(), _recurFirstLoading.value, _recurLoadedOnce.value, offline,
     )
 

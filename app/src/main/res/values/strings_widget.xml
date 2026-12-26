@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 小组件 / 进行中通知 / 桌面快捷方式（feature/widget、feature/shortcut）的文案。
-     小组件名与说明照抄 iOS UmbraWidgets（configurationDisplayName / description，iOS 写死中文）。 -->
+     小组件名与说明照抄 iOS QuetailWidgets（configurationDisplayName / description，iOS 写死中文）。 -->
 <resources>
     <string name="widget_task_name">任务</string>
     <string name="widget_task_desc">执行中任务的进度；没有时显示今天完成数。</string>

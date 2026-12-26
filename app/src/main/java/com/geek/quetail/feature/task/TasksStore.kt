@@ -3,7 +3,7 @@ package com.geek.quetail.feature.task
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraScreenPhase
+import com.geek.quetail.designsystem.QuetailScreenPhase
 import com.geek.quetail.model.KnownDevice
 import com.geek.quetail.model.TaskDetail
 import com.geek.quetail.model.TaskItem
@@ -12,8 +12,8 @@ import com.geek.quetail.navigation.TabBadges
 import com.geek.quetail.net.BackgroundWork
 import com.geek.quetail.net.HttpResult
 import com.geek.quetail.net.SessionGuardRules
-import com.geek.quetail.net.UmbraJson
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailJson
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.str
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -81,7 +81,7 @@ object TasksStore {
 
     // MARK: - 计数（工具页卡底 + 底栏角标；iOS ToolHomeView.swift:95 与 AppShell.swift:80 同一个判据）
 
-    /** 执行中（状态映射同 UmbraStatus(taskStatus:) 的 running 档）。 */
+    /** 执行中（状态映射同 QuetailStatus(taskStatus:) 的 running 档）。 */
     fun runningCount(list: List<TaskItem> = _items.value) = list.count { taskStatusOf(it.status) == TaskStatusKind.Running }
     fun failedCount(list: List<TaskItem> = _items.value) = list.count { taskStatusOf(it.status) == TaskStatusKind.Failed }
     /** 挂起且可以接着跑的。 */
@@ -97,8 +97,8 @@ object TasksStore {
     }
 
     /** 首屏三态（offline 由页面传进来，别在这儿读全局 —— 一个页面只订阅一处）。 */
-    fun screenPhase(offline: Boolean): UmbraScreenPhase =
-        UmbraScreenPhase.resolve(_items.value.isNotEmpty(), _firstLoading.value, _loadedOnce.value, offline)
+    fun screenPhase(offline: Boolean): QuetailScreenPhase =
+        QuetailScreenPhase.resolve(_items.value.isNotEmpty(), _firstLoading.value, _loadedOnce.value, offline)
 
     // MARK: - 生命周期（TaskModule 在守卫上登记）
 
@@ -172,7 +172,7 @@ object TasksStore {
     suspend fun loadTasks() {
         val gen = AppGraph.guard.generation
         val fetched = AppGraph.http.get("/tasks", ListSerializer(TaskItem.serializer()), mapOf("limit" to LIST_LIMIT))
-        // 请求在半路时会话换了（被踢 / 登出 / 换号）：回包是上一个会话的，不写、不发通知（refs TestEngineerFish/umbra#134）。
+        // 请求在半路时会话换了（被踢 / 登出 / 换号）：回包是上一个会话的，不写、不发通知（refs TestEngineerFish/quetail-server#134）。
         if (!SessionGuardRules.stillCurrent(gen, AppGraph.guard.generation, AppGraph.guard.locked.value)) return
         // 拉失败（null）就保留旧列表 —— 刷新失败不该把已经在屏幕上的东西抹掉。
         if (fetched != null) {
@@ -180,7 +180,7 @@ object TasksStore {
             _loadedOnce.value = true
             syncBadge()
             com.geek.quetail.feature.widget.WidgetBridge.syncTasks(fetched)
-            // 同 iOS UmbraWidgetBridge.syncTasks：小组件快照与进行中通知同源同 tick（灵动岛 Android 没有，换成进行中通知）。
+            // 同 iOS QuetailWidgetBridge.syncTasks：小组件快照与进行中通知同源同 tick（灵动岛 Android 没有，换成进行中通知）。
         }
         // 无论成没成，首屏那一轮到此有结果了（成没成由 loadedOnce 说）。
         _firstLoading.value = false
@@ -225,11 +225,11 @@ object TasksStore {
     suspend fun loadTaskDetail(id: String) {
         val gen = AppGraph.guard.generation
         val epoch = detailEpoch[id] ?: 0
-        val r = AppGraph.http.raw("GET", "/tasks/${UmbraUrl.segment(id)}")
+        val r = AppGraph.http.raw("GET", "/tasks/${QuetailUrl.segment(id)}")
         // 另一个账号恰好点开同号任务时，页面代次相同也不能接收上次登录的回包。
         if (!SessionGuardRules.stillCurrent(gen, AppGraph.guard.generation, AppGraph.guard.locked.value)) return
         if (!TaskDetailRules.acceptsResponse(id in openDetails, epoch, detailEpoch[id] ?: 0)) return
-        val detail = (r as? HttpResult.Ok)?.let { runCatching { UmbraJson.decodeFromString(TaskDetail.serializer(), it.body) }.getOrNull() }
+        val detail = (r as? HttpResult.Ok)?.let { runCatching { QuetailJson.decodeFromString(TaskDetail.serializer(), it.body) }.getOrNull() }
         if (detail != null) {
             _details.value = _details.value + (id to detail)
             _detailMiss.value = _detailMiss.value - id
@@ -258,7 +258,7 @@ object TasksStore {
     suspend fun stopTask(id: String): Boolean {
         // 本机停的不发「已取消」通知（设计侧批次 201 第 7 条）：记号要在请求之前打，收尾就在下面那次重拉里
         com.geek.quetail.feature.widget.TaskLocalStops.mark(id)
-        val r = AppGraph.http.raw("POST", "/tasks/${UmbraUrl.segment(id)}/stop")
+        val r = AppGraph.http.raw("POST", "/tasks/${QuetailUrl.segment(id)}/stop")
         if (r !is HttpResult.Ok) com.geek.quetail.feature.widget.TaskLocalStops.unmark(id)
         loadTasks()
         return r is HttpResult.Ok
@@ -270,7 +270,7 @@ object TasksStore {
     private suspend fun postTaskAction(path: String): TaskRetryResponse = when (val r = AppGraph.http.raw("POST", path)) {
         is HttpResult.Ok -> TaskRetryResponse(r.status, null, null, "HTTP ${r.status}")
         is HttpResult.Fail -> {
-            val o = runCatching { UmbraJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()
+            val o = runCatching { QuetailJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()
             fun s(k: String) = (o?.get(k) as? JsonPrimitive)?.takeIf { it.isString }?.content
             TaskRetryResponse(r.status, s("code") ?: r.code, s("state"), s("detail")?.takeIf { it.isNotEmpty() } ?: "HTTP ${r.status}")
         }
@@ -322,7 +322,7 @@ object TasksStore {
     }
 }
 
-/** 任务状态的几档（iOS: ChatThreadView.swift:2475 `UmbraStatus(taskStatus:)`）。纯判据，视图再映射到 UmbraStatus。 */
+/** 任务状态的几档（iOS: ChatThreadView.swift:2475 `QuetailStatus(taskStatus:)`）。纯判据，视图再映射到 QuetailStatus。 */
 enum class TaskStatusKind { Running, Done, AwaitingReview, Failed, Pending, Cancelled, Suspended }
 
 fun taskStatusOf(s: String): TaskStatusKind = when (s) {

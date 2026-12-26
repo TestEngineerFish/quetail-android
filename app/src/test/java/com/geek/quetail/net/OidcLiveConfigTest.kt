@@ -12,10 +12,10 @@ class OidcLiveConfigTest {
     private val live = """{"provider":"oidc","issuer":"https://auth.tingyusha.xyz","client_id":"7d8863ed4e5d3e6b51ee","authorization_endpoint":"https://auth.tingyusha.xyz/login/oauth/authorize","token_endpoint":"https://auth.tingyusha.xyz/api/login/oauth/access_token","end_session_endpoint":"https://auth.tingyusha.xyz/api/logout","account_url":"https://auth.tingyusha.xyz/account","scope":"openid profile email"}"""
 
     @Test fun liveConfigGoesOidc() {
-        val c = UmbraJson.decodeFromString(AuthConfig.serializer(), live)
+        val c = QuetailJson.decodeFromString(AuthConfig.serializer(), live)
         assertTrue(c.isOidc)
         assertTrue(OidcRules.validate(c))
         val url = OidcRules.authorizeUrl(c, OidcRules.Pkce("verifier", "challenge", "state1"))
-        assertTrue(url, url.startsWith("https://auth.tingyusha.xyz/login/oauth/authorize?client_id=7d8863ed4e5d3e6b51ee&response_type=code&redirect_uri=umbra%3A%2F%2Fauth%2Fcallback"))
+        assertTrue(url, url.startsWith("https://auth.tingyusha.xyz/login/oauth/authorize?client_id=7d8863ed4e5d3e6b51ee&response_type=code&redirect_uri=quetail%3A%2F%2Fauth%2Fcallback"))
     }
 }

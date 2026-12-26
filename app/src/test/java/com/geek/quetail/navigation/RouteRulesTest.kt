@@ -9,16 +9,9 @@ import org.junit.Test
 /** 路由判据用例：照抄 iOS Tools/swifttests/RouteRulesTests.swift 的要点。 */
 class RouteRulesTest {
     @Test fun deepLinks() {
-        assertEquals(Route.TaskList, DeepLinkRules.route("umbra://tasks"))
-        assertEquals(Route.TaskDetail("abc_1-2"), DeepLinkRules.route("umbra://task/abc_1-2"))
-        assertEquals(Route.TaskList, DeepLinkRules.route("umbra://task/bad%20id"))
-        assertEquals(Route.RemDetail("r1"), DeepLinkRules.route("umbra://reminder/r1"))
-        assertEquals(Route.MoneyAdd(null), DeepLinkRules.route("umbra://money/add"))
-        assertEquals(Route.MoneyHome, DeepLinkRules.route("umbra://money"))
-        assertEquals(Route.InspEdit(null), DeepLinkRules.route("umbra://inspiration/new"))
-        assertNull(DeepLinkRules.route("umbra://nope"))
+        assertNull(DeepLinkRules.route("otherapp://tasks"))
+        assertNull(DeepLinkRules.route("otherapp://reminder/r1"))
         assertNull(DeepLinkRules.route("https://tasks"))
-        // 新旧 scheme 同一路由（旧 umbra:// 不许丢；新发的写 quetail://）
         assertEquals(Route.TaskList, DeepLinkRules.route("quetail://tasks"))
         assertEquals(Route.TaskDetail("abc_1-2"), DeepLinkRules.route("quetail://task/abc_1-2"))
         assertEquals(Route.RemDetail("r1"), DeepLinkRules.route("quetail://reminder/r1"))

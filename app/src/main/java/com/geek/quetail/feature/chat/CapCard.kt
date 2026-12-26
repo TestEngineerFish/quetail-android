@@ -1,6 +1,6 @@
 // 秘书能力的权限确认卡（服务端 docs/assistant-skills-protocol.md §8.2 `meta.cap`；设计侧《权限确认卡 · 分区稿》E / F / F2 / F3、C、L）。
 // 手机是「别的端」：画完整的卡、点了走 POST /cap/calls/{id}/decide，参数 / 范围 / 指纹都在执行端，这里只交「决定 + 第几档」。
-// 字面照 PC（UmbraPC src/i18n/locales/zh-CN.json `capCard.*`），三端一套说法。
+// 字面照 PC（quetail-pc src/i18n/locales/zh-CN.json `capCard.*`），三端一套说法。
 // 纯 Kotlin（只用 kotlinx.serialization.json），CapCardRulesTest 有用例。
 package com.geek.quetail.feature.chat
 
@@ -235,7 +235,7 @@ data class CapNotice(val title: String, val body: String) {
 }
 
 object CapCardRules {
-    /** 本端在 `X-Umbra-Client` 里报的名字；服务端记成 `client:android`（§8.3）。 */
+    /** 本端在 `X-Quetail-Client` 里报的名字；服务端记成 `client:android`（§8.3）。 */
     const val CLIENT = "android"
     const val MY_CLIENT = "client:$CLIENT"
 

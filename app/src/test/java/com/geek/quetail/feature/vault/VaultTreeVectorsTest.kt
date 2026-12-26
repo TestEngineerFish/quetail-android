@@ -17,7 +17,7 @@ import org.junit.Test
 
 /**
  * 保险箱树形（fmt 3）跨端向量：doc/保险箱树形-测试向量.json 的副本（app/src/test/resources/vault/vaultTreeVectors.json，
- * 与 UmbraPC tests/fixtures/vaultTreeVectors.json 逐字节相同；PC 改了要重新拷一份）。
+ * 与 quetail-pc tests/fixtures/vaultTreeVectors.json 逐字节相同；PC 改了要重新拷一份）。
  * 比对口径照 doc/保险箱树形-测试向量.md：JSON 语义相等（键顺序不计，数组顺序要一致）。
  */
 class VaultTreeVectorsTest {

@@ -1,4 +1,4 @@
-// 就地用重置卡的运行时（照 UmbraPC `resetCard.ts` 的 spend / 张数缓存 + `QuotaRows.tsx` 的确认 / 没卡两张框，设计侧批次 278）。
+// 就地用重置卡的运行时（照 quetail-pc `resetCard.ts` 的 spend / 张数缓存 + `QuotaRows.tsx` 的确认 / 没卡两张框，设计侧批次 278）。
 //
 // 三处共用这一份：账号页会员那两行额度（80% 起出［重置］，先确认）、聊天错误卡 / 读图卡、任务详情失败卡（额度用完出［用重置卡］，不另确认）。
 // 判据在 [ResetCardRules]；这里管网络、张数缓存、吐司与落地到商城。
@@ -11,7 +11,7 @@ import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.BackgroundWork
 import kotlinx.coroutines.Deferred
@@ -128,7 +128,7 @@ object ResetCardOffer {
                 val q = m?.quota?.get(kind)
                 val card = ResetCardRules.pickResetCard(items, kind, Instant.now())
                 if (card == null) {
-                    router.confirm(UmbraAlert(
+                    router.confirm(QuetailAlert(
                         title = str(R.string.android_quota_noCardTitle),
                         message = str(R.string.android_quota_noCardBody, winName(kind), MembershipRules.clampPct(q?.pct ?: 0)),
                         confirmLabel = str(R.string.android_quota_buyCard),
@@ -138,7 +138,7 @@ object ResetCardOffer {
                 val at = PayRules.parseIso(q?.resets_at)?.let {
                     val z = it.atZone(ZoneId.systemDefault()); uiStr(R.string.rc_deadline_fmt, z.monthValue, z.dayOfMonth, z.hour, z.minute)
                 } ?: "—"
-                router.confirm(UmbraAlert(title = uiStr(R.string.rc_use_title, card.name), message = ItemRules.confirmBody(card, q, at), confirmLabel = uiStr(R.string.rc_use)) {
+                router.confirm(QuetailAlert(title = uiStr(R.string.rc_use_title, card.name), message = ItemRules.confirmBody(card, q, at), confirmLabel = uiStr(R.string.rc_use)) {
                     AppGraph.scope.launch {
                         when (val r = AccountApi.shopUseItem(card.id)) {
                             is ApiResult.Ok -> {

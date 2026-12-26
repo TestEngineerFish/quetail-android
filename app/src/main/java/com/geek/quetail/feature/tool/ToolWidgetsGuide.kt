@@ -35,11 +35,11 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.Brand
-import com.geek.quetail.designsystem.UmbraWordmark
+import com.geek.quetail.designsystem.QuetailWordmark
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailTheme
 
 /**
  * 小组件与快捷方式说明页 —— iOS 是「小组件与轻点背面」（WidgetsGuideView.swift），一整屏说明，不是设置页：
@@ -49,17 +49,17 @@ import com.geek.quetail.designsystem.UmbraTheme
  */
 @Composable
 fun ToolWidgetsGuide() {
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.tw_title),
         onBack = { AppGraph.router.back() },
-        contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = 14.dp, bottom = 30.dp),
+        contentPadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = 14.dp, bottom = 30.dp),
         spacing = 18.dp,
     ) {
         item("intro") {
             // 导语沿用 iOS 原句（WidgetsGuideView.swift:18 那组的 intro，没有 iOS 专有的说法）。
             Text(
                 uiStr(R.string.tw_intro),
-                color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 21.25.sp),
+                color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 21.25.sp),
             )
         }
         item("widgets") {
@@ -93,7 +93,7 @@ fun ToolWidgetsGuide() {
                 )
                 Text(
                     uiStr(R.string.tw_sc3),
-                    color = UmbraTheme.colors.faint, style = TextStyle(fontSize = 12.sp, lineHeight = 20.4.sp),
+                    color = QuetailTheme.colors.faint, style = TextStyle(fontSize = 12.sp, lineHeight = 20.4.sp),
                 )
             }
         }
@@ -105,7 +105,7 @@ fun ToolWidgetsGuide() {
 private fun GuideGroup(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            title, color = UmbraTheme.colors.faint,
+            title, color = QuetailTheme.colors.faint,
             style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.08.em),
         )
         content()
@@ -115,21 +115,21 @@ private fun GuideGroup(title: String, content: @Composable () -> Unit) {
 /** 内容卡：card 底、圆角 18、1px borderSoft。 */
 @Composable
 private fun GuideCard(content: @Composable () -> Unit) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(1.dp, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.borderSoft), shape)) { content() }
 }
 
 /** 行间分隔：1px borderSoft。 */
 @Composable
 private fun GuideDivider() {
-    Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(UmbraTheme.colors.borderSoft))
+    Box(Modifier.fillMaxWidth().height(QuetailDimens.hairline).background(QuetailTheme.colors.borderSoft))
 }
 
 /** 步骤卡：编号圆 20（chip 底、11/600）+ 正文 13.5/1.65，一步一行、行间分隔。系统菜单的名字照原文写，用户能逐字对上。 */
 @Composable
 private fun Steps(lines: List<String>) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     GuideCard {
         lines.forEachIndexed { i, line ->
             if (i > 0) GuideDivider()
@@ -146,7 +146,7 @@ private fun Steps(lines: List<String>) {
 /** 一个小组件的介绍：预览（bg 底上摆一块小组件）+ 尺寸名 + 说明。纯展示，不可点。 */
 @Composable
 private fun WidgetItem(name: String, desc: String, preview: @Composable () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.bg).padding(14.dp),
@@ -164,15 +164,15 @@ private fun WidgetItem(name: String, desc: String, preview: @Composable () -> Un
 /** 预览块的外框：card 底、圆角 22（桌面上由系统裁，这里只是示意）、内边距 14。 */
 @Composable
 private fun WidgetFrame(modifier: Modifier, content: @Composable () -> Unit) {
-    Box(modifier.clip(RoundedCornerShape(22.dp)).background(UmbraTheme.colors.card).padding(14.dp)) { content() }
+    Box(modifier.clip(RoundedCornerShape(22.dp)).background(QuetailTheme.colors.card).padding(14.dp)) { content() }
 }
 
 /** 字标 + 名字那一行。 */
 @Composable
 private fun PreviewHeader(label: String, trailing: String? = null) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
-        UmbraWordmark(16.dp)
+        QuetailWordmark(16.dp)
         Spacer(Modifier.width(6.dp))
         Text(label, color = c.faint, style = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em), modifier = Modifier.weight(1f))
         if (trailing != null) Text(trailing, color = c.faint, style = TextStyle(fontSize = 10.5.sp))
@@ -182,7 +182,7 @@ private fun PreviewHeader(label: String, trailing: String? = null) {
 /** 任务 2×2：顶行 / 进度环 62（描边 7）/ 任务名。 */
 @Composable
 private fun TaskWidgetPreview() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     WidgetFrame(Modifier.size(150.dp)) {
         Column(Modifier.size(122.dp), verticalArrangement = Arrangement.SpaceBetween) {
             PreviewHeader(uiStr(R.string.tw_tasks))
@@ -205,7 +205,7 @@ private fun TaskWidgetPreview() {
 /** 今日提醒 4×2：顶行 + 2 行 +「还有 N 条」。 */
 @Composable
 private fun ReminderWidgetPreview() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     WidgetFrame(Modifier.fillMaxWidth().height(150.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             PreviewHeader(uiStr(R.string.tw_rem_today), uiStr(R.string.tw_5))
@@ -222,7 +222,7 @@ private fun ReminderWidgetPreview() {
 /** 一行提醒：17 的圈（过期 danger 描边 1.6，否则 faint）+ 正文 13.5 + 时间 11.5。 */
 @Composable
 private fun PreviewRow(text: String, time: String, overdue: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(17.dp).border(1.6.dp, if (overdue) c.danger else c.faint, CircleShape))
         Spacer(Modifier.width(9.dp))

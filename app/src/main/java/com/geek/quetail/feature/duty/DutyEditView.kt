@@ -21,18 +21,18 @@ import androidx.compose.ui.unit.dp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.NotificationPermission
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraColorScheme
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraMenuItem
-import com.geek.quetail.designsystem.UmbraMoreMenu
-import com.geek.quetail.designsystem.UmbraNotice
-import com.geek.quetail.designsystem.UmbraPrompt
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailColorScheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailMenuItem
+import com.geek.quetail.designsystem.QuetailMoreMenu
+import com.geek.quetail.designsystem.QuetailNotice
+import com.geek.quetail.designsystem.QuetailPrompt
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import java.time.LocalTime
 
 /** 正在选哪一个时间。巡视（interval）的起止也走 WindowStart / WindowEnd：同两个字段（start_hhmm / end_hhmm）。 */
@@ -46,7 +46,7 @@ internal fun DutyEditView(id: String?) {
     val st by DutyStore.state.collectAsState()
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var draft by remember { mutableStateOf<DutyDraft?>(null) }
     var saving by remember { mutableStateOf(false) }
     var timeField by remember { mutableStateOf<EditTimeField?>(null) }
@@ -65,17 +65,17 @@ internal fun DutyEditView(id: String?) {
 
     val ed = Editor(ctx, tr, c, st) { f -> draft?.let { draft = f(it) } }
     val d = draft
-    UmbraScreen(
+    QuetailScreen(
         title = ctx.getString(if (id == null) R.string.duty_edit_newTitle else R.string.duty_edit_title),
         onBack = { AppGraph.router.back() },
         actions = {
             // 破坏性动作进右上 ⋯（骨架 noDestructiveAtBottom），点了还要过确认弹窗。
             if (id != null && d != null) {
-                UmbraMoreMenu(listOf(UmbraMenuItem(ctx.getString(R.string.duty_edit_delete), danger = true) { askDelete(ctx, item, route) }))
+                QuetailMoreMenu(listOf(QuetailMenuItem(ctx.getString(R.string.duty_edit_delete), danger = true) { askDelete(ctx, item, route) }))
             }
         },
-        spacing = UmbraDimens.sp6,
-        contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp5, bottom = 28.dp),
+        spacing = QuetailDimens.sp6,
+        contentPadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp5, bottom = 28.dp),
     ) {
         if (d == null) {
             // 推进来时条目已经不在列表里（别的端刚删了 / 列表还没读到）。
@@ -120,7 +120,7 @@ internal fun DutyEditView(id: String?) {
             EditTimeField.WindowStart -> R.string.duty_edit_windowStart to (t?.start_hhmm ?: "07:00")
             EditTimeField.WindowEnd -> R.string.duty_edit_windowEnd to (t?.end_hhmm ?: "10:00")
         }
-        // 认不出就给 09:00（iOS 同）。暂用 M3 TimePicker；UmbraDateTimePanel（提醒代理另一分支）合并后统一替换。
+        // 认不出就给 09:00（iOS 同）。暂用 M3 TimePicker；QuetailDateTimePanel（提醒代理另一分支）合并后统一替换。
         DutyTimePickerDialog(ctx.getString(label), parseHHMM(raw, LocalTime.of(9, 0)), { timeField = null }) { picked ->
             val s = picked.hhmm()
             if (DutyRules.validHHMM(s)) draft = draft?.let { dd ->
@@ -148,7 +148,7 @@ private fun friendly(ctx: Context, e: DutyRes.Failed): String = when {
 
 private fun askDelete(ctx: Context, item: DutyItem?, route: Route) {
     val it = item ?: return
-    AppGraph.router.confirm(UmbraAlert(
+    AppGraph.router.confirm(QuetailAlert(
         title = ctx.getString(R.string.duty_edit_deleteTitle, it.name),
         message = ctx.getString(R.string.duty_edit_deleteBody),
         cancelLabel = ctx.getString(R.string.duty_cancel),
@@ -170,7 +170,7 @@ private fun askDelete(ctx: Context, item: DutyItem?, route: Route) {
 private class Editor(
     val ctx: Context,
     val tr: DutyTr,
-    val c: UmbraColorScheme,
+    val c: QuetailColorScheme,
     val st: DutyState,
     val edit: ((DutyDraft) -> DutyDraft) -> Unit,
 ) {
@@ -244,10 +244,10 @@ private class Editor(
 
     private fun askTriggerType(cur: String) {
         val now = System.currentTimeMillis()
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = s(R.string.duty_edit_trigger),
             items = listOf("recur", "at", "window", "interval").map { k ->
-            UmbraChoiceItem(tr.k("duty.edit.trigger.$k"), note = tr.k("duty.edit.trigger.$k.note"), checked = cur == k) {
+            QuetailChoiceItem(tr.k("duty.edit.trigger.$k"), note = tr.k("duty.edit.trigger.$k.note"), checked = cur == k) {
                 edit { it.setTriggerType(k, now) }
             }
         },
@@ -262,25 +262,25 @@ private class Editor(
             DutyDraft.RecurKind.Workday to s(R.string.duty_days_workday),
             DutyDraft.RecurKind.Weekly to s(R.string.duty_edit_weekly),
         )
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = s(R.string.duty_brief_days),
-            items = kinds.map { (k, label) -> UmbraChoiceItem(label, checked = d.recurKind == k) { edit { it.setRecurKind(k) } } },
+            items = kinds.map { (k, label) -> QuetailChoiceItem(label, checked = d.recurKind == k) { edit { it.setRecurKind(k) } } },
             subtitle = if (d.recurKind == DutyDraft.RecurKind.Other) s(R.string.duty_edit_recurOtherSub) else null,
             key = "duty-edit-recur",
         )
     }
 
     private fun askWindowDays(t: DutyTrigger) {
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = s(R.string.duty_brief_days),
             items = listOf(
-            UmbraChoiceItem(s(R.string.duty_days_everyday), checked = t.cycle != "week" && !t.workday_only) {
+            QuetailChoiceItem(s(R.string.duty_days_everyday), checked = t.cycle != "week" && !t.workday_only) {
                 edit { it.copy(trigger = it.trigger.copy(cycle = "day", workday_only = false)) }
             },
-            UmbraChoiceItem(s(R.string.duty_days_workday), checked = t.cycle != "week" && t.workday_only) {
+            QuetailChoiceItem(s(R.string.duty_days_workday), checked = t.cycle != "week" && t.workday_only) {
                 edit { it.copy(trigger = it.trigger.copy(cycle = "day", workday_only = true)) }
             },
-            UmbraChoiceItem(s(R.string.duty_edit_weekly), checked = t.cycle == "week") {
+            QuetailChoiceItem(s(R.string.duty_edit_weekly), checked = t.cycle == "week") {
                 edit {
                     val tt = it.trigger.copy(cycle = "week", workday_only = false)
                     it.copy(trigger = if (tt.week_days.isEmpty()) tt.copy(week_days = listOf(0, 1, 2, 3, 4)) else tt)
@@ -293,10 +293,10 @@ private class Editor(
 
     /** 巡视的间隔（M2）：那几档之外的值（别的端写的）照样标出当前值 —— 列表里没有就不打勾，problem 会指出越界。 */
     private fun askEvery(t: DutyTrigger) {
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = s(R.string.duty_edit_every),
             items = DutyKit.intervalOptions.map { m ->
-            UmbraChoiceItem(DutyKit.everyText(m, tr), checked = t.every_min == m) { edit { it.copy(trigger = it.trigger.copy(every_min = m)) } }
+            QuetailChoiceItem(DutyKit.everyText(m, tr), checked = t.every_min == m) { edit { it.copy(trigger = it.trigger.copy(every_min = m)) } }
         },
             subtitle = s(R.string.duty_edit_err_everyMin),
             key = "duty-edit-every",
@@ -304,10 +304,10 @@ private class Editor(
     }
 
     private fun askSignal(t: DutyTrigger) {
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = s(R.string.duty_edit_signal),
             items = listOf("first_seen_today", "device_online", "none").map { sig ->
-            UmbraChoiceItem(DutyKit.signalText(sig, tr), note = tr.k("duty.edit.signal.$sig"), checked = t.signal == sig) {
+            QuetailChoiceItem(DutyKit.signalText(sig, tr), note = tr.k("duty.edit.signal.$sig"), checked = t.signal == sig) {
                 // 任意一台（选具体哪台本期不做）
                 edit { it.copy(trigger = it.trigger.copy(signal = sig, device_id = if (sig == "device_online") null else it.trigger.device_id)) }
             }
@@ -318,11 +318,11 @@ private class Editor(
 
     /** 周期型的时间：选一个时刻，或「我通常上线的时候」（契约 §16.1 `time_hhmm = "auto"`）。 */
     private fun askTime(t: DutyTrigger, pickTime: (EditTimeField) -> Unit) {
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = s(R.string.duty_brief_time),
             items = listOf(
-            UmbraChoiceItem(s(R.string.duty_edit_pickTime)) { pickTime(EditTimeField.Recur) },
-            UmbraChoiceItem(tr.k("duty.trig.auto"), note = s(R.string.duty_edit_autoNote), checked = t.time_hhmm == DutyTrigger.AUTO) {
+            QuetailChoiceItem(s(R.string.duty_edit_pickTime)) { pickTime(EditTimeField.Recur) },
+            QuetailChoiceItem(tr.k("duty.trig.auto"), note = s(R.string.duty_edit_autoNote), checked = t.time_hhmm == DutyTrigger.AUTO) {
                 edit { it.copy(trigger = it.trigger.copy(time_hhmm = DutyTrigger.AUTO)) }
             },
         ),
@@ -362,22 +362,22 @@ private class Editor(
 
     private fun askActionType(a: DutyAction) {
         val items = mutableListOf(
-            UmbraChoiceItem(s(R.string.duty_edit_action_say), note = s(R.string.duty_edit_action_say_note), checked = a.type == "say") { setAction("say") },
-            UmbraChoiceItem(s(R.string.duty_edit_action_task), note = s(R.string.duty_edit_action_task_note), checked = a.type == "task") { setAction("task") },
+            QuetailChoiceItem(s(R.string.duty_edit_action_say), note = s(R.string.duty_edit_action_say_note), checked = a.type == "say") { setAction("say") },
+            QuetailChoiceItem(s(R.string.duty_edit_action_task), note = s(R.string.duty_edit_action_task_note), checked = a.type == "task") { setAction("task") },
         )
         // 「跑一个流程」：老服务端没有流程（列表 null）就不给这一项 —— 选了也存不成。
         // 选中后紧接着弹流程列表：一个没选流程的「跑流程」是存不了的半成品。
         if (st.flows != null) {
-            items += UmbraChoiceItem(s(R.string.duty_edit_action_flow), note = s(R.string.duty_edit_action_flow_note), checked = a.type == "flow") {
+            items += QuetailChoiceItem(s(R.string.duty_edit_action_flow), note = s(R.string.duty_edit_action_flow_note), checked = a.type == "flow") {
                 setAction("flow")
                 if (a.flow_id.isEmpty()) askFlow(a.copy(type = "flow"))
             }
         }
         // workflow 置灰写原因（等 PC「工作流作为设备能力」，本期服务端回 422）。点了只说一句。
-        items += UmbraChoiceItem(s(R.string.duty_edit_action_workflow), note = s(R.string.duty_edit_action_workflow_note)) {
+        items += QuetailChoiceItem(s(R.string.duty_edit_action_workflow), note = s(R.string.duty_edit_action_workflow_note)) {
             AppGraph.router.showToast(s(R.string.duty_edit_err_workflow))
         }
-        UmbraChoice.present(title = s(R.string.duty_edit_action), items = items, key = "duty-edit-action")
+        QuetailChoice.present(title = s(R.string.duty_edit_action), items = items, key = "duty-edit-action")
     }
 
     /** 「流程」那一格的值：没选 →「选一个」；找得到 → 名字；列表拉到了却找不到 →「这个流程不在了」；列表没拉到 → 不下结论。 */
@@ -398,13 +398,13 @@ private class Editor(
     private fun askFlow(a: DutyAction) {
         val flows = DutyFlowKit.pickable(DutyStore.state.value.flows ?: emptyList())
         if (flows.isEmpty()) {
-            UmbraNotice.present(s(R.string.duty_edit_flowNone), s(R.string.duty_edit_flowNoneBody))
+            QuetailNotice.present(s(R.string.duty_edit_flowNone), s(R.string.duty_edit_flowNoneBody))
             return
         }
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = s(R.string.duty_edit_flow),
             items = flows.map { f ->
-            UmbraChoiceItem(f.name.ifEmpty { s(R.string.duty_edit_unnamed) }, note = DutyFlowKit.listSub(f, tr), checked = a.flow_id == f.id) {
+            QuetailChoiceItem(f.name.ifEmpty { s(R.string.duty_edit_unnamed) }, note = DutyFlowKit.listSub(f, tr), checked = a.flow_id == f.id) {
                 // 名字还空着就借流程名（用户多半就想叫这个），已经起了名的不动。
                 edit { it.copy(action = it.action.copy(flow_id = f.id), name = it.name.ifEmpty { f.name }) }
             }
@@ -430,20 +430,20 @@ private class Editor(
             edit { it.copy(mode = if (it.mode == "judge") "always" else "judge") }
         },
         DutyRow(s(R.string.duty_edit_priority), value = DutyKit.priorityText(d.priority, tr), chevron = true) {
-            UmbraChoice.present(
+            QuetailChoice.present(
                 title = s(R.string.duty_edit_priority),
                 items = (5 downTo 1).map { p ->
-                UmbraChoiceItem(DutyKit.priorityText(p, tr), checked = d.priority == p) { edit { it.copy(priority = p) } }
+                QuetailChoiceItem(DutyKit.priorityText(p, tr), checked = d.priority == p) { edit { it.copy(priority = p) } }
             },
                 subtitle = s(R.string.duty_edit_prioritySub),
                 key = "duty-edit-prio",
             )
         },
         DutyRow(s(R.string.duty_edit_cooldown), value = DutyKit.cooldownText(d.cooldown_min, tr), chevron = true) {
-            UmbraChoice.present(
+            QuetailChoice.present(
                 title = s(R.string.duty_edit_cooldown),
                 items = DutyKit.cooldownOptions.map { m ->
-                UmbraChoiceItem(DutyKit.cooldownText(m, tr), checked = d.cooldown_min == m) { edit { it.copy(cooldown_min = m) } }
+                QuetailChoiceItem(DutyKit.cooldownText(m, tr), checked = d.cooldown_min == m) { edit { it.copy(cooldown_min = m) } }
             },
                 subtitle = s(R.string.duty_edit_cooldownSub),
                 key = "duty-edit-cool",
@@ -451,10 +451,10 @@ private class Editor(
         },
         // 「每天最多几点」（M2 points_cap）：到了这一条当天就不再做，明天再来。
         DutyRow(s(R.string.duty_edit_pointsCap), value = DutyKit.pointsCapText(d.points_cap, tr), chevron = true) {
-            UmbraChoice.present(
+            QuetailChoice.present(
                 title = s(R.string.duty_edit_pointsCap),
                 items = DutyKit.pointsCapOptions.map { n ->
-                UmbraChoiceItem(DutyKit.pointsCapText(n, tr), checked = d.points_cap == n) { edit { it.copy(points_cap = n) } }
+                QuetailChoiceItem(DutyKit.pointsCapText(n, tr), checked = d.points_cap == n) { edit { it.copy(points_cap = n) } }
             },
                 subtitle = s(R.string.duty_edit_pointsCapSub),
                 key = "duty-edit-cap",
@@ -473,7 +473,7 @@ private class Editor(
             TextSlot.Brief -> Triple(R.string.duty_edit_brief, R.string.duty_edit_briefPlaceholder, R.string.duty_edit_briefHelp)
             TextSlot.Goal -> Triple(R.string.duty_edit_goal, R.string.duty_edit_goalPlaceholder, R.string.duty_edit_goalHelp)
         }
-        UmbraPrompt.present(
+        QuetailPrompt.present(
             key = "duty-edit-${slot.name}", title = s(title), message = help?.let { s(it) }, placeholder = s(placeholder), initial = current,
             confirmLabel = s(R.string.duty_edit_done),
         ) { raw ->

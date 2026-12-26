@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.presence
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -75,19 +75,19 @@ class PresenceKitTest {
     }
 
     @Test fun decode() {
-        val c = UmbraJson.decodeFromString(PresenceCalendarDTO.serializer(),
+        val c = QuetailJson.decodeFromString(PresenceCalendarDTO.serializer(),
             """{"range": {"from": "2025-10-17", "to": "2026-10-16"}, "years": [2026, 2025], "learn": true, "total_days": 120, "total_actions": 3456, "days": [{"day": "2026-10-16", "active_min": 135, "actions": 42, "level": 3}]}""")
         assertEquals("2025-10-17", c.range.from)
         assertEquals(listOf(2026, 2025), c.years)
         assertEquals(3456, c.total_actions)
         assertEquals(135, c.days.first().active_min)
-        val sparse = UmbraJson.decodeFromString(PresenceCalendarDTO.serializer(), """{"range": {"from": "2026-01-01", "to": "2026-12-31"}}""")
+        val sparse = QuetailJson.decodeFromString(PresenceCalendarDTO.serializer(), """{"range": {"from": "2026-01-01", "to": "2026-12-31"}}""")
         assertEquals("缺 learn 按默认开", true, sparse.learn)
         assertEquals(0, sparse.days.size)
-        val a = UmbraJson.decodeFromString(PresenceActivityDTO.serializer(), """{"month": "2026-10", "items": [{"category": "money", "count": 34, "days": 12}], "prev": "2026-09"}""")
+        val a = QuetailJson.decodeFromString(PresenceActivityDTO.serializer(), """{"month": "2026-10", "items": [{"category": "money", "count": 34, "days": 12}], "prev": "2026-09"}""")
         assertEquals(34, a.items.first().count)
         assertEquals("2026-09", a.prev)
-        val a2 = UmbraJson.decodeFromString(PresenceActivityDTO.serializer(), """{"month": "2026-08", "items": [], "prev": null}""")
+        val a2 = QuetailJson.decodeFromString(PresenceActivityDTO.serializer(), """{"month": "2026-08", "items": [], "prev": null}""")
         assertNull("prev 为 null → 到头了", a2.prev)
     }
 
@@ -104,17 +104,17 @@ class PresenceKitTest {
         assertEquals("8:40", K.clockText("08:40"))
         assertEquals("23:10", K.clockText("23:10"))
         assertEquals("8点", K.clockText("8点"))
-        val line = K.profileLine(UmbraJson.decodeFromString(PresenceProfileDTO.Part.serializer(), """{"start": "08:40", "end": "23:10"}"""))
+        val line = K.profileLine(QuetailJson.decodeFromString(PresenceProfileDTO.Part.serializer(), """{"start": "08:40", "end": "23:10"}"""))
         assertEquals("presence.profile.range", line.first)
         assertEquals(listOf("8:40", "23:10"), line.second)
         assertEquals("presence.profile.unknown", K.profileLine(PresenceProfileDTO.Part(start = "", end = "23:10")).first)
-        val p = UmbraJson.decodeFromString(PresenceProfileDTO.serializer(), """{"ready": true, "days_used": 23, "workday": {"start": "08:40", "end": "23:10", "slots": [0, 0.5, null, 1]},
+        val p = QuetailJson.decodeFromString(PresenceProfileDTO.serializer(), """{"ready": true, "days_used": 23, "workday": {"start": "08:40", "end": "23:10", "slots": [0, 0.5, null, 1]},
          "restday": {"start": "10:00", "end": "23:30", "slots": []}, "unusual": false}""")
         assertEquals(true, p.ready)
         assertEquals(23, p.days_used)
         assertEquals("一格 null 不让整条没了", listOf(0.0, 0.5, 0.0, 1.0), p.workday.slots)
         assertEquals("10:00", p.restday.start)
-        val cold = UmbraJson.decodeFromString(PresenceProfileDTO.serializer(), """{"ready": false, "days_used": 3}""")
+        val cold = QuetailJson.decodeFromString(PresenceProfileDTO.serializer(), """{"ready": false, "days_used": 3}""")
         assertEquals(false, cold.ready)
         assertEquals(0, cold.workday.slots.size)
     }

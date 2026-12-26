@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.vault
 
-import com.geek.quetail.designsystem.UmbraIconPaths
+import com.geek.quetail.designsystem.QuetailIconPaths
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -14,11 +14,11 @@ import kotlin.math.hypot
  * 会再坏的几样：① 路径里混进解析器不认的命令（弧 / 相对坐标没归一化），画出来少一笔；② 几何错（弧 sweep 翻了、相对当绝对）；
  * ③ 取值的五种形状认错一种（界面只是退回首字，看不出判断错了）；④ 名字和 PC 漂了。
  *
- * Android 画图标用 Compose 的 PathParser（什么命令都认），没有 iOS 那个「只认 M/L/C/Z」的 `UmbraSVGParse`；
- * 为了照样钉住「表里只有归一化后的 M/L/C/Z、坐标在 0…24 里」，把 iOS `UmbraSVGParse.parse` 原样移植成本文件里的 [SvgParse]。
+ * Android 画图标用 Compose 的 PathParser（什么命令都认），没有 iOS 那个「只认 M/L/C/Z」的 `QuetailSVGParse`；
+ * 为了照样钉住「表里只有归一化后的 M/L/C/Z、坐标在 0…24 里」，把 iOS `QuetailSVGParse.parse` 原样移植成本文件里的 [SvgParse]。
  */
 class VaultIconRefTest {
-    /** 一条绘制指令（iOS `UmbraSVGOp`）。 */
+    /** 一条绘制指令（iOS `QuetailSVGOp`）。 */
     sealed interface SvgOp {
         data class Move(val x: Double, val y: Double) : SvgOp
         data class Line(val x: Double, val y: Double) : SvgOp
@@ -30,7 +30,7 @@ class VaultIconRefTest {
     data class SvgResult(val ops: List<SvgOp>, val dropped: List<Char>)
 
     /**
-     * iOS `UmbraSVGParse.parse` 的逐行移植：只认 M / L / C / Z（绝对坐标）；**任何其它字母都是命令边界**，
+     * iOS `QuetailSVGParse.parse` 的逐行移植：只认 M / L / C / Z（绝对坐标）；**任何其它字母都是命令边界**，
      * 那一段连同参数整段丢掉、记进 dropped。指数里的 e / E 由数字扫描当场吃掉。
      */
     object SvgParse {
@@ -160,8 +160,8 @@ class VaultIconRefTest {
         assertEquals("光秃秃的名字", VaultIconRef.Builtin(VaultIconPaths.key), r.resolve("key"))
         assertEquals("首尾空白先去掉", VaultIconRef.Builtin(VaultIconPaths.creditCard), r.resolve("  credit-card \n"))
         assertEquals("带连字符的名字", VaultIconRef.Builtin(VaultIconPaths.devicePhone), r.resolve("builtin:device-phone"))
-        assertEquals("老名字 user 仍认（AutoFill 原来认它）", VaultIconRef.Builtin(UmbraIconPaths.user), r.resolve("builtin:user"))
-        assertEquals("老名字 star 仍认", VaultIconRef.Builtin(UmbraIconPaths.star), r.resolve("star"))
+        assertEquals("老名字 user 仍认（AutoFill 原来认它）", VaultIconRef.Builtin(QuetailIconPaths.user), r.resolve("builtin:user"))
+        assertEquals("老名字 star 仍认", VaultIconRef.Builtin(QuetailIconPaths.star), r.resolve("star"))
         assertEquals("data URL（base64）→ 图", VaultIconRef.Image("AAAA"), r.resolve("data:image/png;base64,AAAA"))
         assertEquals("base64 正文为空 → 首字", VaultIconRef.Monogram, r.resolve("data:image/jpeg;base64,"))
         assertEquals("明文 data URL 不当 base64 解 → 首字", VaultIconRef.Monogram, r.resolve("data:image/svg+xml,<svg/>"))

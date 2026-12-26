@@ -24,7 +24,7 @@ import java.io.ByteArrayOutputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** 上传失败分档（iOS NetworkError）。先看错误头（先 X-Quetail-Error，回退 X-Umbra-Error），没有再看 body 的 code；无码 413 当单文件太大（多半是反代拦的）。 */
+/** 上传失败分档（iOS NetworkError）。先看错误头 X-Quetail-Error，没有再看 body 的 code；无码 413 当单文件太大（多半是反代拦的）。 */
 sealed interface UploadError {
     data object Unauthorized : UploadError
     data object SessionInvalid : UploadError
@@ -40,7 +40,7 @@ sealed interface UploadError {
             is HttpResult.Blocked -> Unauthorized
             is HttpResult.Ok -> Server
             is HttpResult.Fail -> {
-                val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
+                val o = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
                 when (r.code) {
                     "session_invalid" -> SessionInvalid
                     "bad_token", "unauthorized" -> Unauthorized
@@ -97,7 +97,7 @@ object Uploads {
     ): Pair<UploadResponse?, UploadError?> {
         val r = send(bytes, filename, path, extraParts, timeoutMs) { sent, total -> onProgress((sent * 100 / total.coerceAtLeast(1)).toInt() / 100f) }
         if (r is HttpResult.Ok) {
-            val u = runCatching { UmbraJson.decodeFromString(UploadResponse.serializer(), r.body) }.getOrNull()
+            val u = runCatching { QuetailJson.decodeFromString(UploadResponse.serializer(), r.body) }.getOrNull()
             return if (u != null && u.file_id.isNotEmpty()) u to null else null to UploadError.Server
         }
         return null to UploadError.of(r)

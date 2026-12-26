@@ -15,7 +15,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** 确认弹窗。破坏性动作一律走它（左滑删除也不例外）；`destructive` 时确认钮画红。 */
-data class UmbraAlert(
+data class QuetailAlert(
     val title: String,
     val message: String? = null,
     val confirmLabel: String? = null,
@@ -26,9 +26,9 @@ data class UmbraAlert(
 )
 
 /** 底部弹层：内容自己画，Router 只管叠放顺序。 */
-class UmbraSheet(val key: String, val content: @Composable (dismiss: () -> Unit) -> Unit)
+class QuetailSheet(val key: String, val content: @Composable (dismiss: () -> Unit) -> Unit)
 
-data class UmbraToast(val text: String, val actionLabel: String? = null, val action: (() -> Unit)? = null, val id: Long = System.nanoTime())
+data class QuetailToast(val text: String, val actionLabel: String? = null, val action: (() -> Unit)? = null, val id: Long = System.nanoTime())
 
 /**
  * 导航唯一状态源 —— 对应 iOS Navigation/Router.swift。
@@ -39,9 +39,9 @@ data class UmbraToast(val text: String, val actionLabel: String? = null, val act
 class Router {
     var tab by mutableStateOf(Tab.Chat)
     val stacks: Map<Tab, SnapshotStateList<Route>> = Tab.entries.associateWith { mutableStateListOf() }
-    val sheets = mutableStateListOf<UmbraSheet>()
-    var alert by mutableStateOf<UmbraAlert?>(null)
-    var toast by mutableStateOf<UmbraToast?>(null)
+    val sheets = mutableStateListOf<QuetailSheet>()
+    var alert by mutableStateOf<QuetailAlert?>(null)
+    var toast by mutableStateOf<QuetailToast?>(null)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var toastJob: Job? = null
@@ -107,7 +107,7 @@ class Router {
         }
         if (!protectDraft && plan != JumpPlan.AskFirst) return arrive()
         confirm(
-            UmbraAlert(
+            QuetailAlert(
                 title = com.geek.quetail.app.uiStr(com.geek.quetail.R.string.nav_discard_title),
                 message = com.geek.quetail.app.uiStr(com.geek.quetail.R.string.nav_discard_body),
                 confirmLabel = com.geek.quetail.app.uiStr(com.geek.quetail.R.string.nav_discard_confirm),
@@ -147,15 +147,15 @@ class Router {
         }
     }
 
-    fun present(sheet: UmbraSheet) { sheets.add(sheet) }
+    fun present(sheet: QuetailSheet) { sheets.add(sheet) }
     fun popSheet() { if (sheets.isNotEmpty()) sheets.removeAt(sheets.lastIndex) }
     fun closeSheets() = sheets.clear()
 
-    fun confirm(a: UmbraAlert) { alert = a }
+    fun confirm(a: QuetailAlert) { alert = a }
 
     /** 吐司：不带动作 1.8 秒，带动作 3 秒（iOS 同）。 */
     fun showToast(text: String, actionLabel: String? = null, action: (() -> Unit)? = null) {
-        val t = UmbraToast(text, actionLabel, action)
+        val t = QuetailToast(text, actionLabel, action)
         toast = t
         toastJob?.cancel()
         toastJob = scope.launch {

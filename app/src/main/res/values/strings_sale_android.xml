@@ -13,7 +13,7 @@
     <string name="android_theme_buyBtn">购买 · %d 积分</string>
     <string name="android_theme_shopFoot">免费的直接获取，付费的用积分买断；已经拥有的主题也照常显示。</string>
     <string name="android_theme_priceUnknown">价格暂时读不出来，稍后再试</string>
-    <!-- 就地用重置卡（批次 278 定稿，sam 10-21）：字面照 UmbraPC quota.* 逐字；{{win}} 是「5 小时额度」/「本周额度」，{{n}} 是张数。 -->
+    <!-- 就地用重置卡（批次 278 定稿，10-21）：字面照 PC quota.* 逐字；{{win}} 是「5 小时额度」/「本周额度」，{{n}} 是张数。 -->
     <string name="android_quota_reset">重置</string>
     <string name="android_quota_resetN">重置（%d 张）</string>
     <string name="android_quota_resetLeft">有 %d 张重置卡可用</string>

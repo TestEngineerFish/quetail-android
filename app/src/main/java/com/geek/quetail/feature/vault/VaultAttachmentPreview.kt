@@ -44,13 +44,13 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -137,7 +137,7 @@ private fun attachmentBytesAvailable(attId: String, att: VAtt?): Boolean =
 /** 文件 / 图片控件里的一行：保留原来的整项复制文件名，同时整行可点打开。 */
 @Composable
 internal fun VaultLegacyAttachmentRow(label: String, attId: String, att: VAtt?) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val opener = rememberAttachmentOpener()
     val name = att?.name?.ifEmpty { null } ?: VaultStore.attName(attId)
     val canOpen = attachmentBytesAvailable(attId, att)
@@ -150,21 +150,21 @@ internal fun VaultLegacyAttachmentRow(label: String, attId: String, att: VAtt?) 
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            UmbraFieldLabel(label)
-            SelectionContainer { Text(name, color = c.text, style = UmbraType.body, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            Text(if (canOpen) uiStr(R.string.vatt_tap_open) else uiStr(R.string.s_7ad22fdd), color = c.faint, style = UmbraType.meta)
+            QuetailFieldLabel(label)
+            SelectionContainer { Text(name, color = c.text, style = QuetailType.body, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            Text(if (canOpen) uiStr(R.string.vatt_tap_open) else uiStr(R.string.s_7ad22fdd), color = c.faint, style = QuetailType.meta)
         }
         if (opener.loading) CircularProgressIndicator(Modifier.size(18.dp), color = c.muted, strokeWidth = 2.dp)
         Column(
-            Modifier.defaultMinSize(UmbraDimens.tapMin, UmbraDimens.tapMin).clickable(role = Role.Button) {
+            Modifier.defaultMinSize(QuetailDimens.tapMin, QuetailDimens.tapMin).clickable(role = Role.Button) {
                 VaultClipboard.copySensitive(name); copied = true; copyTick++
             },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             val tint = if (copied) c.success else c.muted
-            UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) uiStr(R.string.chat_copied) else uiStr(R.string.vatt_copy_name))
-            if (copied) Text(uiStr(R.string.chat_copied), color = tint, style = UmbraType.tabLabel.copy(fontWeight = UmbraType.weight560))
+            QuetailIcon(if (copied) QuetailIconPaths.check else QuetailIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) uiStr(R.string.chat_copied) else uiStr(R.string.vatt_copy_name))
+            if (copied) Text(uiStr(R.string.chat_copied), color = tint, style = QuetailType.tabLabel.copy(fontWeight = QuetailType.weight560))
         }
     }
 }
@@ -172,7 +172,7 @@ internal fun VaultLegacyAttachmentRow(label: String, attId: String, att: VAtt?) 
 /** 附件节点里的一行。没有字节也可点：点开要说明为什么只能去电脑上管理。 */
 @Composable
 internal fun VaultFileAttachmentRow(attId: String, name: String, size: String, att: VAtt?, mark: VaultFindMark?) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val opener = rememberAttachmentOpener()
     val canOpen = attachmentBytesAvailable(attId, att)
     val action = if (canOpen) uiStr(R.string.vatt_tap_open) else uiStr(R.string.s_7ad22fdd)
@@ -180,14 +180,14 @@ internal fun VaultFileAttachmentRow(attId: String, name: String, size: String, a
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).clickable { opener.open(attId, name, att) }.padding(horizontal = 13.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        UmbraIcon(UmbraIconPaths.file, c.faint, size = 18.dp, strokeWidth = 1.8f)
+        QuetailIcon(QuetailIconPaths.file, c.faint, size = 18.dp, strokeWidth = 1.8f)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            SelectionContainer { Text(markedText(name, mark), color = c.text, style = UmbraType.body, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            Text(if (size.isEmpty()) action else "$size · $action", color = c.faint, style = UmbraType.meta)
+            SelectionContainer { Text(markedText(name, mark), color = c.text, style = QuetailType.body, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Text(if (size.isEmpty()) action else "$size · $action", color = c.faint, style = QuetailType.meta)
         }
         if (opener.loading) CircularProgressIndicator(Modifier.size(18.dp), color = c.muted, strokeWidth = 2.dp)
-        else UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
+        else QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
     }
 }
 
@@ -202,26 +202,26 @@ private fun AttachmentPreviewDialogs(opener: VaultAttachmentOpener) {
 /** UTF-8 文本预览。SelectionContainer 仍在 VaultFrame 里面，复制会被改道进敏感剪贴板。 */
 @Composable
 private fun AttachmentTextDialog(preview: AttachmentTextPreview, onClose: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Dialog(onDismissRequest = onClose, properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn)) {
-        val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+        val shape = RoundedCornerShape(QuetailDimens.radiusCard)
         Column(
-            Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape),
+            Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, c.border, shape),
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 14.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(UmbraDimens.tapMin).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.x, c.muted, size = 19.dp, strokeWidth = 2f, contentDescription = uiStr(R.string.common_close))
+                Box(Modifier.size(QuetailDimens.tapMin).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                    QuetailIcon(QuetailIconPaths.x, c.muted, size = 19.dp, strokeWidth = 2f, contentDescription = uiStr(R.string.common_close))
                 }
-                Text(preview.name, color = c.text, style = UmbraType.body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(preview.name, color = c.text, style = QuetailType.body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Box(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
                 SelectionContainer {
-                    Text(preview.preview.text, color = c.text, style = UmbraType.mono)
+                    Text(preview.preview.text, color = c.text, style = QuetailType.mono)
                 }
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (preview.preview.truncated) Text(uiStr(R.string.vatt_truncated), color = c.warningText, style = UmbraType.meta)
-                Text(uiStr(R.string.vatt_preview_note), color = c.faint, style = UmbraType.meta)
+                if (preview.preview.truncated) Text(uiStr(R.string.vatt_truncated), color = c.warningText, style = QuetailType.meta)
+                Text(uiStr(R.string.vatt_preview_note), color = c.faint, style = QuetailType.meta)
             }
         }
     }
@@ -230,14 +230,14 @@ private fun AttachmentTextDialog(preview: AttachmentTextPreview, onClose: () -> 
 /** 打不开时的说明弹窗。它是保险箱内容的一部分，同样不许被系统截图。 */
 @Composable
 private fun AttachmentMessageDialog(message: String, onClose: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Dialog(onDismissRequest = onClose, properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn)) {
-        val shape = RoundedCornerShape(UmbraDimens.radiusCard)
-        Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(uiStr(R.string.vatt_cant_open), color = c.text, style = UmbraType.rowTitle)
-            Text(message, color = c.muted, style = UmbraType.sheetBody)
+        val shape = RoundedCornerShape(QuetailDimens.radiusCard)
+        Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, c.border, shape).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(uiStr(R.string.vatt_cant_open), color = c.text, style = QuetailType.rowTitle)
+            Text(message, color = c.muted, style = QuetailType.sheetBody)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                UmbraStripAction(uiStr(R.string.kb_reject_ok), c.orangeText, onClose)
+                QuetailStripAction(uiStr(R.string.kb_reject_ok), c.orangeText, onClose)
             }
         }
     }

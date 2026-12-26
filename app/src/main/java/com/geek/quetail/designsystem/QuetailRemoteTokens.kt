@@ -15,12 +15,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** 会话页的颜色（不随主题变）。 */
-object UmbraRemoteColors {
+object QuetailRemoteColors {
     /** 画面底色（黑边那一块）。 */
     val stage = Color.Black
     /**
      * 浮起工具条 / 修饰键栏 / 接管条 / 轻提示的底（稿 `#2A251F`）。浮条叠 94%（[barAlpha]），接管条实底。
-     * 批次 262：接管条不用橙 —— 橙是 Umbra 的主操作色，不该用来表示「有人在控这台电脑」。
+     * 批次 262：接管条不用橙 —— 橙是 Quetail 的主操作色，不该用来表示「有人在控这台电脑」。
      */
     val takeoverBg = Color(0xFF2A251F)
     const val barAlpha = 0.94f
@@ -67,8 +67,8 @@ object UmbraRemoteColors {
     const val heroDisabledAlpha = 0.45f
 }
 
-/** 远程控制各页的字号（iOS 里的 UmbraFont.sans(…) 逐个照抄；字重按平台差异答复：560→Medium、600/650→SemiBold）。 */
-object UmbraRemoteType {
+/** 远程控制各页的字号（iOS 里的 QuetailFont.sans(…) 逐个照抄；字重按平台差异答复：560→Medium、600/650→SemiBold）。 */
+object QuetailRemoteType {
     /** 等宽数字（iOS `.monospacedDigit()`）：时长、毫秒、秒数、百分比跳动时不抖。 */
     private const val TNUM = "tnum"
 
@@ -95,9 +95,9 @@ object UmbraRemoteType {
     val trackpadHint = TextStyle(fontSize = 12.sp)
     val hint = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
     val hintAction = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    val toast = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560)
+    val toast = TextStyle(fontSize = 13.sp, fontWeight = QuetailType.weight560)
     val snapshotStrip = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
-    val snapshotFail = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560)
+    val snapshotFail = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560)
     val protectedTitle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     val protectedSub = TextStyle(fontSize = 12.sp, lineHeight = 17.sp)
 
@@ -108,15 +108,15 @@ object UmbraRemoteType {
     val bigButtonPlain = TextStyle(fontSize = 17.sp)
 
     // 等待页
-    val waitName = TextStyle(fontSize = 22.sp, fontWeight = UmbraType.weight650)
+    val waitName = TextStyle(fontSize = 22.sp, fontWeight = QuetailType.weight650)
     val waitTitle = TextStyle(fontSize = 15.sp)
     val waitSub = TextStyle(fontSize = 13.sp, lineHeight = 21.45.sp, fontFeatureSettings = TNUM)
 
     // 无人值守页
-    val unattendedTitle = TextStyle(fontSize = 20.sp, fontWeight = UmbraType.weight650)
+    val unattendedTitle = TextStyle(fontSize = 20.sp, fontWeight = QuetailType.weight650)
     val unattendedBody = TextStyle(fontSize = 15.sp, lineHeight = 24.75.sp)
     val unattendedErr = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
-    val safetyCode = TextStyle(fontSize = 44.sp, fontWeight = UmbraType.weight650, fontFamily = FontFamily.Monospace, letterSpacing = 8.sp)
+    val safetyCode = TextStyle(fontSize = 44.sp, fontWeight = QuetailType.weight650, fontFamily = FontFamily.Monospace, letterSpacing = 8.sp)
     val keypadDigit = TextStyle(fontSize = 26.sp)
     val closeLink = TextStyle(fontSize = 17.sp)
 
@@ -136,7 +136,7 @@ object UmbraRemoteType {
 }
 
 /** 远程控制各页的尺寸（稿上的 pt 照搬成 dp；热区按平台差异答复取 48，视觉尺寸不变）。 */
-object UmbraRemoteDimens {
+object QuetailRemoteDimens {
     /** 工具条浮块 / 横屏左列的圆角（稿 16）。 */
     val barRadius = 16.dp
     /** 胶囊（结束 / 连接状态 / 档位 / 短码）的视觉高。 */

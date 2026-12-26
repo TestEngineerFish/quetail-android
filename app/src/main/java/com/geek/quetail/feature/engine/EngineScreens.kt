@@ -1,5 +1,5 @@
 // 秘书赋能 P1：S2 模型顺序、S1 模型选择器、S2b key 管理、S4 切换记录。
-// 页面骨架统一 UmbraScreen；设置页的修改即时生效，没有整屏「保存」钮。
+// 页面骨架统一 QuetailScreen；设置页的修改即时生效，没有整屏「保存」钮。
 package com.geek.quetail.feature.engine
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -44,32 +44,32 @@ import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.Brand
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDropdown
-import com.geek.quetail.designsystem.UmbraDropdownItem
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraErrorStrip
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraPrompt
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
-import com.geek.quetail.designsystem.UmbraSettingRow
-import com.geek.quetail.designsystem.UmbraSettingRowView
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTextField
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraTopBarText
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDropdown
+import com.geek.quetail.designsystem.QuetailDropdownItem
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailErrorStrip
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailPrompt
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
+import com.geek.quetail.designsystem.QuetailSettingRow
+import com.geek.quetail.designsystem.QuetailSettingRowView
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTextField
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailTopBarText
 import com.geek.quetail.designsystem.settingSection
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.ApiResult
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -96,16 +96,16 @@ private fun saveChain(scope: kotlinx.coroutines.CoroutineScope, keys: List<Strin
 /** 准入状态与冷却状态的行尾胶囊。状态必须图标 + 文字，不能只剩颜色。 */
 @Composable
 private fun EngineStatePill(e: EngineSummary) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val cooling = e.coolingUntilMs != null && e.coolingUntilMs > System.currentTimeMillis()
     val (icon, text, tint) = when {
-        cooling -> Triple(UmbraIconPaths.pauseCircle, uiStr(R.string.eng_cooling, timeHm(e.coolingUntilMs!!)), c.warningText)
-        !e.available -> Triple(UmbraIconPaths.alertTriangle, uiStr(R.string.eng_unusable), c.warningText)
-        e.admission.state == "passed" -> Triple(UmbraIconPaths.check, uiStr(R.string.eng_passed), c.success)
-        else -> Triple(UmbraIconPaths.clock, uiStr(R.string.eng_unverified), c.muted)
+        cooling -> Triple(QuetailIconPaths.pauseCircle, uiStr(R.string.eng_cooling, timeHm(e.coolingUntilMs!!)), c.warningText)
+        !e.available -> Triple(QuetailIconPaths.alertTriangle, uiStr(R.string.eng_unusable), c.warningText)
+        e.admission.state == "passed" -> Triple(QuetailIconPaths.check, uiStr(R.string.eng_passed), c.success)
+        else -> Triple(QuetailIconPaths.clock, uiStr(R.string.eng_unverified), c.muted)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        UmbraIcon(icon, tint, size = 13.dp); Spacer(Modifier.width(4.dp))
+        QuetailIcon(icon, tint, size = 13.dp); Spacer(Modifier.width(4.dp))
         Text(text, color = tint, style = TextStyle(fontSize = 12.sp), maxLines = 1)
     }
 }
@@ -122,7 +122,7 @@ private fun formatRate(v: Double): String = if (v % 1.0 == 0.0) v.toInt().toStri
 /** 链行内容。行首角色固定「指定 / 备用 N」，显示名不解析 key。 */
 @Composable
 private fun ChainRowContent(index: Int, e: EngineSummary, menuOpen: Boolean, onMenu: () -> Unit, onDismiss: () -> Unit, actions: List<Pair<String, () -> Unit>>, role: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Box {
         Row(
             Modifier.fillMaxWidth().defaultMinSize(minHeight = 62.dp).padding(horizontal = 14.dp, vertical = 9.dp),
@@ -137,11 +137,11 @@ private fun ChainRowContent(index: Int, e: EngineSummary, menuOpen: Boolean, onM
             }
             Spacer(Modifier.width(8.dp)); EngineStatePill(e); Spacer(Modifier.width(4.dp))
             Box(Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraExtraIcons.more, c.muted, size = 18.dp)
+                QuetailIcon(QuetailExtraIcons.more, c.muted, size = 18.dp)
             }
         }
-        UmbraDropdown(menuOpen, onDismiss) {
-            actions.forEach { (label, act) -> UmbraDropdownItem(label, danger = label == uiStr(R.string.s_2f752c00)) { onDismiss(); act() } }
+        QuetailDropdown(menuOpen, onDismiss) {
+            actions.forEach { (label, act) -> QuetailDropdownItem(label, danger = label == uiStr(R.string.s_2f752c00)) { onDismiss(); act() } }
         }
     }
 }
@@ -149,7 +149,7 @@ private fun ChainRowContent(index: Int, e: EngineSummary, menuOpen: Boolean, onM
 /** S2：秘书与岗位的模型顺序页。页形相同；role 决定标题、说明和读写哪条链。 */
 @Composable
 fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = role == "secretary") {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val chains by EngineStore.chains.collectAsState()
     val errors by EngineStore.errors.collectAsState()
     val bots by com.geek.quetail.feature.bot.BotStore.bots.collectAsState()
@@ -167,16 +167,16 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
     fun replaceKeys(fn: (MutableList<String>) -> Unit) {
         val keys = items.map { it.key }.toMutableList(); fn(keys); saveChain(scope, keys, role)
     }
-    UmbraScreen(
+    QuetailScreen(
         title = if (role == "secretary") uiStr(R.string.me_model) else EngineRules.roleTitle(role), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; if (includeRoleLinks) EngineStore.loadOverview() else EngineStore.loadAll(role, includeKeys = false); refreshing = false } },
     ) {
-        error?.takeIf { it.isNotEmpty() }?.let { err -> item(key = "err") { UmbraErrorStrip(err, action = uiStr(R.string.eng_retry) to { reload() }) } }
+        error?.takeIf { it.isNotEmpty() }?.let { err -> item(key = "err") { QuetailErrorStrip(err, action = uiStr(R.string.eng_retry) to { reload() }) } }
         item(key = "chain") {
             Column {
-                UmbraSectionLabel(EngineRules.chainGroupTitle(role))
+                QuetailSectionLabel(EngineRules.chainGroupTitle(role))
                 Spacer(Modifier.height(6.dp))
-                UmbraGroupCard {
+                QuetailGroupCard {
                     if (items.isEmpty()) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(uiStr(R.string.eng_no_primary), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.weight(1f))
@@ -193,7 +193,7 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
                         if (i < items.lastIndex) acts += uiStr(R.string.eng_down) to { replaceKeys { k -> val x = k.removeAt(i); k.add(i + 1, x) } }
                         acts += uiStr(R.string.eng_swap) to { router.go(Route.EnginePicker(i, role)) }
                         acts += uiStr(R.string.s_2f752c00) to { replaceKeys { k -> if (i < k.size) k.removeAt(i) } }
-                        UmbraRevealSwipeRow(trailing = listOf(UmbraSwipeAction(uiStr(R.string.s_2f752c00), UmbraIconPaths.trash, c.danger) {
+                        QuetailRevealSwipeRow(trailing = listOf(QuetailSwipeAction(uiStr(R.string.s_2f752c00), QuetailIconPaths.trash, c.danger) {
                             replaceKeys { k -> if (i < k.size) k.removeAt(i) }
                         }), resetKey = e.key + items.size) {
                             Box(Modifier.background(c.card).combinedClickable(onClick = {}, onLongClick = { menu = true })) {
@@ -207,7 +207,7 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
                             Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable { router.go(Route.EnginePicker(items.size, role)) }.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            UmbraIcon(UmbraIconPaths.plus, c.muted, size = 16.dp); Spacer(Modifier.width(8.dp))
+                            QuetailIcon(QuetailIconPaths.plus, c.muted, size = 16.dp); Spacer(Modifier.width(8.dp))
                             Text(uiStr(R.string.eng_add_backup), color = c.text, style = TextStyle(fontSize = 15.sp))
                         }
                     }
@@ -222,10 +222,10 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
         if (includeRoleLinks) {
             // P3：岗位链迁移成内置 Bot，S12 不再直接出「编码 / 验收」两条链；切换只留聊天系统行与任务时间线。
             settingSection("roles", null, listOf(
-                UmbraSettingRow(uiStr(R.string.eng_bot_mgmt), sub = bots.orEmpty().size.let { if (it > 0) uiStr(R.string.eng_bot_count, it) else uiStr(R.string.eng_no_bots) }, chevron = true, action = { router.go(Route.BotList) }),
+                QuetailSettingRow(uiStr(R.string.eng_bot_mgmt), sub = bots.orEmpty().size.let { if (it > 0) uiStr(R.string.eng_bot_count, it) else uiStr(R.string.eng_no_bots) }, chevron = true, action = { router.go(Route.BotList) }),
             ))
             settingSection("links", null, listOf(
-                UmbraSettingRow(uiStr(R.string.eng_keys), chevron = true, action = { router.go(Route.EngineKeys) }),
+                QuetailSettingRow(uiStr(R.string.eng_keys), chevron = true, action = { router.go(Route.EngineKeys) }),
             ))
         }
     }
@@ -234,14 +234,14 @@ fun EngineChainScreen(role: String = "secretary", includeRoleLinks: Boolean = ro
 /** S1 里四行只读信息。付款、数据发往由服务端结构化字段给出，客户端不编。 */
 @Composable
 private fun EngineInfoRows(e: EngineSummary?, role: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val payer = when {
         e?.account?.kind == "platform" -> uiStr(R.string.eng_platform_quota)
         e?.account?.kind == "key" -> uiStr(R.string.eng_your_key)
         e?.account?.kind == "device" -> uiStr(R.string.eng_sub_hint, e.source.label.ifEmpty { e.source.id }, e.source.label.ifEmpty { e.source.id })
         else -> "—"
     }
-    UmbraGroupCard {
+    QuetailGroupCard {
         listOf(
             uiStr(R.string.eng_capable) to (e?.let { EngineRules.capabilityCopy(it.channel) } ?: "—"),
             uiStr(R.string.eng_payment) to payer,
@@ -271,7 +271,7 @@ private fun localEnginesOf(catalog: EngineCatalog?): List<EngineSummary> {
 /** S1：选择模型。秘书只有 API 两段；编码 / 验收按服务端 channels 增加「这台电脑上的程序」。 */
 @Composable
 fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean = false) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val catalogs by EngineStore.catalogs.collectAsState()
     val chains by EngineStore.chains.collectAsState()
     val catalog = catalogs[role]
@@ -342,16 +342,16 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
             }
         }
     }
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.eng_pick_model), onBack = { router.back() },
-        actions = { UmbraTopBarText(uiStr(R.string.eng_use), { choose() }, enabled = canPick, strong = true) },
+        actions = { QuetailTopBarText(uiStr(R.string.eng_use), { choose() }, enabled = canPick, strong = true) },
     ) {
         item(key = "channel") {
             Column {
-                UmbraSectionLabel(uiStr(R.string.eng_how))
+                QuetailSectionLabel(uiStr(R.string.eng_how))
                 Spacer(Modifier.height(6.dp))
                 if (channelOptions.isNotEmpty()) {
-                    UmbraSegmentedControl(channelOptions.map { UmbraSegment(it.second) }, channelIndex, onSelect = {
+                    QuetailSegmentedControl(channelOptions.map { QuetailSegment(it.second) }, channelIndex, onSelect = {
                         channelId = channelOptions[it].first; selectedEngine = null
                     })
                 }
@@ -359,9 +359,9 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
         }
         item(key = "sources") {
             Column {
-                UmbraSectionLabel(uiStr(R.string.duty_flow_runSource))
+                QuetailSectionLabel(uiStr(R.string.duty_flow_runSource))
                 Spacer(Modifier.height(6.dp))
-                UmbraGroupCard {
+                QuetailGroupCard {
                     when (channelId) {
                         "platform" -> {
                             if (platform.isEmpty()) Text(uiStr(R.string.eng_no_models), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
@@ -387,7 +387,7 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
                             if (keys.isNotEmpty()) {
                                 Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                                 Row(Modifier.fillMaxWidth().clickable { router.go(Route.EngineKeyConnect) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    UmbraIcon(UmbraIconPaths.plus, c.muted, size = 15.dp); Spacer(Modifier.width(8.dp))
+                                    QuetailIcon(QuetailIconPaths.plus, c.muted, size = 15.dp); Spacer(Modifier.width(8.dp))
                                     Text(uiStr(R.string.eng_connect_key), color = c.text, style = TextStyle(fontSize = 14.5.sp))
                                 }
                             }
@@ -413,9 +413,9 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
         }
         item(key = "models") {
             Column {
-                UmbraSectionLabel(uiStr(R.string.me_model))
+                QuetailSectionLabel(uiStr(R.string.me_model))
                 Spacer(Modifier.height(6.dp))
-                UmbraGroupCard {
+                QuetailGroupCard {
                     if (shownModels.isEmpty()) Text(uiStr(R.string.eng_no_list), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     shownModels.forEachIndexed { i, e ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
@@ -433,7 +433,7 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
                         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(uiStr(R.string.eng_manual), color = c.muted, style = TextStyle(fontSize = 13.sp))
-                            UmbraTextField(manualModel, { manualModel = it }, placeholder = uiStr(R.string.eng_model_id), mono = true)
+                            QuetailTextField(manualModel, { manualModel = it }, placeholder = uiStr(R.string.eng_model_id), mono = true)
                         }
                     }
                 }
@@ -442,8 +442,8 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
         item(key = "probe") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (role == "secretary" && chosen != null && chosen.admission.state != "passed" && chosen.channel == "api") {
-                    UmbraButton(if (probing) uiStr(R.string.eng_testing) else uiStr(R.string.eng_test), {
-                        val keyId = chosen.account.id ?: return@UmbraButton
+                    QuetailButton(if (probing) uiStr(R.string.eng_testing) else uiStr(R.string.eng_test), {
+                        val keyId = chosen.account.id ?: return@QuetailButton
                         probing = true; probeError = null
                         scope.launch {
                             when (val r = EngineApi.probe(keyId, chosen.model.id)) {
@@ -455,10 +455,10 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
                                 is ApiResult.Err -> { probing = false; probeError = r.detail ?: uiStr(R.string.eng_test_fail) }
                             }
                         }
-                    }, kind = UmbraButtonKind.Secondary, enabled = !probing && chosen.account.kind == "key")
+                    }, kind = QuetailButtonKind.Secondary, enabled = !probing && chosen.account.kind == "key")
                     Text(uiStr(R.string.eng_not_admitted, Brand.displayName), color = c.muted, style = TextStyle(fontSize = 12.sp))
                 }
-                probeError?.let { UmbraErrorStrip(it, tone = UmbraTone.Warning) }
+                probeError?.let { QuetailErrorStrip(it, tone = QuetailTone.Warning) }
             }
         }
         item(key = "info") { EngineInfoRows(chosen, role) }
@@ -468,7 +468,7 @@ fun EnginePickerScreen(slot: Int, role: String = "secretary", botDraft: Boolean 
 /** 来源单选行。不可用置灰但保留原因，不隐藏。 */
 @Composable
 private fun PickerSourceRow(title: String, reason: String?, checked: Boolean, enabled: Boolean, warning: Boolean = true, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(if (checked) "◎" else "○", color = if (checked) c.orangeText else c.faint, style = TextStyle(fontSize = 15.sp))
         Spacer(Modifier.width(8.dp))
@@ -482,13 +482,13 @@ private fun PickerSourceRow(title: String, reason: String?, checked: Boolean, en
 /** S2b：已连接的 key。 */
 @Composable
 fun EngineKeysScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val keys by EngineStore.keys.collectAsState()
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { EngineStore.refreshKeys() }
     fun remove(k: EngineKeyRow) {
-        router.confirm(UmbraAlert(
+        router.confirm(QuetailAlert(
             title = uiStr(R.string.eng_remove_key),
             message = uiStr(R.string.eng_remove_key_body, Brand.displayName),
             confirmLabel = uiStr(R.string.s_2f752c00), cancelLabel = uiStr(R.string.common_cancel), destructive = true,
@@ -501,18 +501,18 @@ fun EngineKeysScreen() {
             }
         })
     }
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.eng_keys), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; EngineStore.refreshKeys(); refreshing = false } },
     ) {
         item(key = "keys") {
             Column {
-                UmbraGroupCard {
+                QuetailGroupCard {
                     if (keys.isEmpty()) Text(uiStr(R.string.eng_no_keys), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     keys.forEachIndexed { i, k ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         var menu by remember(k.id) { mutableStateOf(false) }
-                        UmbraRevealSwipeRow(trailing = listOf(UmbraSwipeAction(uiStr(R.string.s_2f752c00), UmbraIconPaths.trash, c.danger) { remove(k) }), resetKey = k.id) {
+                        QuetailRevealSwipeRow(trailing = listOf(QuetailSwipeAction(uiStr(R.string.s_2f752c00), QuetailIconPaths.trash, c.danger) { remove(k) }), resetKey = k.id) {
                             Box(Modifier.background(c.card).combinedClickable(onClick = {}, onLongClick = { menu = true })) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
@@ -521,14 +521,14 @@ fun EngineKeysScreen() {
                                         if (k.statusReason.isNotEmpty()) Text(k.statusReason, color = c.warningText, style = TextStyle(fontSize = 12.sp))
                                     }
                                     if (k.status == "ok") {
-                                        UmbraIcon(UmbraIconPaths.check, c.success, size = 13.dp); Spacer(Modifier.width(4.dp)); Text(uiStr(R.string.skills_available), color = c.success, style = TextStyle(fontSize = 12.sp))
+                                        QuetailIcon(QuetailIconPaths.check, c.success, size = 13.dp); Spacer(Modifier.width(4.dp)); Text(uiStr(R.string.skills_available), color = c.success, style = TextStyle(fontSize = 12.sp))
                                     } else {
-                                        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 13.dp); Spacer(Modifier.width(4.dp)); Text(uiStr(R.string.eng_unusable), color = c.warningText, style = TextStyle(fontSize = 12.sp))
+                                        QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 13.dp); Spacer(Modifier.width(4.dp)); Text(uiStr(R.string.eng_unusable), color = c.warningText, style = TextStyle(fontSize = 12.sp))
                                     }
-                                    Box(Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).clickable { menu = true }, contentAlignment = Alignment.Center) { UmbraIcon(UmbraExtraIcons.more, c.muted, size = 18.dp) }
+                                    Box(Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).clickable { menu = true }, contentAlignment = Alignment.Center) { QuetailIcon(QuetailExtraIcons.more, c.muted, size = 18.dp) }
                                 }
-                                UmbraDropdown(menu, { menu = false }) {
-                                    UmbraDropdownItem(uiStr(R.string.eng_test_conn)) {
+                                QuetailDropdown(menu, { menu = false }) {
+                                    QuetailDropdownItem(uiStr(R.string.eng_test_conn)) {
                                         menu = false
                                         scope.launch {
                                             when (val r = EngineApi.testKey(k.id)) {
@@ -537,9 +537,9 @@ fun EngineKeysScreen() {
                                             }
                                         }
                                     }
-                                    UmbraDropdownItem(uiStr(R.string.s_4d913176)) {
+                                    QuetailDropdownItem(uiStr(R.string.s_4d913176)) {
                                         menu = false
-                                        UmbraPrompt.present(uiStr(R.string.s_4d913176), uiStr(R.string.common_save), initial = k.label, allowEmpty = false, key = "rename-key-${k.id}", cancelLabel = uiStr(R.string.common_cancel)) { name ->
+                                        QuetailPrompt.present(uiStr(R.string.s_4d913176), uiStr(R.string.common_save), initial = k.label, allowEmpty = false, key = "rename-key-${k.id}", cancelLabel = uiStr(R.string.common_cancel)) { name ->
                                             scope.launch {
                                                 when (val r = EngineApi.renameKey(k.id, name)) {
                                                     is ApiResult.Ok -> EngineStore.refreshKeys()
@@ -548,7 +548,7 @@ fun EngineKeysScreen() {
                                             }
                                         }
                                     }
-                                    UmbraDropdownItem(uiStr(R.string.s_2f752c00), danger = true) { menu = false; remove(k) }
+                                    QuetailDropdownItem(uiStr(R.string.s_2f752c00), danger = true) { menu = false; remove(k) }
                                 }
                             }
                         }
@@ -557,7 +557,7 @@ fun EngineKeysScreen() {
                 Spacer(Modifier.height(6.dp))
                 Text(uiStr(R.string.eng_key_hint, Brand.displayName), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp), modifier = Modifier.padding(horizontal = 4.dp))
                 Spacer(Modifier.height(12.dp))
-                UmbraButton(uiStr(R.string.eng_add_key), { router.go(Route.EngineKeyConnect) }, kind = UmbraButtonKind.Secondary, icon = UmbraIconPaths.plus)
+                QuetailButton(uiStr(R.string.eng_add_key), { router.go(Route.EngineKeyConnect) }, kind = QuetailButtonKind.Secondary, icon = QuetailIconPaths.plus)
             }
         }
     }
@@ -566,7 +566,7 @@ fun EngineKeysScreen() {
 /** 「连接一把 key」推入表单。key 明文只活在输入框状态和这一次 POST 里，不落盘、不回显、不进日志。 */
 @Composable
 fun EngineKeyConnectScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val scope = rememberCoroutineScope()
     var sources by remember { mutableStateOf<List<EngineConnectSource>>(emptyList()) }
     var source by remember { mutableStateOf<String?>(null) }
@@ -589,14 +589,14 @@ fun EngineKeyConnectScreen() {
             }
         }
     }
-    UmbraScreen(title = uiStr(R.string.eng_connect_key), onBack = { router.back() }) {
+    QuetailScreen(title = uiStr(R.string.eng_connect_key), onBack = { router.back() }) {
         item(key = "form") {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                error?.let { UmbraErrorStrip(it, tone = UmbraTone.Warning, action = uiStr(R.string.eng_retry) to { connect() }) }
+                error?.let { QuetailErrorStrip(it, tone = QuetailTone.Warning, action = uiStr(R.string.eng_retry) to { connect() }) }
                 Column {
-                    UmbraSectionLabel(uiStr(R.string.duty_flow_runSource))
+                    QuetailSectionLabel(uiStr(R.string.duty_flow_runSource))
                     Spacer(Modifier.height(6.dp))
-                    UmbraGroupCard {
+                    QuetailGroupCard {
                         sources.forEachIndexed { i, s ->
                             if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                             PickerSourceRow(s.label.ifEmpty { s.id }, null, source == s.id, true) { source = s.id }
@@ -605,20 +605,20 @@ fun EngineKeyConnectScreen() {
                     }
                 }
                 Column {
-                    UmbraSectionLabel(uiStr(R.string.reminder_place_name))
+                    QuetailSectionLabel(uiStr(R.string.reminder_place_name))
                     Spacer(Modifier.height(6.dp))
-                    UmbraTextField(label, { label = it }, placeholder = uiStr(R.string.eng_label_hint))
+                    QuetailTextField(label, { label = it }, placeholder = uiStr(R.string.eng_label_hint))
                 }
                 Column {
-                    UmbraSectionLabel("key")
+                    QuetailSectionLabel("key")
                     Spacer(Modifier.height(6.dp))
-                    UmbraTextField(secret, { secret = it }, placeholder = uiStr(R.string.eng_paste_key), mono = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                    QuetailTextField(secret, { secret = it }, placeholder = uiStr(R.string.eng_paste_key), mono = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                     Spacer(Modifier.height(6.dp))
                     Text(uiStr(R.string.eng_paste_hint, Brand.displayName), color = c.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    UmbraButton(uiStr(R.string.common_cancel), { router.back() }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
-                    UmbraButton(if (busy) uiStr(R.string.eng_connecting) else uiStr(R.string.me_connection), { connect() }, Modifier.weight(1f), enabled = !busy && secret.isNotBlank() && !source.isNullOrEmpty())
+                    QuetailButton(uiStr(R.string.common_cancel), { router.back() }, Modifier.weight(1f), kind = QuetailButtonKind.Secondary)
+                    QuetailButton(if (busy) uiStr(R.string.eng_connecting) else uiStr(R.string.me_connection), { connect() }, Modifier.weight(1f), enabled = !busy && secret.isNotBlank() && !source.isNullOrEmpty())
                 }
             }
         }
@@ -628,7 +628,7 @@ fun EngineKeyConnectScreen() {
 /** S4：切换记录。按日分组、两行字、原因胶囊，任务行可点。 */
 @Composable
 fun EngineSwitchesScreen(focus: String?) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val rows by EngineStore.switches.collectAsState()
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -638,17 +638,17 @@ fun EngineSwitchesScreen(focus: String?) {
         val i = rows.indexOfFirst { it.id == focus }
         if (i >= 0) listState.scrollToItem(i)
     }
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.eng_switch_log), onBack = { router.back() }, refreshing = refreshing, listState = listState,
         onRefresh = { scope.launch { refreshing = true; EngineStore.loadSwitches(); refreshing = false } },
     ) {
-        if (rows.isEmpty() && !refreshing) item(key = "empty") { UmbraEmptyState(UmbraIconPaths.clock, uiStr(R.string.eng_no_switches)) }
+        if (rows.isEmpty() && !refreshing) item(key = "empty") { QuetailEmptyState(QuetailIconPaths.clock, uiStr(R.string.eng_no_switches)) }
         var lastDay = ""
         rows.forEach { r ->
             val day = dayLabel(r.atMs)
             if (day != lastDay) {
                 lastDay = day
-                item(key = "day-$day") { UmbraSectionLabel(day) }
+                item(key = "day-$day") { QuetailSectionLabel(day) }
             }
             item(key = r.id.ifEmpty { "${r.atMs}-${r.reasonKind}" }) { SwitchRow(r, focus == r.id) }
         }
@@ -658,7 +658,7 @@ fun EngineSwitchesScreen(focus: String?) {
 /** 一条切换记录：上时间 + 原因胶囊，下从 → 到；任务来源带入口。 */
 @Composable
 private fun SwitchRow(r: EngineSwitchRow, focused: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val to = r.to?.let { EngineRules.label(it) } ?: uiStr(R.string.eng_all_down)
     val reason = EngineRules.reasonLabel(r.reasonKind) ?: r.reasonText.ifEmpty { r.reasonKind }
     val warn = r.reasonKind == "exhausted"
@@ -672,7 +672,7 @@ private fun SwitchRow(r: EngineSwitchRow, focused: Boolean) {
             Text(timeHm(r.atMs), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
             Spacer(Modifier.width(8.dp))
             Row(Modifier.clip(RoundedCornerShape(20.dp)).background(if (warn) c.warningSoft else c.chip).padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (warn) { UmbraIcon(UmbraIconPaths.pauseCircle, c.warningText, size = 11.dp); Spacer(Modifier.width(3.dp)) }
+                if (warn) { QuetailIcon(QuetailIconPaths.pauseCircle, c.warningText, size = 11.dp); Spacer(Modifier.width(3.dp)) }
                 Text(reason, color = if (warn) c.warningText else c.muted, style = TextStyle(fontSize = 11.5.sp))
             }
             Spacer(Modifier.weight(1f))
@@ -681,9 +681,9 @@ private fun SwitchRow(r: EngineSwitchRow, focused: Boolean) {
         Spacer(Modifier.height(5.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(EngineRules.label(r.from), color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            Spacer(Modifier.width(6.dp)); UmbraIcon(UmbraIconPaths.arrowRight, c.muted, size = 14.dp); Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(6.dp)); QuetailIcon(QuetailIconPaths.arrowRight, c.muted, size = 14.dp); Spacer(Modifier.width(6.dp))
             Text(to, color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            r.task?.let { Spacer(Modifier.weight(1f)); UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 15.dp) }
+            r.task?.let { Spacer(Modifier.weight(1f)); QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 15.dp) }
         }
     }
 }

@@ -27,7 +27,7 @@ class MoneyReloadGate {
     fun isCurrent(gen: Int): Boolean = gen == latest
 }
 
-/** 账本相关的纯判据（iOS 挂在 UmbraLedger 上，Android 的 Ledger 在 net 包里，判据放这边）。 */
+/** 账本相关的纯判据（iOS 挂在 QuetailLedger 上，Android 的 Ledger 在 net 包里，判据放这边）。 */
 object MoneyLedgerRules {
     /**
      * 这一批分类是**只读科目**吗 —— 参数是每一条自己报的 readonly。

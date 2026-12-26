@@ -601,7 +601,7 @@ object MoneyLocalRules {
         else -> false
     }
 
-    // ── 换账号（umbra-ios#89，§5.5.2，同 PC MoneyManager.rebaseForAccount）──
+    // ── 换账号（quetail-ios#89，§5.5.2，同 PC MoneyManager.rebaseForAccount）──
 
     /**
      * 这一笔算不算「还没推上去的本机改动」：dirty，或者挂着还没传上去的本机附件（local: 开头）。

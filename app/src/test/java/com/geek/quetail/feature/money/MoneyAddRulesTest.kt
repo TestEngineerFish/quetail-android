@@ -18,7 +18,7 @@ class MoneyAddRulesTest {
         }
     }
 
-    /** 已被挪到另一个账本（umbra#102 / 服务端 323fdc0）。 */
+    /** 已被挪到另一个账本（quetail-server#102 / 服务端 323fdc0）。 */
     @Test fun putFail() {
         val F = MoneyPutFail
         assertEquals("409 other_ledger + business → 被挪到经营", MoneyPutFail.OtherLedger(Ledger.Business),

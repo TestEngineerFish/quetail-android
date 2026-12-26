@@ -54,13 +54,13 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFixedColors
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraMotion
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFixedColors
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailMotion
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -220,12 +220,12 @@ class HoldRecorder(private val context: Context) {
 }
 
 /**
- * 按住说话的浮层（iOS UmbraVoiceHoldOverlay）。遮罩 + 计时 + 识别文字 + 橙色波形气泡 + 底板（取消 / 提示 / 转文字两个 56 圆钮 + 状态条）。
+ * 按住说话的浮层（iOS QuetailVoiceHoldOverlay）。遮罩 + 计时 + 识别文字 + 橙色波形气泡 + 底板（取消 / 提示 / 转文字两个 56 圆钮 + 状态条）。
  * 配色随主题：深色 = 近黑底板 + 白字；浅色 = 白底板 + 深字、遮罩减半。
  */
 @Composable
 fun VoiceHoldOverlay(rec: HoldRecorder) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val dark = c.isDark
     val primaryFg = if (dark) Color.White else c.text
     val secondaryFg = if (dark) Color.White.copy(alpha = 0.72f) else c.muted
@@ -233,22 +233,22 @@ fun VoiceHoldOverlay(rec: HoldRecorder) {
     val fillSoft = if (dark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.07f)
     val fillFaint = if (dark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.05f)
     val panelBg = if (dark) c.nav else c.card
-    Column(Modifier.fillMaxSize().background(UmbraFixedColors.viewerBg.copy(alpha = if (dark) 0.62f else 0.32f))) {
+    Column(Modifier.fillMaxSize().background(QuetailFixedColors.viewerBg.copy(alpha = if (dark) 0.62f else 0.32f))) {
         Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 26.dp, vertical = 30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // 红点 1.1 秒闪一次 —— 和计时同一个源
                 Box(Modifier.size(7.dp).clip(CircleShape).background(c.danger.copy(alpha = if (rec.tenths % 11 < 6) 1f else 0.25f)))
-                Spacer(Modifier.width(UmbraDimens.sp2))
-                Text(rec.durationText, color = if (dark) Color.White.copy(alpha = 0.6f) else c.muted, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, fontWeight = UmbraType.weight560))
+                Spacer(Modifier.width(QuetailDimens.sp2))
+                Text(rec.durationText, color = if (dark) Color.White.copy(alpha = 0.6f) else c.muted, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, fontWeight = QuetailType.weight560))
             }
             if (rec.text.isNotEmpty()) {
-                Spacer(Modifier.height(UmbraDimens.sp5))
+                Spacer(Modifier.height(QuetailDimens.sp5))
                 Text(
                     rec.text, color = primaryFg, textAlign = TextAlign.Center, style = TextStyle(fontSize = 15.sp, lineHeight = 24.sp),
-                    modifier = Modifier.widthIn(max = 288.dp).clip(RoundedCornerShape(13.dp)).background(fillFaint).padding(horizontal = 15.dp, vertical = UmbraDimens.sp4),
+                    modifier = Modifier.widthIn(max = 288.dp).clip(RoundedCornerShape(13.dp)).background(fillFaint).padding(horizontal = 15.dp, vertical = QuetailDimens.sp4),
                 )
             }
-            Spacer(Modifier.height(UmbraDimens.sp5))
+            Spacer(Modifier.height(QuetailDimens.sp5))
             Row(
                 Modifier.clip(RoundedCornerShape(15.dp)).background(c.orange).padding(horizontal = 22.dp, vertical = 18.dp).height(28.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom,
@@ -259,25 +259,25 @@ fun VoiceHoldOverlay(rec: HoldRecorder) {
             }
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = UmbraDimens.radiusSheet, topEnd = UmbraDimens.radiusSheet)).background(panelBg)
-                .navigationBarsPadding().padding(start = 26.dp, end = 26.dp, top = UmbraDimens.sp7, bottom = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp6),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = QuetailDimens.radiusSheet, topEnd = QuetailDimens.radiusSheet)).background(panelBg)
+                .navigationBarsPadding().padding(start = 26.dp, end = 26.dp, top = QuetailDimens.sp7, bottom = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp6),
         ) {
             Row(verticalAlignment = Alignment.Top) {
-                DropZone(UmbraIconPaths.x, uiStr(R.string.cv_cancel), rec.zone == HoldRecorder.Zone.Cancel, c.danger, fillSoft, secondaryFg, primaryFg, tertiaryFg) { rec.cancelZone = it }
+                DropZone(QuetailIconPaths.x, uiStr(R.string.cv_cancel), rec.zone == HoldRecorder.Zone.Cancel, c.danger, fillSoft, secondaryFg, primaryFg, tertiaryFg) { rec.cancelZone = it }
                 Text(
                     if (rec.zone == HoldRecorder.Zone.Send) uiStr(R.string.cv_hint) else "", color = tertiaryFg, textAlign = TextAlign.Center,
                     style = TextStyle(fontSize = 12.sp, lineHeight = 19.sp), modifier = Modifier.weight(1f).padding(top = 16.dp),
                 )
-                DropZone(UmbraIconPaths.sortLines, uiStr(R.string.cv_transcribe), rec.zone == HoldRecorder.Zone.Text, c.orange, fillSoft, secondaryFg, primaryFg, tertiaryFg) { rec.textZone = it }
+                DropZone(QuetailIconPaths.sortLines, uiStr(R.string.cv_transcribe), rec.zone == HoldRecorder.Zone.Text, c.orange, fillSoft, secondaryFg, primaryFg, tertiaryFg) { rec.textZone = it }
             }
             Row(
                 Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(if (rec.zone == HoldRecorder.Zone.Send) fillSoft else Color.Transparent),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
                 val fg = if (rec.zone == HoldRecorder.Zone.Send) primaryFg else tertiaryFg
-                UmbraIcon(UmbraIconPaths.mic, fg, size = 19.dp, strokeWidth = 2f)
-                Spacer(Modifier.width(UmbraDimens.sp3))
+                QuetailIcon(QuetailIconPaths.mic, fg, size = 19.dp, strokeWidth = 2f)
+                Spacer(Modifier.width(QuetailDimens.sp3))
                 Text(
                     when (rec.zone) { HoldRecorder.Zone.Cancel -> uiStr(R.string.cv_release_cancel); HoldRecorder.Zone.Text -> uiStr(R.string.cv_release_transcribe); HoldRecorder.Zone.Send -> uiStr(R.string.cv_release_send) },
                     color = fg, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
@@ -290,11 +290,11 @@ fun VoiceHoldOverlay(rec: HoldRecorder) {
 /** 一个落区：56 圆钮 + 标签，选中时放大到 1.08；把整个落区的窗口坐标交回去给命中判定。 */
 @Composable
 private fun DropZone(icon: String, label: String, on: Boolean, onColor: Color, fillSoft: Color, secondaryFg: Color, primaryFg: Color, tertiaryFg: Color, report: (Rect) -> Unit) {
-    val s by animateFloatAsState(if (on) 1.08f else 1f, tween(UmbraMotion.tint), label = "zone")
+    val s by animateFloatAsState(if (on) 1.08f else 1f, tween(QuetailMotion.tint), label = "zone")
     Column(Modifier.width(74.dp).onGloballyPositioned { report(it.boundsInWindow()) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(56.dp).scale(s).clip(CircleShape).background(if (on) onColor else fillSoft), contentAlignment = Alignment.Center) {
-            UmbraIcon(icon, if (on) Color.White else secondaryFg, size = 22.dp, strokeWidth = 2.1f)
+            QuetailIcon(icon, if (on) Color.White else secondaryFg, size = 22.dp, strokeWidth = 2.1f)
         }
-        Text(label, color = if (on) primaryFg else tertiaryFg, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+        Text(label, color = if (on) primaryFg else tertiaryFg, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560))
     }
 }

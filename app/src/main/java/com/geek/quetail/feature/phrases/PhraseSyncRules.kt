@@ -1,4 +1,4 @@
-// 常用语同步「这份回包能不能落地」的纯判据 + 那一圈重推的循环（umbra-ios#40），以及两个时间戳怎么盖（umbra-pc#83）。
+// 常用语同步「这份回包能不能落地」的纯判据 + 那一圈重推的循环（quetail-ios#40），以及两个时间戳怎么盖（quetail-pc#83）。
 // 对应 iOS Features/Me/PhraseSyncRules.swift。纯 Kotlin。
 //
 // 原来的坑：sync 发出去的是发出那一刻的本地全量，回包回来后无条件整份替换本地 —— 往返途中新建的那条永久消失、
@@ -40,7 +40,7 @@ object PhraseSyncRules {
     }
 
     /**
-     * 改本地之后给这一批盖戳：和改之前那一份逐条比，**内容和位置分开盖**（umbra-pc#83）。
+     * 改本地之后给这一批盖戳：和改之前那一份逐条比，**内容和位置分开盖**（quetail-pc#83）。
      * - 新加的：两个戳都是 now；
      * - name / content / keyword 变了 → updatedAt = now；
      * - order 变了 → 只盖 orderUpdatedAt = now；

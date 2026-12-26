@@ -7,7 +7,7 @@ import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.HttpResult
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.int
 import com.geek.quetail.net.long
 import kotlinx.serialization.Serializable
@@ -52,7 +52,7 @@ object AccountApi {
             put("product_key", key); put("channel", "alipay"); put("method", "page"); put("ref", ref)
         })
 
-    /** 一笔订单现在什么状态。信封 / 平铺两种都认（umbra-ios#88，PayRules.parseOrder）。 */
+    /** 一笔订单现在什么状态。信封 / 平铺两种都认（quetail-ios#88，PayRules.parseOrder）。 */
     suspend fun shopOrder(id: Int): ShopOrderDTO? {
         val r = http.raw("GET", "/shop/orders/$id")
         return if (r is HttpResult.Ok) PayRules.parseOrder(r.body) else null
@@ -60,7 +60,7 @@ object AccountApi {
 
     /** 当场删一个文件（不进回收站）。回腾出的字节数（旧服务端不回 freed 按 0）。 */
     suspend fun deleteStorageFile(id: String): ApiResult<Long> =
-        when (val r = http.call("DELETE", "/storage/files/${UmbraUrl.value(id)}")) {
+        when (val r = http.call("DELETE", "/storage/files/${QuetailUrl.value(id)}")) {
             is ApiResult.Ok -> ApiResult.Ok(r.value.long("freed") ?: 0)
             is ApiResult.Err -> r
         }

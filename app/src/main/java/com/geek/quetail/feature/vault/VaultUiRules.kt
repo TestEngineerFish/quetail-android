@@ -1,6 +1,6 @@
 // 保险箱界面层的几条纯判据：自动上锁（VaultAutoLockRules.swift）、自动保存那一个槽（VaultSaveSlot.swift）、
 // 自动锁定条幅（VaultLockNote.swift）、记录图标取值（VaultIconRef.swift）、敏感剪贴板（SensitiveClip.swift）、
-// 编辑页逐字同源的几句（VaultRecordCopy.swift）、安全体检（VaultKit.swift `UmbraVaultAudit`）。
+// 编辑页逐字同源的几句（VaultRecordCopy.swift）、安全体检（VaultKit.swift `QuetailVaultAudit`）。
 // 纯 Kotlin，配 JUnit 用例（输入输出照抄 iOS Tools/swifttests 对应文件）。
 package com.geek.quetail.feature.vault
 
@@ -10,10 +10,13 @@ import com.geek.quetail.app.uiStr
 // MARK: - 自动上锁
 
 /**
- * 「N 分钟没用就自动上锁」的判据（umbra-ios#70）。计时跟着**「保险箱开着」这个状态**走，不跟任何一个页面走；
+ * 「N 分钟没用就自动上锁」的判据（quetail-ios#70）。计时跟着**「保险箱开着」这个状态**走，不跟任何一个页面走；
  * 时间一律墙钟：进后台时进程可能被冻结、计时协程不走，但墙钟在走 —— 回前台拿「现在 − 最后一次动作」比。
  */
 object VaultAutoLockRules {
+    /** 现有保险箱丢失偏好时选最短时长，避免把原有的 1 分钟放宽到 10 分钟。 */
+    fun initialMinutes(hasVault: Boolean): Int = if (hasVault) 1 else 10
+
     /** 墙钟往回拨多少以内不算数（NTP 校时）。超过按上锁处理 —— 判不准时站在保守那一侧。 */
     const val CLOCK_SKEW_TOLERANCE_MS = 60_000L
 
@@ -130,8 +133,8 @@ sealed interface VaultIconRef {
     companion object {
         /** iOS 图标表里有、但 PC `VAULT_ICONS` 没有的两个老名字。 */
         private val legacy = mapOf(
-            "user" to com.geek.quetail.designsystem.UmbraIconPaths.user,
-            "star" to com.geek.quetail.designsystem.UmbraIconPaths.star,
+            "user" to com.geek.quetail.designsystem.QuetailIconPaths.user,
+            "star" to com.geek.quetail.designsystem.QuetailIconPaths.star,
         )
 
         fun resolve(raw: String?): VaultIconRef {
@@ -160,7 +163,7 @@ sealed interface VaultIconRef {
  * ⚠️ 判不准时一律按「是敏感值」（同 PC / iOS 取向：宁可 {clipboard} 空着，也不把密码带出去）。
  */
 object SensitiveClip {
-    const val PREFS_KEY = "umbra.clipboard.sensitiveChangeCount"
+    const val PREFS_KEY = "quetail.clipboard.sensitiveChangeCount"
 
     /** 记录读不出来 —— 判不准，调用方按敏感处理。 */
     class Unjudgeable : Exception("malformedRecord")
@@ -264,7 +267,7 @@ class VaultAudit(items: List<VItem>, nowMs: Long = System.currentTimeMillis()) {
         }
 
         val out = mutableListOf<Group>()
-        val P = com.geek.quetail.designsystem.UmbraIconPaths
+        val P = com.geek.quetail.designsystem.QuetailIconPaths
         if (dup.isNotEmpty()) out += Group("dup", uiStr(R.string.vu_reuse_tag), P.xCircle, Tone.Danger, dup)
         if (weak.isNotEmpty()) out += Group("weak", uiStr(R.string.vu_weak_tag), P.alertTriangle, Tone.Danger, weak)
         if (no2fa.isNotEmpty()) out += Group("2fa", uiStr(R.string.vu_2fa_tag), P.shield, Tone.Warning, no2fa)

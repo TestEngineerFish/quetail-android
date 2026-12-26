@@ -34,10 +34,10 @@ import com.geek.quetail.app.MainActivity
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 
 object ReminderNotifier {
-    const val CHANNEL_ID = "umbra.reminder"
+    const val CHANNEL_ID = "quetail.reminder"
     private const val KIND_MAIN = "main"
     private const val KIND_AHEAD = "ahead"
     private const val EXTRA_ID = "reminderId"
@@ -48,7 +48,7 @@ object ReminderNotifier {
     const val ACTION_DONE = "com.geek.quetail.reminder.DONE"
     const val ACTION_SNOOZE = "com.geek.quetail.reminder.SNOOZE"
     /** 通知的 tag 前缀：撤孤儿时只认这一类，不碰别的模块的通知。 */
-    private const val TAG_PREFIX = "umbra.reminder:"
+    private const val TAG_PREFIX = "$CHANNEL_ID:"
     private const val NOTIF_MAIN = 1
     private const val NOTIF_AHEAD = 2
     /** 排过闹钟的提醒 id（落盘）：被别端删掉的那条随墓碑从 items 里消失后，靠它撤掉它的闹钟（删掉的提醒到点照响）。 */
@@ -93,6 +93,7 @@ object ReminderNotifier {
     /** 整体重排：每条排下一次（主 + 提前），再撤掉主人已不在 / 已完成的闹钟与已送达通知。 */
     fun rescheduleAll(ctx: Context, items: List<Reminder>, cal: HolidayCalendar?, nowMs: Long) {
         val am = ctx.getSystemService(AlarmManager::class.java)
+        val before = loadScheduled()
         val live = mutableSetOf<String>()
         for (r in items) {
             val (main, ahead) = nextFires(r, cal, nowMs)
@@ -100,7 +101,6 @@ object ReminderNotifier {
             set(ctx, am, r.id, KIND_AHEAD, ahead)
             if (main != null || ahead != null) live.add(r.id)
         }
-        val before = loadScheduled()
         for (id in before - live) { cancelAlarm(ctx, am, id, KIND_MAIN); cancelAlarm(ctx, am, id, KIND_AHEAD) }
         saveScheduled(live)
         // 已送达、还挂在通知栏里的：主人没了就撤（那是一条已删提醒的原文，上面的「完成」点了也找不到主人）。
@@ -125,10 +125,14 @@ object ReminderNotifier {
         nm.cancel(TAG_PREFIX + id, NOTIF_MAIN); nm.cancel(TAG_PREFIX + id, NOTIF_AHEAD)
     }
 
+    /** 发出与接收都用同一地址，避免已失效的系统广播重复触发或修改重新同步的提醒。 */
+    private fun alarmUri(id: String, kind: String) = Uri.parse("quetail-alarm://reminder/${Uri.encode(id)}/$kind")
+    private fun actionUri(id: String) = Uri.parse("quetail-action://reminder/${Uri.encode(id)}")
+
     private fun alarmIntent(ctx: Context, id: String, kind: String): Intent =
         Intent(ctx, ReminderAlarmReceiver::class.java)
             // data 区分每条每种：PendingIntent 按 Intent.filterEquals 去重，靠 requestCode 区分会撞 hash
-            .setData(Uri.parse("umbra-alarm://reminder/${Uri.encode(id)}/$kind"))
+            .setData(alarmUri(id, kind))
             .putExtra(EXTRA_ID, id).putExtra(EXTRA_KIND, kind)
 
     private fun set(ctx: Context, am: AlarmManager, id: String, kind: String, at: Long?) {
@@ -147,7 +151,7 @@ object ReminderNotifier {
     }
 
     private fun loadScheduled(): Set<String> =
-        runCatching { (UmbraJson.parseToJsonElement(ReminderFiles.read(SCHEDULED_FILE) ?: "[]") as JsonArray).map { (it as JsonPrimitive).content }.toSet() }
+        runCatching { (QuetailJson.parseToJsonElement(ReminderFiles.read(SCHEDULED_FILE) ?: "[]") as JsonArray).map { (it as JsonPrimitive).content }.toSet() }
             .getOrDefault(emptySet())
 
     private fun saveScheduled(ids: Set<String>) =
@@ -190,12 +194,13 @@ object ReminderNotifier {
     private fun actionIntent(ctx: Context, action: String, id: String, occurrenceAt: Long? = null): PendingIntent =
         PendingIntent.getBroadcast(
             ctx, 0,
-            Intent(ctx, ReminderActionReceiver::class.java).setAction(action).setData(Uri.parse("umbra-action://reminder/${Uri.encode(id)}"))
+            Intent(ctx, ReminderActionReceiver::class.java).setAction(action).setData(actionUri(id))
                 .putExtra(EXTRA_ID, id).apply { if (occurrenceAt != null) putExtra(EXTRA_OCC, occurrenceAt) },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-    internal fun idOf(i: Intent): String? = i.getStringExtra(EXTRA_ID)
+    internal fun alarmId(i: Intent): String? = i.getStringExtra(EXTRA_ID)?.takeIf { i.data == alarmUri(it, kindOf(i)) }
+    internal fun actionId(i: Intent): String? = i.getStringExtra(EXTRA_ID)?.takeIf { i.data == actionUri(it) }
     internal fun kindOf(i: Intent): String = i.getStringExtra(EXTRA_KIND) ?: KIND_MAIN
     internal fun occurrenceOf(i: Intent): Long? = if (i.hasExtra(EXTRA_OCC)) i.getLongExtra(EXTRA_OCC, 0) else null
     internal fun fireOf(i: Intent): Long = i.getLongExtra(EXTRA_FIRE, System.currentTimeMillis())
@@ -208,9 +213,9 @@ object ReminderNotifier {
  */
 class ReminderAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val id = ReminderNotifier.alarmId(intent) ?: return
         AppGraph.init(context.applicationContext)
         ReminderStore.start()
-        val id = ReminderNotifier.idOf(intent) ?: return
         val r = ReminderStore.item(id)
         if (r != null && !r.done) ReminderNotifier.post(context, r, ReminderNotifier.kindOf(intent))
         ReminderStore.afterAlarm(ReminderNotifier.fireOf(intent))
@@ -223,9 +228,9 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
  */
 class ReminderActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val id = ReminderNotifier.actionId(intent) ?: return
         AppGraph.init(context.applicationContext)
         ReminderStore.start()
-        val id = ReminderNotifier.idOf(intent) ?: return
         when (intent.action) {
             ReminderNotifier.ACTION_DONE -> ReminderStore.completeOccurrence(id, ReminderNotifier.occurrenceOf(intent))
             ReminderNotifier.ACTION_SNOOZE -> ReminderStore.snooze(id)

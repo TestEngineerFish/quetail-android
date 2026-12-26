@@ -1,11 +1,12 @@
 // 保险箱用到的平台件：小偏好、Secret Key 的本机存储、生物识别保护的主密码、敏感剪贴板。
-// 对应 iOS 的 VaultKeychain（VaultCore.swift:129）、UmbraBiometricStore（VaultBiometrics.swift）、
-// UmbraClipboard（VaultKit.swift:300）、UmbraVaultSession 里那几个 UserDefaults 键。
+// 对应 iOS 的 VaultKeychain（VaultCore.swift:129）、QuetailBiometricStore（VaultBiometrics.swift）、
+// QuetailClipboard（VaultKit.swift:300）、QuetailVaultSession 里那几个 UserDefaults 键。
 //
-// 存储一律落独立的 SharedPreferences "umbra_vault" —— 它已在 backup_rules / data_extraction_rules 里排除出备份，
+// 界面偏好与凭据分开存放，均已在 backup_rules / data_extraction_rules 排除出备份。
 // 对应 iOS 的 ThisDeviceOnly：换机恢复备份不该带走 Secret Key 和保险箱设置。
 package com.geek.quetail.feature.vault
 
+import com.geek.quetail.app.Brand
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -32,19 +33,24 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** 保险箱的小偏好。键名照搬 iOS（`umbra.vault.*`）。 */
+/** 保险箱的小偏好。键名照搬 iOS（`quetail.vault.*`）。 */
 object VaultPrefs {
-    const val LOCK_MIN = "umbra.vault.lockMin"
-    const val MASK = "umbra.vault.mask"
-    const val FACE_ID = "umbra.vault.faceID"
-    const val LOCK_NOTE_SILENCED = "umbra.vault.lockNoteSilenced"
-    const val FACE_ID_OFFERED = "umbra.vault.faceIDOffered"
-    const val SK_CONFIRMED = "umbra.vault.skConfirmed"
-    const val HAS_BIO_CRED = "umbra.vault.hasBioCred"
-    const val SK_VALUE = "umbra.vault.secretKey"
-    const val BIO_VALUE = "umbra.vault.masterPassword"
+    const val LOCK_MIN = "quetail.vault.lockMin"
+    const val MASK = "quetail.vault.mask"
+    const val FACE_ID = "quetail.vault.faceID"
+    const val LOCK_NOTE_SILENCED = "quetail.vault.lockNoteSilenced"
+    const val FACE_ID_OFFERED = "quetail.vault.faceIDOffered"
+    val sp: SharedPreferences by lazy { AppGraph.context.getSharedPreferences("quetail_vault", Context.MODE_PRIVATE) }
+}
 
-    val sp: SharedPreferences by lazy { AppGraph.context.getSharedPreferences("umbra_vault", Context.MODE_PRIVATE) }
+/** 凭据与确认状态集中存入独立文件，与可重置的界面偏好分开。 */
+private object VaultCredentials {
+    const val SK_CONFIRMED = "quetail.vault.skConfirmed"
+    const val HAS_BIO_CRED = "quetail.vault.hasBioCred"
+    const val SK_VALUE = "quetail.vault.secretKey"
+    const val BIO_VALUE = "quetail.vault.masterPassword"
+
+    val sp: SharedPreferences by lazy { AppGraph.context.getSharedPreferences("quetail_vault_credentials", Context.MODE_PRIVATE) }
 }
 
 /**
@@ -52,7 +58,7 @@ object VaultPrefs {
  * 钥匙丢了（用户清了凭据 / 系统升级坏了 Keystore）读出 null，等于「这台设备上没有 Secret Key」，下次让他再输一遍。
  */
 private object VaultWrap {
-    private const val ALIAS = "umbra.vault.sk.v1"
+    private const val ALIAS = "quetail.vault.sk.v1"
 
     private fun key(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -88,27 +94,27 @@ private object VaultWrap {
  * 只是在 Android 上它和值总是一起生灭。
  */
 object VaultKeychain {
-    val confirmed: Boolean get() = VaultPrefs.sp.getBoolean(VaultPrefs.SK_CONFIRMED, false)
+    val confirmed: Boolean get() = VaultCredentials.sp.getBoolean(VaultCredentials.SK_CONFIRMED, false)
 
     /** 只看「存过没有」，不解密：首页每次画都要问，没必要每次碰 Keystore。 */
-    val hasValue: Boolean get() = VaultPrefs.sp.contains(VaultPrefs.SK_VALUE)
+    val hasValue: Boolean get() = VaultCredentials.sp.contains(VaultCredentials.SK_VALUE)
 
     fun save(value: String, confirm: Boolean = true) {
         val sealed = VaultWrap.seal(value) ?: return
-        VaultPrefs.sp.edit().putString(VaultPrefs.SK_VALUE, sealed).apply {
-            if (confirm) putBoolean(VaultPrefs.SK_CONFIRMED, true)
+        VaultCredentials.sp.edit().putString(VaultCredentials.SK_VALUE, sealed).apply {
+            if (confirm) putBoolean(VaultCredentials.SK_CONFIRMED, true)
         }.commit()
     }
 
-    fun load(): String? = VaultPrefs.sp.getString(VaultPrefs.SK_VALUE, null)?.let { VaultWrap.open(it) }
+    fun load(): String? = VaultCredentials.sp.getString(VaultCredentials.SK_VALUE, null)?.let { VaultWrap.open(it) }
 
     fun clear() {
-        VaultPrefs.sp.edit().remove(VaultPrefs.SK_VALUE).putBoolean(VaultPrefs.SK_CONFIRMED, false).commit()
+        VaultCredentials.sp.edit().remove(VaultCredentials.SK_VALUE).putBoolean(VaultCredentials.SK_CONFIRMED, false).commit()
     }
 }
 
 /**
- * 生物识别保护的主密码（iOS `UmbraBiometricStore`）。
+ * 生物识别保护的主密码（iOS `QuetailBiometricStore`）。
  *
  * 「用生物识别解锁」不是「跳过主密码」，而是**用生物识别取回本地保存的主密码**：解密要 AUK，AUK 只能由主密码 + SK 派生。
  * - Keystore 钥匙 `setUserAuthenticationRequired(true)` + `setInvalidatedByBiometricEnrollment(true)`：只有刷脸 / 指纹取得出，
@@ -117,7 +123,7 @@ object VaultKeychain {
  * - 关掉开关 / 「忘掉已存的主密码」/「忘掉本机数据」都会清除。
  */
 object VaultBiometricStore {
-    private const val ALIAS = "umbra.vault.bio.v1"
+    private const val ALIAS = "quetail.vault.bio.v1"
 
     enum class Failure(val code: String) {
         /** 用户取消 / 点了「用主密码」—— 之后不要再自动弹。 */
@@ -154,7 +160,7 @@ object VaultBiometricStore {
     }
 
     /** 存过没有的标记。**不查 Keystore 来判断**（判断在每次画锁屏时都要用，碰受保护的钥匙没意义）。 */
-    val hasCredential: Boolean get() = VaultPrefs.sp.getBoolean(VaultPrefs.HAS_BIO_CRED, false)
+    val hasCredential: Boolean get() = VaultCredentials.sp.getBoolean(VaultCredentials.HAS_BIO_CRED, false)
 
     /** 这台设备此刻能不能用强生物识别。 */
     fun available(ctx: Context = AppGraph.context): Boolean =
@@ -190,8 +196,8 @@ object VaultBiometricStore {
     /** 过了 BiometricPrompt 之后，用那颗已认证的 Cipher 把主密码存下来。调用方**必须**已经验过主密码。 */
     fun save(authedCipher: Cipher, password: String): Boolean = runCatching {
         val ct = authedCipher.doFinal(password.toByteArray(Charsets.UTF_8))
-        VaultPrefs.sp.edit().putString(VaultPrefs.BIO_VALUE, VaultCrypto.b64(authedCipher.iv + ct))
-            .putBoolean(VaultPrefs.HAS_BIO_CRED, true).commit()
+        VaultCredentials.sp.edit().putString(VaultCredentials.BIO_VALUE, VaultCrypto.b64(authedCipher.iv + ct))
+            .putBoolean(VaultCredentials.HAS_BIO_CRED, true).commit()
     }.getOrDefault(false)
 
     sealed interface DecryptInit {
@@ -201,7 +207,7 @@ object VaultBiometricStore {
 
     /** 取回之前要的解密 Cipher。钥匙已作废（重新录了生物数据）→ 清掉标记，回 Invalidated。 */
     fun decryptCipher(): DecryptInit {
-        val raw = VaultPrefs.sp.getString(VaultPrefs.BIO_VALUE, null)?.let { VaultCrypto.b64Decode(it) }
+        val raw = VaultCredentials.sp.getString(VaultCredentials.BIO_VALUE, null)?.let { VaultCrypto.b64Decode(it) }
         if (raw == null || raw.size < 13) { clear(); return DecryptInit.Fail(Failure.Invalidated) }
         return try {
             val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -216,13 +222,13 @@ object VaultBiometricStore {
 
     /** 用认证过的 Cipher 把主密码解出来。读不出 = 凭证已失效：清掉，回 null。 */
     fun open(authedCipher: Cipher): String? {
-        val raw = VaultPrefs.sp.getString(VaultPrefs.BIO_VALUE, null)?.let { VaultCrypto.b64Decode(it) } ?: return null
+        val raw = VaultCredentials.sp.getString(VaultCredentials.BIO_VALUE, null)?.let { VaultCrypto.b64Decode(it) } ?: return null
         return runCatching { String(authedCipher.doFinal(raw, 12, raw.size - 12), Charsets.UTF_8) }.getOrElse { clear(); null }
     }
 
     fun clear() {
         runCatching { KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(ALIAS) }
-        VaultPrefs.sp.edit().remove(VaultPrefs.BIO_VALUE).putBoolean(VaultPrefs.HAS_BIO_CRED, false).commit()
+        VaultCredentials.sp.edit().remove(VaultCredentials.BIO_VALUE).putBoolean(VaultCredentials.HAS_BIO_CRED, false).commit()
     }
 }
 
@@ -270,7 +276,7 @@ object VaultBiometricPrompt {
 }
 
 /**
- * 保险箱的剪贴板（iOS `UmbraClipboard`）。**保险箱里的值一律走敏感入口**，不按「是不是密码」分两路 ——
+ * 保险箱的剪贴板（iOS `QuetailClipboard`）。**保险箱里的值一律走敏感入口**，不按「是不是密码」分两路 ——
  * 恢复码 / PIN 最常放在「字段」「文本」里，按字段类型放行正好漏掉它们（iOS 审查台账 p1）。
  *
  * - `EXTRA_IS_SENSITIVE`（API 33+；老系统用同名字符串键，系统不认也无害）：系统不在剪贴板预览里显示内容、输入法不把它记进历史；
@@ -285,7 +291,7 @@ object VaultClipboard {
     private val cm: ClipboardManager get() = AppGraph.context.getSystemService(ClipboardManager::class.java)
 
     fun copySensitive(value: String) {
-        val clip = ClipData.newPlainText("Umbra", value)
+        val clip = ClipData.newPlainText(Brand.productNameEn, value)
         clip.description.extras = PersistableBundle().apply {
             putBoolean(if (Build.VERSION.SDK_INT >= 33) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE", true)
         }
@@ -315,11 +321,12 @@ object VaultClipboard {
     fun holdsSensitive(): Boolean {
         val sp = VaultPrefs.sp
         val rec: Any? = if (sp.contains(SensitiveClip.PREFS_KEY)) sp.all[SensitiveClip.PREFS_KEY] else null
-        val desc = runCatching { cm.primaryClipDescription }.getOrNull()
-        val foreign = desc?.extras?.let {
+        // 系统敏感标记随剪贴板本身保留，包含切换偏好键前复制的内容。读不到描述时不能当成普通文本。
+        val desc = runCatching { cm.primaryClipDescription }.getOrNull() ?: throw SensitiveClip.Unjudgeable()
+        val foreign = desc.extras?.let {
             it.getBoolean(if (Build.VERSION.SDK_INT >= 33) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE", false)
         } ?: false
-        val held = SensitiveClip.holds(rec, desc?.timestamp ?: -2L)
+        val held = SensitiveClip.holds(rec, desc.timestamp)
         if (rec != null && !held) sp.edit().remove(SensitiveClip.PREFS_KEY).apply()
         return SensitiveClip.sensitive(held, foreign)
     }

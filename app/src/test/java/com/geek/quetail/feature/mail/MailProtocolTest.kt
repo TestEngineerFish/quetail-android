@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.mail
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
 import org.junit.Assert.*
@@ -23,7 +23,7 @@ private fun presets(): File = File("src/main/assets/mail/providers.json")
 /** 纯协议规则用例，执行时不依赖 Android 上下文。 */
 class MailRulesTest {
     /** 合成邮箱不指向任何真实域名。 */
-    private val provider = UmbraJson.decodeFromString<List<MailProvider>>(presets().readText()).first()
+    private val provider = QuetailJson.decodeFromString<List<MailProvider>>(presets().readText()).first()
     /** 固定索引，验证消息重建、提醒和 MIME 解析。 */
     private val row = MailHeader(MailRef("a", "INBOX", 1, 12), "甲", "测试", 1, false, false, true, "<a@example.test>")
 
@@ -32,11 +32,14 @@ class MailRulesTest {
         val data = presets().readBytes()
         val hash = MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
         assertEquals("9cbe4cf95c43e9aa487464981930a273c2df36626893c60f12d50fdff3c3006e", hash)
-        for (other in listOf("../../UmbraPC/electron/core/mail/providers.json", "../../UmbraiOS/UmbraiOS/Resources/providers.json")) {
-            val file = File(other)
+        for (file in listOf(
+            File("../../quetail-pc/electron/core/mail/providers.json"),
+            File("../../quetail-ios/QuetailiOS/Resources/providers.json"),
+        )) {
+            if (System.getenv("QUETAIL_REQUIRE_WORKSPACE") != null) check(file.isFile) { "缺少跨端邮件预设 $file" }
             if (file.isFile) assertArrayEquals(data, file.readBytes())
         }
-        val providers = UmbraJson.decodeFromString<List<MailProvider>>(presets().readText())
+        val providers = QuetailJson.decodeFromString<List<MailProvider>>(presets().readText())
         assertEquals(listOf(300, 60, 60, 120), providers.map { it.pollSec })
         assertEquals("qq", MailRules.detect("sample@FOXMAIL.COM", providers)?.id)
         assertEquals("gmail", MailRules.detect("sample@gmail.com", providers)?.id)
@@ -225,7 +228,7 @@ private class MailPeer(private val smtp: Boolean) : AutoCloseable {
 /** 使用真正 JavaMail 实现与独立 TLS 服务器互通，覆盖收、发、格式、旧 UID 和回执丢失。 */
 class MailProtocolTest {
     /** 模拟账号只走回环端口，不能指向平台。 */
-    private val provider = UmbraJson.decodeFromString<List<MailProvider>>(presets().readText()).last()
+    private val provider = QuetailJson.decodeFromString<List<MailProvider>>(presets().readText()).last()
     /** 指定精确的本机测试协议端点。 */
     private fun account(peer: MailPeer) = MailAccount("test", "self@example.test", "custom", peer.endpoint, peer.endpoint)
 

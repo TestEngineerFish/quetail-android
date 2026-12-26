@@ -84,40 +84,40 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.geek.quetail.app.Brand
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDateText
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraPhaseFailedCard
-import com.geek.quetail.designsystem.UmbraPickers
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraScreenPhase
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
-import com.geek.quetail.designsystem.UmbraSettingRow
-import com.geek.quetail.designsystem.UmbraSettingRowView
-import com.geek.quetail.designsystem.UmbraSkeleton
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTagPill
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.UmbraWhenTab
-import com.geek.quetail.designsystem.umbraPhaseTop
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDateText
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailPhaseFailedCard
+import com.geek.quetail.designsystem.QuetailPickers
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailScreenPhase
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
+import com.geek.quetail.designsystem.QuetailSettingRow
+import com.geek.quetail.designsystem.QuetailSettingRowView
+import com.geek.quetail.designsystem.QuetailSkeleton
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTagPill
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.QuetailWhenTab
+import com.geek.quetail.designsystem.quetailPhaseTop
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.ImageTier
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -193,36 +193,36 @@ fun RemListScreen() {
     // 首屏三态：有内容先给内容；没内容 + 首次同步在路上 → 骨架；没内容 + 没成功同步过 → 错误卡。
     // 未登录（单机）不算「没同步成功」—— 单机本来就不同步，直接给空态（提醒是本地功能）。
     // 照 iOS ReminderStore.screenPhase；锁着（单机）时当「有内容」、不算离线 —— 直接给空态，不挂离线条、不出错误卡。
-    val phase = UmbraScreenPhase.resolve(items.isNotEmpty() || locked, firstSyncing, loadedOnce, offline && !locked)
+    val phase = QuetailScreenPhase.resolve(items.isNotEmpty() || locked, firstSyncing, loadedOnce, offline && !locked)
     val pool = items.filter { if (seg == 0) !it.done else it.done }
     val groups = (if (seg == 0) todoOrder else doneOrder).mapNotNull { name -> pool.filter { it.group == name }.takeIf { it.isNotEmpty() }?.let { name to it } }
 
-    UmbraScreen(
+    QuetailScreen(
         title = str(R.string.reminder_title),
-        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, str(R.string.common_new), { router.go(Route.RemEdit(null)) }, tint = UmbraTheme.colors.orange) },
+        actions = { QuetailTopBarIcon(QuetailIconPaths.plus, str(R.string.common_new), { router.go(Route.RemEdit(null)) }, tint = QuetailTheme.colors.orange) },
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; store.reloadAsync(); refreshing = false } },
         // 提醒有本地缓存：离线条说「下面是上次同步到的内容」（不是 live 那句）。
-        topContent = umbraPhaseTop(phase, live = false) { store.reload() },
+        topContent = quetailPhaseTop(phase, live = false) { store.reload() },
     ) {
         when (phase) {
-            UmbraScreenPhase.Skeleton -> { item("skeleton") { UmbraSkeleton() }; return@UmbraScreen }
-            is UmbraScreenPhase.Failed -> {
-                item("failed") { UmbraPhaseFailedCard(phase.offline, { store.reload() }, title = str(R.string.reminder_sync_failed_title)) }
-                return@UmbraScreen
+            QuetailScreenPhase.Skeleton -> { item("skeleton") { QuetailSkeleton() }; return@QuetailScreen }
+            is QuetailScreenPhase.Failed -> {
+                item("failed") { QuetailPhaseFailedCard(phase.offline, { store.reload() }, title = str(R.string.reminder_sync_failed_title)) }
+                return@QuetailScreen
             }
-            is UmbraScreenPhase.Content -> Unit
+            is QuetailScreenPhase.Content -> Unit
         }
         item("seg") {
-            UmbraSegmentedControl(
-                listOf(UmbraSegment(str(R.string.reminder_todo_segment), items.count { !it.done }), UmbraSegment(str(R.string.reminder_done_segment), items.count { it.done })), seg, { seg = it },
+            QuetailSegmentedControl(
+                listOf(QuetailSegment(str(R.string.reminder_todo_segment), items.count { !it.done }), QuetailSegment(str(R.string.reminder_done_segment), items.count { it.done })), seg, { seg = it },
             )
         }
         if (store.syncStuck) item("syncBanner") { SyncBanner(offline) }
         if (refusedTombs.isNotEmpty()) item("refusedTombs") { RefusedTombsBanner(refusedTombs) }
         if (notifyOk == false && items.isNotEmpty()) item("perm") {
             WarnBanner(
-                UmbraIconPaths.alertTriangle, str(R.string.reminder_notify_permission_title), str(R.string.reminder_notify_permission_body, Brand.displayName),
+                QuetailIconPaths.alertTriangle, str(R.string.reminder_notify_permission_title), str(R.string.reminder_notify_permission_body, Brand.displayName),
                 listOf(str(R.string.reminder_notify_permission_action) to { requestNotify() }),
             )
         }
@@ -230,7 +230,7 @@ fun RemListScreen() {
         if (!exactOk && items.any { !it.done }) item("exact") {
             val ctx = LocalContext.current
             WarnBanner(
-                UmbraIconPaths.clock, str(R.string.reminder_exact_alarm_title), str(R.string.reminder_exact_alarm_body, Brand.displayName),
+                QuetailIconPaths.clock, str(R.string.reminder_exact_alarm_title), str(R.string.reminder_exact_alarm_body, Brand.displayName),
                 listOf(str(R.string.reminder_exact_alarm_action) to {
                     if (Build.VERSION.SDK_INT >= 31) runCatching {
                         ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")))
@@ -240,8 +240,8 @@ fun RemListScreen() {
         }
         if (groups.isEmpty()) {
             item("empty") {
-                UmbraEmptyState(
-                    UmbraIconPaths.bell,
+                QuetailEmptyState(
+                    QuetailIconPaths.bell,
                     if (seg == 0) str(R.string.reminder_empty_todo) else str(R.string.reminder_empty_done),
                     hint = if (seg == 0) str(R.string.reminder_empty_todo_hint) else str(R.string.reminder_empty_done_hint),
                     action = if (seg == 0) str(R.string.reminder_empty_add) else null,
@@ -251,18 +251,18 @@ fun RemListScreen() {
         } else {
             groups.forEach { (name, rows) ->
                 item("g-$name") {
-                    val c = UmbraTheme.colors
+                    val c = QuetailTheme.colors
                     Column {
                         // 组头「已过期  3 条」：这个数是这一组的行数，不是角标（三个数口径不同，别合并）。
                         Row(Modifier.padding(start = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             val ink = if (name == "已过期") c.dangerText else c.muted
-                            Text(reminderGroupLabel(name), color = ink, style = UmbraType.fieldLabel.copy(fontWeight = FontWeight.SemiBold))
+                            Text(reminderGroupLabel(name), color = ink, style = QuetailType.fieldLabel.copy(fontWeight = FontWeight.SemiBold))
                             Spacer(Modifier.width(8.dp))
-                            Text(AppGraph.context.resources.getQuantityString(R.plurals.reminder_group_count, rows.size, rows.size), color = ink, style = UmbraType.fieldLabel.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"))
+                            Text(AppGraph.context.resources.getQuantityString(R.plurals.reminder_group_count, rows.size, rows.size), color = ink, style = QuetailType.fieldLabel.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"))
                         }
-                        UmbraGroupCard {
+                        QuetailGroupCard {
                             rows.forEachIndexed { i, r ->
-                                if (i > 0) UmbraRowDivider()
+                                if (i > 0) QuetailRowDivider()
                                 ReminderRow(r, leavingId == r.id, onToggle = { toggleAnimated(r) })
                             }
                         }
@@ -279,7 +279,7 @@ fun RemListScreen() {
  */
 @Composable
 private fun ReminderRow(r: Reminder, leaving: Boolean, onToggle: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     val store = ReminderStore
     val trailing = buildList {
@@ -287,29 +287,29 @@ private fun ReminderRow(r: Reminder, leaving: Boolean, onToggle: () -> Unit) {
         val delTitle = stringResource(R.string.reminder_deleteTitle, r.text)
         val delBody = stringResource(R.string.trash_deleteBody)
         val delOk = stringResource(R.string.trash_deleteConfirm)
-        add(UmbraSwipeAction(str(R.string.trash_deleteConfirm), UmbraIconPaths.trash, c.danger) {
-            router.confirm(UmbraAlert(
+        add(QuetailSwipeAction(str(R.string.trash_deleteConfirm), QuetailIconPaths.trash, c.danger) {
+            router.confirm(QuetailAlert(
                 title = delTitle, message = delBody,
                 confirmLabel = delOk, destructive = true,
             ) { store.delete(r.id); router.showToast(str(R.string.reminder_moved_to_trash)) })
         })
         // 结束重复（330 五.3 稿 C）：左滑第二颗，不弹确认，吐司带撤销。单次的、已完成的没有。
-        if (r.repeats && !r.done) add(UmbraSwipeAction(str(R.string.reminder_end_repeat), UmbraIconPaths.stopSquare, c.muted) {
-            val before = store.endRepeat(r.id) ?: return@UmbraSwipeAction
+        if (r.repeats && !r.done) add(QuetailSwipeAction(str(R.string.reminder_end_repeat), QuetailIconPaths.stopSquare, c.muted) {
+            val before = store.endRepeat(r.id) ?: return@QuetailSwipeAction
             router.showToast(str(R.string.reminder_end_repeat_toast, r.text), str(R.string.common_undo)) { store.undoComplete(before) }
         })
-        if (r.canSnoozeNow) add(UmbraSwipeAction(str(R.string.reminder_snooze_10), UmbraExtraIcons.alarmClock, c.warning) {
+        if (r.canSnoozeNow) add(QuetailSwipeAction(str(R.string.reminder_snooze_10), QuetailExtraIcons.alarmClock, c.warning) {
             store.snooze(r.id); router.showToast(str(R.string.reminder_snooze_10_toast))
         })
     }
     val checked = r.done || leaving
     // 结束了的重复：只看「done + 这套到头了」，和分组同一个判据（Reminder.group）。
     val ended = r.done && r.repeatEnded
-    val leading = listOf(UmbraSwipeAction(if (checked) str(R.string.reminder_cancel_complete) else if (r.repeats) str(R.string.reminder_complete_once) else str(R.string.reminder_complete), if (checked) UmbraIconPaths.x else UmbraIconPaths.check, c.success, onClick = onToggle))
-    UmbraRevealSwipeRow(leading = leading, trailing = trailing, resetKey = r) {
+    val leading = listOf(QuetailSwipeAction(if (checked) str(R.string.reminder_cancel_complete) else if (r.repeats) str(R.string.reminder_complete_once) else str(R.string.reminder_complete), if (checked) QuetailIconPaths.x else QuetailIconPaths.check, c.success, onClick = onToggle))
+    QuetailRevealSwipeRow(leading = leading, trailing = trailing, resetKey = r) {
         Row(
             Modifier.fillMaxWidth().background(c.card).clickable { router.go(Route.RemDetail(r.id)) }
-                .defaultMinSize(minHeight = UmbraDimens.rowMinH).padding(horizontal = 14.dp, vertical = 12.dp),
+                .defaultMinSize(minHeight = QuetailDimens.rowMinH).padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Top,
         ) {
             // 勾选圈：热区就是视觉的 24×24（嵌在整行可点里，按外层净空定，不撑 44 —— iOS 同一个悬案）。
@@ -319,8 +319,8 @@ private fun ReminderRow(r: Reminder, leaving: Boolean, onToggle: () -> Unit) {
                     .clickable(role = Role.Checkbox, onClick = onToggle)
                     .semantics { contentDescription = if (r.done) str(R.string.reminder_mark_undone) else str(R.string.reminder_mark_done) },
                 contentAlignment = Alignment.Center,
-            ) { if (checked) UmbraIcon(UmbraIconPaths.check, Color.White, size = 13.dp, strokeWidth = 3.4f) }
-            Spacer(Modifier.width(UmbraDimens.sp4))
+            ) { if (checked) QuetailIcon(QuetailIconPaths.check, Color.White, size = 13.dp, strokeWidth = 3.4f) }
+            Spacer(Modifier.width(QuetailDimens.sp4))
             Column(Modifier.weight(1f)) {
                 Text(
                     r.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -334,20 +334,20 @@ private fun ReminderRow(r: Reminder, leaving: Boolean, onToggle: () -> Unit) {
                     if (place != null) {
                         // 地点提醒：map-pin 13 +「到达 家 时 · 在手机上提醒」代替时间（批次 288 §三 / §四）。
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            UmbraIcon(UmbraExtraIcons.mapPin, c.muted, size = 13.dp)
+                            QuetailIcon(QuetailExtraIcons.mapPin, c.muted, size = 13.dp)
                             Spacer(Modifier.width(4.dp))
                             Text(ReminderPlace.row(place, reminderEnglish), color = c.muted, style = TextStyle(fontSize = 13.sp))
                         }
                     } else Text(r.timeLabel, color = if (r.overdue) c.dangerText else c.muted, style = TextStyle(fontSize = 13.sp))
                     if (r.overdue) Chip(str(R.string.reminder_overdue), c.dangerText, c.dangerSoft)
-                    if (r.pushRejection != null) Chip(str(R.string.reminder_server_rejected), c.warningText, c.warningSoft, UmbraIconPaths.alertTriangle)
+                    if (r.pushRejection != null) Chip(str(R.string.reminder_server_rejected), c.warningText, c.warningSoft, QuetailIconPaths.alertTriangle)
                     // 结束了的重复（点了「结束重复」或自己设的结束日到了）：组名已经说了，行上不另加胶囊；
                     // 重复胶囊照旧带结束日，换 chip 底 muted 字表示不再响，箭头跟着变灰（332 五.1 / 五.2）。
                     if (r.repeatRule != "不重复") Chip(
                         r.repeatLabel + r.repeatEndSuffix,
-                        if (ended) c.muted else c.orangeText, if (ended) c.chip else c.orangeSoft, UmbraIconPaths.repeatArrows,
+                        if (ended) c.muted else c.orangeText, if (ended) c.chip else c.orangeSoft, QuetailIconPaths.repeatArrows,
                     )
-                    if (r.atts.isNotEmpty()) Chip("${r.atts.size}", c.muted, c.chip, UmbraIconPaths.image)
+                    if (r.atts.isNotEmpty()) Chip("${r.atts.size}", c.muted, c.chip, QuetailIconPaths.image)
                 }
             }
         }
@@ -358,7 +358,7 @@ private fun ReminderRow(r: Reminder, leaving: Boolean, onToggle: () -> Unit) {
 @Composable
 private fun Chip(text: String, fg: Color, bg: Color, icon: String? = null) {
     Row(Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 7.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) { UmbraIcon(icon, fg, size = 10.dp, strokeWidth = 2.4f); Spacer(Modifier.width(4.dp)) }
+        if (icon != null) { QuetailIcon(icon, fg, size = 10.dp, strokeWidth = 2.4f); Spacer(Modifier.width(4.dp)) }
         Text(text, color = fg, maxLines = 1, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
     }
 }
@@ -366,22 +366,22 @@ private fun Chip(text: String, fg: Color, bg: Color, icon: String? = null) {
 /** warning 软底横幅：标题 12.5/560 + 说明 12 + 文字动作钮。 */
 @Composable
 private fun WarnBanner(icon: String, title: String, body: String, actions: List<Pair<String, () -> Unit>>) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusInput)).background(c.warningSoft).padding(horizontal = UmbraDimens.sp4, vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(QuetailDimens.radiusInput)).background(c.warningSoft).padding(horizontal = QuetailDimens.sp4, vertical = 10.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        UmbraIcon(icon, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
-        Spacer(Modifier.width(UmbraDimens.sp3))
+        QuetailIcon(icon, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
+        Spacer(Modifier.width(QuetailDimens.sp3))
         Column(Modifier.weight(1f)) {
-            Text(title, color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+            Text(title, color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560))
             Spacer(Modifier.height(4.dp))
             Text(body, color = c.warningText, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp))
-            if (actions.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(UmbraDimens.sp4)) {
-                actions.forEach { (l, a) -> UmbraStripAction(l, c.warningText, a) }
+            if (actions.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(QuetailDimens.sp4)) {
+                actions.forEach { (l, a) -> QuetailStripAction(l, c.warningText, a) }
             }
         }
-        if (actions.size == 1) UmbraStripAction(actions[0].first, c.warningText, actions[0].second)
+        if (actions.size == 1) QuetailStripAction(actions[0].first, c.warningText, actions[0].second)
     }
 }
 
@@ -397,7 +397,7 @@ private fun SyncBanner(offline: Boolean) {
     val n = u?.first ?: 0
     val hours = maxOf(1L, (System.currentTimeMillis() - (u?.second ?: System.currentTimeMillis())) / 3_600_000)
     val why = if (offline) str(R.string.reminder_sync_offline_now) else str(R.string.reminder_sync_hours_stuck, hours)
-    WarnBanner(UmbraIconPaths.shareUp, str(R.string.reminder_sync_pending_title, n), why + str(R.string.reminder_sync_pending_tail), listOf(str(R.string.reminder_retry_sync) to {
+    WarnBanner(QuetailIconPaths.shareUp, str(R.string.reminder_sync_pending_title, n), why + str(R.string.reminder_sync_pending_tail), listOf(str(R.string.reminder_retry_sync) to {
         AppGraph.router.showToast(str(R.string.reminder_retrying_toast))
         ReminderStore.syncNow()
     }))
@@ -408,7 +408,7 @@ private fun SyncBanner(offline: Boolean) {
 private fun RefusedTombsBanner(refused: Map<String, ReminderPushRejection>) {
     val router = AppGraph.router
     WarnBanner(
-        UmbraIconPaths.alertTriangle, str(R.string.reminder_delete_rejected_title, refused.size),
+        QuetailIconPaths.alertTriangle, str(R.string.reminder_delete_rejected_title, refused.size),
         str(R.string.reminder_delete_rejected_body) + ReminderRejectCopy.said(refused.values.firstOrNull()),
         listOf(
             str(R.string.reminder_try_again) to { router.showToast(str(R.string.reminder_retrying_toast)); ReminderStore.retryRefusedTombs() },
@@ -507,21 +507,21 @@ fun RemDetailScreen(id: String) {
     // 编辑态的系统返回 = 「取消」（iOS 编辑态藏返回，会丢改动的出口只留一个）。
     BackHandler(enabled = editing) { draft = null; base = null; pending = emptyList(); fails = emptyList(); landed = false }
 
-    UmbraScreen(
+    QuetailScreen(
         title = if (editing) stringResource(R.string.reminder_title_edit) else str(R.string.reminder_detail_title),
         onBack = { router.back() },
         // 编辑态藏返回：会丢改动的出口只留「取消」一个。落过库之后它叫「完成」（点它不会撤销任何东西）。
         leading = if (editing) ({
-            UmbraTopBarText(stringResource(if (landed) R.string.common_done else R.string.reminder_btn_cancel), {
+            QuetailTopBarText(stringResource(if (landed) R.string.common_done else R.string.reminder_btn_cancel), {
                 draft = null; base = null; pending = emptyList(); fails = emptyList(); landed = false
             })
         }) else null,
         actions = {
             if (editing) {
-                UmbraTopBarText(stringResource(if (saving) R.string.reminder_btn_saving else R.string.reminder_btn_save), { saveEdit() }, enabled = !saving, strong = true)
+                QuetailTopBarText(stringResource(if (saving) R.string.reminder_btn_saving else R.string.reminder_btn_save), { saveEdit() }, enabled = !saving, strong = true)
             } else if (item != null) {
-                if (item.done) UmbraTopBarText(str(R.string.reminder_again), { store.stashCloneTemplate(item.cloneAsNew()); router.go(Route.RemEdit(null)) }, strong = true)
-                else UmbraTopBarText(str(R.string.reminder_action_edit), { draft = item; base = item }, strong = true)
+                if (item.done) QuetailTopBarText(str(R.string.reminder_again), { store.stashCloneTemplate(item.cloneAsNew()); router.go(Route.RemEdit(null)) }, strong = true)
+                else QuetailTopBarText(str(R.string.reminder_action_edit), { draft = item; base = item }, strong = true)
             }
         },
         bottomBar = if (!editing && item != null) ({ DetailBottomBar(item, id) }) else null,
@@ -540,7 +540,7 @@ fun RemDetailScreen(id: String) {
                 // 端上在同步里发现这一条已经不在了（服务端这一族不发 404）。字面照批次 290 §五 A：带昵称、说清回收站留 30 天，
                 // 回收站里也没有（超过 30 天）才说找不回来。本机还有没推上去的删除时不算「超过 30 天」。
                 TrashGoneState(
-                    UmbraIconPaths.bell, "reminder", id, str(R.string.reminder_title), "reminder", R.string.reminder_gone_body, R.string.reminder_gone_back,
+                    QuetailIconPaths.bell, "reminder", id, str(R.string.reminder_title), "reminder", R.string.reminder_gone_body, R.string.reminder_gone_back,
                     pendingLocalDelete = id in ReminderCache.pendingTombs(), onBack = { router.back() },
                 )
             }
@@ -552,16 +552,16 @@ fun RemDetailScreen(id: String) {
 private fun androidx.compose.foundation.lazy.LazyListScope.preview(r: Reminder) {
     r.pushRejection?.let { why -> item("rejected") { RejectedCard(r, why) } }
     item("head") {
-        val c = UmbraTheme.colors
-        Column(Modifier.padding(top = UmbraDimens.sp4, bottom = 4.dp)) {
-            Text(r.text, color = c.text, style = TextStyle(fontSize = 26.sp, fontWeight = UmbraType.weight650, lineHeight = 34.sp, letterSpacing = (-0.26).sp))
+        val c = QuetailTheme.colors
+        Column(Modifier.padding(top = QuetailDimens.sp4, bottom = 4.dp)) {
+            Text(r.text, color = c.text, style = TextStyle(fontSize = 26.sp, fontWeight = QuetailType.weight650, lineHeight = 34.sp, letterSpacing = (-0.26).sp))
             if (r.note.isNotEmpty()) {
                 Text(r.note, color = c.muted, style = TextStyle(fontSize = 15.sp, lineHeight = 24.sp), modifier = Modifier.padding(top = 8.dp))
             }
             // 过期时铃铛、时间、胶囊一起转警示色 —— 状态不只靠一个小胶囊表达。
             val ink = if (r.overdue) c.dangerText else c.text
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                UmbraIcon(if (r.place != null) UmbraExtraIcons.mapPin else UmbraIconPaths.bell, ink, size = 18.dp, strokeWidth = 2f)
+                QuetailIcon(if (r.place != null) QuetailExtraIcons.mapPin else QuetailIconPaths.bell, ink, size = 18.dp, strokeWidth = 2f)
                 Spacer(Modifier.width(8.dp))
                 Text(r.timeLabel, color = ink, style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.SemiBold))
                 if (r.overdue) {
@@ -576,28 +576,28 @@ private fun androidx.compose.foundation.lazy.LazyListScope.preview(r: Reminder) 
     if (place != null) {
         // 地点提醒：重复 / 提前那张卡换成地址 + 范围 + 只在 iPhone 上提醒（批次 288 §三；Android 只读，不画小地图）。
         ReminderPlace.address(place)?.let { addr ->
-            item("placeAddr") { Text(addr, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(horizontal = 4.dp)) }
+            item("placeAddr") { Text(addr, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(horizontal = 4.dp)) }
         }
         // 同 iOS 详情（ReminderViews.swift:2101）：范围一行 + 「在哪儿提醒 / 只在 iPhone 上」一行，字面读 iOS key。
         item("place") {
-            UmbraGroupCard {
+            QuetailGroupCard {
                 ReminderPlace.radius(place, reminderEnglish)?.let {
-                    UmbraSettingRowView(UmbraSettingRow(stringResource(R.string.reminder_place_radius), value = it))
-                    UmbraRowDivider(Modifier.padding(start = 14.dp))
+                    QuetailSettingRowView(QuetailSettingRow(stringResource(R.string.reminder_place_radius), value = it))
+                    QuetailRowDivider(Modifier.padding(start = 14.dp))
                 }
-                UmbraSettingRowView(UmbraSettingRow(stringResource(R.string.reminder_place_whereLabel), value = stringResource(R.string.reminder_place_whereValue)))
+                QuetailSettingRowView(QuetailSettingRow(stringResource(R.string.reminder_place_whereLabel), value = stringResource(R.string.reminder_place_whereValue)))
             }
         }
     } else item("fields") {
-        UmbraGroupCard {
-            UmbraSettingRowView(UmbraSettingRow(stringResource(R.string.reminder_row_repeat), value = r.repeatRowValue))
-            UmbraRowDivider(Modifier.padding(start = 14.dp))
-            UmbraSettingRowView(UmbraSettingRow(stringResource(R.string.reminder_row_ahead), value = r.aheadRowValue))
+        QuetailGroupCard {
+            QuetailSettingRowView(QuetailSettingRow(stringResource(R.string.reminder_row_repeat), value = r.repeatRowValue))
+            QuetailRowDivider(Modifier.padding(start = 14.dp))
+            QuetailSettingRowView(QuetailSettingRow(stringResource(R.string.reminder_row_ahead), value = r.aheadRowValue))
         }
     }
     if (r.atts.isNotEmpty()) item("atts") { ReminderAttsPreviewRow(r.atts) }
     item("foot") {
-        Text(str(R.string.reminder_from_source, reminderSourceLabel(r.source), r.createdLabel), color = UmbraTheme.colors.faint, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(start = 4.dp))
+        Text(str(R.string.reminder_from_source, reminderSourceLabel(r.source), r.createdLabel), color = QuetailTheme.colors.faint, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(start = 4.dp))
     }
 }
 
@@ -605,14 +605,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.preview(r: Reminder) 
 @Composable
 private fun RejectedCard(r: Reminder, why: ReminderPushRejection) {
     val router = AppGraph.router
-    UmbraErrorCard(
+    QuetailErrorCard(
         title = str(R.string.reminder_server_rejected),
         body = str(R.string.reminder_rejected_body) + ReminderRejectCopy.said(why),
-        tone = UmbraTone.Warning,
+        tone = QuetailTone.Warning,
         actions = listOf(
             str(R.string.reminder_try_again) to { router.showToast(str(R.string.reminder_retrying_toast)); ReminderStore.retryRejected(r.id) },
             str(R.string.reminder_discard_changes) to {
-                router.confirm(UmbraAlert(
+                router.confirm(QuetailAlert(
                     title = str(R.string.reminder_discard_confirm_title),
                     message = str(R.string.reminder_discard_confirm_body),
                     confirmLabel = str(R.string.reminder_discard_changes), destructive = true,
@@ -625,17 +625,17 @@ private fun RejectedCard(r: Reminder, why: ReminderPushRejection) {
 /** 详情吸底栏。 */
 @Composable
 private fun DetailBottomBar(r: Reminder, id: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     Column(
-        Modifier.fillMaxWidth().background(c.bg).padding(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = 10.dp, bottom = UmbraDimens.sp5),
+        Modifier.fillMaxWidth().background(c.bg).padding(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = 10.dp, bottom = QuetailDimens.sp5),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(UmbraDimens.borderW).background(c.borderSoft))
+        Box(Modifier.fillMaxWidth().height(QuetailDimens.borderW).background(c.borderSoft))
         if (r.done) {
-            UmbraButton(str(R.string.reminder_back_to_todo), {
+            QuetailButton(str(R.string.reminder_back_to_todo), {
                 ReminderStore.setDone(r.id, false); router.showToast(str(R.string.reminder_back_to_todo_done)); router.back()
-            }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+            }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary)
         } else {
             SlideToComplete(if (r.repeats) str(R.string.reminder_slide_complete_once) else str(R.string.reminder_slide_complete)) {
                 val (before, after) = ReminderStore.complete(r.id) ?: return@SlideToComplete
@@ -644,11 +644,11 @@ private fun DetailBottomBar(r: Reminder, id: String) {
                 router.back(ifShowing = Route.RemDetail(id))
             }
             // 结束重复（330 五.3 稿 C）：详情底部一颗次要钮，不弹确认，吐司带撤销；单次的没有。
-            if (r.repeats) UmbraButton(str(R.string.reminder_end_repeat), {
-                val before = ReminderStore.endRepeat(r.id) ?: return@UmbraButton
+            if (r.repeats) QuetailButton(str(R.string.reminder_end_repeat), {
+                val before = ReminderStore.endRepeat(r.id) ?: return@QuetailButton
                 router.showToast(str(R.string.reminder_end_repeat_toast, r.text), str(R.string.common_undo)) { ReminderStore.undoComplete(before) }
                 router.back()
-            }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+            }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary)
             if (r.canSnoozeNow) {
                 SnoozeButton(r)
                 Text(str(R.string.reminder_snooze_hint), color = c.faint, textAlign = TextAlign.Center, style = TextStyle(fontSize = 11.sp), modifier = Modifier.fillMaxWidth())
@@ -661,7 +661,7 @@ private fun DetailBottomBar(r: Reminder, id: String) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SnoozeButton(r: Reminder) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     var open by remember { mutableStateOf(false) }
     fun doSnooze(minutes: Int, say: String) {
@@ -675,11 +675,11 @@ private fun SnoozeButton(r: Reminder) {
     }
     Box {
         Box(
-            Modifier.fillMaxWidth().height(UmbraDimens.buttonH).clip(RoundedCornerShape(50)).background(c.card)
-                .border(UmbraDimens.borderW, c.border, RoundedCornerShape(50))
+            Modifier.fillMaxWidth().height(QuetailDimens.buttonH).clip(RoundedCornerShape(50)).background(c.card)
+                .border(QuetailDimens.borderW, c.border, RoundedCornerShape(50))
                 .combinedClickable(role = Role.Button, onClick = { doSnooze(10, str(R.string.reminder_snooze_in_10)) }, onLongClick = { open = true }),
             contentAlignment = Alignment.Center,
-        ) { Text(str(R.string.reminder_snooze_button), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560)) }
+        ) { Text(str(R.string.reminder_snooze_button), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = QuetailType.weight560)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
             listOf(10 to str(R.string.reminder_snooze_in_10), 30 to str(R.string.reminder_snooze_in_30), 60 to str(R.string.reminder_snooze_in_1h)).forEach { (m, l) ->
                 DropdownMenuItem(text = { Text(l, color = c.text) }, onClick = { open = false; doSnooze(m, l) })
@@ -692,11 +692,11 @@ private fun SnoozeButton(r: Reminder) {
 /**
  * 滑动完成：轨道 54 胶囊（orangeSoft 底 + orange 描边）、滑块 46 橙圆；拖过 82% 吸附成对勾、停 420ms 再回调；
  * 不到就 .28s cubic-bezier(.2,.8,.3,1) 回弹；中央「滑动完成」随进度 1-(x/90) 淡出，带 2.4s 扫光 + 双箭头同拍右移 5。
- * iOS: ReminderViews.swift UmbraSlideToComplete
+ * iOS: ReminderViews.swift QuetailSlideToComplete
  */
 @Composable
 fun SlideToComplete(label: String = str(R.string.reminder_slide_complete), onComplete: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val x = remember { Animatable(0f) }
@@ -706,7 +706,7 @@ fun SlideToComplete(label: String = str(R.string.reminder_slide_complete), onCom
     val pulse by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "pulse")
     BoxWithConstraints(
         Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(50)).background(c.orangeSoft)
-            .border(UmbraDimens.borderW, c.orange, RoundedCornerShape(50)),
+            .border(QuetailDimens.borderW, c.orange, RoundedCornerShape(50)),
     ) {
         val knob = with(density) { 46.dp.toPx() }
         val travel = maxOf(1f, with(density) { maxWidth.toPx() } - knob - with(density) { 8.dp.toPx() })
@@ -726,8 +726,8 @@ fun SlideToComplete(label: String = str(R.string.reminder_slide_complete), onCom
             )
             Spacer(Modifier.width(5.dp))
             Row(Modifier.offset(x = (5 * pulse).dp)) {
-                UmbraIcon(UmbraIconPaths.chevronRight, c.orangeText.copy(alpha = 0.65f), size = 13.dp, strokeWidth = 2.4f)
-                UmbraIcon(UmbraIconPaths.chevronRight, c.orangeText.copy(alpha = 0.65f), size = 13.dp, strokeWidth = 2.4f, modifier = Modifier.offset(x = (-5).dp))
+                QuetailIcon(QuetailIconPaths.chevronRight, c.orangeText.copy(alpha = 0.65f), size = 13.dp, strokeWidth = 2.4f)
+                QuetailIcon(QuetailIconPaths.chevronRight, c.orangeText.copy(alpha = 0.65f), size = 13.dp, strokeWidth = 2.4f, modifier = Modifier.offset(x = (-5).dp))
             }
         }
         Box(
@@ -756,7 +756,7 @@ fun SlideToComplete(label: String = str(R.string.reminder_slide_complete), onCom
                     }
                 },
             contentAlignment = Alignment.Center,
-        ) { UmbraIcon(if (done) UmbraIconPaths.check else UmbraIconPaths.arrowRight, c.onAccent, size = 20.dp, strokeWidth = 2.4f) }
+        ) { QuetailIcon(if (done) QuetailIconPaths.check else QuetailIconPaths.arrowRight, c.onAccent, size = 20.dp, strokeWidth = 2.4f) }
     }
 }
 
@@ -840,12 +840,12 @@ fun RemEditScreen(id: String?, prefill: String?) {
         }
     }
 
-    UmbraScreen(
+    QuetailScreen(
         title = stringResource(if (id == null) R.string.reminder_title_new else R.string.reminder_title_edit),
         onBack = { router.back() },
-        leading = { UmbraTopBarText(stringResource(if (savedOnce) R.string.common_done else R.string.reminder_btn_cancel), { router.back() }) },
+        leading = { QuetailTopBarText(stringResource(if (savedOnce) R.string.common_done else R.string.reminder_btn_cancel), { router.back() }) },
         actions = {
-            UmbraTopBarText(stringResource(if (saving) R.string.reminder_btn_saving else R.string.reminder_btn_save), { save() }, enabled = !saving, strong = canSave)
+            QuetailTopBarText(stringResource(if (saving) R.string.reminder_btn_saving else R.string.reminder_btn_save), { save() }, enabled = !saving, strong = canSave)
         },
     ) {
         item("form") {
@@ -873,10 +873,10 @@ private fun ReminderForm(
     creating: Boolean, savedOnce: Boolean, landed: Boolean,
     onRetry: (ReminderPendingImage, ImageTier?) -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val focus = LocalFocusManager.current
     val endField = stringResource(R.string.reminder_row_ends)
-    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp6)) {
+    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp6)) {
         Field(stringResource(R.string.reminder_field_text)) {
             MultiField(draft.text, { v -> onDraft { it.copy(text = v.take(Reminder.textMax)) } }, stringResource(R.string.reminder_placeholder_text), 88, 16f)
             Counter(draft.text.length, Reminder.textMax)
@@ -893,7 +893,7 @@ private fun ReminderForm(
                     // 同 PC 编辑面板（批次 288 §四）：只读一行「到达 家 时 · 范围 200 米」，右侧「只能在 iPhone 上改」。
                     // 英文范围写「200 m radius」放在 · 后面（批次 290 §六）。
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        UmbraIcon(UmbraExtraIcons.mapPin, c.muted, size = 15.dp)
+                        QuetailIcon(QuetailExtraIcons.mapPin, c.muted, size = 15.dp)
                         Spacer(Modifier.width(8.dp))
                         val range = ReminderPlace.radius(place, reminderEnglish)
                         val rangeText = range?.let { stringResource(R.string.reminder_place_rangeIs, it) } // 「范围 200 米」/「200 m radius」读 iOS key
@@ -907,14 +907,14 @@ private fun ReminderForm(
         } else {
             Field(stringResource(R.string.reminder_field_time)) {
                 FormCard {
-                    PickerRow(stringResource(R.string.reminder_sub_date), UmbraDateText.dayLabel(UmbraDateText.dayOffset(draft.atMs))) {
+                    PickerRow(stringResource(R.string.reminder_sub_date), QuetailDateText.dayLabel(QuetailDateText.dayOffset(draft.atMs))) {
                         focus.clearFocus() // 先收键盘再弹面板：不收的话面板关掉时焦点回到输入框，键盘又蹦出来
-                        UmbraPickers.presentWhen(str(R.string.reminder_when_title), draft.atMs, UmbraWhenTab.Date) { ms -> onDraft { it.copy(atMs = ms) } }
+                        QuetailPickers.presentWhen(str(R.string.reminder_when_title), draft.atMs, QuetailWhenTab.Date) { ms -> onDraft { it.copy(atMs = ms) } }
                     }
                     Divider(14)
-                    PickerRow(stringResource(R.string.reminder_sub_time), UmbraDateText.hm(draft.atMs)) {
+                    PickerRow(stringResource(R.string.reminder_sub_time), QuetailDateText.hm(draft.atMs)) {
                         focus.clearFocus()
-                        UmbraPickers.presentWhen(str(R.string.reminder_when_title), draft.atMs, UmbraWhenTab.Time) { ms -> onDraft { it.copy(atMs = ms) } }
+                        QuetailPickers.presentWhen(str(R.string.reminder_when_title), draft.atMs, QuetailWhenTab.Time) { ms -> onDraft { it.copy(atMs = ms) } }
                     }
                 }
             }
@@ -928,7 +928,7 @@ private fun ReminderForm(
                         val names = if (reminderEnglish) Reminder.weekDayNamesEn else Reminder.weekDayNamesZh
                         Divider(32)
                         Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 32.dp, end = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for (i in 0 until 7) UmbraTagPill(names[i], shown.contains(i), { onDraft { it.copy(weekDays = ReminderAdvance.toggleWeekDay(shown, i)) } })
+                            for (i in 0 until 7) QuetailTagPill(names[i], shown.contains(i), { onDraft { it.copy(weekDays = ReminderAdvance.toggleWeekDay(shown, i)) } })
                         }
                     }
                     if (draft.repeatRule == "自定义") {
@@ -952,15 +952,15 @@ private fun ReminderForm(
                         }
                         if (draft.repeatEndMs != null) {
                             Divider(32)
-                            PickerRow(stringResource(R.string.reminder_row_endDate), UmbraDateText.dayLabel(UmbraDateText.dayOffset(draft.repeatEndMs)), sub = true) {
+                            PickerRow(stringResource(R.string.reminder_row_endDate), QuetailDateText.dayLabel(QuetailDateText.dayOffset(draft.repeatEndMs)), sub = true) {
                                 focus.clearFocus()
                                 // 结束日期带下界：早于提醒日的日子在面板里就点不动；写回规整成本机那天 23:59:59.999（#81）。
-                                UmbraPickers.presentDate(endField, draft.repeatEndMs, minDayMs = draft.atMs, minNote = ReminderOptions.endMinNote(draft.atMs)) { ms ->
+                                QuetailPickers.presentDate(endField, draft.repeatEndMs, minDayMs = draft.atMs, minNote = ReminderOptions.endMinNote(draft.atMs)) { ms ->
                                     onDraft { it.copy(repeatEndMs = ReminderAdvance.endOfDay(ms)) }
                                 }
                             }
                             draft.repeatEndProblem?.let { bad ->
-                                Text(bad, color = c.dangerText, style = TextStyle(fontSize = 12.sp, fontWeight = UmbraType.weight560),
+                                Text(bad, color = c.dangerText, style = TextStyle(fontSize = 12.sp, fontWeight = QuetailType.weight560),
                                     modifier = Modifier.fillMaxWidth().padding(start = 32.dp, end = 14.dp, bottom = 10.dp))
                             }
                         }
@@ -982,31 +982,31 @@ private fun ReminderForm(
 
 @Composable
 private fun Field(label: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) { UmbraFieldLabel(label); content() }
+    Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) { QuetailFieldLabel(label); content() }
 }
 
 @Composable
 private fun FormCard(content: @Composable () -> Unit) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
-    Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, if (c.isDark) Color.Transparent else c.borderSoft, shape)) { content() }
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
+    Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, if (c.isDark) Color.Transparent else c.borderSoft, shape)) { content() }
 }
 
 @Composable
-private fun Divider(inset: Int) = UmbraRowDivider(Modifier.padding(start = inset.dp))
+private fun Divider(inset: Int) = QuetailRowDivider(Modifier.padding(start = inset.dp))
 
 /** 多行输入：card 底、圆角 12、borderSoft；超过上限就地截断。 */
 @Composable
 private fun MultiField(value: String, onChange: (String) -> Unit, placeholder: String, minH: Int, size: Float) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusInput)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusInput)
     BasicTextField(
         value = value, onValueChange = onChange,
         textStyle = TextStyle(fontSize = size.sp, lineHeight = (size * 1.55f).sp, color = c.text),
         cursorBrush = SolidColor(c.orange),
         modifier = Modifier.fillMaxWidth(),
         decorationBox = { inner ->
-            Box(Modifier.fillMaxWidth().heightIn(min = minH.dp).clip(shape).background(c.card).border(UmbraDimens.borderW, c.borderSoft, shape).padding(12.dp)) {
+            Box(Modifier.fillMaxWidth().heightIn(min = minH.dp).clip(shape).background(c.card).border(QuetailDimens.borderW, c.borderSoft, shape).padding(12.dp)) {
                 if (value.isEmpty()) Text(placeholder, color = c.faint, style = TextStyle(fontSize = size.sp))
                 inner()
             }
@@ -1018,14 +1018,14 @@ private fun MultiField(value: String, onChange: (String) -> Unit, placeholder: S
 @Composable
 private fun Counter(n: Int, max: Int) {
     if (n < (max * 0.8).toInt()) return
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Text("$n / $max", color = if (n >= max) c.dangerText else c.faint, textAlign = TextAlign.End, style = TextStyle(fontSize = 11.sp), modifier = Modifier.fillMaxWidth())
 }
 
 /** 点击弹面板的行（整行可点，不是点图标）。 */
 @Composable
 private fun PickerRow(label: String, value: String, sub: Boolean = false, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = if (sub) 38.dp else 48.dp)
             .padding(start = if (sub) 32.dp else 14.dp, end = 14.dp),
@@ -1035,14 +1035,14 @@ private fun PickerRow(label: String, value: String, sub: Boolean = false, onClic
         Spacer(Modifier.weight(1f))
         Text(value, color = c.muted, maxLines = 1, style = TextStyle(fontSize = 15.sp))
         Spacer(Modifier.width(6.dp))
-        UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
+        QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
     }
 }
 
 /** 选项行：锚定小菜单（≤6 项纯选择不该用全宽底部弹层）。options / current / choose 走存储值，display 只管念什么。 */
 @Composable
 private fun MenuRow(label: String, value: String, sub: Boolean = false, options: List<String>, display: (String) -> String, current: String, choose: (String) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var open by remember { mutableStateOf(false) }
     Box {
         Row(
@@ -1054,13 +1054,13 @@ private fun MenuRow(label: String, value: String, sub: Boolean = false, options:
             Spacer(Modifier.weight(1f))
             Text(value, color = c.muted, maxLines = 1, style = TextStyle(fontSize = 15.sp))
             Spacer(Modifier.width(6.dp))
-            UmbraIcon(UmbraIconPaths.chevronDown, c.faint, size = 14.dp, strokeWidth = 2.2f)
+            QuetailIcon(QuetailIconPaths.chevronDown, c.faint, size = 14.dp, strokeWidth = 2.2f)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.ctl, modifier = Modifier.align(Alignment.CenterEnd).widthIn(min = 180.dp)) {
             options.forEach { o ->
                 DropdownMenuItem(
                     text = { Text(display(o), color = c.text) },
-                    trailingIcon = if (o == current) ({ UmbraIcon(UmbraIconPaths.check, c.orange, size = 15.dp) }) else null,
+                    trailingIcon = if (o == current) ({ QuetailIcon(QuetailIconPaths.check, c.orange, size = 15.dp) }) else null,
                     onClick = { open = false; choose(o) },
                 )
             }
@@ -1068,10 +1068,10 @@ private fun MenuRow(label: String, value: String, sub: Boolean = false, options:
     }
 }
 
-/** 「间隔（每）」：只许数字，空 / 0 落回 1，封顶 10000（判据 Reminder.customN，umbra-ios#68）。 */
+/** 「间隔（每）」：只许数字，空 / 0 落回 1，封顶 10000（判据 Reminder.customN，quetail-ios#68）。 */
 @Composable
 private fun NumberRow(label: String, n: Long, suffix: String, onInput: (String) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 38.dp).padding(start = 32.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = c.muted, style = TextStyle(fontSize = 15.sp))
         Spacer(Modifier.weight(1f))

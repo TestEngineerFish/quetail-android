@@ -1,6 +1,6 @@
-// 记账 · 流水屏 —— 照抄 iOS Features/Money/MoneyViews.swift:642-1286 UmbraMoneyListView。
+// 记账 · 流水屏 —— 照抄 iOS Features/Money/MoneyViews.swift:642-1286 QuetailMoneyListView。
 //
-// iOS 的 List(insetGrouped) + swipeActions → 这里是 UmbraScreen 的 LazyColumn + 每行一个 SwipeToDismissBox：
+// iOS 的 List(insetGrouped) + swipeActions → 这里是 QuetailScreen 的 LazyColumn + 每行一个 SwipeToDismissBox：
 // 左滑**只露出按钮**（编辑 / 移到另一个账本 / 删除），不滑到底自动执行；一次只开一行（iOS 系统 swipeActions 的行为）。
 // 每个按日分组画成一张圆角卡（insetGrouped 的样子）：组头在卡外，行在卡内、行间满宽分隔线。
 package com.geek.quetail.feature.money
@@ -43,25 +43,25 @@ import com.geek.quetail.R
 import com.geek.quetail.app.UiLang
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraFilterChips
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTagPill
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.umbraPhaseTop
-import com.geek.quetail.designsystem.umbraScreenPhase
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailFilterChips
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTagPill
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.quetailPhaseTop
+import com.geek.quetail.designsystem.quetailScreenPhase
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.Ledger
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -84,7 +84,7 @@ private data class DayGroup(
 /** 流水屏。iOS: MoneyViews.swift:644 */
 @Composable
 fun MoneyListView() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     val phase by MoneyStore.phase.watch()
     val loadedOnce by MoneyStore.loadedOnce.watch()
@@ -122,15 +122,15 @@ fun MoneyListView() {
     val titleLines = if (fontScale >= 1.6f) 3 else if (fontScale >= 1.3f) 2 else 1
     val subLines = if (fontScale >= 1.3f) 2 else 1
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.s_37cfa877),
         onBack = { router.back() },
         actions = {
             // 「导出账目」的入口（D3 / 162 §一）：分享钮，＋ 左边。不是 ⋯ 菜单（只有一项的菜单是一层壳），也不放进设置。
             // 一笔都没有时不给这颗钮：点了只会得到一张说「共 0 笔」的面板。
             // ⚠️ 待补票那一筛开着时看的是那一筛的源（整季含往季），不是本月。
-            UmbraTopBarIcon(
-                UmbraIconPaths.shareUp, uiStr(R.string.s_18889679),
+            QuetailTopBarIcon(
+                QuetailIconPaths.shareUp, uiStr(R.string.s_18889679),
                 {
                     presentMoneyExport(
                         filtered = filtered,
@@ -144,7 +144,7 @@ fun MoneyListView() {
                 tint = c.orange,
                 enabled = src.isNotEmpty(),
             )
-            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.s_1f62e3f5), { router.go(Route.MoneyAdd(null)) }, tint = c.orange)
+            QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.s_1f62e3f5), { router.go(Route.MoneyAdd(null)) }, tint = c.orange)
         },
         refreshing = refreshing,
         onRefresh = {
@@ -156,17 +156,17 @@ fun MoneyListView() {
             }
         },
         spacing = 0.dp,
-        contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = 2.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = 2.dp, bottom = 24.dp),
         // 三档挂在列表外面：骨架 / 错误卡整屏换掉列表，离线条钉在列表上方不跟着滚。
-        topContent = umbraPhaseTop(screen, live = true) { MoneyStore.launch { MoneyStore.retry() } },
+        topContent = quetailPhaseTop(screen, live = true) { MoneyStore.launch { MoneyStore.retry() } },
     ) {
-        umbraScreenPhase(screen, { MoneyStore.launch { MoneyStore.retry() } }, uiStr(R.string.ml_load_fail)) {
+        quetailScreenPhase(screen, { MoneyStore.launch { MoneyStore.retry() } }, uiStr(R.string.ml_load_fail)) {
             item(key = "dir") {
-                UmbraSegmentedControl(
-                    DIRS.map { UmbraSegment(it.second) },
+                QuetailSegmentedControl(
+                    DIRS.map { QuetailSegment(it.second) },
                     selected = DIRS.indexOfFirst { it.first == listDir }.coerceAtLeast(0),
                     onSelect = { MoneyStore.listDir.value = DIRS[it].first },
-                    modifier = Modifier.padding(bottom = UmbraDimens.sp2),
+                    modifier = Modifier.padding(bottom = QuetailDimens.sp2),
                 )
             }
             // 分类胶囊只列**当前方向下真的出现过**的分类（列全量的话大多数点了都是空结果）。
@@ -195,7 +195,7 @@ fun MoneyListView() {
                         item(key = "e-${e.id}") {
                             val first = i == 0
                             val last = i == g.items.lastIndex
-                            val r = UmbraDimens.radiusCard
+                            val r = QuetailDimens.radiusCard
                             val shape = RoundedCornerShape(
                                 topStart = if (first) r else 0.dp, topEnd = if (first) r else 0.dp,
                                 bottomStart = if (last) r else 0.dp, bottomEnd = if (last) r else 0.dp,
@@ -207,7 +207,7 @@ fun MoneyListView() {
                     }
                 }
                 item(key = "foot") {
-                    Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp3)) {
+                    Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp3)) {
                         FootChip(filtered, rcptOnly, rcptTotal, (rcptRows?.size ?: 0) < rcptTotal)
                         RcptBar(rcptOnly, rcptRows, rcptTotal)
                         // ⚠️ 这句话跟着行的行为走：行上多了「点开看详情」/ 左滑多了一项，这里就得说出来 ——
@@ -234,10 +234,10 @@ private fun CatChips(entries: List<MoneyEntryDTO>, listDir: String, listCat: Str
         if (listDir != "all" && e.direction != listDir) continue
         if (e.cat !in seen) seen.add(e.cat)
     }
-    UmbraFilterChips(Modifier.padding(bottom = UmbraDimens.sp2)) {
-        UmbraTagPill(uiStr(R.string.ml_all_cats), selected = listCat == null, onClick = { MoneyStore.listCat.value = null })
+    QuetailFilterChips(Modifier.padding(bottom = QuetailDimens.sp2)) {
+        QuetailTagPill(uiStr(R.string.ml_all_cats), selected = listCat == null, onClick = { MoneyStore.listCat.value = null })
         seen.forEach { slug ->
-            UmbraTagPill(MoneyStore.catName(slug), selected = listCat == slug, onClick = { MoneyStore.listCat.value = slug })
+            QuetailTagPill(MoneyStore.catName(slug), selected = listCat == slug, onClick = { MoneyStore.listCat.value = slug })
         }
     }
 }
@@ -298,18 +298,18 @@ private fun groupsOf(filtered: List<MoneyEntryDTO>, rcptOnly: Boolean): List<Day
 @Composable
 private fun EmptyStates(rcptOnly: Boolean, monthEmpty: Boolean) {
     when {
-        rcptOnly -> UmbraEmptyState(
-            UmbraIconPaths.wallet, ReceiptKit.PENDING_EMPTY,
+        rcptOnly -> QuetailEmptyState(
+            QuetailIconPaths.wallet, ReceiptKit.PENDING_EMPTY,
             hint = uiStr(R.string.ml_pending_hint),
             action = uiStr(R.string.ml_exit_filter), onAction = { MoneyStore.rcptOnly.value = false },
         )
-        monthEmpty -> UmbraEmptyState(
-            UmbraIconPaths.wallet, uiStr(R.string.presence_monthEmpty),
+        monthEmpty -> QuetailEmptyState(
+            QuetailIconPaths.wallet, uiStr(R.string.presence_monthEmpty),
             hint = uiStr(R.string.ml_empty_hint),
             action = uiStr(R.string.s_1f62e3f5), onAction = { AppGraph.router.go(Route.MoneyAdd(null)) },
         )
-        else -> UmbraEmptyState(
-            UmbraIconPaths.filter, uiStr(R.string.ml_filter_empty),
+        else -> QuetailEmptyState(
+            QuetailIconPaths.filter, uiStr(R.string.ml_filter_empty),
             hint = uiStr(R.string.ml_filter_hint),
             action = uiStr(R.string.vaulth_clear_filter), onAction = { MoneyStore.listDir.value = "all"; MoneyStore.listCat.value = null },
         )
@@ -320,7 +320,7 @@ private fun EmptyStates(rcptOnly: Boolean, monthEmpty: Boolean) {
 
 /**
  * 流水一行的左滑（批次 201：「记账流水那三颗钮照搬进同一个件」）：移到另一个账本 / 编辑 / 删除，走 designsystem 的
- * [UmbraRevealSwipeRow] —— 只露按钮、拖到底不执行，删除仍过确认弹窗；同一时刻只开一行（[openRow]）。
+ * [QuetailRevealSwipeRow] —— 只露按钮、拖到底不执行，删除仍过确认弹窗；同一时刻只开一行（[openRow]）。
  * 整行可点 → 详情；摊开时点行身只合上（公共件盖的那一层管）。
  */
 @Composable
@@ -332,16 +332,16 @@ private fun SwipeRow(
     openRow: MutableState<Any?>,
     content: @Composable () -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val actions = listOf(
         // 「移到另一个账本」（G3）：沿用现有行操作多一项，不新画形制。不进详情（挪这一下不可撤销地清掉科目）。
-        if (ledger == Ledger.Business) UmbraSwipeAction(uiStr(R.string.s_ecfdfc73), UmbraIconPaths.wallet, c.muted) { confirmMove(e, ledger) }
-        else UmbraSwipeAction(uiStr(R.string.s_03ab5367), UmbraIconPaths.briefcase, c.muted) { confirmMove(e, ledger) },
-        UmbraSwipeAction(uiStr(R.string.insp_edit), UmbraExtraIcons.edit, c.warning, c.onWarning) { AppGraph.router.go(Route.MoneyAdd(e.id)) },
+        if (ledger == Ledger.Business) QuetailSwipeAction(uiStr(R.string.s_ecfdfc73), QuetailIconPaths.wallet, c.muted) { confirmMove(e, ledger) }
+        else QuetailSwipeAction(uiStr(R.string.s_03ab5367), QuetailIconPaths.briefcase, c.muted) { confirmMove(e, ledger) },
+        QuetailSwipeAction(uiStr(R.string.insp_edit), QuetailExtraIcons.edit, c.warning, c.onWarning) { AppGraph.router.go(Route.MoneyAdd(e.id)) },
         // 删除放最靠边那一个。
-        UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { confirmDelete(e) },
+        QuetailSwipeAction(uiStr(R.string.chat_menu_delete), QuetailIconPaths.trash, c.danger, c.onDanger) { confirmDelete(e) },
     )
-    UmbraRevealSwipeRow(trailing = actions, openRow = openRow, rowKey = e.id, modifier = Modifier.fillMaxWidth().clip(shape).background(c.card)) {
+    QuetailRevealSwipeRow(trailing = actions, openRow = openRow, rowKey = e.id, modifier = Modifier.fillMaxWidth().clip(shape).background(c.card)) {
         Box(Modifier.fillMaxWidth().background(c.card).clickable(role = Role.Button) { showMoneyEntryDetail(e) }) {
             content()
             if (!first) MoneyRowSeparator(Modifier.align(Alignment.TopCenter))
@@ -352,11 +352,11 @@ private fun SwipeRow(
 /** 流水的一行。iOS: MoneyViews.swift:989 */
 @Composable
 private fun EntryRow(e: MoneyEntryDTO, past: Boolean, stacks: Boolean, titleLines: Int, subLines: Int) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     watchMoneyCats() // 色槽 / 图标 / 分类名读 cats 快照：这一行参数没变会被跳过，得在这一层订阅分类
     val income = e.direction == "income"
     Row(
-        Modifier.fillMaxWidth().heightIn(min = UmbraDimens.rowMinH).padding(horizontal = 14.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().heightIn(min = QuetailDimens.rowMinH).padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = if (stacks) Alignment.Top else Alignment.CenterVertically,
     ) {
         // 分类色块（批次 003）：同色 tint + 色槽色。方向由右侧金额颜色表达，图标块只回答「这是哪个分类」。
@@ -371,7 +371,7 @@ private fun EntryRow(e: MoneyEntryDTO, past: Boolean, stacks: Boolean, titleLine
                 // ⚠️⚠️ **那一格自己说出它空着**（C9）：判据是「经营的行 + 科目空」，生活账本没有「缺科目」这回事。走琥珀不走红：它是待办不是错误。
                 // 只念、不单独可点：这一行本身整行可点 + 可左滑，再给那一格一个点击目标就是两个目标叠在一处。
                 if (e.isBiz && e.cat.isEmpty()) {
-                    Text(MoneyCopy.CAT_MISSING, color = c.warningText, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560), maxLines = titleLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(MoneyCopy.CAT_MISSING, color = c.warningText, style = TextStyle(fontSize = 14.5.sp, fontWeight = QuetailType.weight560), maxLines = titleLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 } else {
                     Text(
                         MoneyStore.catName(e.cat) + (if (e.sub.isEmpty()) "" else " · ${MoneySeedNames.subDisplay(e.sub)}"),
@@ -388,7 +388,7 @@ private fun EntryRow(e: MoneyEntryDTO, past: Boolean, stacks: Boolean, titleLine
                         Modifier.clip(RoundedCornerShape(50)).background(if (recur) c.orangeSoft else c.chip).padding(horizontal = 6.dp, vertical = 1.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        UmbraIcon(icon, fg, size = 10.dp, strokeWidth = 2.4f)
+                        QuetailIcon(icon, fg, size = 10.dp, strokeWidth = 2.4f)
                         Spacer(Modifier.width(3.dp))
                         Text(label, color = fg, style = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold))
                     }
@@ -415,7 +415,7 @@ private fun EntryRow(e: MoneyEntryDTO, past: Boolean, stacks: Boolean, titleLine
 @Composable
 private fun ReceiptLine(e: MoneyEntryDTO, past: Boolean) {
     if (e.receipt != ReceiptState.Pending) return
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val tone = ReceiptKit.pendingTone(e.at_ms, e.tz_offset_min, System.currentTimeMillis())
     val (dm, dd) = ReceiptKit.dueDate(e.at_ms, e.tz_offset_min)
     val (qy, qq) = ReceiptKit.quarterOf(e.at_ms, e.tz_offset_min)
@@ -439,13 +439,13 @@ private fun ReceiptLine(e: MoneyEntryDTO, past: Boolean) {
  */
 @Composable
 private fun AmountBlock(e: MoneyEntryDTO, income: Boolean, stacked: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val notCost = ReceiptState.notCost(e.receipt_state, income)
     Column(horizontalAlignment = if (stacked) Alignment.Start else Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             MoneyFmt.signed(e.cents, income),
             color = if (notCost) c.faint else if (income) c.success else c.text,
-            style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560, fontFamily = MoneyMono),
+            style = TextStyle(fontSize = 15.5.sp, fontWeight = QuetailType.weight560, fontFamily = MoneyMono),
             maxLines = if (stacked) Int.MAX_VALUE else 1,
         )
         if (notCost) Text(uiStr(R.string.s_92c95b31), color = c.faint, style = TextStyle(fontSize = 10.5.sp))
@@ -462,7 +462,7 @@ private fun confirmDelete(e: MoneyEntryDTO) {
     val router = AppGraph.router
     val name = e.merchant.ifEmpty { MoneyStore.catName(e.cat) }
     router.confirm(
-        UmbraAlert(
+        QuetailAlert(
             title = uiStr(R.string.ml_del_q, name, MoneyFmt.yuan(e.cents)),
             message = uiStr(R.string.ml_del_body),
             confirmLabel = uiStr(R.string.chat_menu_delete),
@@ -501,7 +501,7 @@ private fun confirmMove(e: MoneyEntryDTO, current: Ledger) {
         lines.add(uiStr(R.string.ml_life_hint))
     }
     router.confirm(
-        UmbraAlert(
+        QuetailAlert(
             title = if (to == Ledger.Business) uiStr(R.string.ml_to_biz_q, name, MoneyFmt.yuan(e.cents))
             else uiStr(R.string.ml_to_life_q, name, MoneyFmt.yuan(e.cents)),
             message = lines.joinToString("\n"),
@@ -514,7 +514,7 @@ private fun confirmMove(e: MoneyEntryDTO, current: Ledger) {
                         // ⚠️ **先切账本再推** —— 那一笔现在在经营账本里，而那一屏保存时走的是当前账本那条路。
                         if (to == Ledger.Business && hasCat) {
                             MoneyStore.pickLedger(to)
-                            // 挪过去的那一笔可能不在经营账本的当前月里：把它的月份留给 store（umbra-ios#37）。
+                            // 挪过去的那一笔可能不在经营账本的当前月里：把它的月份留给 store（quetail-ios#37）。
                             MoneyStore.hint(e.id, e.ym)
                             router.go(Route.MoneyAdd(e.id, focusAccount = true))
                         }
@@ -543,14 +543,14 @@ private fun confirmMove(e: MoneyEntryDTO, current: Ledger) {
 private fun RcptBar(rcptOnly: Boolean, rows: List<MoneyEntryDTO>?, total: Int) {
     val pending = if (rows == null) 0 else total
     if (!rcptOnly && pending <= 0) return
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val past = (rows ?: emptyList()).count {
         ReceiptKit.bucket(it.receipt_state, it.at_ms, it.tz_offset_min, System.currentTimeMillis()) == ReceiptKit.PendingBucket.Past
     }
     // iOS 写死圆角 12（与合计条同一个）。
     val shape = RoundedCornerShape(12.dp)
     Box(
-        Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin).clip(shape).background(if (rcptOnly) c.orange else c.orangeSoft)
+        Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin).clip(shape).background(if (rcptOnly) c.orange else c.orangeSoft)
             .clickable(role = Role.Button) {
                 MoneyStore.rcptOnly.value = !rcptOnly
                 MoneyStore.listDir.value = "all"
@@ -573,7 +573,7 @@ private fun RcptBar(rcptOnly: Boolean, rows: List<MoneyEntryDTO>?, total: Int) {
  */
 @Composable
 private fun FootChip(filtered: List<MoneyEntryDTO>, rcptOnly: Boolean, rcptTotal: Int, truncated: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val exp = filtered.filter { it.direction == "expense" }.sumOf { it.cents }
     val inc = filtered.filter { it.direction == "income" }.sumOf { it.cents }
     Row(
@@ -589,7 +589,7 @@ private fun FootChip(filtered: List<MoneyEntryDTO>, rcptOnly: Boolean, rcptTotal
         Spacer(Modifier.width(10.dp))
         Text(
             uiStr(R.string.ml_sum, MoneyFmt.yuan(exp), MoneyFmt.yuan(inc)),
-            color = c.text, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560, fontFamily = MoneyMono),
+            color = c.text, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560, fontFamily = MoneyMono),
         )
     }
 }

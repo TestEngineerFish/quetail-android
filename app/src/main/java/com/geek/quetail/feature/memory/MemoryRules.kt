@@ -51,7 +51,7 @@ sealed interface MemoryWrite {
 
 object MemoryRules {
     /**
-     * 读一次 /memory 之后屏上落成什么（umbra-ios#86 ②）：读到就换上、清掉失败标记；读失败**手里那份照留**，但失败标记一律亮。
+     * 读一次 /memory 之后屏上落成什么（quetail-ios#86 ②）：读到就换上、清掉失败标记；读失败**手里那份照留**，但失败标记一律亮。
      */
     fun afterLoad(fetched: List<MemoryItemDTO>?, current: List<MemoryItemDTO>?): Pair<List<MemoryItemDTO>?, Boolean> =
         if (fetched != null) fetched to false else current to true

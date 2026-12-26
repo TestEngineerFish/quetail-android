@@ -4,7 +4,7 @@ import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 
 /**
- * 换账号 / 换服务器时本机待推数据怎么办 —— 对应 iOS Networking/AccountSwitchRules.swift（umbra-ios#89/#93）。
+ * 换账号 / 换服务器时本机待推数据怎么办 —— 对应 iOS Networking/AccountSwitchRules.swift（quetail-ios#89/#93）。
  * **不能静默合并两个人的数据**：有没推上去的就问（带过去 / 丢掉 / 以后再说）。比较身份时连服务器地址一起比。
  * 记账（生活账本）和灵感共用一次询问。
  */
@@ -23,16 +23,10 @@ object AccountSwitchRules {
 
     /** iOS: AccountSwitchRules.swift。换号和增量同步都要核对账号与来源，不误清离线改动。 */
     fun sameSource(lastUser: String?, lastServer: String?, user: String, server: String): Boolean =
-        (lastUser == null || lastUser == user) && (lastServer == null || OfficialServer.same(lastServer, server))
+        (lastUser == null || lastUser == user) && (lastServer == null || OfficialServer.normalized(lastServer) == OfficialServer.normalized(server))
 
-    /** 同一账号换官方地址时，换号决定和主题授权仍归原用户。 */
-    fun identity(user: String, server: String) = OfficialServer.migrated(server) + "\u0000" + user
-
-    /** 主题授权文件存的是服务地址和账号的组合，只迁移分隔符前的地址。 */
-    fun migratedIdentity(stored: String): String {
-        val split = stored.indexOf('\u0000')
-        return if (split < 0) stored else OfficialServer.migrated(stored.take(split)) + stored.substring(split)
-    }
+    /** 主题授权与换号决定都绑定到当前服务和账号。 */
+    fun identity(user: String, server: String) = OfficialServer.normalized(server) + "\u0000" + user
 
     fun key(from: String, to: String) = from + "\u0001" + to
 

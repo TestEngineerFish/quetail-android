@@ -1,7 +1,7 @@
 // 记账几屏共用的视觉小件：卡片外观、行分隔线、卡内无数据、要登录、分类色。
 //
-// 首屏三态（骨架 / 错误卡 / 离线条）从前也在这里，已收进 designsystem/UmbraStates.kt（同 iOS `umbraScreenPhase`）。
-// `UmbraCardNoData` 在 iOS 也是设计系统件，Android 这份只有记账在用，先留在这里。
+// 首屏三态（骨架 / 错误卡 / 离线条）从前也在这里，已收进 designsystem/QuetailStates.kt（同 iOS `quetailScreenPhase`）。
+// `QuetailCardNoData` 在 iOS 也是设计系统件，Android 这份只有记账在用，先留在这里。
 package com.geek.quetail.feature.money
 
 import androidx.compose.foundation.background
@@ -31,44 +31,44 @@ import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.Brand
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailType
 
 /** 记账卡：card 底 + borderSoft 描边 + 圆角 18（iOS MoneyViews.swift:1289 MoneyCardMod，描边比通用卡浅一档）。 */
 @Composable
 fun Modifier.moneyCard(): Modifier {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     // 深色白面不描边（设计侧 344 四.4）
-    return this.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.borderSoft, shape)
+    return this.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.borderSoft, shape)
 }
 
 /** 卡内行间线。iOS 那条往左右各探出卡内衬（padding -pad）；Compose 里由调用方把线画在内衬外层，这里只画线。 */
 @Composable
-fun MoneyRowSeparator(modifier: Modifier = Modifier, tint: Color = UmbraTheme.colors.borderSoft) {
-    Box(modifier.fillMaxWidth().height(UmbraDimens.hairline).background(tint))
+fun MoneyRowSeparator(modifier: Modifier = Modifier, tint: Color = QuetailTheme.colors.borderSoft) {
+    Box(modifier.fillMaxWidth().height(QuetailDimens.hairline).background(tint))
 }
 
-/** 卡内无数据（iOS UmbraStates.swift:632 UmbraCardNoData）：48 图标块 + 14/560 muted，上下 26。
- *  字号 2026-12-05 起走 [UmbraType.emptyTitle]（同值入库，#5）；行距 9 = sp3、图标块 48 = iconBlockXL。
- *  上下 26 与图标块圆角 14 是 iOS 稿值但 UmbraDimens 没有对应档（sp8=28 差 2、radiusInput=12 / radiusCard=18 都不对），
+/** 卡内无数据（iOS QuetailStates.swift:632 QuetailCardNoData）：48 图标块 + 14/560 muted，上下 26。
+ *  字号 2026-12-05 起走 [QuetailType.emptyTitle]（同值入库，#5）；行距 9 = sp3、图标块 48 = iconBlockXL。
+ *  上下 26 与图标块圆角 14 是 iOS 稿值但 QuetailDimens 没有对应档（sp8=28 差 2、radiusInput=12 / radiusCard=18 都不对），
  *  不靠档以免变视觉，留待设计侧给档再收。 */
 @Composable
 fun MoneyCardNoData(icon: String, title: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(
         Modifier.fillMaxWidth().padding(vertical = 26.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp3),
+        verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp3),
     ) {
-        Box(Modifier.size(UmbraDimens.iconBlockXL).clip(RoundedCornerShape(14.dp)).background(c.track), contentAlignment = Alignment.Center) {
-            UmbraIcon(icon, c.muted, size = 22.dp)
+        Box(Modifier.size(QuetailDimens.iconBlockXL).clip(RoundedCornerShape(14.dp)).background(c.track), contentAlignment = Alignment.Center) {
+            QuetailIcon(icon, c.muted, size = 22.dp)
         }
-        Text(title, color = c.muted, style = UmbraType.emptyTitle, textAlign = TextAlign.Center)
+        Text(title, color = c.muted, style = QuetailType.emptyTitle, textAlign = TextAlign.Center)
     }
 }
 
@@ -79,10 +79,10 @@ fun MoneyCardNoData(icon: String, title: String) {
 @Composable
 fun MoneyNeedLogin() {
     Column(Modifier.fillMaxWidth().padding(top = 40.dp)) {
-        UmbraErrorCard(
+        QuetailErrorCard(
             title = uiStr(R.string.mui_login, Brand.displayName),
             body = uiStr(R.string.mui_login_hint),
-            tone = UmbraTone.Warning,
+            tone = QuetailTone.Warning,
             actions = listOf(uiStr(R.string.mui_go_login) to { AppGraph.auth.goToLogin() }),
         )
     }
@@ -92,13 +92,13 @@ fun MoneyNeedLogin() {
 @Composable
 fun moneySlotColor(slot: Int): Color {
     val (l, d) = MoneyCatArt.slotHex(slot)
-    return Color(0xFF000000 or (if (UmbraTheme.colors.isDark) d else l))
+    return Color(0xFF000000 or (if (QuetailTheme.colors.isDark) d else l))
 }
 
 /** 分类色块底色：同色 tint，浅色 13% / 深色 22%（深色底上同样的透明度显得更闷）。 */
 @Composable
 fun moneySlotTint(slot: Int): Color {
-    val dark = UmbraTheme.colors.isDark
+    val dark = QuetailTheme.colors.isDark
     val (l, d) = MoneyCatArt.slotHex(slot)
     return Color(0xFF000000 or (if (dark) d else l)).copy(alpha = if (dark) 0.22f else 0.13f)
 }
@@ -107,22 +107,22 @@ fun moneySlotTint(slot: Int): Color {
 @Composable
 fun MoneyCatBlock(slot: Int, icon: String, block: Dp = 30.dp, iconSize: Dp = 15.dp, corner: Dp = 9.dp, modifier: Modifier = Modifier) {
     Box(modifier.size(block).clip(RoundedCornerShape(corner)).background(moneySlotTint(slot)), contentAlignment = Alignment.Center) {
-        UmbraIcon(icon, moneySlotColor(slot), size = iconSize)
+        QuetailIcon(icon, moneySlotColor(slot), size = iconSize)
     }
 }
 
 /** 小胶囊开关钮（「以表格查看」「近 6 月」）：胶囊 28、热区补到 44。 */
 @Composable
 fun MoneyPill(label: String, on: Boolean = false, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(50)
-    Box(Modifier.height(UmbraDimens.tapMin).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.height(QuetailDimens.tapMin).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Text(
             label,
             color = if (on) c.orangeText else c.muted,
-            style = TextStyle(fontSize = 12.sp, fontWeight = UmbraType.weight560),
+            style = TextStyle(fontSize = 12.sp, fontWeight = QuetailType.weight560),
             modifier = Modifier.height(28.dp).clip(shape).background(if (on) c.orangeSoft else c.bg)
-                .border(if (on) 1.5.dp else UmbraDimens.borderW, if (on) c.orange else c.border, shape).padding(horizontal = 11.dp, vertical = 6.dp),
+                .border(if (on) 1.5.dp else QuetailDimens.borderW, if (on) c.orange else c.border, shape).padding(horizontal = 11.dp, vertical = 6.dp),
         )
     }
 }
@@ -140,4 +140,4 @@ fun <T> kotlinx.coroutines.flow.StateFlow<T>.watch(): androidx.compose.runtime.S
 fun watchMoneyCats(): List<MoneyCatDTO> = MoneyStore.cats.watch().value
 
 /** 页面间距常量（iOS sp4 = 12）。 */
-val MoneyGap: Dp = UmbraDimens.sp4
+val MoneyGap: Dp = QuetailDimens.sp4

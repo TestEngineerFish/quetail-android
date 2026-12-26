@@ -109,7 +109,7 @@ class CreditsRulesTest {
         assertEquals(PayWait.Paid, PayRules.outcome("paid", after, exp))
         assertEquals(PayWait.Closed, PayRules.outcome("closed", before, exp))
         assertEquals(PayWait.Closed, PayRules.outcome("refunded", before, exp))
-        // umbra-ios#88：信封、平铺两种都要解得出 status；两样都没有才算解不出。
+        // quetail-ios#88：信封、平铺两种都要解得出 status；两样都没有才算解不出。
         assertEquals("paid", PayRules.parseOrder("""{"order":{"id":7,"status":"paid","product_key":"vip-month"}}""")?.status)
         assertEquals(7, PayRules.parseOrder("""{"order":{"id":7,"status":"paid","product_key":"vip-month"}}""")?.id)
         assertEquals("closed", PayRules.parseOrder("""{"id":8,"status":"closed"}""")?.status)

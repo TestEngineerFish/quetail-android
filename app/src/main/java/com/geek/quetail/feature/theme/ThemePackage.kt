@@ -1,6 +1,6 @@
-// 主题包（`.umbraplugin`，`type: "theme"`）的解包、验签、清单校验、文件检查，以及许可证的离线验与授权判定。
+// 主题包（`.quetailplugin`，`type: "theme"`）的解包、验签、清单校验、文件检查，以及许可证的离线验与授权判定。
 // 逐段照抄 iOS `Features/Theme/ThemePackage.swift`（它照 PC `electron/core/themes/pack.ts` / `license.ts` 写）；
-// 容器格式正本是 umbra-plugins `sdk/PACKAGE-FORMAT.md`。顺序不能换：解包 → 验签 → 以 files 里那份清单为准校验 →
+// 容器格式正本是 quetail-plugins `sdk/PACKAGE-FORMAT.md`。顺序不能换：解包 → 验签 → 以 files 里那份清单为准校验 →
 // 只许 manifest + tokens（T5）→ 体积（T6）→ tokens 门槛（T1～T4，[ThemeRules]）。任何一步不过就整包拒，调用方一个字节都不落盘。
 //
 // 三处要自己写的（同 iOS 的那三处，Android 上原因各有不同）：
@@ -340,8 +340,10 @@ sealed interface ThemeResult<out T> {
 }
 
 object ThemePackage {
-    /** 反写域名式 id —— 兼做目录名，字符集卡死（同 PC / Studio）。 */
-    val ID_PATTERN = Regex("^[a-z0-9]+(\\.[a-z0-9-]+){1,4}$")
+    /** 商城、目录、签名清单和授权都拒绝已退役的官方命名空间，保留其他厂商 ID。 */
+    private val ID_PATTERN = Regex("""^(?!com\.umbra\.)[a-z0-9]+(\.[a-z0-9-]+){1,4}$""")
+    fun acceptsId(id: String): Boolean = ID_PATTERN.matches(id)
+
     /** 版本号也兼做目录名。 */
     val VERSION_PATTERN = Regex("^[0-9]+(\\.[0-9]+){0,2}(-[0-9a-z.]+)?$")
     private val API_PATTERN = Regex("^\\^?1(?![0-9])")
@@ -386,7 +388,7 @@ object ThemePackage {
         fun bad(why: String) = ThemeResult.Err(broken(why))
         val m = raw as? JsonObject ?: return bad(uiStr(R.string.tp_manifest_not_obj))
         if (m["type"].s() != "theme") return bad(uiStr(R.string.tp_not_theme))
-        val id = m["id"].s()?.takeIf { ID_PATTERN.containsMatchIn(it) } ?: return bad(uiStr(R.string.tp_bad_id))
+        val id = m["id"].s()?.takeIf(::acceptsId) ?: return bad(uiStr(R.string.tp_bad_id))
         val name = m["name"].s()?.takeIf { it.trim(' ').isNotEmpty() } ?: return bad(uiStr(R.string.tp_no_name))
         val version = m["version"].s()?.takeIf { VERSION_PATTERN.containsMatchIn(it) } ?: return bad(uiStr(R.string.tp_bad_ver))
         val api = m["themeApi"].s()?.takeIf { API_PATTERN.containsMatchIn(it) } ?: return bad(uiStr(R.string.tp_keys_ver))
@@ -431,14 +433,18 @@ object ThemePackage {
         return ThemeResult.Ok(InspectedTheme(manifest, tokens, palette))
     }
 
-    /** 整包：解包 → 验签 → 文件。 */
-    fun inspect(data: ByteArray, pem: String): ThemeResult<InspectedTheme> {
+    /** 商城下载和本机扫描都按完整 ID 核对签名清单，防止目录与授权指向另一个主题。 */
+    fun inspect(data: ByteArray, pem: String, expectedId: String): ThemeResult<InspectedTheme> {
         val pkg = when (val r = decode(data)) {
             is ThemeResult.Err -> return r
             is ThemeResult.Ok -> r.value
         }
         verify(pkg, pem)?.let { return ThemeResult.Err(it) }
-        return inspectFiles(pkg.files)
+        val result = inspectFiles(pkg.files)
+        if (result is ThemeResult.Ok && result.value.manifest.id != expectedId) {
+            return ThemeResult.Err(ThemeFail(ThemeFailKind.Broken, uiStr(R.string.th_wrong_theme)))
+        }
+        return result
     }
 }
 
@@ -502,10 +508,10 @@ object ThemeLicense {
 
     data class Entitlement(val state: State, val until: String? = null, val src: String? = null)
 
-    /** 纯判据：这个主题在 `now` 这一刻的授权状态。多条 grant 取最宽松的那条（买断盖过过期的试用），同 PC `entitlementFrom`。授权里的 plugin 按别名也认（[PluginId]：许可证可能是切 id 之前签的旧前缀）。 */
+    /** 纯判据：这个主题在 `now` 这一刻的授权状态。多条 grant 取最宽松的那条（买断盖过过期的试用），同 PC `entitlementFrom`。仅接受签给清单完整 ID 的授权。 */
     fun entitlement(grants: List<ThemeGrant>?, id: String, now: Instant): Entitlement {
-        if (grants == null) return Entitlement(State.Unlicensed)
-        val mine = grants.filter { PluginId.same(it.plugin, id) }
+        if (grants == null || !ThemePackage.acceptsId(id)) return Entitlement(State.Unlicensed)
+        val mine = grants.filter { it.plugin == id }
         if (mine.isEmpty()) return Entitlement(State.Unlicensed)
         fun started(g: ThemeGrant) = g.from?.let(::date)?.let { it <= now } ?: true
         fun notEnded(g: ThemeGrant) = g.until?.let(::date)?.let { it >= now } ?: (g.until == null)
@@ -545,7 +551,7 @@ object ThemeShopRules {
 object ThemePublisher {
     /**
      * 发布方公钥（Ed25519，SPKI PEM）：验主题包签名与许可证两处都用它，和服务端 ECS 上的私钥配对。
-     * 和 iOS `ThemePublisher.pem`、UmbraPC `keys/publisher.pub`、UmbraStudio `keys/publisher.pub` 是同一把。
+     * 和 iOS `ThemePublisher.pem`、quetail-pc `keys/publisher.pub`、quetail-studio `keys/publisher.pub` 是同一把。
      * 内嵌而不是读资源：`ThemeRulesTest` 钉着它与夹具副本（复制自 PC）逐字相同。
      */
     const val PEM = "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAR8cW6zks50HV5zBwKeGiHW5ooccqRIGv3Vwo2orIOCQ=\n-----END PUBLIC KEY-----\n"

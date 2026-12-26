@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Instant
 
-/** 就地用重置卡的纯判据 —— 照抄 UmbraPC `tests/resetCard.test.ts` / `resetCard278.test.ts` 的纯函数那几条（批次 278）。 */
+/** 就地用重置卡的纯判据 —— 照抄 quetail-pc `tests/resetCard.test.ts` / `resetCard278.test.ts` 的纯函数那几条（批次 278）。 */
 class ResetCardRulesTest {
     private val now = Instant.parse("2026-10-21T08:00:00Z")
     private fun item(id: Int, kind: String = "reset_card", window: String = "week", state: String = "owned", expires: String? = null) =

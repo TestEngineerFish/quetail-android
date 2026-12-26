@@ -95,14 +95,14 @@ class EngineRulesTest {
     @Test fun normalizeCatalogCases() {
         val grouped = """{"role":"coding","channels":["local_agent"],"local":[{"runner":"cursor","label":"Cursor","deviceLabel":"这台 Mac","loggedIn":false,"models":[{"channel":"local_agent","model":{"id":"grok","label":"Grok"},"available":true}]}],"platform":[],"keys":[]}"""
         val normalized = EngineRules.normalizeCatalogJson(grouped)
-        val catalog = com.geek.quetail.net.UmbraJson.decodeFromString(EngineCatalog.serializer(), normalized)
+        val catalog = com.geek.quetail.net.QuetailJson.decodeFromString(EngineCatalog.serializer(), normalized)
         assertEquals(1, catalog.localAgents.size)
         assertFalse(catalog.localAgents[0].available)
         assertEquals("未登录", catalog.localAgents[0].unavailableReason)
         assertEquals("Cursor · Grok（这台 Mac）", EngineRules.label(catalog.localAgents[0]))
         assertEquals("local_agent:cursor/grok@device:这台 Mac", catalog.localAgents[0].key)
         val flatCamel = grouped.replace("\"local\"", "\"localAgents\"")
-        assertEquals(1, com.geek.quetail.net.UmbraJson.decodeFromString(EngineCatalog.serializer(), EngineRules.normalizeCatalogJson(flatCamel)).localAgents.size)
+        assertEquals(1, com.geek.quetail.net.QuetailJson.decodeFromString(EngineCatalog.serializer(), EngineRules.normalizeCatalogJson(flatCamel)).localAgents.size)
     }
 
     @Test fun summaryAndMetaCases() {

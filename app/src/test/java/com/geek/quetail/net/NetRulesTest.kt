@@ -8,113 +8,103 @@ import org.junit.Test
 
 /** 网络层纯判据用例。输入输出照抄 iOS Tools/swifttests 里对应的用例；改判据先改这里。 */
 class NetRulesTest {
-    /** 对齐 iOS URLRulesTests，避免误迁移自建服务和跨域放行凭证。 */
+    /** 新装及清空配置都使用正式站。显式自建地址不改写。 */
     @Test fun officialAddress() {
-        val old = "https://umbra.tingyusha.xyz"
         val current = "https://api.quetail.com"
         assertEquals(current, OfficialServer.current)
-        for (address in listOf(old, " HTTPS://UMBRA.TINGYUSHA.XYZ:443/// ", "$current/")) {
-            assertEquals(current, OfficialServer.migrated(address))
+        assertEquals(current, OfficialServer.effective(null))
+        assertEquals(current, OfficialServer.effective(" "))
+        assertEquals(current, OfficialServer.effective(" HTTPS://API.QUETAIL.COM:443/// "))
+        for (address in listOf("$current.example", "$current/proxy", "$current:8443", "$current@example.org",
+                "$current?from=app", "http://localhost:8787", "https://self.example/path/")) {
+            assertEquals(address, OfficialServer.effective(address))
         }
-        for (address in listOf("$old.example", "$old/proxy", "$old:8443", "$old@example.org",
-                "$old?from=app", "http://localhost:8787", "https://self.example/path/")) {
-            assertEquals(address, OfficialServer.migrated(address))
-        }
-        assertFalse(UmbraUrl.followsRedirect(current, old))
-        // #40：debug 包无显式地址也回正式站（原来写死回环预览地址，调试包会静默连本机）。
-        assertEquals(current, OfficialServer.effective(null, debug = true))
-        assertEquals(current, OfficialServer.effective(null, debug = false))
-        assertEquals(current, OfficialServer.effective(old, debug = true))
+        assertFalse(QuetailUrl.followsRedirect(current, "https://previous.example.invalid"))
     }
 
-    /** 对齐 iOS AccountSwitchRulesTests，主题授权同样绑定服务和账号。 */
+    /** 账号、主题和账本不再合并新旧站点的身份。 */
     @Test fun officialAccount() {
-        val old = "https://umbra.tingyusha.xyz"
+        val old = "https://previous.example.invalid"
         val current = "https://api.quetail.com"
         val rules = AccountSwitchRules
-        assertEquals(AccountSwitchPlan.Same, rules.plan("7", old, "7", current, 1))
-        assertEquals(AccountSwitchPlan.Ask, rules.plan("7", old, "8", current, 1))
-        assertTrue(rules.sameSource("7", old, "7", current))
-        assertFalse(rules.sameSource("7", old, "8", current))
-        assertEquals(rules.identity("7", old), rules.identity("7", current))
-        assertEquals(rules.identity("7", current), rules.migratedIdentity("$old\u00007"))
-        assertEquals("https://example.org\u00007", rules.migratedIdentity("https://example.org\u00007"))
-        assertEquals("malformed", rules.migratedIdentity("malformed"))
+        assertEquals(AccountSwitchPlan.Ask, rules.plan("7", old, "7", current, 1))
+        assertEquals(AccountSwitchPlan.Same, rules.plan("7", "$current/", "7", current, 1))
+        assertFalse(rules.sameSource("7", old, "7", current))
+        assertFalse(rules.sameSource("7", "", "7", current))
+        assertFalse(rules.sameSource("7", current, "8", current))
+        assertFalse(rules.identity("7", old) == rules.identity("7", current))
     }
 
     @Test fun encodeURIComponent() {
-        assertEquals("a%2Bb%3D%2F%3F%23", UmbraUrl.value("a+b=/?#"))
-        assertEquals("-_.!~*'()", UmbraUrl.value("-_.!~*'()"))
-        assertEquals("%E4%B8%AD", UmbraUrl.value("中"))
+        assertEquals("a%2Bb%3D%2F%3F%23", QuetailUrl.value("a+b=/?#"))
+        assertEquals("-_.!~*'()", QuetailUrl.value("-_.!~*'()"))
+        assertEquals("%E4%B8%AD", QuetailUrl.value("中"))
     }
 
     @Test fun redirectOnlySameHost() {
-        assertTrue(UmbraUrl.followsRedirect("http://a.com/x", "https://a.com/x"))
-        assertFalse(UmbraUrl.followsRedirect("https://a.com/x", "http://a.com/x"))
-        assertFalse(UmbraUrl.followsRedirect("https://a.com/x", "https://b.com/x"))
-        assertFalse(UmbraUrl.followsRedirect("http://a.com:8080/x", "https://a.com/x"))
+        assertTrue(QuetailUrl.followsRedirect("http://a.com/x", "https://a.com/x"))
+        assertFalse(QuetailUrl.followsRedirect("https://a.com/x", "http://a.com/x"))
+        assertFalse(QuetailUrl.followsRedirect("https://a.com/x", "https://b.com/x"))
+        assertFalse(QuetailUrl.followsRedirect("http://a.com:8080/x", "https://a.com/x"))
     }
 
     /** 按字节读的出口据此决定带不带令牌：只给自己的服务端带。 */
     @Test fun isServerOnlyOwnOrigin() {
-        val srv = "https://api.umbra.example"
-        assertTrue(UmbraUrl.isServer(srv, "https://api.umbra.example/files/abc"))
-        assertTrue(UmbraUrl.isServer("$srv/", "https://api.umbra.example/files/abc"))
-        assertTrue(UmbraUrl.isServer(srv, "https://api.umbra.example:443/files/abc"))
-        assertTrue("http→https 升级算同一家", UmbraUrl.isServer("http://api.umbra.example", "https://api.umbra.example/x"))
-        assertTrue("带路径前缀的服务端", UmbraUrl.isServer("https://h.example/umbra", "https://h.example/umbra/files/1"))
-        assertFalse("主机名只是前缀相同", UmbraUrl.isServer(srv, "https://api.umbra.example.evil.com/files/abc"))
-        assertFalse("别家 CDN", UmbraUrl.isServer(srv, "https://cdn.example.com/theme.umbraplugin"))
-        assertFalse("OSS 签名地址", UmbraUrl.isServer(srv, "https://bucket.oss-cn-hangzhou.aliyuncs.com/a?Signature=x"))
-        assertFalse("降级到 http 不算", UmbraUrl.isServer(srv, "http://api.umbra.example/files/abc"))
-        assertFalse("换端口不算", UmbraUrl.isServer(srv, "https://api.umbra.example:8443/files/abc"))
-        assertFalse("没配服务端", UmbraUrl.isServer("", "https://api.umbra.example/files/abc"))
+        val srv = "https://api.quetail.example"
+        assertTrue(QuetailUrl.isServer(srv, "https://api.quetail.example/files/abc"))
+        assertTrue(QuetailUrl.isServer("$srv/", "https://api.quetail.example/files/abc"))
+        assertTrue(QuetailUrl.isServer(srv, "https://api.quetail.example:443/files/abc"))
+        assertTrue("http→https 升级算同一家", QuetailUrl.isServer("http://api.quetail.example", "https://api.quetail.example/x"))
+        assertTrue("带路径前缀的服务端", QuetailUrl.isServer("https://h.example/quetail", "https://h.example/quetail/files/1"))
+        assertFalse("主机名只是前缀相同", QuetailUrl.isServer(srv, "https://api.quetail.example.evil.com/files/abc"))
+        assertFalse("别家 CDN", QuetailUrl.isServer(srv, "https://cdn.example.com/theme.quetailplugin"))
+        assertFalse("OSS 签名地址", QuetailUrl.isServer(srv, "https://bucket.oss-cn-hangzhou.aliyuncs.com/a?Signature=x"))
+        assertFalse("降级到 http 不算", QuetailUrl.isServer(srv, "http://api.quetail.example/files/abc"))
+        assertFalse("换端口不算", QuetailUrl.isServer(srv, "https://api.quetail.example:8443/files/abc"))
+        assertFalse("没配服务端", QuetailUrl.isServer("", "https://api.quetail.example/files/abc"))
     }
 
     @Test fun sameSite() {
-        assertTrue(UmbraUrl.sameSite("example.com", "login.example.com"))
-        assertFalse(UmbraUrl.sameSite("example.com", "ple.com"))
-        assertEquals("example.com", UmbraUrl.host("https://www.Example.com./a"))
+        assertTrue(QuetailUrl.sameSite("example.com", "login.example.com"))
+        assertFalse(QuetailUrl.sameSite("example.com", "ple.com"))
+        assertEquals("example.com", QuetailUrl.host("https://www.Example.com./a"))
     }
 
     @Test fun socketUrl() {
         // 令牌不进网址：没有 token= / session=，有 auth=frame。
-        assertEquals("wss://h.x/ws/chat?src=android&auth=frame", UmbraUrl.chatSocket("https://h.x/"))
-        assertEquals("ws://h.x/ws/chat?src=android&auth=frame", UmbraUrl.chatSocket("http://h.x"))
+        assertEquals("wss://h.x/ws/chat?src=android&auth=frame", QuetailUrl.chatSocket("https://h.x/"))
+        assertEquals("ws://h.x/ws/chat?src=android&auth=frame", QuetailUrl.chatSocket("http://h.x"))
     }
 
-    /**
-     * 错误头双认（切标识过渡期）：先 X-Quetail-Error，没有或为空回退 X-Umbra-Error；两个都在用新头的值。
-     * 旧常量不删、会话头不动（X-Umbra-Session 不换）。
-     */
-    @Test fun errorHeaderDual() {
+    /** 业务错误只认新头，显式会话失效仍沿用当前服务契约。 */
+    @Test fun errorHeader() {
         fun headers(vararg kv: Pair<String, String>): (String) -> String? =
             { name -> kv.lastOrNull { it.first.equals(name, true) }?.second }
-        assertEquals("X-Umbra-Error", SessionRevokeRules.ERROR_HEADER)
-        assertEquals("X-Quetail-Error", SessionRevokeRules.ERROR_HEADER_NEW)
-        assertEquals("X-Umbra-Session", SessionRevokeRules.SESSION_HEADER)
-        assertEquals("session_invalid", SessionRevokeRules.errorCode(headers("X-Umbra-Error" to "session_invalid")))
+        assertEquals("X-Quetail-Error", SessionRevokeRules.ERROR_HEADER)
+        assertEquals("X-Quetail-Session", SessionRevokeRules.SESSION_HEADER)
+        assertEquals("X-Quetail-Initiator", InitiatorRules.HEADER)
+        assertEquals("X-Quetail-Client", QuetailUrl.CLIENT_HEADER)
+        assertNull(SessionRevokeRules.errorCode(headers("X-Other-Error" to "session_invalid")))
         assertEquals("quota_exhausted", SessionRevokeRules.errorCode(headers("X-Quetail-Error" to "quota_exhausted")))
-        assertEquals("两个都在用新头", "new_code",
-            SessionRevokeRules.errorCode(headers("X-Umbra-Error" to "old_code", "X-Quetail-Error" to "new_code")))
-        assertEquals("新头为空回退旧头", "old_code",
-            SessionRevokeRules.errorCode(headers("X-Quetail-Error" to "", "X-Umbra-Error" to "old_code")))
+        assertEquals("new_code", SessionRevokeRules.errorCode(headers("X-Other-Error" to "old_code", "X-Quetail-Error" to "new_code")))
+        assertNull(SessionRevokeRules.errorCode(headers("X-Quetail-Error" to "", "X-Other-Error" to "old_code")))
         assertNull(SessionRevokeRules.errorCode(headers()))
-        // 只回旧头 / 只回新头，会话失效那档都照分
-        assertTrue(SessionRevokeRules.http(401, SessionRevokeRules.errorCode(headers("X-Umbra-Error" to "session_invalid")), null))
         assertTrue(SessionRevokeRules.http(401, SessionRevokeRules.errorCode(headers("X-Quetail-Error" to "session_invalid")), null))
     }
 
-    /** OIDC 回调：新旧 scheme 都过校验；对外发的 redirect_uri 仍是 umbra（Passport 白名单还没有新 scheme）。 */
-    @Test fun oidcCallbackDualScheme() {
+    /** 授权请求和接收回调都只有一个 scheme。 */
+    @Test fun oidcCallback() {
         val tail = "?code=abc&state=st"
-        assertEquals("abc", OidcRules.codeFrom("umbra://auth/callback$tail", "st"))
+        assertNull(OidcRules.codeFrom("otherapp://auth/callback$tail", "st"))
         assertEquals("abc", OidcRules.codeFrom("quetail://auth/callback$tail", "st"))
         assertEquals("scheme 大小写不敏感", "abc", OidcRules.codeFrom("QUETAIL://auth/callback$tail", "st"))
         assertNull(OidcRules.codeFrom("https://auth/callback$tail", "st"))
         assertNull("state 对不上不收", OidcRules.codeFrom("quetail://auth/callback$tail", "other"))
         assertNull("path 不对不收", OidcRules.codeFrom("quetail://auth/other$tail", "st"))
-        assertEquals("umbra://auth/callback", OidcRules.REDIRECT)
+        assertNull(OidcRules.codeFrom("quetail://user@auth/callback$tail", "st"))
+        assertNull(OidcRules.codeFrom("quetail://auth:443/callback$tail", "st"))
+        assertEquals("quetail://auth/callback", OidcRules.REDIRECT)
+        assertEquals("abc", OidcRules.codeFrom(OidcRules.REDIRECT + tail, "st"))
     }
 
     @Test fun revoke() {
@@ -144,8 +134,8 @@ class NetRulesTest {
         assertFalse(SessionRequestGate.blocks(true, "/health", ""))
         assertTrue(SessionRequestGate.blocks(true, "/tasks", ""))
         assertTrue(SessionRequestGate.blocks(true, "/auth/../tasks", ""))
-        assertFalse(SessionRequestGate.blocks(true, "/umbra/auth/me", "/umbra/"))
-        assertTrue(SessionRequestGate.blocks(true, "/other/auth/me", "/umbra"))
+        assertFalse(SessionRequestGate.blocks(true, "/quetail/auth/me", "/quetail/"))
+        assertTrue(SessionRequestGate.blocks(true, "/other/auth/me", "/quetail"))
         assertFalse(SessionRequestGate.blocks(false, "/tasks", ""))
     }
 
@@ -184,7 +174,7 @@ class NetRulesTest {
     }
 
     /**
-     * 会话被吊销 / 全部下线 / 注销之后，半路上的东西作废（refs TestEngineerFish/umbra#134）：
+     * 会话被吊销 / 全部下线 / 注销之后，半路上的东西作废（refs TestEngineerFish/quetail-server#134）：
      * 开始时记下的会话代数对不上（哪怕随后又登了另一个号）、或守卫关着，就不展示、不写。
      */
     @Test fun staleSessionDropped() {

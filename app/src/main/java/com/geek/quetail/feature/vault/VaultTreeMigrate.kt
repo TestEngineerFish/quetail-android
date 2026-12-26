@@ -1,5 +1,5 @@
 // fmt 2（一条记录一张画布）→ fmt 3（一棵树）的迁移 + 迁移自检。方案正本 doc/保险箱树形-实现方案.md §二；
-// PC 参考实现 UmbraPC electron/core/vault/migrate3.ts（v1 旧控件那一段沿用 migrate.ts 的 blockToNode，nodeDefaults.ts 的默认值）。
+// PC 参考实现 quetail-pc electron/core/vault/migrate3.ts（v1 旧控件那一段沿用 migrate.ts 的 blockToNode，nodeDefaults.ts 的默认值）。
 //
 // ⚠️⚠️ **确定性**：同一份 fmt 2 在哪台设备上迁，出来的 id / ord / rev / 时间戳都一样 —— 不读时钟、不出随机数。
 // 没有这一条，两台设备各迁一次，合并完是两棵长得一样的树。VaultTreeVectorsTest 拿测试向量 `migrate` 一节逐条比对。

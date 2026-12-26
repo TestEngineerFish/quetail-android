@@ -5,11 +5,11 @@ package com.geek.quetail.feature.money
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 
-/** 记账首屏（统计）。iOS MoneyViews.swift UmbraMoneyHomeView */
+/** 记账首屏（统计）。iOS MoneyViews.swift QuetailMoneyHomeView */
 @Composable
 fun MoneyHomeScreen() = MoneyHomeView()
 
-/** 流水。iOS MoneyViews.swift UmbraMoneyListView */
+/** 流水。iOS MoneyViews.swift QuetailMoneyListView */
 @Composable
 fun MoneyListScreen() = MoneyListView()
 
@@ -27,7 +27,7 @@ fun MoneyCatsScreen() {
     if (MoneyLedgerRules.readonlyBatch(cats.map { it.isReadonly })) MoneyAccountsView() else MoneyCatsView()
 }
 
-/** 一个分类的详情（子类、换槽、停用、合并、删除）。iOS MoneyCatsView.swift UmbraMoneyCatDetailView */
+/** 一个分类的详情（子类、换槽、停用、合并、删除）。iOS MoneyCatsView.swift QuetailMoneyCatDetailView */
 @Composable
 fun MoneyCatScreen(slug: String) = MoneyCatDetailView(slug)
 
@@ -35,10 +35,10 @@ fun MoneyCatScreen(slug: String) = MoneyCatDetailView(slug)
 @Composable
 fun MoneySettingsScreen() = MoneySettingsView()
 
-/** 周期记账列表。iOS MoneyRecurViews.swift UmbraMoneyRecurListView */
+/** 周期记账列表。iOS MoneyRecurViews.swift QuetailMoneyRecurListView */
 @Composable
 fun MoneyRecurScreen() = MoneyRecurListView()
 
-/** 周期规则编辑。iOS MoneyRecurViews.swift UmbraMoneyRecurEditView */
+/** 周期规则编辑。iOS MoneyRecurViews.swift QuetailMoneyRecurEditView */
 @Composable
 fun MoneyRecurEditScreen(id: String?) = MoneyRecurEditView(id)

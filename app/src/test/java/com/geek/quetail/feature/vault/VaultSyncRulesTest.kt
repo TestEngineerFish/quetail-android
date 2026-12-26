@@ -1,4 +1,4 @@
-// VaultSyncRules.kt 的**行为**用例：逐条照抄 iOS Tools/swifttests/VaultSyncRulesTests.swift（umbra-ios #17 / #18 / #28 与审查台账）。
+// VaultSyncRules.kt 的**行为**用例：逐条照抄 iOS Tools/swifttests/VaultSyncRulesTests.swift（quetail-ios #17 / #18 / #28 与审查台账）。
 //
 // 这几条都不能靠扫文本：`force` 这个字面量在不在，和它什么时候为 true 是两件事；
 // 「有没有一个剔孤儿的函数」，和它在孤儿上返回什么也是两件事。
@@ -813,14 +813,14 @@ class VaultSyncRulesTest {
         // iOS 用 Date(timeIntervalSince1970: 1_791_000_000.123)；Kotlin 的 name 收毫秒。
         val t0 = 1_791_000_000_123L
         val n0 = B.name(t0); val n1 = B.name(t0 + 1); val n2 = B.name(t0 + 86_400_000L)
-        expect(n0 == "umbra-vault-cache.unreadable-20261003T040000.123Z.json", "⑤ 备份名格式变了：$n0")
+        expect(n0 == "quetail-vault-cache.unreadable-20261003T040000.123Z.json", "⑤ 备份名格式变了：$n0")
         expect(n0 < n1 && n1 < n2, "⑤ 备份名的字典序应当就是时间序：$n0 / $n1 / $n2")
-        expect(B.isBackup(n0) && !B.isBackup("umbra-vault-cache.json") && !B.isBackup("other.json"), "⑤ isBackup 判错")
-        val dir = listOf("umbra-vault-cache.json", "other.txt",
+        expect(B.isBackup(n0) && !B.isBackup("quetail-vault-cache.json") && !B.isBackup("other.json"), "⑤ isBackup 判错")
+        val dir = listOf("quetail-vault-cache.json", "other.txt",
             B.name(t0), B.name(t0 + 1000), B.name(t0 + 2000), B.name(t0 + 3000), B.name(t0 + 4000))
         val gone = B.prune(dir)
         expect(gone.sorted() == listOf(B.name(t0), B.name(t0 + 1000)), "⑤ 应当只删最旧的两份、留最近 ${B.KEEP} 份：删了 $gone")
-        expect(!gone.contains("umbra-vault-cache.json") && !gone.contains("other.txt"), "⑤ prune 动了不是备份的文件")
+        expect(!gone.contains("quetail-vault-cache.json") && !gone.contains("other.txt"), "⑤ prune 动了不是备份的文件")
         expect(B.prune(dir.take(4)).isEmpty(), "⑤ 没超过上限时不该删")
     }
 

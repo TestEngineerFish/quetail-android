@@ -1,5 +1,5 @@
-// 任务进行中通知 —— Android 对 iOS「灵动岛 + 锁屏实况」（UmbraTaskLiveActivity + WidgetBridge.swift 的
-// UmbraLiveActivityController）的替代；四个状态的槽位按设计侧第 199 封答复第 9 条
+// 任务进行中通知 —— Android 对 iOS「灵动岛 + 锁屏实况」（QuetailTaskLiveActivity + WidgetBridge.swift 的
+// QuetailLiveActivityController）的替代；四个状态的槽位按设计侧第 199 封答复第 9 条
 // （docs/design/答复实现侧-Android平台差异.md，出图「Android 端/Pages/平台差异.dc.html」#9）。
 //
 // ⛔ 灵动岛 Android 无法实现（没有对等的系统界面）。这里做的是：
@@ -16,7 +16,7 @@
 //     App 在前台且正停在这条任务详情时不发。
 //   · 已取消 / 找不到：答复四态之外，沿用原来的收尾（LiveActivityRules.finalFrame 那一句）。
 //   · 登出：全部撤掉（含结果那一条：任务名是联网数据）。被吊销 / 全部下线 / 注销同样走守卫「关」；
-//     半路上的那一轮按会话代数作废，不在撤完之后再补发一条（refs TestEngineerFish/umbra#134）。
+//     半路上的那一轮按会话代数作废，不在撤完之后再补发一条（refs TestEngineerFish/quetail-server#134）。
 // 一次只跟一个任务（同 iOS：胶囊态就是「当前那个任务」）。数据与任务小组件同源同 tick：都由 WidgetBridge.syncTasks 那一次调用驱动。
 package com.geek.quetail.feature.widget
 
@@ -34,8 +34,8 @@ import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppForeground
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraLight
-import com.geek.quetail.designsystem.UmbraStatus
+import com.geek.quetail.designsystem.QuetailLight
+import com.geek.quetail.designsystem.QuetailStatus
 import com.geek.quetail.feature.task.TaskSuspendRules
 import com.geek.quetail.feature.task.TaskRetryCopy
 import com.geek.quetail.feature.task.TaskRetryRules
@@ -50,7 +50,7 @@ import com.geek.quetail.navigation.Route
 import com.geek.quetail.net.BackgroundWork
 import com.geek.quetail.net.ReasonKind
 import com.geek.quetail.net.SessionGuardRules
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.str
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -59,15 +59,13 @@ import kotlinx.serialization.json.booleanOrNull
 
 object TaskProgressNotifier {
     /** 渠道「任务进行中」：低打扰、无声 —— 进度是「瞄一眼」的东西。 */
-    const val CHANNEL_LIVE = "umbra.task.live"
+    const val CHANNEL_LIVE = "quetail.task.live"
     /** 渠道「任务结果」：默认级别（失败 / 完成要让人知道）。 */
-    const val CHANNEL_RESULT = "umbra.task.result"
-    /** 旧版只有一个渠道「任务进度」，改成两个之后要删掉，不然系统设置里留一个永远不用的空渠道。 */
-    private const val CHANNEL_OLD = "umbra.task.progress"
+    const val CHANNEL_RESULT = "quetail.task.result"
     /** 常驻那一条的 tag 前缀，后面接 taskId —— 冷启动认领靠它从系统里认出「这条跟的是哪个任务」。 */
-    private const val TAG_LIVE = "umbra.task.live:"
+    private const val TAG_LIVE = "quetail.task.live:"
     /** 结果那一条的 tag 前缀。 */
-    private const val TAG_DONE = "umbra.task.done:"
+    private const val TAG_DONE = "quetail.task.done:"
     private const val ID_LIVE = 7301
     private const val ID_DONE = 7302
 
@@ -80,7 +78,7 @@ object TaskProgressNotifier {
     private var adopted = false
     /**
      * 这一轮 sync 属于哪一代会话（[com.geek.quetail.app.SessionGuard.generation]）。sync 里有挂起点（拉当前步名、问详情）：
-     * 半路被踢 / 登出时守卫已经 [endAll] 撤过一遍，这一轮再发就是把上一个会话的任务名补回通知栏（refs TestEngineerFish/umbra#134）。
+     * 半路被踢 / 登出时守卫已经 [endAll] 撤过一遍，这一轮再发就是把上一个会话的任务名补回通知栏（refs TestEngineerFish/quetail-server#134）。
      */
     @Volatile private var syncGen = 0
 
@@ -113,7 +111,6 @@ object TaskProgressNotifier {
             description = ctx.getString(R.string.task_result_channel_desc)
         }
         nm(ctx).createNotificationChannels(listOf(live, result))
-        runCatching { nm(ctx).deleteNotificationChannel(CHANNEL_OLD) }
     }
 
     /**
@@ -136,7 +133,7 @@ object TaskProgressNotifier {
     }
 
     /**
-     * 冷启动认领（umbra-ios#22 同一件事）：通知活得比进程久。把系统里还挂着的常驻通知认回来，
+     * 冷启动认领（quetail-ios#22 同一件事）：通知活得比进程久。把系统里还挂着的常驻通知认回来，
      * 多出来的撤掉。留哪条由 LiveActivityRules.adopt 判。
      */
     private fun adopt(ctx: Context, running: String?) {
@@ -168,13 +165,13 @@ object TaskProgressNotifier {
     }
 
     private suspend fun fetchDetail(id: String): TaskDetail? =
-        withContext(BackgroundWork) { AppGraph.http.get("/tasks/${UmbraUrl.segment(id)}", TaskDetail.serializer()) }
+        withContext(BackgroundWork) { AppGraph.http.get("/tasks/${QuetailUrl.segment(id)}", TaskDetail.serializer()) }
 
     /** 任务开始时刻（计时器起点）：created_at；解不出用第一次看到它执行的时刻。 */
     fun startedAt(task: TaskItem, now: Long = System.currentTimeMillis()): Long =
         TaskTime.parse(task.created_at)?.toEpochMilli() ?: firstSeen.getOrPut(task.id) { now }
 
-    /** 拿最新的任务列表同步一次（iOS: UmbraLiveActivityController.sync）。由 WidgetBridge 在同一把锁里调。 */
+    /** 拿最新的任务列表同步一次（iOS: QuetailLiveActivityController.sync）。由 WidgetBridge 在同一把锁里调。 */
     suspend fun sync(ctx: Context, items: List<TaskItem>, gen: Int) {
         syncGen = gen
         if (!mayPost(gen)) return
@@ -220,9 +217,9 @@ object TaskProgressNotifier {
         // 列表里没有它 ≠ 服务器上删了：列表只拉最近 30 条，任务多了它会被挤出去。单独问一次详情，
         // 只有回 404 才算「找不到」（否则那句「在服务器上找不到了」是假话）；问不到（断网）就按原来的 null 收尾、不下定论。
         var gone404 = false
-        val ended: TaskItem? = listed ?: when (val r = AppGraph.http.raw("GET", "/tasks/${com.geek.quetail.net.UmbraUrl.segment(id)}")) {
+        val ended: TaskItem? = listed ?: when (val r = AppGraph.http.raw("GET", "/tasks/${com.geek.quetail.net.QuetailUrl.segment(id)}")) {
             is com.geek.quetail.net.HttpResult.Ok ->
-                runCatching { com.geek.quetail.net.UmbraJson.decodeFromString(com.geek.quetail.model.TaskDetail.serializer(), r.body).task }.getOrNull()
+                runCatching { com.geek.quetail.net.QuetailJson.decodeFromString(com.geek.quetail.model.TaskDetail.serializer(), r.body).task }.getOrNull()
             is com.geek.quetail.net.HttpResult.Fail -> { gone404 = r.status == 404; null }
             else -> null
         }
@@ -281,8 +278,8 @@ object TaskProgressNotifier {
     private fun holdLine(task: TaskItem): String =
         TaskSuspendRules.display(task.status, task.suspendInfo)?.listMeta ?: listLine(task)
 
-    /** 任务列表那一行的状态词（UmbraStatus 的 label，如需确认是「等你授权」）。 */
-    private fun listLine(task: TaskItem): String = UmbraStatus.valueOf(taskStatusOf(task.status).name).label
+    /** 任务列表那一行的状态词（QuetailStatus 的 label，如需确认是「等你授权」）。 */
+    private fun listLine(task: TaskItem): String = QuetailStatus.valueOf(taskStatusOf(task.status).name).label
 
     /** 服务器已找不到时点本体和按钮都进列表，不再打开失效详情。 */
     private fun openTaskList(ctx: Context): PendingIntent =
@@ -301,9 +298,9 @@ object TaskProgressNotifier {
         )
 
     /** accent：品牌橙 #E8590C（进度条与动作钮取它）。 */
-    private val orange get() = UmbraLight.orange.toArgb()
+    private val orange get() = QuetailLight.orange.toArgb()
     /** 需确认时进度段的颜色：warning #B45309。 */
-    private val warning get() = UmbraLight.warning.toArgb()
+    private val warning get() = QuetailLight.warning.toArgb()
 
     private fun postLive(ctx: Context, task: TaskItem) {
         val id = task.id

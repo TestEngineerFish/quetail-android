@@ -1,6 +1,6 @@
-# Umbra Android 开发文档
+# 长尾雀（Quetail）Android 开发文档
 
-最后更新：2026-10-22（技术债五项及三条余项收口）· 参照 iOS 端 `UmbraiOS` 0464ea7（逐功能对齐到的 iOS 提交写在第五节各行）
+工程命名和开发路径核对至 2026-12-21。下列业务状态更新于 2026-10-22（技术债五项及三条余项收口）· 参照 iOS 端 `QuetailiOS` 0464ea7（逐功能对齐到的 iOS 提交写在第五节各行）
 
 **这一份是 Android 端的总入口。** 技术选型、工程约定、iOS→Android 平台映射、功能清单与实现状态都在这里；
 逐模块的接口字段、业务规则、页面细节在 `docs/reference/` 下四份盘点里（从 iOS 源码逐文件读出来的）：
@@ -16,7 +16,7 @@
 
 ## 一、定位
 
-Umbra =「AI 秘书（服务端）+ 一台或多台执行设备（PC）」。手机端不是 PC 的缩小版，而是**随身的那一半**：
+长尾雀 =「AI 秘书（服务端）+ 一台或多台执行设备（PC）」。手机端不是 PC 的缩小版，而是**随身的那一半**：
 收「有事找你」、随手记（提醒 / 灵感 / 记账）、随手查（保险箱 / 任务进度 / 常用语）、随手答（问答卡 / 执行前确认）。
 
 Android 端**功能与 iOS 端对齐**，服务端完全共用（同一套接口、同一条 `/ws/chat`），
@@ -49,7 +49,7 @@ Android 端**功能与 iOS 端对齐**，服务端完全共用（同一套接口
 ## 三、工程结构与约定
 
 ```
-UmbraAndroid/
+quetail-android/
 ├── app/src/main/java/com/geek/quetail/
 │   ├── app/          Application、MainActivity、AppGraph（依赖容器）、会话守卫
 │   ├── designsystem/ token（颜色/字号/间距）、主题、通用组件（三态页、左滑行、输入 / 说明弹层…）—— 对应 iOS DesignSystem/
@@ -63,7 +63,7 @@ UmbraAndroid/
 ```
 
 1. **包与 iOS 目录一一对应**：`feature/chat` ↔ `Features/Chat`。移植时打开同名文件对照。
-2. **命名**：只有 `designsystem/` 里可复用的视觉基元带 `Umbra` 前缀（`UmbraButton`、`UmbraColors`），理由同 iOS：
+2. **命名**：只有 `designsystem/` 里可复用的视觉基元带 `Quetail` 前缀（`QuetailButton`、`QuetailColorScheme`），理由同 iOS：
    去掉会和 Compose / Material 撞名（`Button`、`Card`、`Switch`）。业务类型不带前缀。
 3. **注释**：类、函数、模块级常量上方写中文注释，说明**为什么**这么写；踩过的坑写进注释。
    照搬 iOS 规则时注明出处（`// iOS: TaskRetryRules.swift:42`）。
@@ -74,9 +74,9 @@ UmbraAndroid/
 7. **文案**：与 iOS 逐字一致。iOS 走 `L("x.y")` 的用 `stringResource(R.string.x_y)`（`res/values*/strings_ios.xml` 由 `tools/gen_strings.py` 从 iOS 生成，**不手改**）；
    iOS 写死中文的，Kotlin 里也写中文字面量；Android 独有的句子放手写的 `strings.xml` / `strings_*_android.xml` / `strings_share.xml` / `strings_widget.xml`。
    与 PC / iOS 逐字一致的句子（附件失败、reasonKind、任务重试、删除后果、CSV 列头）不许意译。
-8. **通用件先找 designsystem / net**：页面三态 `umbraScreenPhase`、左滑 `UmbraRevealSwipeRow`、一格输入 `UmbraPrompt`、单钮说明 `UmbraNotice`、
-   选择列表 `UmbraChoice`、「附件已删除」`UmbraAttGonePlaceholder`、
-   取二进制 `UmbraHttp.bytes`、带鉴权的图 `UmbraImages.loader`、`reason_kind` 判定 `ReasonRules`、设备列表 `DevicesStore` —— 都只有一份，别在模块里再抄。
+8. **通用件先找 designsystem / net**：页面三态 `quetailScreenPhase`、左滑 `QuetailRevealSwipeRow`、一格输入 `QuetailPrompt`、单钮说明 `QuetailNotice`、
+   选择列表 `QuetailChoice`、「附件已删除」`QuetailAttGonePlaceholder`、
+   取二进制 `QuetailHttp.bytes`、带鉴权的图 `QuetailImages.loader`、`reason_kind` 判定 `ReasonRules`、设备列表 `DevicesStore` —— 都只有一份，别在模块里再抄。
 
 ### 构建与验证
 
@@ -90,7 +90,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ```
 
 release 包本机验证（调试证书签名，同包名要先卸载 debug 包）：`build-tools/37.0.0/zipalign -p 4` → `apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android` → `adb install`。
-R8 的问题只在运行时暴露（序列化类被裁、反射找不到），所以「编过」不算数。模拟器 AVD `umbra_test`（API 34 arm64），开着就复用。
+R8 的问题只在运行时暴露（序列化类被裁、反射找不到），所以「编过」不算数。模拟器使用隔离的 API 34 arm64 AVD。
 
 ## 四、iOS → Android 平台映射
 
@@ -98,12 +98,12 @@ R8 的问题只在运行时暴露（序列化类被裁、反射找不到），�
 |---|---|---|
 | SwiftUI TabView + 每 Tab NavigationStack | Compose `NavigationBar` + 每 Tab 一条 Navigation 3 返回栈 | 再点当前 Tab 回根；推入页隐藏底栏 |
 | 系统左缘返回 | 系统返回手势 / Predictive Back | Android 平台惯例 |
-| `.swipeActions` 左滑 | `UmbraRevealSwipeRow`：`SwipeToDismissBox` 拒绝滑走、摊开胶囊钮（只露按钮不自动执行，可设同一时刻只开一行） | 全 App 一份（批次 201）；破坏性操作一律走确认弹窗；钮上图标只用 umbra-icons.json 登记过的名字（批次 283：重试 refresh-cw、找回 undo、改名 / 编辑 edit、换图标 shapes、停止周期 ban；批次 286：执勤关注结束 ban、静音 bell-off ↔ 单独提醒 bell-ring 跟着状态换），`SwipeIconsTest` 守着 |
-| 系统 alert / confirm | `router.confirm(UmbraAlert)`（M3 `AlertDialog`） | 固定两颗钮 |
-| alert 里塞一格 TextField | `UmbraPrompt`（底部弹层：标题 + 说明 + 一格 + 取消 / 确认） | UmbraAlert 没有输入框 |
-| `UmbraAlert(showsCancel: false)` 单钮说明 | `UmbraNotice`（底部弹层，正文能滚） | |
-| 底部弹层 / 选择器 | `router.present(UmbraSheet)`（M3 `ModalBottomSheet`） | |
-| UIDatePicker 滚轮 | 自绘 `UmbraDateTimePanel`（月历 + 时分滚轮，照设计 token） | |
+| `.swipeActions` 左滑 | `QuetailRevealSwipeRow`：`SwipeToDismissBox` 拒绝滑走、摊开胶囊钮（只露按钮不自动执行，可设同一时刻只开一行） | 全 App 一份（批次 201）；破坏性操作一律走确认弹窗；钮上图标只用 图标清单 登记过的名字（批次 283：重试 refresh-cw、找回 undo、改名 / 编辑 edit、换图标 shapes、停止周期 ban；批次 286：执勤关注结束 ban、静音 bell-off ↔ 单独提醒 bell-ring 跟着状态换），`SwipeIconsTest` 守着 |
+| 系统 alert / confirm | `router.confirm(QuetailAlert)`（M3 `AlertDialog`） | 固定两颗钮 |
+| alert 里塞一格 TextField | `QuetailPrompt`（底部弹层：标题 + 说明 + 一格 + 取消 / 确认） | QuetailAlert 没有输入框 |
+| `QuetailAlert(showsCancel: false)` 单钮说明 | `QuetailNotice`（底部弹层，正文能滚） | |
+| 底部弹层 / 选择器 | `router.present(QuetailSheet)`（M3 `ModalBottomSheet`） | |
+| UIDatePicker 滚轮 | 自绘 `QuetailDateTimePanel`（月历 + 时分滚轮，照设计 token） | |
 | UserDefaults | DataStore Preferences | 键名照搬 |
 | Keychain（ThisDeviceOnly） | Keystore 包裹 + 排除 Auto Backup | |
 | App Group（扩展共享） | 不需要：小组件 / 自动填充 / 分享都在同一个 App 进程空间 | |
@@ -138,10 +138,10 @@ R8 的问题只在运行时暴露（序列化类被裁、反射找不到），�
 | 工程骨架 / 版本目录 / 构建 | ✅ | AGP 9.1.0 + Kotlin 2.4.21 + compileSdk 37（Android Studio 2025.3 可直接打开） |
 | 设计系统 token、图标、通用组件 | ✅ | token / 图标 path / 文案由 `tools/gen_*.py` 从 iOS 生成 |
 | 四 Tab 外壳 + 每 Tab 返回栈 + 跨 Tab 跳转 | ✅ | Navigation 3；再点当前 Tab 回根 |
-| 深链 `umbra://` | ✅ | 另加 Android 独有 `umbra://inspiration/new`（快捷方式用） |
+| 深链 `quetail://` | ✅ | 另加 Android 独有 `quetail://inspiration/new`（快捷方式用） |
 | 统一出口（请求闸、Bearer、Initiator、ledger、分档、同主机重定向） | ✅ | 用例覆盖 |
 | 登录（local） | 🟡 | |
-| 登录（OIDC + PKCE，Custom Tabs） | 🟡 | Casdoor 回调白名单需含 `umbra://auth/callback` |
+| 登录（OIDC + PKCE，Custom Tabs） | 🟡 | Casdoor 回调白名单需含 `quetail://auth/callback` |
 | 会话失效与静默续期 | 🟡 | 闩 + 30 秒冷却有用例 |
 | 单机模式 / 会话守卫 | ✅ | 模拟器实测 |
 | `/ws/chat` 长连接 | 🟡 | 协议层 ping 只容忍 1 颗没回（iOS 2 颗），弱网多一次重连 |
@@ -174,7 +174,7 @@ R8 的问题只在运行时暴露（序列化类被裁、反射找不到），�
 | 使用记录（活跃上报 + 方格图） | 🟡 | |
 | 远程控制（WebRTC 控制端、快照降级、文件面板） | 🟡 | 已对齐 iOS 4bad681（规则 15 条用例）；服务端未部署，信令与视频全链路待真机联调；API 28–29 本机认证退到 BIOMETRIC_WEAK；文件面板「分享…」「存到「下载」」是 Android 自有文案 |
 | 用电脑转换（分享进来的文件 / 图、设备详情页一行、三段进度、结果存文件 / 相册 / 分享、横条续看、「作业没了」两档） | 🟡 | 对齐 iOS 58cf4be / 63bc3c5 / de808df / 5157d4d / 5279537（批次 269 §四、271、272、273）；判据 66 条对拍；转完推送 ⏳（FCM 待服务端，回 App 看横条）；全链路待真机 |
-| 主题（插件化：配色引擎、外观页、试用、回落卡、商城「主题」栏、装包验签、许可证、小组件跟随） | 🟡 | 对齐 iOS 02cf7a9 / 32de292；判据 159 条对拍（含 umbra-plugins 25 条跨语言用例与测试向量）；内置只有「默认」，海盐 / 石墨从商城装；**Android 卖付费主题**（积分买断，iOS 不卖）；许可证按账号（登出 / 换号清掉，读取核 sub）；Ed25519 手写（minSdk 28 没有系统实现）；拉目录 / 买 / 装 / 真签名待真机 |
+| 主题（插件化：配色引擎、外观页、试用、回落卡、商城「主题」栏、装包验签、许可证、小组件跟随） | 🟡 | 对齐 iOS 02cf7a9 / 32de292；判据 159 条对拍（含 quetail-plugins 25 条跨语言用例与测试向量）；内置只有「默认」，海盐 / 石墨从商城装；**Android 卖付费主题**（积分买断，iOS 不卖）；许可证按账号（登出 / 换号清掉，读取核 sub）；Ed25519 手写（minSdk 28 没有系统实现）；拉目录 / 买 / 装 / 真签名待真机 |
 
 ### 系统集成
 | 功能 | 状态 | 说明 |
@@ -182,7 +182,7 @@ R8 的问题只在运行时暴露（序列化类被裁、反射找不到），�
 | 小组件：任务（2×2）/ 今日提醒（4×2） | ✅ | Glance；任务进度画进度条（Glance 画不了描边弧） |
 | 任务进行中通知 | ✅ | Android 16+ 申请 Live Update；**灵动岛本身没有** |
 | 灵动岛 / 锁屏 Live Activity | ⛔ | 换成进行中通知 |
-| 密码自动填充 | ✅ | AutofillService；需用户在系统设置里选 Umbra |
+| 密码自动填充 | ✅ | AutofillService；需用户在系统设置里选长尾雀 |
 | 系统身份库（QuickType 预登记） | ⛔ | Android 自动填充没有预登记机制 |
 | 分享到灵感 | ✅ | 透明 Activity；未登录不发请求 |
 | 桌面快捷方式（记一笔、记灵感） | ✅ | 替代 App Intents / Siri |
@@ -197,7 +197,7 @@ R8 的问题只在运行时暴露（序列化类被裁、反射找不到），�
 - 保险箱编辑页新建记录：iOS 每次自动保存都现取新 id，可能产生重复记录；Android 只取一次。
 - 保险箱恢复页 Secret Key 格式提示正则是旧形制，与真实的 `U1-…` 对不上（两端都画红框但不挡按钮）。
 - 单机模式下保险箱把请求闸的调试描述当离线原因显示；Android 改为未登录时安静回落本机。
-- 主题许可证：iOS 本机许可证整机一份、读取时不核账号（同 PC #128）；Android 登出 / 换号即清、读取核 `sub` 与记下的账号。
+- 主题许可证：iOS 按账号分文件，读取时核对账号。Android 登出 / 换号即清、读取核 `sub` 与记下的账号。
 - 主题试用到点：iOS 开着编辑页时多等 3 秒再退（SwiftUI 换根视图身份会丢草稿）；Compose 换配色只重组、不丢状态，Android 不用等。
 
 ### 技术债
@@ -208,42 +208,41 @@ R8 的问题只在运行时暴露（序列化类被裁、反射找不到），�
 |---|---|---|
 | `reason_kind` 判定聊天、任务各一份 | e108d7a | `net/ReasonRules.kt`（含 `TaskFailAction`） |
 | 聊天 `ChatTaskKit` 与任务 `TaskRetryRules` / `TaskSuspendRules` 重复 | 22a8da0 | 只留任务包那份，聊天卡直接用 |
-| `UmbraHttp.raw` 只回字符串，二进制各模块自己拼请求；`Uploads.upload` 不交原始结果 | 78f5a21 | `UmbraHttp.bytes()`（令牌只给自己的服务端、可设上限 / 进度 / 跳别家 https 去登录头）、`Uploads.send` |
+| `QuetailHttp.raw` 只回字符串，二进制各模块自己拼请求；`Uploads.upload` 不交原始结果 | 78f5a21 | `QuetailHttp.bytes()`（令牌只给自己的服务端、可设上限 / 进度 / 跳别家 https 去登录头）、`Uploads.send` |
 | 设备列表聊天与「我」各存一份 | 80ad58d | `feature/me` 的 `DevicesStore` |
-| 各模块自补的组件 | 65e066f / 983c459 / b9d11b9 / a80fde3 | 三态 `designsystem/UmbraStates.kt`、取图 `net/UmbraImages.kt`、弹层 `designsystem/UmbraSheets.kt`、左滑 `designsystem/UmbraRevealSwipeRow.kt` |
+| 各模块自补的组件 | 65e066f / 983c459 / b9d11b9 / a80fde3 | 三态 `designsystem/QuetailStates.kt`、取图 `net/QuetailImages.kt`、弹层 `designsystem/QuetailSheets.kt`、左滑 `designsystem/QuetailRevealSwipeRow.kt` |
 
 **同日又收口的三条余项**：
 
 | 项 | 提交 | 现在在哪 |
 |---|---|---|
-| 「附件已删除」占位聊天、提醒、记账各一份 | c5d5e6c | `designsystem/UmbraAttGone.kt`（照 iOS `UmbraAttGonePlaceholder`） |
-| 选择弹层四份（我 / 记账 / 执勤 / 保险箱） | 87aada8 | `designsystem/UmbraSheets.kt` 的 `UmbraChoice`（照 iOS `UmbraSheetLayer`） |
-| 提醒列表、任务详情、记忆、记账设置、存储用量自写三态 | 173e4c0 | 都走 `UmbraScreenPhase` / `UmbraPhaseFailedCard`；任务详情的四档判据仍在 `TaskDetailRules`（多「不存在」一档，同 iOS） |
+| 「附件已删除」占位聊天、提醒、记账各一份 | c5d5e6c | `designsystem/QuetailAttGone.kt`（照 iOS `QuetailAttGonePlaceholder`） |
+| 选择弹层四份（我 / 记账 / 执勤 / 保险箱） | 87aada8 | `designsystem/QuetailSheets.kt` 的 `QuetailChoice`（照 iOS `QuetailSheetLayer`） |
+| 提醒列表、任务详情、记忆、记账设置、存储用量自写三态 | 173e4c0 | 都走 `QuetailScreenPhase` / `QuetailPhaseFailedCard`；任务详情的四档判据仍在 `TaskDetailRules`（多「不存在」一档，同 iOS） |
 
-### 品牌名（sam 10-22 拍板：对外「长尾雀」，Umbra 只作内部代号）
+### 品牌名与数据保留范围
 
-**单一来源 `app/Brand.kt`**（productName 长尾雀 / productNameEn Quetail（英文名，sam 10-23 定）/ displayNameEn（英文界面显示的名字，= productNameEn；英文名定之前曾指向 productName）/ codename Umbra）。改名只改它，然后重跑两个脚本：
+产品名集中在 `app/Brand.kt`。中文使用 `productName`，英文使用 `displayNameEn`，文件名使用 `productNameEn`。变更显示名时重跑以下脚本。
+
 - `python3 -I tools/gen_brand.py` → `res/values*/brand.xml`：app_name、brand_name，以及 manifest 里没法带 %s 的整句 label（分享面板「记到长尾雀灵感」/「Save to Quetail」）；
-- `python3 -I tools/gen_strings.py` → 生成 `strings_ios.xml` 时把 iOS 文案里的占位符 `{brand}`（iOS 5fe6fcc 起）和残留的整词「Umbra」换成该语言的产品名（key 不动，`R.string.s_xxx` 不受影响）。⚠️ 生成器读的是 `../UmbraiOS` 的**工作区**：iOS 那边改到一半时别跑，要对某个分支就先 `git show <提交>:UmbraiOS/Resources/Localizable.xcstrings` 取到别处、用 `UMBRA_IOS=` 指过去；
+- `python3 -I tools/gen_strings.py` → 生成 `strings_ios.xml` 时把 iOS 文案里的占位符 `{brand}`（iOS 5fe6fcc 起）换成该语言的产品名（key 不动，`R.string.s_xxx` 不受影响）。⚠️ 生成器读的是 `../quetail-ios` 的**工作区**：iOS 那边改到一半时别跑，要对某个分支就先 `git show <提交>:QuetailiOS/Resources/Localizable.xcstrings` 取到别处、用 `QUETAIL_IOS=` 指过去；
 - 手写资源里带产品名的句子写 `%1$s`，调用处传 `stringResource(R.string.brand_name)`；Kotlin 写死中文的句子用 `${Brand.productName}`；
 - 安装包文件名由 `app/build.gradle.kts` 正则读 productNameEn：`Quetail-<版本>-<类型>.apk`（文件名要 ASCII）；英文界面一律读 displayNameEn（= Quetail）。iOS 只有中文、没有英文的条目和 Kotlin 写死的中文句子，英文模式下整句回落中文，名字也是「长尾雀」（与 iOS 一致）；
 - 空格规则（全端统一）：产品名挨着汉字或中文标点时两边不留空格，挨着英文或数字时留一个；「 · 」「 › 」分隔符带的空格照留。gen_strings.py 生成时按这条去空格；
-- 单独显示的名字（登录页标题、关于、主题作者兜底）按界面语言取 `R.string.brand_name`；字母标 `Brand.monogram`（仍是 U，换不换由设计定）；记账导出文件名 `长尾雀-账目-…`，旧前缀 `umbra-账目-` 仍在清理名单里。
+- 单独显示的名字（登录页标题、关于、主题作者兜底）按界面语言取 `R.string.brand_name`；记账导出文件名 `长尾雀-账目-…`。
 
 `BrandTest` 守着：brand.xml 与 Brand.kt 一致；所有字符串资源的值里没有代号、没有残留的 `{brand}`、英文资源里显示英文名不显示中文名；产品名和中文之间没有空格；产品名不在 Brand.kt / 生成文件之外写死；Kotlin 界面文案里没有代号。`DesignSystemCopyTest.noHardcodedBrandInDesignSystem` 守公共件。
 
-**有意不改的（用户看不见，或改了会断数据 / 断对端）**：
-| 类别 | 现状 | 不改的理由 |
-| --- | --- | --- |
-| applicationId / namespace / 包名 | `com.geek.quetail` | 改了是另一个 App：装不上覆盖、数据全丢；推送 / 统计按它认端 |
-| 类名、样式名、资源文件名 | `Umbra*`（UmbraApp、UmbraTheme、Theme.Umbra、umbra_autofill_service.xml…） | 代码标识符；自动填充服务的类名还登记在系统设置里，改了用户要重新选 |
-| 资源 key | `R.string.Umbra` 等（iOS key 原样） | key 跟 iOS 走，值已换成产品名 |
-| Prefs / DataStore 键、filesDir 子目录、Keystore 别名 | 沿用 iOS 键名 | 改了读不到旧数据 |
-| 通知渠道 ID | 原样 | 改 ID 等于新建渠道，用户关过的通知设置会丢；渠道**显示名**来自资源，本来就不含产品名 |
-| 请求头 | `X-Umbra-Session` / `X-Umbra-Error` / `X-Umbra-Initiator` | 服务端协议 |
-| 剪贴板 label | `ClipData.newPlainText("Umbra", …)`（4 处） | 系统不展示 label |
-| 测试夹具 | `taskSuspendCases.json`、主题夹具 author | PC / 服务端仓的原样拷贝；比较前用 Brand 换掉 |
-| ⚠️ 相册目录 | `Pictures/Umbra`（聊天存图）、`<目录>/Umbra`（格式转换） | **用户可见，暂缓**（geek-99 10-22）：名字还可能再动，每改一次相册就多拆一个；名字定死后统一处理 |
+剪贴板的四处标签统一取 `Brand.productNameEn`。新存的聊天图片用 `quetail-` 文件名前缀。记账导出的临时目录用 `quetail-money-export-`，只清理当前导出命名规则对应的临时文件。聊天和格式转换的新文件保存到 Quetail 相册，已有相册原样保留。
+
+**安装、存储和协议**
+
+- 程序包和命名空间使用 `com.geek.quetail`。自动填充服务为 `QuetailAutofillService`，原先授权过旧组件的设备需要在系统设置中重新选择。
+- 普通偏好、登录令牌、远程控制指纹和任务通知使用 Quetail 标识。安装后需重新登录，确认隐私政策并重新核对远程设备。旧配置不读取、不复制、不主动删除。
+- 保险箱使用独立的 `quetail_vault_credentials`、`quetail.vault.*` Keystore 别名与 `quetail-vault-cache.json`。派生标签为 `quetail-vault-auk-v1` 和 `quetail-vault-auth-v1`，U1 文本及解析规则保持不变。凭据和设备信任记录排除在系统备份与设备转移之外。
+- 提醒和常用语使用 `filesDir/quetail-reminder` 和 `filesDir/quetail-phrases`。提醒从零水位重拉，按 `quetail-alarm` 身份重新调度。常用语同步顺序和删除记录。切换前确认各设备所有待推修改与删除已同步，验证一次性转换后的云端快照、附件和备份。在干净的环境登录原账号，使用主密码与 Secret Key 解锁，重新授权通知、生物识别和自动填充。
+- 错误码与会话失效只读 `X-Quetail-Error` 和 `X-Quetail-Session`。操作来源使用 `X-Quetail-Initiator`，设备身份使用 `X-Quetail-Client`。
+- 主题包使用 `.quetailplugin`，安装在 `filesDir/quetail-themes`。官方主题 ID 以 `com.quetail.` 开头，商城条目、签名清单、许可证和本机目录按完整 ID 匹配。升级后从商城重新获取主题。公开验签样本和主题参数与插件仓、iOS 逐字节核对。
 
 ## 六、需要服务端配合
 
@@ -252,15 +251,15 @@ R8 的问题只在运行时暴露（序列化类被裁、反射找不到），�
    **国行设备没有 GMS 时 FCM 不可用**，要么接厂商通道（华为 / 小米 / OPPO / vivo / 荣耀）或统一推送联盟，要么常驻前台服务保活长连接（耗电，不推荐）。
    在服务端接好之前：Android 靠「App 在前台时的 `/ws/chat` + 本地通知」，提醒是本机闹钟，不受影响。
 2. **端标识**：WS `src=android`、`rc_request.client_kind="android"`、`source_channel="android"` 是否被服务端接受，接入前核对 `routes/ws_chat.py` 等。
-3. **OIDC 回调**：Casdoor 应用的回调白名单要包含 `umbra://auth/callback`（与 iOS 相同则无需改）。
+3. **OIDC 回调**：Casdoor 应用的回调白名单要包含 `quetail://auth/callback`，授权请求与兑换授权码必须使用同一回调地址。
 
 ## 七、设计稿
 
-**决定：复用 Claude Design 上的 iOS 稿（`Umbra iOS 端.dc.html` 与设计交接包 token），不另画一套 Android 稿。**
+**决定：复用 Claude Design 上的 iOS 稿（iOS 主设计稿 与设计交接包 token），不另画一套 Android 稿。**
 
 - 视觉层（色板、字号、间距、圆角、组件形制、文案、语气）**完全沿用 iOS 稿**，token 逐值搬到 `designsystem/`。
 - 平台交互层按 Android 惯例替换，替换清单见第四节（底栏、返回、底部弹层、对话框、左滑）。
-  iOS 稿里的「液态玻璃胶囊底栏」在 Android 上改为不透明的 M3 NavigationBar，色板仍用 Umbra token。
+  iOS 稿里的「液态玻璃胶囊底栏」在 Android 上改为不透明的 M3 NavigationBar，色板仍用共享设计包 token。
 - 平台差异的取舍已由 Claude Design 裁定：第 199 封 → `docs/design/答复实现侧-Android平台差异.md`（十四条 + 全局热区 48dp、字重映射），
   2026-10-17 全部落地（e3a016c），回执第 201 封；201 / 202 / 203 设计侧均已答复并落地，出图在 Claude Design 项目 `Android 端/Pages/平台差异.dc.html`。
 

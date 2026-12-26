@@ -1,29 +1,29 @@
 com/geek/quetail/app/Brand.kt	长尾雀	name
 com/geek/quetail/app/Brand.kt	雀雀	name
-com/geek/quetail/designsystem/UmbraPickers.kt	${shownMonth.year}年${shownMonth.monthValue}月	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	%02d 分	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	%02d 时	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	M月d日 EEE	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	yyyy年M月d日 EEE	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	一	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	三	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	二	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	五	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	六	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	四	dual
-com/geek/quetail/designsystem/UmbraPickers.kt	日	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	${shownMonth.year}年${shownMonth.monthValue}月	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	%02d 分	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	%02d 时	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	M月d日 EEE	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	yyyy年M月d日 EEE	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	一	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	三	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	二	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	五	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	六	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	四	dual
+com/geek/quetail/designsystem/QuetailPickers.kt	日	dual
 com/geek/quetail/feature/account/CreditsRules.kt	会员	wire
 com/geek/quetail/feature/account/CreditsRules.kt	积分充值	wire
 com/geek/quetail/feature/account/CreditsRules.kt	重置卡与加量包	wire
 com/geek/quetail/feature/account/ShopViews.kt	会员	wire
 com/geek/quetail/feature/account/ShopViews.kt	积分充值	wire
 com/geek/quetail/feature/account/ShopViews.kt	重置卡与加量包	wire
-com/geek/quetail/feature/autofill/UmbraAutofillService.kt	密码	recognition
-com/geek/quetail/feature/autofill/UmbraAutofillService.kt	帐号	recognition
-com/geek/quetail/feature/autofill/UmbraAutofillService.kt	手机	recognition
-com/geek/quetail/feature/autofill/UmbraAutofillService.kt	用户	recognition
-com/geek/quetail/feature/autofill/UmbraAutofillService.kt	账号	recognition
-com/geek/quetail/feature/autofill/UmbraAutofillService.kt	邮箱	recognition
+com/geek/quetail/feature/autofill/QuetailAutofillService.kt	密码	recognition
+com/geek/quetail/feature/autofill/QuetailAutofillService.kt	帐号	recognition
+com/geek/quetail/feature/autofill/QuetailAutofillService.kt	手机	recognition
+com/geek/quetail/feature/autofill/QuetailAutofillService.kt	用户	recognition
+com/geek/quetail/feature/autofill/QuetailAutofillService.kt	账号	recognition
+com/geek/quetail/feature/autofill/QuetailAutofillService.kt	邮箱	recognition
 com/geek/quetail/feature/bot/BotStore.kt	$programLabel 及其模型提供方	demo
 com/geek/quetail/feature/bot/BotStore.kt	公司电脑	demo
 com/geek/quetail/feature/bot/BotStore.kt	前端	demo
@@ -75,7 +75,6 @@ com/geek/quetail/feature/engine/EngineStore.kt	工作用	demo
 com/geek/quetail/feature/engine/EngineStore.kt	已安装 · 不支持后台接活	demo
 com/geek/quetail/feature/engine/EngineStore.kt	程序默认	demo
 com/geek/quetail/feature/money/MoneyExportKit.kt	${Brand.productName}-账目-	wire
-com/geek/quetail/feature/money/MoneyExportKit.kt	umbra-账目-	wire
 com/geek/quetail/feature/money/MoneyExportKit.kt	二级分类	wire
 com/geek/quetail/feature/money/MoneyExportKit.kt	分类	wire
 com/geek/quetail/feature/money/MoneyExportKit.kt	商家/备注	wire

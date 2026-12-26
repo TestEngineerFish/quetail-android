@@ -1,6 +1,6 @@
-// Umbra 设计 token —— 唯一取值来源。
+// Quetail 设计 token —— 唯一取值来源。
 //
-// 取值逐个照抄 iOS 的 DesignSystem/UmbraTokens.swift（它又照抄设计交接包的 colors.css / spacing.css）。
+// 取值逐个照抄 iOS 的 DesignSystem/QuetailTokens.swift（它又照抄设计交接包的 colors.css / spacing.css）。
 // 规则与 iOS 相同：**页面和组件里不许出现字面量颜色、字号、圆角**，一律从这里取 ——
 // 目测出来的偏差评审时查不出来，只有「代码里根本没有字面量」能保证它不发生。
 package com.geek.quetail.designsystem
@@ -20,13 +20,13 @@ private fun hex(rgb: Long, alpha: Float = 1f): Color = Color(0xFF000000 or rgb).
 
 /**
  * 一套主题的全部颜色。做成数据类而不是两组顶层常量：
- * 亮 / 暗切换时整份换掉，组件里只写 `UmbraTheme.colors.card`，不会有人漏判 isDark。
+ * 亮 / 暗切换时整份换掉，组件里只写 `QuetailTheme.colors.card`，不会有人漏判 isDark。
  */
 @Immutable
-data class UmbraColorScheme(
+data class QuetailColorScheme(
     val isDark: Boolean,
     // 表面 / 中性
-    // 设置目录行首的彩色方块（设计侧 342 二.1；取值同 iOS UmbraTokens c1–c8，不随主题变）
+    // 设置目录行首的彩色方块（设计侧 342 二.1；取值同 iOS QuetailTokens c1–c8，不随主题变）
     val c1: Color, val c2: Color, val c3: Color, val c4: Color, val c5: Color, val c6: Color, val c7: Color, val c8: Color,
     val bg: Color, val card: Color, val titlebar: Color, val rail: Color,
     val chip: Color, val hover: Color, val track: Color,
@@ -58,7 +58,7 @@ data class UmbraColorScheme(
     val badgeRed: Color, val userBubble: Color, val deviceBubble: Color,
 )
 
-val UmbraLight = UmbraColorScheme(
+val QuetailLight = QuetailColorScheme(
     isDark = false,
     c1 = hex(0x2A78D6), c2 = hex(0x1BAF7A), c3 = hex(0xEDA100), c4 = hex(0xE87BA4),
     c5 = hex(0x008300), c6 = hex(0x4A3AA7), c7 = hex(0x8A5A44), c8 = hex(0x9A9992),
@@ -79,7 +79,7 @@ val UmbraLight = UmbraColorScheme(
     badgeRed = hex(0xFF3B30), userBubble = hex(0xEAF1F7), deviceBubble = hex(0xEDEAE4),
 )
 
-val UmbraDark = UmbraColorScheme(
+val QuetailDark = QuetailColorScheme(
     isDark = true,
     c1 = hex(0x3987E5), c2 = hex(0x199E70), c3 = hex(0xC98500), c4 = hex(0xD55181),
     c5 = hex(0x3FA93F), c6 = hex(0x9085E9), c7 = hex(0xB58163), c8 = hex(0x6E675E),
@@ -101,12 +101,12 @@ val UmbraDark = UmbraColorScheme(
 )
 
 /**
- * 套上当前主题：标了主题键的 token 先查调色板，查不到用内置值（回落顺序「主题 → 内置」，iOS `UmbraColor.dyn(theme:)` 的同一件事）。
- * 调用点一个都不用改 —— 组件照旧写 `UmbraTheme.colors.orange`，换主题时整份 scheme 换掉。
+ * 套上当前主题：标了主题键的 token 先查调色板，查不到用内置值（回落顺序「主题 → 内置」，iOS `QuetailColor.dyn(theme:)` 的同一件事）。
+ * 调用点一个都不用改 —— 组件照旧写 `QuetailTheme.colors.orange`，换主题时整份 scheme 换掉。
  * 语义四色、分类色、远程控制看 / 控两色、图片预览底**不接**：规格 `locked`，跨主题不变。
  * `palette`：主题键 → `#RRGGBB(AA)`，就是这一档（浅或深）那一套；null = 默认主题，原样返回。
  */
-fun UmbraColorScheme.themed(palette: Map<String, String>?): UmbraColorScheme {
+fun QuetailColorScheme.themed(palette: Map<String, String>?): QuetailColorScheme {
     if (palette == null) return this
     fun k(key: String, fallback: Color) = palette[key]?.let(::themeColor) ?: fallback
     val navC = k("nav", nav)
@@ -134,17 +134,17 @@ fun themeColor(s: String): Color? {
 }
 
 /** 两个主题同值、不随外观变的颜色。 */
-object UmbraFixedColors {
+object QuetailFixedColors {
     val viewerBg = hex(0x0B0A09)
     val onNavText = Color.White.copy(alpha = 0.92f)
     val onNavAccent = hex(0xF0A878)
     val scrim = Color.Black.copy(alpha = 0.32f)
 }
 
-val LocalUmbraColors = staticCompositionLocalOf { UmbraLight }
+val LocalQuetailColors = staticCompositionLocalOf { QuetailLight }
 
 /** 字号与字重。设计稿的四档字重 400 / 560 / 600 / 650 在 Android 上映射成 Normal / Medium / SemiBold / SemiBold。 */
-object UmbraType {
+object QuetailType {
     // 设计侧 199 答复「全局规则」：字体走系统默认，字重映射 400→Normal、560→Medium(500)、600 / 650→SemiBold(600)。
     // （原来写的是可变字重 560 / 650 —— 系统字体在多数国产机上不是可变字重，会就近落成 400 / 700，反而更乱。）
     private val W560 = FontWeight.Medium
@@ -161,22 +161,22 @@ object UmbraType {
     val button = TextStyle(fontSize = 16.sp, fontWeight = W560)
     val tabLabel = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.Normal)
     val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp)
-    /** 行副行 / 说明注记（quetail-android#5 补档）：iOS 设置行副行 `UmbraFont.sans(12.5, .w400)`（UmbraSettingsKit.swift），行高照仓内现行 17。 */
+    /** 行副行 / 说明注记（quetail-android#5 补档）：iOS 设置行副行 `QuetailFont.sans(12.5, .w400)`（QuetailSettingsKit.swift），行高照仓内现行 17。 */
     val note = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Normal, lineHeight = 17.sp)
-    /** 行尾值（#5 补档）：iOS 行值 `sans(14.5, .w400)`（UmbraSettingsKit.swift 行件）。 */
+    /** 行尾值（#5 补档）：iOS 行值 `sans(14.5, .w400)`（QuetailSettingsKit.swift 行件）。 */
     val rowValue = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.Normal)
     /** 行尾值的等宽变体（#5 补档）：iOS `mono(13.5)` —— 等宽显大，所以比正文值小一号。 */
     val rowValueMono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.5.sp)
-    /** 弹层说明正文（#5 补档）：本仓 UmbraSheets 确认弹层正文的事实规格（14/400 行高 21），换账号弹层与它同款。 */
+    /** 弹层说明正文（#5 补档）：本仓 QuetailSheets 确认弹层正文的事实规格（14/400 行高 21），换账号弹层与它同款。 */
     val sheetBody = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal, lineHeight = 21.sp)
-    /** 卡内空态标题（#5 补档）：iOS `UmbraCardNoData` `sans(14, .w560)`（UmbraStates.swift，设计系统的件）。 */
+    /** 卡内空态标题（#5 补档）：iOS `QuetailCardNoData` `sans(14, .w560)`（QuetailStates.swift，设计系统的件）。 */
     val emptyTitle = TextStyle(fontSize = 14.sp, fontWeight = W560)
     val weight560 = W560
     val weight650 = W650
 }
 
-/** 间距、圆角、尺寸。名字与 iOS UmbraMetric 一一对应。 */
-object UmbraDimens {
+/** 间距、圆角、尺寸。名字与 iOS QuetailMetric 一一对应。 */
+object QuetailDimens {
     val sp1 = 4.dp; val sp2 = 7.dp; val sp3 = 9.dp; val sp4 = 12.dp
     val sp5 = 14.dp; val sp6 = 18.dp; val sp7 = 20.dp; val sp8 = 28.dp
     val bubbleGutter = 56.dp
@@ -213,7 +213,7 @@ object UmbraDimens {
 }
 
 /** 动效时长（毫秒）。设计稿禁止 spring 弹跳，一律 tween。 */
-object UmbraMotion {
+object QuetailMotion {
     const val tint = 130
     const val swipe = 160
     const val push = 220
@@ -225,4 +225,4 @@ object UmbraMotion {
  * 白面（卡 / 组卡）的描边：浅色照旧 border；深色不描边（设计侧 344 四.4：面 25221E 比底 1A1815 亮一档，不靠描边也分得开，和 PC 白面无描边一致）。
  * 输入框、弹出层这类「描边本来就是它的形」的不走这里。
  */
-val UmbraColorScheme.cardEdge: Color get() = if (isDark) Color.Transparent else border
+val QuetailColorScheme.cardEdge: Color get() = if (isDark) Color.Transparent else border

@@ -2,7 +2,7 @@
 // ①在截图上拖箭头指位 ②文字纠偏 ③暂停我来（之后「继续」）④实时接管（远程控制）。箭头尖端换算成 0–1000 回传。
 //
 // 交互照搬 iOS：缩放 1–4 倍（双指捏合 + 右上角 +/-）、「画箭头 / 拖动画面」开关、按住箭杆整体平移（手指不挡尖端）。
-// iOS 这一块没有设计稿、用的是系统色；这里换成 Umbra token（橙 / danger），形制不变。
+// iOS 这一块没有设计稿、用的是系统色；这里换成长尾雀 token（橙 / danger），形制不变。
 package com.geek.quetail.feature.chat
 
 import android.graphics.BitmapFactory
@@ -66,14 +66,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFixedColors
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.net.UmbraImages
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFixedColors
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.net.QuetailImages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.atan2
@@ -97,24 +97,24 @@ fun LocateCard(
     onResume: () -> Unit,
     onTakeover: (() -> Unit)?,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var image by remember(data.imageUrl) { mutableStateOf<ImageBitmap?>(null) }
     var loadFailed by remember(data.imageUrl) { mutableStateOf(false) }
     var tipNorm by remember { mutableStateOf<Offset?>(null) }
     LaunchedEffect(data.imageUrl) {
-        val bytes = UmbraImages.download(UmbraImages.full(data.imageUrl))
+        val bytes = QuetailImages.download(QuetailImages.full(data.imageUrl))
         val bmp = bytes?.let { withContext(Dispatchers.Default) { runCatching { BitmapFactory.decodeByteArray(it, 0, it.size) }.getOrNull() } }
         if (bmp != null) image = bmp.asImageBitmap() else loadFailed = true
     }
     val shape = RoundedCornerShape(12.dp)
     val screenW = LocalConfiguration.current.screenWidthDp
     Column(
-        Modifier.widthIn(max = (screenW * 0.92f).dp).clip(shape).background(c.orangeSoft).border(UmbraDimens.borderW, c.orange, shape)
+        Modifier.widthIn(max = (screenW * 0.92f).dp).clip(shape).background(c.orangeSoft).border(QuetailDimens.borderW, c.orange, shape)
             .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(UmbraIconPaths.helpCircle, c.orangeText, size = 15.dp)
+            QuetailIcon(QuetailIconPaths.helpCircle, c.orangeText, size = 15.dp)
             Spacer(Modifier.width(7.dp))
             Text(stringResource(R.string.operate_locate_title), color = c.orangeText, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold))
         }
@@ -126,7 +126,7 @@ fun LocateCard(
             img != null -> {
                 Text(stringResource(R.string.operate_locate_arrowHint), color = c.muted, style = TextStyle(fontSize = 11.sp))
                 ImageWithArrow(img) { tipNorm = it }
-                UmbraButton(stringResource(R.string.operate_locate_confirm), { tipNorm?.let { onLocate(it.x.toInt(), it.y.toInt()) } }, Modifier.fillMaxWidth(), enabled = tipNorm != null, height = 44.dp)
+                QuetailButton(stringResource(R.string.operate_locate_confirm), { tipNorm?.let { onLocate(it.x.toInt(), it.y.toInt()) } }, Modifier.fillMaxWidth(), enabled = tipNorm != null, height = 44.dp)
                 ActionRow(onFeedback, onPause, onTakeover)
             }
             loadFailed -> {
@@ -140,7 +140,7 @@ fun LocateCard(
 
 @Composable
 private fun Resolved(s: LocateStatus, onResume: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val st = TextStyle(fontSize = 12.sp, color = c.muted)
     when (s) {
         LocateStatus.Located -> Text(stringResource(R.string.operate_locate_done), style = st)
@@ -148,7 +148,7 @@ private fun Resolved(s: LocateStatus, onResume: () -> Unit) {
         LocateStatus.Resumed -> Text(stringResource(R.string.operate_locate_resumed), style = st)
         LocateStatus.Paused -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.operate_locate_paused), style = st)
-            UmbraButton(stringResource(R.string.operate_locate_resume), onResume, Modifier.fillMaxWidth(), height = 44.dp)
+            QuetailButton(stringResource(R.string.operate_locate_resume), onResume, Modifier.fillMaxWidth(), height = 44.dp)
         }
     }
 }
@@ -156,27 +156,27 @@ private fun Resolved(s: LocateStatus, onResume: () -> Unit) {
 /** 文字纠偏输入 + 暂停 + 实时接管（「暂停我来」是去电脑跟前自己弄；「实时接管」是就在手机上远程弄）。 */
 @Composable
 private fun ActionRow(onFeedback: (String) -> Unit, onPause: () -> Unit, onTakeover: (() -> Unit)?) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var text by remember { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val shape = RoundedCornerShape(UmbraDimens.radiusControl)
+            val shape = RoundedCornerShape(QuetailDimens.radiusControl)
             BasicTextField(
                 value = text, onValueChange = { text = it }, maxLines = 3,
                 textStyle = TextStyle(fontSize = 12.5.sp, color = c.text), cursorBrush = SolidColor(c.orange),
                 modifier = Modifier.weight(1f),
                 decorationBox = { inner ->
-                    Box(Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape).padding(horizontal = 10.dp, vertical = 9.dp)) {
+                    Box(Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, c.border, shape).padding(horizontal = 10.dp, vertical = 9.dp)) {
                         if (text.isEmpty()) Text(stringResource(R.string.operate_locate_feedbackPlaceholder), color = c.faint, style = TextStyle(fontSize = 12.5.sp))
                         inner()
                     }
                 },
             )
             Spacer(Modifier.width(8.dp))
-            UmbraButton(stringResource(R.string.operate_locate_sendFeedback), { onFeedback(text) }, kind = UmbraButtonKind.Secondary, enabled = text.isNotBlank(), height = 44.dp)
+            QuetailButton(stringResource(R.string.operate_locate_sendFeedback), { onFeedback(text) }, kind = QuetailButtonKind.Secondary, enabled = text.isNotBlank(), height = 44.dp)
         }
-        UmbraButton(stringResource(R.string.operate_locate_manual), onPause, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 44.dp)
-        if (onTakeover != null) UmbraButton(stringResource(R.string.remote_takeover_cta), onTakeover, Modifier.fillMaxWidth(), height = 44.dp)
+        QuetailButton(stringResource(R.string.operate_locate_manual), onPause, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary, height = 44.dp)
+        if (onTakeover != null) QuetailButton(stringResource(R.string.remote_takeover_cta), onTakeover, Modifier.fillMaxWidth(), height = 44.dp)
     }
 }
 
@@ -185,7 +185,7 @@ private enum class DragMode { Create, Move }
 /** 截图 + 箭头。坐标一律存「未缩放图内坐标」（像素 = 显示尺寸 dp→px），回传时换算成 0–1000。 */
 @Composable
 private fun ImageWithArrow(img: ImageBitmap, onTip: (Offset?) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val aspect = img.width.toFloat() / maxOf(img.height, 1)
     var tail by remember { mutableStateOf<Offset?>(null) }
     var tip by remember { mutableStateOf<Offset?>(null) }
@@ -270,9 +270,9 @@ private fun ImageWithArrow(img: ImageBitmap, onTip: (Offset?) -> Unit) {
         }
         // 右上角：箭头开关（默认开；关掉后拖动 = 移动画面）+ 缩放。放在手势层外面（兄弟层），点它不会被当成画箭头
         Row(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                ToolBtn(LocateIcons.arrowUpLeft, uiStr(R.string.lc_arrow), if (drawArrow) c.orange else UmbraFixedColors.scrim.copy(alpha = 0.45f), state = if (drawArrow) uiStr(R.string.lc_on) else uiStr(R.string.lc_off)) { drawArrow = !drawArrow }
-                ToolBtn(LocateIcons.zoomOut, uiStr(R.string.lc_shrink), UmbraFixedColors.scrim.copy(alpha = 0.45f)) { zoom = maxOf(zoom - 0.5f, 1f); if (zoom <= 1f) pan = Offset.Zero }
-                ToolBtn(LocateIcons.zoomIn, uiStr(R.string.lc_enlarge), UmbraFixedColors.scrim.copy(alpha = 0.45f)) { zoom = minOf(zoom + 0.5f, 4f) }
+                ToolBtn(LocateIcons.arrowUpLeft, uiStr(R.string.lc_arrow), if (drawArrow) c.orange else QuetailFixedColors.scrim.copy(alpha = 0.45f), state = if (drawArrow) uiStr(R.string.lc_on) else uiStr(R.string.lc_off)) { drawArrow = !drawArrow }
+                ToolBtn(LocateIcons.zoomOut, uiStr(R.string.lc_shrink), QuetailFixedColors.scrim.copy(alpha = 0.45f)) { zoom = maxOf(zoom - 0.5f, 1f); if (zoom <= 1f) pan = Offset.Zero }
+                ToolBtn(LocateIcons.zoomIn, uiStr(R.string.lc_enlarge), QuetailFixedColors.scrim.copy(alpha = 0.45f)) { zoom = minOf(zoom + 0.5f, 4f) }
         }
     }
 }
@@ -283,5 +283,5 @@ private fun ToolBtn(icon: String, label: String, bg: androidx.compose.ui.graphic
         Modifier.size(26.dp).clip(CircleShape).background(bg).clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label; if (state != null) stateDescription = state },
         contentAlignment = Alignment.Center,
-    ) { UmbraIcon(icon, UmbraFixedColors.onNavText, size = 14.dp, strokeWidth = 2.2f) }
+    ) { QuetailIcon(icon, QuetailFixedColors.onNavText, size = 14.dp, strokeWidth = 2.2f) }
 }

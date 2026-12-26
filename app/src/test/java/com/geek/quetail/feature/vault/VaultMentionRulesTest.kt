@@ -12,7 +12,7 @@ import org.junit.Test
 /**
  * 保险箱节点 @ 引用 —— 逐条翻译 iOS `Tools/swifttests/VaultMentionRulesTests.swift`。
  *
- * 夹具 `vault/mentionCases.json` 是 PC `UmbraPC/tests/fixtures/mentionCases.json` 的逐字节副本（三端共用）：
+ * 夹具 `vault/mentionCases.json` 是 PC `quetail-pc/tests/fixtures/mentionCases.json` 的逐字节副本（三端共用）：
  * 每条比切段、明文（按 resolve 表查现名）、hasMention。正则与标记格式是两端冻结的契约。
  */
 class VaultMentionRulesTest {

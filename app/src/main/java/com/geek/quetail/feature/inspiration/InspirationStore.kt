@@ -1,7 +1,7 @@
 package com.geek.quetail.feature.inspiration
 
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraScreenPhase
+import com.geek.quetail.designsystem.QuetailScreenPhase
 import com.geek.quetail.net.str
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 /**
  * 灵感页的状态 —— 对应 iOS Features/Inspiration/InspirationsViewModel.swift（全 App 一份）。
  * 数据读本机账本（InspirationLocal），工具页的灵感卡也读这里（list / loadedOnce / firstLoading + 计数）。
- * 写操作一律把结果交回页面（umbra-ios#60）：成没成由页面决定去留和那一句（InspWriteRules）。
+ * 写操作一律把结果交回页面（quetail-ios#60）：成没成由页面决定去留和那一句（InspWriteRules）。
  */
 object InspirationStore {
     private val _list = MutableStateFlow<List<Inspiration>>(emptyList())
@@ -35,8 +35,8 @@ object InspirationStore {
     /** 待办数（工具页卡底「N 条 · M 条待整理」那个 M —— iOS 数的是 status == open）。 */
     fun openCount(l: List<Inspiration> = _list.value) = l.count { it.status == "open" }
 
-    fun screenPhase(offline: Boolean): UmbraScreenPhase =
-        UmbraScreenPhase.resolve(_list.value.isNotEmpty(), _firstLoading.value, _loadedOnce.value, offline)
+    fun screenPhase(offline: Boolean): QuetailScreenPhase =
+        QuetailScreenPhase.resolve(_list.value.isNotEmpty(), _firstLoading.value, _loadedOnce.value, offline)
 
     /**
      * WS inspiration_*（saved / updated / deleted …）→ 立即同步并重载（iOS 经 .inspirationChanged 通知）。

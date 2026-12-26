@@ -1,4 +1,4 @@
-// 「附件已删除」占位（iOS: DesignSystem/UmbraAttGone.swift；设计侧批次 235 §二：删文件那句确认写的是
+// 「附件已删除」占位（iOS: DesignSystem/QuetailAttGone.swift；设计侧批次 235 §二：删文件那句确认写的是
 // 「引用它的聊天或账目会显示「附件已删除」」—— 这就是那一行字落的地方）。
 //
 // 放 designsystem 而不是某个 feature：聊天图片格、记账凭证、提醒附件三处共用。从前三处各画一份，灰度（faint / muted）、
@@ -29,14 +29,14 @@ import com.geek.quetail.R
 
 /** 灰底 + 图片图标 +「附件已删除」，铺满所在格子。[radius] 跟着格子走（聊天格 0、记账 / 提醒缩略图 13 / 12）。 */
 @Composable
-fun UmbraAttGonePlaceholder(radius: Dp = 0.dp, modifier: Modifier = Modifier) {
-    val c = UmbraTheme.colors
+fun QuetailAttGonePlaceholder(radius: Dp = 0.dp, modifier: Modifier = Modifier) {
+    val c = QuetailTheme.colors
     Column(
         modifier.fillMaxSize().clip(RoundedCornerShape(radius)).background(c.chip).padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
-        UmbraIcon(UmbraIconPaths.image, c.faint, size = 16.dp, strokeWidth = 1.8f)
+        QuetailIcon(QuetailIconPaths.image, c.faint, size = 16.dp, strokeWidth = 1.8f)
         // 这一句是在回答「图呢」：用 muted，不是装饰用的 faint（227 §二2）。一行放不下就缩，最小 0.8 倍（iOS minimumScaleFactor(0.8)）。
         BasicText(
             stringResource(R.string.common_attGone),

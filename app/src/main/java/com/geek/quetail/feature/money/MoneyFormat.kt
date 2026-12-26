@@ -2,7 +2,7 @@
 // MoneyFmt / MoneyCatArt / MoneyCatOrder / MoneySrc 四个 enum。纯 Kotlin（颜色只给 0xRRGGBB，Compose Color 由调用方包）。
 //
 // ⚠️ 图标 path 由 python 从 MoneySync.swift 逐字抽出来生成，与 PC moneyKit.ts 的 CAT_ICON / PICK_ICONS 同一批原始路径：
-// 必须是绝对坐标 M/L/C/Z 方言（UmbraSVGPath 只认这四个命令），改图标走 iOS 那边的转换流程，别手写。
+// 必须是绝对坐标 M/L/C/Z 方言（QuetailSVGPath 只认这四个命令），改图标走 iOS 那边的转换流程，别手写。
 package com.geek.quetail.feature.money
 
 import com.geek.quetail.R

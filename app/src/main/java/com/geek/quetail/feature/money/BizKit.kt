@@ -76,7 +76,7 @@ object MoneyBiz {
         keepNumberChars(fromDecimalText).toDoubleOrNull()?.let { hundredths(it) }
 
     /**
-     * n × 100 四舍五入成整数，**先在 Double 上判上界、判完才转整数**（umbra-ios#36：iOS 的 Int(Double) 超界会 trap）。
+     * n × 100 四舍五入成整数，**先在 Double 上判上界、判完才转整数**（quetail-ios#36：iOS 的 Int(Double) 超界会 trap）。
      * iOS: BizKit.swift:161
      */
     fun hundredths(n: Double): Long? {

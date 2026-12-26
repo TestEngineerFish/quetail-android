@@ -1,4 +1,4 @@
-// 聊天里的 Markdown 画法（iOS: Features/Chat/UmbraMarkdown.swift 的视图部分：UmbraMarkdownText / MarkdownTableView / ChatBubbleBodyLayout）。
+// 聊天里的 Markdown 画法（iOS: Features/Chat/QuetailMarkdown.swift 的视图部分：QuetailMarkdownText / MarkdownTableView / ChatBubbleBodyLayout）。
 //
 // 块级拆分在 MarkdownBlocks.kt，行内解析与链接闸在 ChatInline / ChatLinkRules（都是纯判据、有用例）。
 // 这里只管把块画出来。取值同稿：正文 15.5、代码 12.5 等宽行高 1.65（chip 底 + borderSoft 描边 + 圆角 9 + 内边距 10/12）、
@@ -49,9 +49,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 
 private const val CODE_SIZE = 12.5f
 
@@ -105,8 +105,8 @@ private fun rememberIdealColumns(t: MarkdownTable): List<Float> {
  * （表放不下时气泡先撑到屏宽 − 32，见 ChatTableRules.bodyWidth）。
  */
 @Composable
-fun ChatMarkdownText(raw: String, maxWidth: Dp, tableRelease: Dp = 0.dp, color: Color = UmbraTheme.colors.text, size: Float = 15.5f) {
-    val c = UmbraTheme.colors
+fun ChatMarkdownText(raw: String, maxWidth: Dp, tableRelease: Dp = 0.dp, color: Color = QuetailTheme.colors.text, size: Float = 15.5f) {
+    val c = QuetailTheme.colors
     val blocks = remember(raw) { ChatMarkdown.parse(raw) }
     val tables = blocks.filterIsInstance<MdBlock.Table>()
     // 表的自然宽决定气泡用掉多少让出来的留白（短表不把气泡撑大）
@@ -120,7 +120,7 @@ fun ChatMarkdownText(raw: String, maxWidth: Dp, tableRelease: Dp = 0.dp, color: 
             is MdBlock.Paragraph -> Text(inlineAnnotated(ChatInline.parse(b.text), c.orangeText), style = bodyStyle)
             is MdBlock.Heading -> Text(
                 inlineAnnotated(ChatInline.parse(b.text), c.orangeText),
-                style = bodyStyle.copy(fontSize = (size + maxOf(0, 4 - b.level) * 1.5f).sp, fontWeight = UmbraType.weight560, lineHeight = (size * 1.45f + maxOf(0, 4 - b.level) * 1.5f).sp),
+                style = bodyStyle.copy(fontSize = (size + maxOf(0, 4 - b.level) * 1.5f).sp, fontWeight = QuetailType.weight560, lineHeight = (size * 1.45f + maxOf(0, 4 - b.level) * 1.5f).sp),
                 modifier = Modifier.padding(top = 2.dp),
             )
             is MdBlock.ListItem -> Row(Modifier.padding(start = (b.indent * 14).dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -131,14 +131,14 @@ fun ChatMarkdownText(raw: String, maxWidth: Dp, tableRelease: Dp = 0.dp, color: 
             is MdBlock.Code -> Text(
                 b.text,
                 style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = CODE_SIZE.sp, lineHeight = (CODE_SIZE * 1.65f).sp, color = color),
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusCodeBlock)).background(c.chip)
-                    .border(UmbraDimens.borderW, c.borderSoft, RoundedCornerShape(UmbraDimens.radiusCodeBlock)).padding(horizontal = 12.dp, vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(QuetailDimens.radiusCodeBlock)).background(c.chip)
+                    .border(QuetailDimens.borderW, c.borderSoft, RoundedCornerShape(QuetailDimens.radiusCodeBlock)).padding(horizontal = 12.dp, vertical = 10.dp),
             )
             is MdBlock.Quote -> Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.width(2.dp).fillMaxHeight().background(c.border))
                 Text(inlineAnnotated(ChatInline.parse(b.text), c.orangeText), style = bodyStyle.copy(color = c.muted, lineHeight = (size * 1.5f).sp))
             }
-            MdBlock.Rule -> Box(Modifier.fillMaxWidth().height(UmbraDimens.borderW).background(c.borderSoft))
+            MdBlock.Rule -> Box(Modifier.fillMaxWidth().height(QuetailDimens.borderW).background(c.borderSoft))
             is MdBlock.Table -> MarkdownTableView(b.table, bodyW)
         }
     }
@@ -150,21 +150,21 @@ fun ChatMarkdownText(raw: String, maxWidth: Dp, tableRelease: Dp = 0.dp, color: 
  */
 @Composable
 fun MarkdownTableView(t: MarkdownTable, available: Dp) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ideal = rememberIdealColumns(t)
     // 留给格子的宽 = 外框宽 − 两侧外框 − 列间竖线
     val room = available.value - (t.columnCount + 1) * 1f
     val widths = ChatTableRules.columnWidths(ideal, room)
     val numeric = remember(t) { (0 until t.columnCount).filter { ChatTableRules.isNumericColumn(t, it) }.toSet() }
-    val shape = RoundedCornerShape(UmbraDimens.radiusCodeBlock)
-    Box(Modifier.widthIn(max = available).clip(shape).border(UmbraDimens.borderW, c.borderSoft, shape)) {
-        Column(Modifier.horizontalScroll(rememberScrollState()).padding(UmbraDimens.borderW)) {
+    val shape = RoundedCornerShape(QuetailDimens.radiusCodeBlock)
+    Box(Modifier.widthIn(max = available).clip(shape).border(QuetailDimens.borderW, c.borderSoft, shape)) {
+        Column(Modifier.horizontalScroll(rememberScrollState()).padding(QuetailDimens.borderW)) {
             val all = listOf(t.header) + t.rows
             all.forEachIndexed { r, row ->
-                if (r > 0) Box(Modifier.width(widths.sum().dp + (t.columnCount - 1).dp).height(UmbraDimens.borderW).background(c.borderSoft))
+                if (r > 0) Box(Modifier.width(widths.sum().dp + (t.columnCount - 1).dp).height(QuetailDimens.borderW).background(c.borderSoft))
                 Row(Modifier.height(IntrinsicSize.Min).then(if (r == 0) Modifier.background(c.track) else Modifier)) {
                     for (col in 0 until t.columnCount) {
-                        if (col > 0) Box(Modifier.width(UmbraDimens.borderW).fillMaxHeight().background(c.borderSoft))
+                        if (col > 0) Box(Modifier.width(QuetailDimens.borderW).fillMaxHeight().background(c.borderSoft))
                         val a = t.align(col)
                         val raw = row.getOrElse(col) { "" }
                         Box(

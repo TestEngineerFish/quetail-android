@@ -1,4 +1,4 @@
-// 聊天气泡里的 Markdown 链接放不放行（iOS: Features/Chat/ChatLinkRules.swift，umbra-ios#31）。
+// 聊天气泡里的 Markdown 链接放不放行（iOS: Features/Chat/ChatLinkRules.swift，quetail-ios#31）。
 //
 // 纯判据，用例照抄 iOS Tools/swifttests/ChatLinkRulesTests.swift（从一段 Markdown 原文走起：ChatInline.parse → sanitize）。
 //
@@ -7,12 +7,12 @@
 // 两层：源头（ChatInline 解析完调 sanitize，不合格的链接剥成纯文本）+ 兜底（点击时再按 opens 判一次）。
 package com.geek.quetail.feature.chat
 
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 import java.net.URI
 import java.text.Normalizer
 
 object ChatLinkRules {
-    /** 只放 https，不放 http（umbra-ios#31，sam 2026-10-05 拍板）。改的时候连用例一起改。 */
+    /** 只放 https，不放 http（quetail-ios#31，2026-10-05）。改的时候连用例一起改。 */
     val allowedSchemes = setOf("https")
 
     /**
@@ -60,7 +60,7 @@ object ChatLinkRules {
             cur.clear()
             if (token.isEmpty()) return
             if (token.contains("://") || token.startsWith("www.")) {
-                val h = UmbraUrl.host(token)
+                val h = QuetailUrl.host(token)
                 if (h.isNotEmpty()) out += h
                 return
             }
@@ -72,7 +72,7 @@ object ChatLinkRules {
             if (labels.size < 2 || labels.any { it.isEmpty() }) return
             if (!hostPart.all { it.isLetterOrDigit() || it == '-' || it == '.' }) return
             if (labels.last() !in commonTLDs) return
-            out += UmbraUrl.host(hostPart)
+            out += QuetailUrl.host(hostPart)
         }
         for (c in norm) {
             if (c.code < 0x80 && c in urlish) cur.append(c) else flush()
@@ -128,7 +128,7 @@ object ChatLinkRules {
         val u = parseUrl(url) ?: return false
         if (!opens(u)) return false
         // 真实 host 取已解析的 URI（编码过的那份），再走同一套归一（小写、去尾点、去 www.）
-        val real = UmbraUrl.host("https://" + (u.host ?: return false))
+        val real = QuetailUrl.host("https://" + (u.host ?: return false))
         return displayHosts(display).all { hostMatches(it, real) }
     }
 

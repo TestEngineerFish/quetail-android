@@ -20,7 +20,7 @@ import com.geek.quetail.net.TaskFailAction
 enum class TaskNotifyPhase {
     /** 执行中：常驻、走秒、分段进度。 */
     Running,
-    /** 需确认（任务模块里映射到 UmbraStatus.AwaitingReview 的那些状态）：常驻、只提醒一次、进度停住转 warning。 */
+    /** 需确认（任务模块里映射到 QuetailStatus.AwaitingReview 的那些状态）：常驻、只提醒一次、进度停住转 warning。 */
     Awaiting,
     /** 挂起 / 待执行：**不是结束**（LiveActivityRules.keepsAlive），常驻那条留着、计时停。 */
     Hold,

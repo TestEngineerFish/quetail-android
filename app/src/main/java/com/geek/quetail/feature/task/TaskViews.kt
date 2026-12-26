@@ -6,7 +6,7 @@
 package com.geek.quetail.feature.task
 
 import com.geek.quetail.app.Brand
-import com.geek.quetail.designsystem.UmbraDimens
+import com.geek.quetail.designsystem.QuetailDimens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,37 +54,37 @@ import coil3.compose.AsyncImage
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraCard
-import com.geek.quetail.designsystem.UmbraDateText
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraFilterChips
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraPhaseFailedCard
-import com.geek.quetail.designsystem.UmbraProgressBar
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraScreenPhase
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
-import com.geek.quetail.designsystem.UmbraSkeleton
-import com.geek.quetail.designsystem.UmbraSpinningIcon
-import com.geek.quetail.designsystem.UmbraStatus
-import com.geek.quetail.designsystem.UmbraStatusBadge
-import com.geek.quetail.designsystem.UmbraDropdown
-import com.geek.quetail.designsystem.UmbraDropdownItem
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraMenuItem
-import com.geek.quetail.designsystem.UmbraMoreMenu
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraTagPill
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.umbraPhaseTop
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailCard
+import com.geek.quetail.designsystem.QuetailDateText
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailFilterChips
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailPhaseFailedCard
+import com.geek.quetail.designsystem.QuetailProgressBar
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailScreenPhase
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
+import com.geek.quetail.designsystem.QuetailSkeleton
+import com.geek.quetail.designsystem.QuetailSpinningIcon
+import com.geek.quetail.designsystem.QuetailStatus
+import com.geek.quetail.designsystem.QuetailStatusBadge
+import com.geek.quetail.designsystem.QuetailDropdown
+import com.geek.quetail.designsystem.QuetailDropdownItem
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailMenuItem
+import com.geek.quetail.designsystem.QuetailMoreMenu
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailTagPill
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.quetailPhaseTop
 import com.geek.quetail.feature.chat.ChatApi
 import com.geek.quetail.feature.engine.EngineApi
 import com.geek.quetail.feature.engine.EngineRules
@@ -99,14 +99,14 @@ import com.geek.quetail.model.TaskItem
 import com.geek.quetail.model.TaskStep
 import com.geek.quetail.navigation.Route
 import com.geek.quetail.navigation.Tab
-import com.geek.quetail.navigation.UmbraAlert
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.navigation.QuetailAlert
+import com.geek.quetail.navigation.QuetailSheet
 import com.geek.quetail.net.BackgroundWork
 import com.geek.quetail.net.ReasonKind
 import com.geek.quetail.net.ReasonRules
 import com.geek.quetail.net.TaskFailAction
-import com.geek.quetail.net.UmbraImages
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailImages
+import com.geek.quetail.net.QuetailJson
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -116,17 +116,17 @@ import kotlinx.serialization.json.JsonPrimitive
 import com.geek.quetail.app.UiLang
 
 /** TaskStatusKind → 设计系统的状态徽标（图标 + 文字，不只靠颜色）。 */
-internal fun TaskStatusKind.ui(): UmbraStatus = when (this) {
-    TaskStatusKind.Running -> UmbraStatus.Running
-    TaskStatusKind.Done -> UmbraStatus.Done
-    TaskStatusKind.AwaitingReview -> UmbraStatus.AwaitingReview
-    TaskStatusKind.Failed -> UmbraStatus.Failed
-    TaskStatusKind.Pending -> UmbraStatus.Pending
-    TaskStatusKind.Cancelled -> UmbraStatus.Cancelled
-    TaskStatusKind.Suspended -> UmbraStatus.Suspended
+internal fun TaskStatusKind.ui(): QuetailStatus = when (this) {
+    TaskStatusKind.Running -> QuetailStatus.Running
+    TaskStatusKind.Done -> QuetailStatus.Done
+    TaskStatusKind.AwaitingReview -> QuetailStatus.AwaitingReview
+    TaskStatusKind.Failed -> QuetailStatus.Failed
+    TaskStatusKind.Pending -> QuetailStatus.Pending
+    TaskStatusKind.Cancelled -> QuetailStatus.Cancelled
+    TaskStatusKind.Suspended -> QuetailStatus.Suspended
 }
 
-private val CardShape @Composable get() = RoundedCornerShape(com.geek.quetail.designsystem.UmbraDimens.radiusCard)
+private val CardShape @Composable get() = RoundedCornerShape(com.geek.quetail.designsystem.QuetailDimens.radiusCard)
 
 // MARK: - 列表
 
@@ -135,7 +135,7 @@ private enum class TaskSeg { History, Plan }
 
 @Composable
 fun TaskListView() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     val items by TasksStore.items.collectAsState()
     val loadedOnce by TasksStore.loadedOnce.collectAsState()
@@ -154,9 +154,9 @@ fun TaskListView() {
         if (first) TasksStore.loadTasks() else withContext(BackgroundWork) { TasksStore.loadTasks() }
     }
 
-    val phase = UmbraScreenPhase.resolve(items.isNotEmpty(), firstLoading, loadedOnce, offline)
+    val phase = QuetailScreenPhase.resolve(items.isNotEmpty(), firstLoading, loadedOnce, offline)
     val retry: () -> Unit = { AppGraph.scope.launch { TasksStore.retry() } }
-    val dim = if (phase is UmbraScreenPhase.Content && phase.offline) 0.6f else 1f
+    val dim = if (phase is QuetailScreenPhase.Content && phase.offline) 0.6f else 1f
 
     val q = query.trim()
     val filtered = items.filter { j ->
@@ -168,24 +168,24 @@ fun TaskListView() {
     val rows = TasksStore.rowsWithGone(items, goneMap).filter { it.second || it.first.id in keep }
     val isFiltered = q.isNotEmpty() || filter != null
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.chat_status_task),
         onBack = { router.back() },
         refreshing = refreshing,
         onRefresh = { AppGraph.scope.launch { TasksStore.refreshTasks() } },
-        topContent = umbraPhaseTop(phase, live = true, retry),
+        topContent = quetailPhaseTop(phase, live = true, retry),
         spacing = 9.dp,
     ) {
         when (phase) {
-            UmbraScreenPhase.Skeleton -> item("skel") { UmbraSkeleton() }
-            is UmbraScreenPhase.Failed -> item("fail") { UmbraPhaseFailedCard(phase.offline, retry, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), uiStr(R.string.task_load_fail)) }
-            is UmbraScreenPhase.Content -> {
+            QuetailScreenPhase.Skeleton -> item("skel") { QuetailSkeleton() }
+            is QuetailScreenPhase.Failed -> item("fail") { QuetailPhaseFailedCard(phase.offline, retry, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), uiStr(R.string.task_load_fail)) }
+            is QuetailScreenPhase.Content -> {
                 item("counts") {
                     val running = TasksStore.runningCount(items)
                     Text(uiStr(R.string.task_count, items.size, running), color = c.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.alpha(dim))
                 }
                 item("seg") {
-                    UmbraSegmentedControl(listOf(UmbraSegment(uiStr(R.string.task_history)), UmbraSegment(uiStr(R.string.task_plan))), seg.ordinal, { seg = TaskSeg.entries[it] }, Modifier.alpha(dim))
+                    QuetailSegmentedControl(listOf(QuetailSegment(uiStr(R.string.task_history)), QuetailSegment(uiStr(R.string.task_plan))), seg.ordinal, { seg = TaskSeg.entries[it] }, Modifier.alpha(dim))
                 }
                 if (seg == TaskSeg.Plan) {
                     item("plan") { PlanCard() }
@@ -194,12 +194,12 @@ fun TaskListView() {
                         CollapsingSearch(uiStr(R.string.task_search), query, { query = it }, Modifier.alpha(dim))
                     }
                     item("chips") {
-                        UmbraFilterChips(Modifier.alpha(dim)) {
-                            UmbraTagPill(uiStr(R.string.duty_log_filterAll), filter == null, { filter = null }, count = items.size)
+                        QuetailFilterChips(Modifier.alpha(dim)) {
+                            QuetailTagPill(uiStr(R.string.duty_log_filterAll), filter == null, { filter = null }, count = items.size)
                             // 待确认那档随旧代理状态一起删了：任务行只有服务端那六个状态。
                             for (st in listOf(TaskStatusKind.Running, TaskStatusKind.Pending, TaskStatusKind.Done, TaskStatusKind.Failed)) {
                                 val n = items.count { taskStatusOf(it.status) == st }
-                                UmbraTagPill(st.ui().label, filter == st, { filter = st }, count = n)
+                                QuetailTagPill(st.ui().label, filter == st, { filter = st }, count = n)
                             }
                         }
                     }
@@ -217,19 +217,19 @@ fun TaskListView() {
                                 else -> uiStr(R.string.task_clear_hint)
                             }
                             if (isFiltered) {
-                                UmbraEmptyState(UmbraIconPaths.filter, title, hint = body, action = uiStr(R.string.vaulth_clear_filter), onAction = { query = ""; filter = null })
+                                QuetailEmptyState(QuetailIconPaths.filter, title, hint = body, action = uiStr(R.string.vaulth_clear_filter), onAction = { query = ""; filter = null })
                             } else if (items.isEmpty()) {
                                 // 第一次用、还从来没有任务：昵称（Brand.nickname）只进这一类闲着的空状态（设计侧批次 287 §三），后面跟一句具体的话和一颗钮。
                                 // 英文界面不用昵称，照平实的句子写。筛选后的空结果不算（用户正在找东西）。
                                 // 手写：iOS 这几句也是 Swift 字面（Brand.nicknamed），文案表里没有 key。
-                                val en = UmbraDateText.english
-                                UmbraEmptyState(
-                                    UmbraIconPaths.task,
+                                val en = QuetailDateText.english
+                                QuetailEmptyState(
+                                    QuetailIconPaths.task,
                                     if (en) "Nothing here yet" else uiStr(R.string.task_waiting, Brand.nickname),
                                     hint = if (en) "Describe a goal in chat and ${Brand.displayNameEn} will create a task" else uiStr(R.string.task_waiting_hint),
                                     action = if (en) "Start a chat" else uiStr(R.string.task_start_chat), onAction = { router.selectTab(Tab.Chat) },
                                 )
-                            } else UmbraEmptyState(UmbraIconPaths.task, title, hint = body)
+                            } else QuetailEmptyState(QuetailIconPaths.task, title, hint = body)
                         }
                     } else {
                         // 列表行不放左滑、不放长按（222 §二）；「已不在」那一行只有「知道了」一个出口。
@@ -250,7 +250,7 @@ fun TaskListView() {
 /** 一行任务卡：短标题、goal 副行（有 name 时）、状态徽标或挂起说明、来自 X、相对时间、执行中进度条。 */
 @Composable
 private fun TaskRow(task: TaskItem) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val st = taskStatusOf(task.status)
     val prog = TaskProgress.make(task.steps_done, task.steps_total)
     Column(
@@ -278,7 +278,7 @@ private fun TaskRow(task: TaskItem) {
                 if (sus != null) {
                     Text(sus.listMeta, color = if (sus.listMetaWarn) c.warningText else c.muted, style = TextStyle(fontSize = 13.sp),
                         maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                } else UmbraStatusBadge(if (unfinished) UmbraStatus.Unfinished else st.ui())
+                } else QuetailStatusBadge(if (unfinished) QuetailStatus.Unfinished else st.ui())
                 TaskDetailRules.channelLabel(task.channel, uiEnglish())?.let {
                     // 来源（「来自网页」）很短，按自身宽度排；剩下的宽都给前面的原因，免得两者平分把原因挤成两行。
                     Text(TaskDetailRules.fromChannel(it, uiEnglish(), stringResource(R.string.tasks_fromChannel, "%s")), color = c.faint, style = TextStyle(fontSize = 13.sp), maxLines = 1,
@@ -288,14 +288,14 @@ private fun TaskRow(task: TaskItem) {
             }
         }
         // 进度只在服务端真给了步骤数时画：一根永远 0% 的条比不画更容易被当成「卡住了」。
-        if (st == TaskStatusKind.Running && prog != null) UmbraProgressBar(prog.fraction, c.orange)
+        if (st == TaskStatusKind.Running && prog != null) QuetailProgressBar(prog.fraction, c.orange)
     }
 }
 
 /** 「已不在」那一行（222 §二 2d）：标题和状态收掉，只留那句话和「知道了」。 */
 @Composable
 private fun GoneRow(task: TaskItem) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(
         Modifier.fillMaxWidth().clip(CardShape).background(c.chip).border(1.dp, c.border, CardShape)
             .padding(start = 13.dp, end = 13.dp, top = 12.dp, bottom = 6.dp),
@@ -304,12 +304,12 @@ private fun GoneRow(task: TaskItem) {
     ) {
         TaskGoneNote(TaskRetryCopy.missing)
         // 稿：32 胶囊，热区撑到 44 —— 外框撑热区，不把胶囊画大。
-        Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { TasksStore.dismissGone(task.id) }, contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { TasksStore.dismissGone(task.id) }, contentAlignment = Alignment.Center) {
             Box(
                 Modifier.height(32.dp).clip(RoundedCornerShape(50)).background(c.card)
                     .border(1.dp, c.border, RoundedCornerShape(50)).padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(TaskRetryCopy.goneDismiss, color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560)) }
+            ) { Text(TaskRetryCopy.goneDismiss, color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = QuetailType.weight560)) }
         }
     }
 }
@@ -317,12 +317,12 @@ private fun GoneRow(task: TaskItem) {
 /** 「计划」分段：设计稿自己标了「二期 · 待服务端」，给一个说清楚状况的承接卡，不摆假的定时任务。 */
 @Composable
 private fun PlanCard() {
-    val c = UmbraTheme.colors
-    UmbraCard {
+    val c = QuetailTheme.colors
+    QuetailCard {
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            UmbraSectionLabel(uiStr(R.string.task_cron_noapi))
-            Text(uiStr(R.string.s_14446a3a), color = c.text, style = UmbraType.body)
-            Text(uiStr(R.string.s_fdb6bd1a), color = c.muted, style = UmbraType.rowSub)
+            QuetailSectionLabel(uiStr(R.string.task_cron_noapi))
+            Text(uiStr(R.string.s_14446a3a), color = c.text, style = QuetailType.body)
+            Text(uiStr(R.string.s_fdb6bd1a), color = c.muted, style = QuetailType.rowSub)
         }
     }
 }
@@ -342,7 +342,7 @@ private class DetailUiState {
 
 @Composable
 fun TaskDetailView(id: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     val details by TasksStore.details.collectAsState()
     val misses by TasksStore.detailMiss.collectAsState()
@@ -404,33 +404,33 @@ fun TaskDetailView(id: String) {
     // 没做成：重试不做主钮，收进右上 ⋯（320 §2）—— 用户改过东西以后仍可能想重来，入口要留着。
     val moreItems = if (phase == TaskDetailPhase.Content && detail != null && unfinishedOf(detail)) {
         when (retryButtonOf(detail, ui)) {
-            TaskRetryButton.Retry -> listOf(UmbraMenuItem(if (ui.retrying.value) TaskRetryCopy.retrying else TaskRetryCopy.retry) { retryTask(detail, ui) })
-            TaskRetryButton.Relaunch -> listOf(UmbraMenuItem(TaskRetryCopy.relaunch) { relaunch(detail) })
+            TaskRetryButton.Retry -> listOf(QuetailMenuItem(if (ui.retrying.value) TaskRetryCopy.retrying else TaskRetryCopy.retry) { retryTask(detail, ui) })
+            TaskRetryButton.Relaunch -> listOf(QuetailMenuItem(TaskRetryCopy.relaunch) { relaunch(detail) })
             null -> emptyList()
         }
     } else emptyList()
-    UmbraScreen(
+    QuetailScreen(
         title = navTitle,
         onBack = { router.back() },
-        actions = { UmbraMoreMenu(moreItems) },
+        actions = { QuetailMoreMenu(moreItems) },
         contentPadding = PaddingValues(bottom = 24.dp),
         spacing = 0.dp,
         bottomBar = if (phase == TaskDetailPhase.Content && detail != null) ({ DetailBottomBar(detail, ui) }) else null,
     ) {
         when (phase) {
             TaskDetailPhase.Content -> if (detail != null) detailContent(detail, ui, engineSwitches)
-            TaskDetailPhase.Skeleton -> item("skel") { UmbraSkeleton() }
+            TaskDetailPhase.Skeleton -> item("skel") { QuetailSkeleton() }
             TaskDetailPhase.NotFound -> item("nf") {
                 // 话复用列表那一行 / 聊天卡上的那一句；钮写「返回」不写「返回列表」：从聊天卡 / 通知进来时退回去的是聊天。
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     TaskGoneNote(TaskRetryCopy.missing)
-                    UmbraButton(uiStr(R.string.common_back), { router.back() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 46.dp)
+                    QuetailButton(uiStr(R.string.common_back), { router.back() }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary, height = 46.dp)
                 }
             }
             TaskDetailPhase.Failed -> item("fail") {
                 // 整屏错误卡同列表那一张（公共件），但只带「重试」、不挂离线条（iOS TaskViews.swift:414 同）：
-                // 这一页的四档判据（多一档「不存在」）在 TaskDetailRules，不走 umbraScreenPhase。
-                UmbraPhaseFailedCard(offline, { AppGraph.scope.launch { TasksStore.retryTaskDetail(id) } }, Modifier.padding(16.dp), checkServer = false)
+                // 这一页的四档判据（多一档「不存在」）在 TaskDetailRules，不走 quetailScreenPhase。
+                QuetailPhaseFailedCard(offline, { AppGraph.scope.launch { TasksStore.retryTaskDetail(id) } }, Modifier.padding(16.dp), checkServer = false)
             }
         }
     }
@@ -441,7 +441,7 @@ fun TaskDetailView(id: String) {
 private fun DetailSection(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Box(modifier.fillMaxWidth()) { content() }
-        Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(UmbraTheme.colors.borderSoft))
+        Box(Modifier.fillMaxWidth().height(QuetailDimens.hairline).background(QuetailTheme.colors.borderSoft))
     }
 }
 
@@ -475,19 +475,19 @@ private fun suspendInfoOf(d: TaskDetail, ui: DetailUiState): TaskSuspendInfo {
 private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: TaskDetail, ui: DetailUiState, engineSwitches: List<EngineSwitchRow>) {
     val st = taskStatusOf(d.task.status)
     val unfinished = unfinishedOf(d)
-    val stUi = if (unfinished) UmbraStatus.Unfinished else st.ui()
+    val stUi = if (unfinished) QuetailStatus.Unfinished else st.ui()
     // 目标 + 状态
     item("head") {
-        val c = UmbraTheme.colors
+        val c = QuetailTheme.colors
         DetailSection(Modifier.padding(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                Text(d.task.title, color = c.text, style = TextStyle(fontSize = 19.sp, fontWeight = UmbraType.weight560, lineHeight = 27.sp))
+                Text(d.task.title, color = c.text, style = TextStyle(fontSize = 19.sp, fontWeight = QuetailType.weight560, lineHeight = 27.sp))
                 if (!d.task.name.isNullOrEmpty()) {
                     SelectionContainer { Text(d.task.goal, color = c.muted, style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp)) }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // 详情页标题下这颗落在页面底色上（322 §5：灰胶囊用 track）
-                    UmbraStatusBadge(stUi, compact = false, onBg = true)
+                    QuetailStatusBadge(stUi, compact = false, onBg = true)
                     TaskDetailRules.channelLabel(d.task.channel, uiEnglish())?.let {
                         Text(TaskDetailRules.fromChannel(it, uiEnglish(), stringResource(R.string.tasks_fromChannel, "%s")), color = c.faint, style = TextStyle(fontSize = 13.sp))
                     }
@@ -500,15 +500,15 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
     }
     // 总进度
     item("progress") {
-        val c = UmbraTheme.colors
+        val c = QuetailTheme.colors
         DetailSection(Modifier.padding(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    UmbraFieldLabel(uiStr(R.string.tasks_progress), Modifier.weight(1f))
+                    QuetailFieldLabel(uiStr(R.string.tasks_progress), Modifier.weight(1f))
                     val prog = progressOfDetail(d)
-                    Text(prog?.stepLine ?: "0 / 0", color = c.text, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+                    Text(prog?.stepLine ?: "0 / 0", color = c.text, style = TextStyle(fontSize = 13.sp, fontWeight = QuetailType.weight560))
                 }
-                UmbraProgressBar(progressOf(d), stUi.bar(), height = 8.dp)
+                QuetailProgressBar(progressOf(d), stUi.bar(), height = 8.dp)
                 // 正在做的那一步另起一行，不和完成数挤在一起（批次 290 §六）。
                 if (st == TaskStatusKind.Running) progressOfDetail(d)?.currentStep?.let {
                     Text(TaskProgress.currentLine(it, null), color = c.muted, style = TextStyle(fontSize = 13.sp))
@@ -518,7 +518,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
     }
     // 概要字段：只列服务端真给了的。
     item("stats") {
-        val c = UmbraTheme.colors
+        val c = QuetailTheme.colors
         val stats = buildList {
             add(uiStr(R.string.task_id) to d.task.id)
             TaskDetailRules.channelLabel(d.task.channel, UiLang.english)?.let { add(uiStr(R.string.task_source) to it) }
@@ -539,7 +539,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
                     Row(Modifier.fillMaxWidth()) {
                         for ((k, v) in pair) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                UmbraFieldLabel(k)
+                                QuetailFieldLabel(k)
                                 Text(v, color = c.text, style = TextStyle(fontSize = 14.5.sp, lineHeight = 20.sp))
                             }
                         }
@@ -554,7 +554,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
         item("steps") {
             DetailSection(Modifier.padding(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    UmbraFieldLabel(uiStr(R.string.task_steps_count, d.steps.size))
+                    QuetailFieldLabel(uiStr(R.string.task_steps_count, d.steps.size))
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { d.steps.forEach { StepRow(it) } }
                 }
             }
@@ -566,7 +566,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
         item("events") {
             DetailSection(Modifier.padding(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    UmbraFieldLabel(uiStr(R.string.task_timeline, timeline.size))
+                    QuetailFieldLabel(uiStr(R.string.task_timeline, timeline.size))
                     Column {
                         timeline.forEach { row ->
                             when (row) {
@@ -586,10 +586,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
         item("error") { Box(Modifier.padding(16.dp)) { if (unfinished) UnfinishedBlock(d, summary) else FailBlock(d, summary) } }
     } else if (summary.isNotEmpty()) {
         item("summary") {
-            val c = UmbraTheme.colors
+            val c = QuetailTheme.colors
             DetailSection(Modifier.padding(16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    UmbraFieldLabel(uiStr(R.string.task_result))
+                    QuetailFieldLabel(uiStr(R.string.task_result))
                     SelectionContainer { Text(summary, color = c.text, style = TextStyle(fontSize = 14.5.sp, lineHeight = 23.sp)) }
                 }
             }
@@ -600,15 +600,15 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailContent(d: Task
 /** 一步：状态图标块、`seq. title`、行内 Markdown 说明、错误框、截图。 */
 @Composable
 private fun StepRow(s: TaskStep) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     // 没做成的那一步同样用禁行圈、原因 muted（320 §1 步骤行）。
     val unfinished = taskStatusOf(s.status) == TaskStatusKind.Failed && s.error?.reason_kind == TaskUnfinishedRules.KIND
-    val st = if (unfinished) UmbraStatus.Unfinished else taskStatusOf(s.status).ui()
+    val st = if (unfinished) QuetailStatus.Unfinished else taskStatusOf(s.status).ui()
     Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(c.borderSoft))
+        Box(Modifier.fillMaxWidth().height(QuetailDimens.hairline).background(c.borderSoft))
         Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).background(st.soft()), contentAlignment = Alignment.Center) {
-                if (st == UmbraStatus.Running) UmbraSpinningIcon(st.icon, st.fg(), 12.dp) else UmbraIcon(st.icon, st.fg(), size = 12.dp, strokeWidth = 2.2f)
+                if (st == QuetailStatus.Running) QuetailSpinningIcon(st.icon, st.fg(), 12.dp) else QuetailIcon(st.icon, st.fg(), size = 12.dp, strokeWidth = 2.2f)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("${s.seq}. ${s.title ?: uiStr(R.string.task_unnamed_step)}", color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp))
@@ -643,7 +643,7 @@ private fun StepRow(s: TaskStep) {
  */
 private fun stepShot(s: TaskStep): Pair<String, String>? {
     val raw = s.result_json ?: return null
-    val obj = runCatching { UmbraJson.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return null
+    val obj = runCatching { QuetailJson.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return null
     val cands = ((obj["device_results"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()) + obj
     for (d in cands) {
         fun str(k: String) = (d[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -659,16 +659,16 @@ private fun stepShot(s: TaskStep): Pair<String, String>? {
 /**
  * 该步产出的内联截图：最大 330×280、圆角 9、borderSoft 描边，下方等宽文件名脚注；点开在应用内看大图。
  * 加载失败 / 还在加载都不占位（一格空白比什么都没有更像 bug），脚注也跟着不出。
- * 取图走 [UmbraImages.loader]：令牌只带给自己的服务端，/files/<id> 之后 302 到对象存储时去掉登录头（shotUrl 另外先判过同源）。
+ * 取图走 [QuetailImages.loader]：令牌只带给自己的服务端，/files/<id> 之后 302 到对象存储时去掉登录头（shotUrl 另外先判过同源）。
  */
 @Composable
 private fun StepShot(s: TaskStep) {
     val shot = remember(s.result_json) { stepShot(s) } ?: return
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var ok by remember(shot.first) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         AsyncImage(
-            model = shot.first, imageLoader = UmbraImages.loader, contentDescription = shot.second, contentScale = ContentScale.Fit,
+            model = shot.first, imageLoader = QuetailImages.loader, contentDescription = shot.second, contentScale = ContentScale.Fit,
             onSuccess = { ok = true }, onError = { ok = false },
             modifier = Modifier.widthIn(max = 330.dp).heightIn(max = 280.dp).clip(RoundedCornerShape(9.dp))
                 .then(if (ok) Modifier.border(1.dp, c.borderSoft, RoundedCornerShape(9.dp)) else Modifier)
@@ -680,13 +680,13 @@ private fun StepShot(s: TaskStep) {
 }
 
 
-/** 应用内看大图（iOS UmbraImageViewer）。地基里还没有看图器，这里用底部弹层顶着，双指缩放留给设计系统那一件。 */
+/** 应用内看大图（iOS QuetailImageViewer）。地基里还没有看图器，这里用底部弹层顶着，双指缩放留给设计系统那一件。 */
 private fun openShotViewer(url: String, name: String) {
-    AppGraph.router.present(UmbraSheet("shot-$url") { _ ->
-        val c = UmbraTheme.colors
+    AppGraph.router.present(QuetailSheet("shot-$url") { _ ->
+        val c = QuetailTheme.colors
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(name, color = c.muted, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-            AsyncImage(model = url, imageLoader = UmbraImages.loader, contentDescription = name, contentScale = ContentScale.Fit,
+            AsyncImage(model = url, imageLoader = QuetailImages.loader, contentDescription = name, contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).clip(RoundedCornerShape(12.dp)))
         }
     })
@@ -718,7 +718,7 @@ private fun engineExhaustedSwitch(d: TaskDetail, switches: List<EngineSwitchRow>
 /** 模型链用尽的挂起说明：不是设备离线也不是缺能力，单独按 S5 的字面说，并带路到模型设置。 */
 @Composable
 private fun EngineExhaustedCard(row: EngineSwitchRow) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(14.dp)
     val reset = row.resetsAtMs?.let { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) }
     Column(
@@ -726,14 +726,14 @@ private fun EngineExhaustedCard(row: EngineSwitchRow) {
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(UmbraIconPaths.pauseCircle, c.warningText, size = 16.dp, strokeWidth = 2.2f)
+            QuetailIcon(QuetailIconPaths.pauseCircle, c.warningText, size = 16.dp, strokeWidth = 2.2f)
             Text(uiStr(R.string.tasks_suspended), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
         }
         Text(uiStr(R.string.task_models_down) + (reset?.let { uiStr(R.string.task_models_earliest, it) } ?: uiStr(R.string.task_models_unknown)), color = c.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp))
         Row(Modifier.clickable { AppGraph.router.go(Route.MeEngines) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(uiStr(R.string.task_go_settings), color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
             Spacer(Modifier.width(4.dp))
-            UmbraIcon(UmbraIconPaths.chevronRight, c.orangeText, size = 14.dp)
+            QuetailIcon(QuetailIconPaths.chevronRight, c.orangeText, size = 14.dp)
         }
     }
 }
@@ -741,7 +741,7 @@ private fun EngineExhaustedCard(row: EngineSwitchRow) {
 /** 委派行：岗位 + 当前引擎 + 状态；行尾菜单只读结果和这一轮尝试记录。 */
 @Composable
 private fun DelegationTimelineRow(d: TaskDelegation) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val st = taskStatusOf(d.status).ui()
     var menu by remember(d.id) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().heightIn(min = 30.dp), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
@@ -753,14 +753,14 @@ private fun DelegationTimelineRow(d: TaskDelegation) {
         Column(Modifier.weight(1f).padding(bottom = 13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(TaskDelegationRules.title(d), color = c.text, style = TextStyle(fontSize = 14.5.sp, lineHeight = 21.sp), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                UmbraStatusBadge(st, compact = true)
+                QuetailStatusBadge(st, compact = true)
                 Box {
                     Box(Modifier.size(34.dp).clickable { menu = true }, contentAlignment = Alignment.Center) {
-                        UmbraIcon(UmbraExtraIcons.more, c.muted, size = 16.dp)
+                        QuetailIcon(QuetailExtraIcons.more, c.muted, size = 16.dp)
                     }
-                    UmbraDropdown(menu, { menu = false }) {
-                        UmbraDropdownItem(uiStr(R.string.task_view_result)) { menu = false; showDelegationResult(d) }
-                        UmbraDropdownItem(uiStr(R.string.task_view_run)) { menu = false; showDelegationAttempts(d) }
+                    QuetailDropdown(menu, { menu = false }) {
+                        QuetailDropdownItem(uiStr(R.string.task_view_result)) { menu = false; showDelegationResult(d) }
+                        QuetailDropdownItem(uiStr(R.string.task_view_run)) { menu = false; showDelegationAttempts(d) }
                     }
                 }
             }
@@ -773,7 +773,7 @@ private fun DelegationTimelineRow(d: TaskDelegation) {
 /** 尝试行：只在重试过时出现，缩进一级；用量拿不到就不写。 */
 @Composable
 private fun AttemptTimelineRow(a: TaskDelegationAttempt) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val st = taskStatusOf(a.status).ui()
     val extras = buildList {
         TaskDelegationRules.durationText(a)?.let { add(it) }
@@ -783,7 +783,7 @@ private fun AttemptTimelineRow(a: TaskDelegationAttempt) {
     Row(Modifier.padding(start = 18.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(uiStr(R.string.task_attempt, a.no), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
         Spacer(Modifier.width(7.dp))
-        UmbraStatusBadge(st, compact = true)
+        QuetailStatusBadge(st, compact = true)
         if (extras.isNotEmpty()) {
             Spacer(Modifier.width(7.dp))
             Text(extras.joinToString(" · "), color = c.faint, style = TextStyle(fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -794,10 +794,10 @@ private fun AttemptTimelineRow(a: TaskDelegationAttempt) {
 /** 模型切换行：缩进一级、弱一档，字面与聊天系统行同源。 */
 @Composable
 private fun SwitchTimelineRow(r: EngineSwitchRow) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val to = r.to?.let { EngineRules.label(it) } ?: uiStr(R.string.task_all_down)
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        UmbraIcon(UmbraIconPaths.arrowRight, c.faint, size = 13.dp)
+        QuetailIcon(QuetailIconPaths.arrowRight, c.faint, size = 13.dp)
         Spacer(Modifier.width(6.dp))
         Text(
             EngineRules.switchCopy(r.reasonKind, EngineRules.label(r.from), to, english = false),
@@ -809,20 +809,20 @@ private fun SwitchTimelineRow(r: EngineSwitchRow) {
 /** 委派行菜单「查看结果」：没有摘要就如实说，不编结论。 */
 private fun showDelegationResult(d: TaskDelegation) {
     val text = d.attempts.lastOrNull { !it.summary.isNullOrBlank() }?.summary ?: uiStr(R.string.task_no_summary)
-    AppGraph.router.present(UmbraSheet("delegation-result-${d.id}") { dismiss ->
+    AppGraph.router.present(QuetailSheet("delegation-result-${d.id}") { dismiss ->
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(uiStr(R.string.task_role_result, TaskDelegationRules.roleLabel(d.role)), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
-            SelectionContainer { Text(text, color = UmbraTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp)) }
-            UmbraButton(uiStr(R.string.kb_reject_ok), { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+            Text(uiStr(R.string.task_role_result, TaskDelegationRules.roleLabel(d.role)), color = QuetailTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+            SelectionContainer { Text(text, color = QuetailTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp)) }
+            QuetailButton(uiStr(R.string.kb_reject_ok), { dismiss() }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary)
         }
     })
 }
 
 /** 委派行菜单「查看这一轮的记录」：把每次尝试的状态、失败类别与用时列全。 */
 private fun showDelegationAttempts(d: TaskDelegation) {
-    AppGraph.router.present(UmbraSheet("delegation-attempts-${d.id}") { dismiss ->
+    AppGraph.router.present(QuetailSheet("delegation-attempts-${d.id}") { dismiss ->
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(uiStr(R.string.task_role_run, TaskDelegationRules.roleLabel(d.role)), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+            Text(uiStr(R.string.task_role_run, TaskDelegationRules.roleLabel(d.role)), color = QuetailTheme.colors.text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
             d.attempts.forEach { a ->
                 val bits = buildList {
                     add(uiStr(R.string.task_attempt, a.no))
@@ -830,17 +830,17 @@ private fun showDelegationAttempts(d: TaskDelegation) {
                     TaskDelegationRules.failureLabel(a.failureKind).takeIf { it.isNotEmpty() }?.let { add(it) }
                     TaskDelegationRules.durationText(a)?.let { add(it) }
                 }
-                Text(bits.joinToString(" · "), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp))
+                Text(bits.joinToString(" · "), color = QuetailTheme.colors.text, style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp))
             }
-            if (d.attempts.isEmpty()) Text(uiStr(R.string.task_no_delegation), color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 14.sp))
-            UmbraButton(uiStr(R.string.kb_reject_ok), { dismiss() }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+            if (d.attempts.isEmpty()) Text(uiStr(R.string.task_no_delegation), color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 14.sp))
+            QuetailButton(uiStr(R.string.kb_reject_ok), { dismiss() }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary)
         }
     })
 }
 
 @Composable
 private fun EventRow(e: TaskEvent) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val payload = remember(e.id) { TaskEventPayload.parse(e.payload) }
     // 点是装饰性的实心圆、不是字，用实心那一支 token；正文里服务端已写了 ❌ / ✅，状态不只靠颜色。
     val dot = when (TaskStepRules.eventTone(e.type, payload.status)) {
@@ -892,7 +892,7 @@ private fun FailBlock(d: TaskDetail, summary: String) {
         if (fail == TaskFailAction.AsBefore) add(uiStr(R.string.task_view_caps) to { AppGraph.router.go(Route.MeCaps) })
         if (fail is TaskFailAction.Topup) add(topupTitle to { openExternal(fail.url) })
     }
-    UmbraErrorCard(title = what, body = why, actions = actions, raw = summary.ifEmpty { null })
+    QuetailErrorCard(title = what, body = why, actions = actions, raw = summary.ifEmpty { null })
 }
 
 /**
@@ -902,7 +902,7 @@ private fun FailBlock(d: TaskDetail, summary: String) {
  */
 @Composable
 private fun UnfinishedBlock(d: TaskDetail, summary: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val step = d.steps.firstOrNull { taskStatusOf(it.status) == TaskStatusKind.Failed }
     val err = step?.error
     val reason = TaskUnfinishedRules.reasonOf(err?.message, err?.detail, summary)
@@ -910,11 +910,11 @@ private fun UnfinishedBlock(d: TaskDetail, summary: String) {
     val say = TaskUnfinishedRules.say(err?.next_action?.say)
     val en = uiEnglish()
     val meta = TaskUnfinishedRules.stoppedAt(step?.seq, step?.title, en)
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     var showRaw by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(1.dp, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape)) {
         Row(Modifier.fillMaxWidth().background(c.chip).padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(UmbraIconPaths.ban, c.text, size = 16.dp, strokeWidth = 2f)
+            QuetailIcon(QuetailIconPaths.ban, c.text, size = 16.dp, strokeWidth = 2f)
             Spacer(Modifier.width(8.dp))
             Text(TaskUnfinishedCopy.title(en), color = c.text, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold))
             Spacer(Modifier.width(8.dp).weight(1f))
@@ -929,9 +929,9 @@ private fun UnfinishedBlock(d: TaskDetail, summary: String) {
                 }
             }
             // 主钮［在聊天里说这句］（稿 D：整宽 40 高）：有 next_action.say 才给；打开秘书聊天、填进输入框，不替他发。
-            if (say != null) UmbraButton(TaskUnfinishedCopy.sayInChat(en), { com.geek.quetail.feature.chat.ChatApi.startDraft(say) }, Modifier.fillMaxWidth(), height = 40.dp)
+            if (say != null) QuetailButton(TaskUnfinishedCopy.sayInChat(en), { com.geek.quetail.feature.chat.ChatApi.startDraft(say) }, Modifier.fillMaxWidth(), height = 40.dp)
             if (summary.isNotEmpty()) {
-                UmbraStripAction(if (showRaw) uiStr(R.string.states_rawHide) else uiStr(R.string.task_view_raw), c.faint, { showRaw = !showRaw })
+                QuetailStripAction(if (showRaw) uiStr(R.string.states_rawHide) else uiStr(R.string.task_view_raw), c.faint, { showRaw = !showRaw })
                 if (showRaw) Text(
                     summary, color = c.muted, style = TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace),
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.track).padding(8.dp),
@@ -950,7 +950,7 @@ private fun UnfinishedBlock(d: TaskDetail, summary: String) {
  */
 @Composable
 private fun DetailBottomBar(d: TaskDetail, ui: DetailUiState) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val st = d.task.status
     val retryOutcome = ui.retryOutcome.value
     val blocked = retryOutcome?.let { !it.keepsRetry && it != TaskRetryOutcome.Operate } ?: false
@@ -965,32 +965,32 @@ private fun DetailBottomBar(d: TaskDetail, ui: DetailUiState) {
     val stopLabel = if (ui.stopping.value) uiStr(R.string.task_stopping) else TaskSuspendCopy.stop
 
     Column(Modifier.fillMaxWidth().background(c.bg)) {
-        Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(c.borderSoft))
+        Box(Modifier.fillMaxWidth().height(QuetailDimens.hairline).background(c.borderSoft))
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
                     resume -> {
-                        UmbraButton(if (ui.resuming.value) TaskSuspendCopy.resuming else TaskSuspendCopy.resume, { resumeTask(d, ui) }, Modifier.weight(1f))
+                        QuetailButton(if (ui.resuming.value) TaskSuspendCopy.resuming else TaskSuspendCopy.resume, { resumeTask(d, ui) }, Modifier.weight(1f))
                         // 三颗并排时「停止」按字宽让出位置（稿 4e）。
-                        UmbraButton(stopLabel, { confirmStop(d, ui) }, Modifier.width(80.dp), kind = UmbraButtonKind.DangerOutline)
+                        QuetailButton(stopLabel, { confirmStop(d, ui) }, Modifier.width(80.dp), kind = QuetailButtonKind.DangerOutline)
                     }
                     active -> {
-                        UmbraButton(stopLabel, { confirmStop(d, ui) }, Modifier.weight(1f), kind = UmbraButtonKind.DangerOutline)
+                        QuetailButton(stopLabel, { confirmStop(d, ui) }, Modifier.weight(1f), kind = QuetailButtonKind.DangerOutline)
                         // 电脑操作正在跑：「看实时画面」（远程控制只看档，source=task, run_id）。
                         if (operate && st == "running" && runId != null) {
-                            UmbraButton(stringResource(R.string.remote_task_watch), { watchLive(d, runId) }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
+                            QuetailButton(stringResource(R.string.remote_task_watch), { watchLive(d, runId) }, Modifier.weight(1f), kind = QuetailButtonKind.Secondary)
                         }
                     }
                     button == TaskRetryButton.Retry ->
-                        UmbraButton(if (ui.retrying.value) TaskRetryCopy.retrying else TaskRetryCopy.retry, { retryTask(d, ui) }, Modifier.weight(1f))
+                        QuetailButton(if (ui.retrying.value) TaskRetryCopy.retrying else TaskRetryCopy.retry, { retryTask(d, ui) }, Modifier.weight(1f))
                     button == TaskRetryButton.Relaunch ->
-                        UmbraButton(TaskRetryCopy.relaunch, { relaunch(d) }, Modifier.weight(1f))
+                        QuetailButton(TaskRetryCopy.relaunch, { relaunch(d) }, Modifier.weight(1f))
                 }
                 // 旁边有主动作时它让出宽度（主动作占满、复制详情按字宽）；独自一颗时通栏。
                 val alone = !(active || button != null)
-                UmbraButton(
+                QuetailButton(
                     TaskSuspendCopy.copyDetail, { copyPlain(plainText(d)); AppGraph.router.showToast(uiStr(R.string.chat_copied)) },
-                    if (alone) Modifier.weight(1f) else Modifier.width(112.dp), kind = UmbraButtonKind.Secondary,
+                    if (alone) Modifier.weight(1f) else Modifier.width(112.dp), kind = QuetailButtonKind.Secondary,
                 )
             }
             if (failLine != null) TaskRetryFailLine(failLine)
@@ -1091,14 +1091,14 @@ private fun confirmStop(d: TaskDetail, ui: DetailUiState) {
 fun confirmStopTask(taskId: String, onStart: () -> Unit = {}, after: suspend (ok: Boolean) -> Unit = {}) {
     val generation = AppGraph.guard.generation
     AppGraph.router.confirm(
-        UmbraAlert(
+        QuetailAlert(
             title = uiStr(R.string.task_stop_title),
             message = uiStr(R.string.task_stop_body),
             confirmLabel = uiStr(R.string.chat_stopReply),
             destructive = true,
         ) {
             // 用户确认之前若被登出，旧弹窗也没有资格在下一个账号中操作。
-            if (AppGraph.guard.locked.value || AppGraph.guard.generation != generation) return@UmbraAlert
+            if (AppGraph.guard.locked.value || AppGraph.guard.generation != generation) return@QuetailAlert
             onStart()
             AppGraph.scope.launch {
                 val ok = TasksStore.stopTask(taskId)
@@ -1132,20 +1132,20 @@ private fun plainText(d: TaskDetail): String {
  */
 @Composable
 fun TaskSuspendReasonCard(display: TaskSuspendDisplay) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(14.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(c.card).border(1.dp, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.borderSoft), shape).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            if (display.ready) UmbraIcon(UmbraIconPaths.check, c.success, Modifier.padding(top = 3.dp), size = 16.dp, strokeWidth = 2.2f)
+            if (display.ready) QuetailIcon(QuetailIconPaths.check, c.success, Modifier.padding(top = 3.dp), size = 16.dp, strokeWidth = 2.2f)
             Text(display.title, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp))
         }
         Text(display.body, color = c.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 23.sp))
         display.iosHint?.let { hint ->
             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                UmbraIcon(UmbraIconPaths.deviceDesktop, c.faint, Modifier.padding(top = 3.dp), size = 14.dp, strokeWidth = 2f)
+                QuetailIcon(QuetailIconPaths.deviceDesktop, c.faint, Modifier.padding(top = 3.dp), size = 14.dp, strokeWidth = 2f)
                 Text(hint, color = c.faint, style = TextStyle(fontSize = 13.sp, lineHeight = 21.sp))
             }
         }
@@ -1155,9 +1155,9 @@ fun TaskSuspendReasonCard(display: TaskSuspendDisplay) {
 /** 重试 / 接着跑没成的那一行：红字 + 圆叉，**替换**钮下的灰色提示。不用吐司 —— 话要留在按钮旁边。 */
 @Composable
 fun TaskRetryFailLine(text: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
-        UmbraIcon(UmbraIconPaths.xCircle, c.dangerText, Modifier.padding(top = 2.dp), size = 14.dp, strokeWidth = 2f)
+        QuetailIcon(QuetailIconPaths.xCircle, c.dangerText, Modifier.padding(top = 2.dp), size = 14.dp, strokeWidth = 2f)
         Text(text, color = c.dangerText, style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.5.sp))
     }
 }
@@ -1165,9 +1165,9 @@ fun TaskRetryFailLine(text: String) {
 /** 「这个任务已经不在了」那句话。列表那一行、详情不存在那一档、聊天卡上同一句、同一个样子。 */
 @Composable
 fun TaskGoneNote(text: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        UmbraIcon(UmbraIconPaths.info, c.muted, Modifier.padding(top = 2.dp), size = 16.dp, strokeWidth = 2f)
+        QuetailIcon(QuetailIconPaths.info, c.muted, Modifier.padding(top = 2.dp), size = 16.dp, strokeWidth = 2f)
         Text(text, color = c.text, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp), modifier = Modifier.weight(1f))
     }
 }

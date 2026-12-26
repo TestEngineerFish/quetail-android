@@ -32,9 +32,9 @@ data class ReminderAtt(val fileId: String, val label: String)
 data class ReminderPushRejection(val status: Int, val detail: String?)
 
 /**
- * 一条提醒。字段与 iOS `UmbraReminder` 一一对应（注释里的坑也照搬）：
+ * 一条提醒。字段与 iOS `QuetailReminder` 一一对应（注释里的坑也照搬）：
  *
- * - [atts]：⚠️ 改附件**只许经 [withAtts]**（iOS 用 didSet：值真变了才置 attsTouched，umbra-ios#39）。
+ * - [atts]：⚠️ 改附件**只许经 [withAtts]**（iOS 用 didSet：值真变了才置 attsTouched，quetail-ios#39）。
  *   data class 的 copy(atts=…) 绕得开它 —— 所以全工程只在 [withAtts] 与构造里写 atts。
  * - [attsTouched]：这一份本地附件是用户在这台设备上改出来、还没被服务端采纳的。只有它为 true 时上行才带 atts 键。
  * - [pendingSinceMs]：本机这一行从什么时候起等着上传，只有重复提醒被自动推进时才写（横幅按它算等了多久）。
@@ -86,7 +86,7 @@ data class Reminder(
         val customFreqOptions = listOf("小时", "天", "周", "月", "年")
 
         /**
-         * 「自定义 · 每 N」的上限（umbra-ios#68）：输入框不让天文数字进来；老数据 / 别端写进来的超限值在推进 /
+         * 「自定义 · 每 N」的上限（quetail-ios#68）：输入框不让天文数字进来；老数据 / 别端写进来的超限值在推进 /
          * 排通知时当作「规则不推进」（不改写数据）。三端同一个数。
          */
         const val customNMax = 10_000
@@ -102,7 +102,7 @@ data class Reminder(
             return minOf(customNMax.toLong(), maxOf(1L, v)).toInt()
         }
 
-        /** 提前量上限：7 天。三端同一个数（服务端 umbra#111 超了 PUT 回 400）。 */
+        /** 提前量上限：7 天。三端同一个数（服务端 quetail-server#111 超了 PUT 回 400）。 */
         const val aheadMaxMinutes = 10_080
 
         /** 提前量压进 0…上限：负数当 0，超限当上限。排通知、上行、显示名都用它。 */

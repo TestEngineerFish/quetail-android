@@ -299,7 +299,7 @@ data class VItem(
 
     /**
      * 系统交回来一条（记录 id + 用户名）时该填哪个账号：用户名对得上的那一个；没给用户名才退回第一个；
-     * **给了却对不上回 null**（别替他填一个他没点的账号，umbra-ios#14）。
+     * **给了却对不上回 null**（别替他填一个他没点的账号，quetail-ios#14）。
      */
     fun account(forUser: String): VAccount? {
         val all = accounts
@@ -559,10 +559,10 @@ data class VRecord(val v: Int, val kdf: String?, val salt: String, val verifier:
     }
 }
 
-// MARK: - 本机密文缓存（umbra-ios#28）
+// MARK: - 本机密文缓存（quetail-ios#28）
 
 /**
- * 本机密文缓存 `umbra-vault-cache.json`：`{blob(=VRecord 字符串), rev, trashCount?, pending?}`。
+ * 本机密文缓存 `quetail-vault-cache.json`：`{blob(=VRecord 字符串), rev, trashCount?, pending?}`。
  * **老缓存文件（没有 trashCount / pending）必须照样解得开** —— 解不开的后果是升级后第一次断网，保险箱变成一块砖。
  */
 data class VCache(val blob: String, val rev: Int, val trashCount: Int? = null, val pending: Boolean? = null) {

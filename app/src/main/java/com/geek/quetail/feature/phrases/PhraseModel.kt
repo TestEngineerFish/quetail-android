@@ -14,7 +14,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
 /**
- * 一条常用语。两个**毫秒**时间戳，合并时各比各的（umbra-pc#83，服务端 e897062 起）：
+ * 一条常用语。两个**毫秒**时间戳，合并时各比各的（quetail-pc#83，服务端 e897062 起）：
  * - [updatedAt]：内容（name / content / keyword）的最后改动时间；
  * - [orderUpdatedAt]：位置（order）的最后改动时间。可空 = 旧缓存 / 旧服务端没有这个键，读的时候一律经 [orderStamp]。
  * 两个戳怎么盖只在 PhraseSyncRules.stamp 一处判。

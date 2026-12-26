@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.chat
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,7 +10,7 @@ import org.junit.Test
 
 // 权限确认卡的解析与判据（协议 §8.2 / 服务端 cap_gateway 实际形状 / 设计侧《权限确认卡》规则；字面照 PC zh-CN capCard.*）。
 class CapCardRulesTest {
-    private fun card(json: String): CapCard = CapCard.parse(UmbraJson.parseToJsonElement(json) as JsonObject)!!
+    private fun card(json: String): CapCard = CapCard.parse(QuetailJson.parseToJsonElement(json) as JsonObject)!!
 
     private val ask = """{"call_id":"c_1","capability":"pc.workflow","action":"create","name":"工作流 · 新建","verb":"write","where":"device",
         "run_on":{"device_id":"mac","device_name":"演示电脑","online":true},"phase":"ask","title":"生成随机密码",
@@ -36,7 +36,7 @@ class CapCardRulesTest {
         assertTrue(c.preview[2] is CapPreview.Plain)
         assertEquals("脚本 · bash · 7 行", CapCardRules.segHead(c.preview[1]))
         assertEquals("节点 · 2 个", CapCardRules.segHead(c.preview[0]))
-        assertNull(CapCard.parse(UmbraJson.parseToJsonElement("""{"phase":"ask"}""") as JsonObject))
+        assertNull(CapCard.parse(QuetailJson.parseToJsonElement("""{"phase":"ask"}""") as JsonObject))
     }
 
     @Test fun mailRequiresFourOriginalFieldsAndSingleApproval() {
@@ -150,16 +150,16 @@ class CapCardRulesTest {
     @Test fun decideAndConflict() {
         assertEquals("""{"decision":"always","scope_index":1}""", CapCardRules.decideBody("always", 1))
         assertEquals("""{"decision":"once","scope_index":0}""", CapCardRules.decideBody("once", 1))
-        val body = UmbraJson.parseToJsonElement("""{"code":"state_conflict","detail":"已经处理过了","decided_on":{"by_client":"device:mac","name":"演示电脑"}}""") as JsonObject
+        val body = QuetailJson.parseToJsonElement("""{"code":"state_conflict","detail":"已经处理过了","decided_on":{"by_client":"device:mac","name":"演示电脑"}}""") as JsonObject
         assertEquals("演示电脑", CapCardRules.conflictName(body))
-        assertNull(CapCardRules.conflictName(UmbraJson.parseToJsonElement("""{"detail":"过期了"}""") as JsonObject))
+        assertNull(CapCardRules.conflictName(QuetailJson.parseToJsonElement("""{"detail":"过期了"}""") as JsonObject))
     }
 
     @Test fun vaultNotice() {
-        val n = CapNotice.parse(UmbraJson.parseToJsonElement("""{"kind":"vault_bound","name":"发周报","title":"「发周报」用了保险箱里的密钥",
+        val n = CapNotice.parse(QuetailJson.parseToJsonElement("""{"kind":"vault_bound","name":"发周报","title":"「发周报」用了保险箱里的密钥",
             "body":"本机句","body_remote":"所以我不能运行，也不能改它。你自己运行照常：在「办公室电脑」的快捷入口打 zb。要改的话，在「办公室电脑」上打开它改。"}""") as JsonObject)!!
         assertTrue(n.body.contains("办公室电脑"))
-        assertNull(CapNotice.parse(UmbraJson.parseToJsonElement("""{"kind":"other"}""") as JsonObject))
+        assertNull(CapNotice.parse(QuetailJson.parseToJsonElement("""{"kind":"other"}""") as JsonObject))
     }
 
     // 设计侧 324：正在做、派活时不在线、没有域名的外来内容那张表、在云端
@@ -297,7 +297,7 @@ class CapCardRulesTest {
 
     // 设计侧 344 三.2，形状 B（同 PC e21f57c tests/capCard.test.ts「344 三.2」）
     @Test fun fieldDiff() {
-        fun fields(diff: String) = (CapCard.parse(UmbraJson.parseToJsonElement("""{"call_id":"c","phase":"ask","buttons":["once"],"title":"t","preview":[{"kind":"fields",
+        fun fields(diff: String) = (CapCard.parse(QuetailJson.parseToJsonElement("""{"call_id":"c","phase":"ask","buttons":["once"],"title":"t","preview":[{"kind":"fields",
             "rows":[["标题","记账壁纸"],["原文（原）","a\nb"],["原文（新）","a\nc"]],"diff":$diff}]}""") as JsonObject)!!.preview[0] as CapPreview.Fields)
         val ok = fields("""[{"field":"原文","rows":[1,2],"changes":1,"first_line":2,"hunks":[{"op":"eq","text":"a\n"},{"op":"del","text":"b"},{"op":"ins","text":"c"}]}]""")
         val cells = FieldDiffRules.cells(ok.rows, ok.diffs)

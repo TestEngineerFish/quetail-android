@@ -12,7 +12,7 @@ import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.MainActivity
 import com.geek.quetail.app.NotificationPermission
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.UUID
 
@@ -23,14 +23,14 @@ internal class MailTap(val uri: String, val payload: ByteArray?) {
         val bytes = payload ?: return null
         if (bytes.size !in 29..1024) return null
         return runCatching {
-            UmbraJson.decodeFromString<MailRef>(cipher.decrypt("notice:$uri", bytes).decodeToString())
+            QuetailJson.decodeFromString<MailRef>(cipher.decrypt("notice:$uri", bytes).decodeToString())
         }.getOrNull()
     }
 
     companion object {
         /** 系统保管不可变的点击 Intent，进程重启后仍有准确坐标。只封装定位字段，不带信头和正文。 */
         fun seal(uri: String, ref: MailRef, cipher: MailCipher): ByteArray =
-            cipher.encrypt("notice:$uri", UmbraJson.encodeToString(ref).toByteArray())
+            cipher.encrypt("notice:$uri", QuetailJson.encodeToString(ref).toByteArray())
     }
 }
 

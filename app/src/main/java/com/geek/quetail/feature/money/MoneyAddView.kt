@@ -13,10 +13,10 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraPrompt
-import com.geek.quetail.designsystem.UmbraSelectableCard
-import com.geek.quetail.designsystem.UmbraWhenTab
-import com.geek.quetail.designsystem.UmbraPickers
+import com.geek.quetail.designsystem.QuetailPrompt
+import com.geek.quetail.designsystem.QuetailSelectableCard
+import com.geek.quetail.designsystem.QuetailWhenTab
+import com.geek.quetail.designsystem.QuetailPickers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,23 +70,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraBottomBar
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
-import com.geek.quetail.designsystem.UmbraSkeleton
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailBottomBar
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
+import com.geek.quetail.designsystem.QuetailSkeleton
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.navigation.Route
 import com.geek.quetail.net.Ledger
 import com.geek.quetail.net.UploadError
@@ -127,7 +127,7 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
     /** 记账半路新增分类的名字弹层。 */
     /**
      * 编辑态只在**进页那一刻**灌一次值 —— save 之后 store 会静默重拉，不挡住的话再灌一次会把用户正在改的草稿冲掉。
-     * ⚠️ 只在真的灌进了值之后才置（umbra-ios#37）：那一笔晚到时第一次 seed 落空，数据到了还要再灌。
+     * ⚠️ 只在真的灌进了值之后才置（quetail-ios#37）：那一笔晚到时第一次 seed 落空，数据到了还要再灌。
      */
     var seeded = false
     val pending = mutableStateListOf<PendingAtt>()
@@ -172,12 +172,12 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
 
     /**
      * 编辑的原条目（身份字段 src / rule_id / batch_id / order_no 要原样带回去）。
-     * ⚠️ 走 MoneyStore.entry，**不许只在 entries 里找**（umbra-ios#37）：entries 只装当前月，
+     * ⚠️ 走 MoneyStore.entry，**不许只在 entries 里找**（quetail-ios#37）：entries 只装当前月，
      * 找不到就静默走新建分支 —— 表单空着、主钮写「保存修改」，保存出一笔重复账。
      */
     fun editing(): MoneyEntryDTO? = id?.let { MoneyStore.entry(it) }
 
-    /** 这张表是不是账本里已经有的一笔：编辑态，或新建后已经存上过一次（umbra-ios#35 同形）。 */
+    /** 这张表是不是账本里已经有的一笔：编辑态，或新建后已经存上过一次（quetail-ios#35 同形）。 */
     val existing: Boolean get() = MoneyAddTarget.isExisting(id, savedEntryId)
 
     val cents: Long? get() = MoneyAmount.cents(expr)
@@ -232,7 +232,7 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
     val hintText: String
         get() {
             if (id == null && cents != null && cat == null) return uiStr(R.string.ma_need_cat)
-            // 经营账本上「再记一笔」还会清掉票据那几格（发票号是上一张票的，umbra-ios#35）——这句话说的是那颗钮会做什么。
+            // 经营账本上「再记一笔」还会清掉票据那几格（发票号是上一张票的，quetail-ios#35）——这句话说的是那颗钮会做什么。
             if (!existing && isBiz) {
                 return uiStr(R.string.ma_hint_biz)
             }
@@ -385,7 +385,7 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
         }
     }
 
-    /** 「去看那笔」：收起这一屏、把那一笔打开。⚠️ 不跳月份；但把它的月份留给 store（umbra-ios#37），编辑页按这个月去拉。 */
+    /** 「去看那笔」：收起这一屏、把那一笔打开。⚠️ 不跳月份；但把它的月份留给 store（quetail-ios#37），编辑页按这个月去拉。 */
     fun seeDup(dupId: String) {
         val d = invoiceDup
         if (d != null && d.id == dupId) MoneyStore.hint(dupId, dupYm(d.atMs, d.tzOffsetMin))
@@ -444,14 +444,14 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
 
     /**
      * 保存（again = 「再记一笔」）。iOS: MoneyAddView.swift:1345
-     * ⚠️ 编辑态没有「接着记」这回事（umbra-ios#35）—— 新建后已经存上的那一笔也一样：清表单之后人敲的下一笔会 PUT 回上一笔。
+     * ⚠️ 编辑态没有「接着记」这回事（quetail-ios#35）—— 新建后已经存上的那一笔也一样：清表单之后人敲的下一笔会 PUT 回上一笔。
      */
     fun save(requested: Boolean) {
         val again = requested && MoneyAddTarget.allowsAgain(id, savedEntryId)
         val c = cents ?: run { router.showToast(uiStr(R.string.ma_amount_first)); return }
         val slug = cat ?: run { router.showToast(uiStr(R.string.ma_pick_cat)); return }
         if (busy) return
-        // 编辑态那一笔还没到手：身份字段和原值都不在，PUT 出去就是拿空值改写原账（umbra-ios#37）。
+        // 编辑态那一笔还没到手：身份字段和原值都不在，PUT 出去就是拿空值改写原账（quetail-ios#37）。
         if (id != null && editing() == null) return
         busy = true
         failed = false
@@ -463,7 +463,7 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
         val route = Route.MoneyAdd(id, focusAccount)
         MoneyStore.launch {
             val result = MoneyStore.save(
-                // ⚠️ id 不能丢（umbra-ios#37）：路由带进来的那个 id 兜底；新建存过一次之后再点保存改的是刚存下的那一笔。
+                // ⚠️ id 不能丢（quetail-ios#37）：路由带进来的那个 id 兜底；新建存过一次之后再点保存改的是刚存下的那一笔。
                 id = e?.id ?: MoneyAddTarget.saveId(id, priorSaved), cents = c, direction = dir, cat = slug, sub = sub,
                 merchant = note.trim(), atMs = atMs, src = e?.src,
                 ruleId = e?.rule_id ?: "", batchId = e?.batch_id ?: "", orderNo = e?.order_no ?: "",
@@ -472,7 +472,7 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
             val savedId = result.getOrElse { err ->
                 val why = (err as? MoneyApi.PutFailure)?.why
                 if (why is MoneyPutFail.OtherLedger) {
-                    // ⚠️ 这一笔已被另一台挪去别的账本（umbra#102）：不落进「没存上」三段、不给重试 ——
+                    // ⚠️ 这一笔已被另一台挪去别的账本（quetail-server#102）：不落进「没存上」三段、不给重试 ——
                     // 这一档重试永远是同一个 409。说一句、关页；退的只能是这一页。
                     busy = false
                     failed = false
@@ -505,7 +505,7 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
                 // ⚠️ 「接着记」把扫描也一起清掉 —— 那份 PDF 是上一笔的票。
                 scan = null
                 scanFail = null
-                // ⚠️ 下面这几件原来都没清（umbra-ios#35 同屏那条），每一件都是「上一笔的东西带进下一笔」。
+                // ⚠️ 下面这几件原来都没清（quetail-ios#35 同屏那条），每一件都是「上一笔的东西带进下一笔」。
                 pending.clear()
                 attFails.clear()
                 savedEntryId = null
@@ -535,7 +535,7 @@ internal class MoneyAddForm(val id: String?, val focusAccount: Boolean) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoneyAddView(id: String?, focusAccount: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     val form = remember(id, focusAccount) { MoneyAddForm(id, focusAccount) }
 
@@ -605,17 +605,17 @@ fun MoneyAddView(id: String?, focusAccount: Boolean) {
 
     val pickers = rememberMoneyAttachPickers(form)
 
-    UmbraScreen(
+    QuetailScreen(
         title = if (id == null) uiStr(R.string.s_1f62e3f5) else uiStr(R.string.s_11286f24),
-        leading = { UmbraTopBarText(uiStr(R.string.common_cancel), { router.back() }) },
+        leading = { QuetailTopBarText(uiStr(R.string.common_cancel), { router.back() }) },
         listState = listState,
         spacing = 13.dp,
-        contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp2, bottom = 24.dp),
+        contentPadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp2, bottom = 24.dp),
         actions = {
             // ⚠️ 经营账本里这颗不出（G-h）：它是一颗「去调设置」的钮，而经营科目一件都调不了 ——
             // 留着它、让它通向一张只读表，等于用一个「可以调」的形状，通向一个什么都调不了的地方。
             // iOS 用 SF Symbol slider.horizontal.3；图标清单里最近的是 filter（三条横线），这里用它。
-            if (!isBiz && !needLogin) UmbraTopBarIcon(UmbraIconPaths.filter, uiStr(R.string.s_fed614a7), { router.go(Route.MoneyCats) }, tint = c.muted)
+            if (!isBiz && !needLogin) QuetailTopBarIcon(QuetailIconPaths.filter, uiStr(R.string.s_fed614a7), { router.go(Route.MoneyCats) }, tint = c.muted)
         },
         bottomBar = if (needLogin) null else { { MoneyAddBottomBar(form, awaitingEntry) } },
     ) {
@@ -624,12 +624,12 @@ fun MoneyAddView(id: String?, focusAccount: Boolean) {
                 when (k) {
                     "needLogin" -> MoneyNeedLogin()
                     "lookup" -> LookupState(form)
-                    "fail" -> UmbraErrorCard(
+                    "fail" -> QuetailErrorCard(
                         // 设计侧 219 §四4 / §四5：三段 —— 发生了什么 / 账本里现在是哪一版 + 下一步 / 钮。
                         // 第二段按新增 / 编辑分两档（编辑已有的一笔时「还没进账本」是假话）。字面都在 MoneySaveFail。
                         title = MoneySaveFail.TITLE,
                         body = MoneySaveFail.reason(form.existing),
-                        tone = UmbraTone.Danger,
+                        tone = QuetailTone.Danger,
                         actions = listOf(MoneySaveFail.ACTION_LABEL to { form.save(false) }),
                     )
                     "amount" -> AmountCard(form, ledger, amountFocus)
@@ -688,17 +688,17 @@ fun MoneyAddView(id: String?, focusAccount: Boolean) {
     form.whenTab?.let { WhenPicker(form, it) }
 }
 
-/** 编辑态、那一笔还没到手时这一格（umbra-ios#37）：拉的时候画骨架；拉不到就明说，不给一张看起来能填的空表单。 */
+/** 编辑态、那一笔还没到手时这一格（quetail-ios#37）：拉的时候画骨架；拉不到就明说，不给一张看起来能填的空表单。 */
 @Composable
 private fun LookupState(form: MoneyAddForm) {
     if (form.lookupFailed) {
-        UmbraErrorCard(
+        QuetailErrorCard(
             title = uiStr(R.string.ma_not_found),
             body = uiStr(R.string.ma_not_found_hint),
-            tone = UmbraTone.Warning,
+            tone = QuetailTone.Warning,
             actions = listOf(uiStr(R.string.common_back) to { AppGraph.router.back() }),
         )
-    } else UmbraSkeleton()
+    } else QuetailSkeleton()
 }
 
 // 账本胶囊（whereAmI）用 MoneyLedgerSwitch.kt 里那一份公开的 LedgerChip，不在这里另画一份。
@@ -706,7 +706,7 @@ private fun LookupState(form: MoneyAddForm) {
 /** 金额卡：账本胶囊 + 金额框（支持算式）+ 运算符芯片 + 「= ¥…」预览。iOS: MoneyAddView.swift:581 */
 @Composable
 private fun AmountCard(form: MoneyAddForm, ledger: Ledger, focus: FocusRequester) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val cents = form.cents
     Column(Modifier.moneyCard().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // ⚠️ 账本胶囊挂在这一行上，两个账本都挂（whereAmI）：这一刻正是记错账本的那一刻，
@@ -720,7 +720,7 @@ private fun AmountCard(form: MoneyAddForm, ledger: Ledger, focus: FocusRequester
             Text("¥", color = c.muted, style = TextStyle(fontSize = 22.sp), modifier = Modifier.padding(bottom = 6.dp))
             // 数字键盘（验收点名：金额不该弹出符号和拼音）。算式要用的 ＋－×÷ 是下面卡片内的一排芯片。
             val style = TextStyle(
-                fontSize = 38.sp, fontWeight = UmbraType.weight650, fontFamily = FontFamily.Monospace,
+                fontSize = 38.sp, fontWeight = QuetailType.weight650, fontFamily = FontFamily.Monospace,
                 color = if (cents != null) c.text else c.faint, textAlign = TextAlign.End,
             )
             // 用 TextFieldValue 而不是 String 版：芯片、「清空」从外面改 form.expr 时，String 版的 BasicTextField
@@ -749,11 +749,11 @@ private fun AmountCard(form: MoneyAddForm, ledger: Ledger, focus: FocusRequester
             listOf("+", "-", "×", "÷").forEach { op ->
                 val shape = RoundedCornerShape(50)
                 Box(
-                    Modifier.size(48.dp, 44.dp).clip(shape).background(c.chip).border(UmbraDimens.borderW, c.border, shape)
+                    Modifier.size(48.dp, 44.dp).clip(shape).background(c.chip).border(QuetailDimens.borderW, c.border, shape)
                         .clickable(role = Role.Button) { form.expr += op; form.focusTick++ },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(op, color = c.orangeText, style = TextStyle(fontSize = 17.sp, fontWeight = UmbraType.weight560, fontFamily = FontFamily.Monospace))
+                    Text(op, color = c.orangeText, style = TextStyle(fontSize = 17.sp, fontWeight = QuetailType.weight560, fontFamily = FontFamily.Monospace))
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -761,7 +761,7 @@ private fun AmountCard(form: MoneyAddForm, ledger: Ledger, focus: FocusRequester
                 Box(
                     Modifier.height(44.dp).clickable(role = Role.Button) { form.expr = ""; form.focusTick++ }.padding(horizontal = 10.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text(uiStr(R.string.presence_clearOk), color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560)) }
+                ) { Text(uiStr(R.string.presence_clearOk), color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560)) }
             }
         }
         if (MoneyAmount.isExpr(form.expr)) {
@@ -781,12 +781,12 @@ private fun AmountCard(form: MoneyAddForm, ledger: Ledger, focus: FocusRequester
  */
 @Composable
 private fun RecentRow(form: MoneyAddForm) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        UmbraFieldLabel(uiStr(R.string.ma_side))
+        QuetailFieldLabel(uiStr(R.string.ma_side))
         val dirs = listOf("expense" to uiStr(R.string.s_eb515982), "income" to uiStr(R.string.s_aaaf7ca1))
-        UmbraSegmentedControl(
-            segments = dirs.map { UmbraSegment(it.second) },
+        QuetailSegmentedControl(
+            segments = dirs.map { QuetailSegment(it.second) },
             selected = dirs.indexOfFirst { it.first == form.dir }.coerceAtLeast(0),
             onSelect = { form.switchDir(dirs[it].first) },
         )
@@ -806,23 +806,23 @@ private fun RecentRow(form: MoneyAddForm) {
 /** 最近用过那一排的分类胶囊：视觉 32、热区 44（不放大控件本体）。只给图标上色、不铺色底（批次 003 定稿）。 */
 @Composable
 private fun CatPill(form: MoneyAddForm, slug: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     watchMoneyCats() // 图标 / 色槽 / 名字读 cats 快照：form、slug 不变时这一格会被跳过，得自己订阅分类
     val on = form.cat == slug
     val shape = RoundedCornerShape(50)
     Box(
-        Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.RadioButton) { form.cat = slug; form.sub = "" },
+        Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.RadioButton) { form.cat = slug; form.sub = "" },
         contentAlignment = Alignment.Center,
     ) {
         Row(
             // 记账分类胶囊（346）：分类色块保持本色，选中只加橙边、橙字，不着色
             Modifier.height(32.dp).clip(shape).background(c.card)
-                .border(if (on) 1.5.dp else UmbraDimens.borderW, if (on) c.orange else c.border, shape).padding(horizontal = 12.dp),
+                .border(if (on) 1.5.dp else QuetailDimens.borderW, if (on) c.orange else c.border, shape).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            UmbraIcon(MoneyStore.catArt(slug), if (on) c.orangeText else moneySlotColor(MoneyStore.catSlot(slug)), size = 14.dp)
-            Text(MoneyStore.catName(slug), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+            QuetailIcon(MoneyStore.catArt(slug), if (on) c.orangeText else moneySlotColor(MoneyStore.catSlot(slug)), size = 14.dp)
+            Text(MoneyStore.catName(slug), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 13.sp, fontWeight = QuetailType.weight560))
         }
     }
 }
@@ -833,7 +833,7 @@ private fun CatPill(form: MoneyAddForm, slug: String) {
  */
 @Composable
 private fun CatGrid(form: MoneyAddForm) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     // 订阅分类并**真的读它**：by 委托不读就不订阅。深链 / 快捷方式直达这一页时分类晚到，
     // 只读 MoneyStore 快照的话网格永远是空的（模拟器实测，quetail://money/add 冷启动）。
     val cats by MoneyStore.cats.watch()
@@ -844,7 +844,7 @@ private fun CatGrid(form: MoneyAddForm) {
                 row.forEach { cat ->
                     val on = form.cat == cat.slug
                     // 卡片类单选（设计侧 346）：2px 橙环 + 右上角勾，卡底不着色；分类色块保持本色
-                    UmbraSelectableCard(
+                    QuetailSelectableCard(
                         selected = on, modifier = Modifier.weight(1f).height(64.dp), shape = shape,
                         onClick = { form.cat = cat.slug; form.sub = "" },
                     ) {
@@ -852,10 +852,10 @@ private fun CatGrid(form: MoneyAddForm) {
                             Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
                         ) {
-                            UmbraIcon(MoneyCatArt.icon(cat.slug, cat.icon), moneySlotColor(cat.slot), size = 19.dp)
+                            QuetailIcon(MoneyCatArt.icon(cat.slug, cat.icon), moneySlotColor(cat.slot), size = 19.dp)
                             Text(
                                 MoneySeedNames.catDisplay(cat.slug, cat.name), color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560),
+                                style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560),
                             )
                         }
                     }
@@ -869,13 +869,13 @@ private fun CatGrid(form: MoneyAddForm) {
 /** 分类网格下的两个小入口（稿 mAdd 的 addCat / editSubs）。管理子类只在选了分类时出现。iOS: MoneyAddView.swift:813 */
 @Composable
 private fun CatToolsRow(form: MoneyAddForm) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     watchMoneyCats() // 「管理「X」的子类」的名字读 cats 快照：编辑深链直达时科目先于分类表到，订阅了分类到了才换成名字
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        val style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560)
-        Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) {
-            // iOS 是带输入框的 alert；Android 走共用的输入弹层（UmbraPrompt）。
-            UmbraPrompt.present(
+        val style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560)
+        Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) {
+            // iOS 是带输入框的 alert；Android 走共用的输入弹层（QuetailPrompt）。
+            QuetailPrompt.present(
                 key = "money-add-cat", title = uiStr(R.string.mc_new_cat, if (form.dir == "income") uiStr(R.string.s_aaaf7ca1) else uiStr(R.string.s_eb515982)),
                 message = uiStr(R.string.s_753f5821), placeholder = uiStr(R.string.s_daf502da), confirmLabel = uiStr(R.string.s_cbd70051), cancelLabel = uiStr(R.string.common_cancel),
             ) { form.commitAddCat(it) }
@@ -883,7 +883,7 @@ private fun CatToolsRow(form: MoneyAddForm) {
             Text(uiStr(R.string.s_a9b0a67e), color = c.muted, style = style)
         }
         form.cat?.let { slug ->
-            Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { AppGraph.router.go(Route.MoneyCat(slug)) }, contentAlignment = Alignment.Center) {
+            Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { AppGraph.router.go(Route.MoneyCat(slug)) }, contentAlignment = Alignment.Center) {
                 Text(uiStr(R.string.ma_subs, MoneyStore.catName(slug)), color = c.muted, style = style)
             }
         }
@@ -893,7 +893,7 @@ private fun CatToolsRow(form: MoneyAddForm) {
 /** 子类芯片：子类从服务端来，跟着分类列表一起下发。再点一次取消 —— 二级可跳过。iOS: MoneyAddView.swift:864 */
 @Composable
 private fun SubChips(form: MoneyAddForm, cats: List<MoneyCatDTO>) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val subs = form.cat?.let { s -> cats.firstOrNull { it.slug == s }?.subList } ?: emptyList()
     if (subs.isEmpty()) return
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -902,16 +902,16 @@ private fun SubChips(form: MoneyAddForm, cats: List<MoneyCatDTO>) {
             val shape = RoundedCornerShape(50)
             // 芯片仍 30，行 44（设计侧 171 §五）：这一排高了 14，裁定里认了这个代价。
             Box(
-                Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Checkbox) { form.sub = if (on) "" else s },
+                Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Checkbox) { form.sub = if (on) "" else s },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
                     // 胶囊类（设计侧 346 / geek-13 11-13 定）：orangeSoft 底 + 1.5 橙边 + 橙字 600；171 的实底橙作废
                     Modifier.height(30.dp).clip(shape).background(if (on) c.orangeSoft else c.card)
-                        .border(if (on) 1.5.dp else UmbraDimens.borderW, if (on) c.orange else c.border, shape).padding(horizontal = 12.dp),
+                        .border(if (on) 1.5.dp else QuetailDimens.borderW, if (on) c.orange else c.border, shape).padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(MoneySeedNames.subDisplay(s), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = if (on) FontWeight.SemiBold else UmbraType.weight560))
+                    Text(MoneySeedNames.subDisplay(s), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = if (on) FontWeight.SemiBold else QuetailType.weight560))
                 }
             }
         }
@@ -921,12 +921,12 @@ private fun SubChips(form: MoneyAddForm, cats: List<MoneyCatDTO>) {
 /** 时间 + 备注那张卡。备注 = 服务端的 merchant（拍板 D1：商家和备注一个字段）。iOS: MoneyAddView.swift:894 */
 @Composable
 private fun TimeNoteCard(form: MoneyAddForm) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.moneyCard()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(uiStr(R.string.duty_brief_time), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
             TimeChip(CALENDAR_PATH, dateLabel(form.atMs)) { form.whenTab = "date" }
-            TimeChip(UmbraIconPaths.clock, clockLabel(form.atMs), mono = true) { form.whenTab = "time" }
+            TimeChip(QuetailIconPaths.clock, clockLabel(form.atMs), mono = true) { form.whenTab = "time" }
         }
         MoneyRowSeparator()
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -949,18 +949,18 @@ private fun TimeNoteCard(form: MoneyAddForm) {
 /** 时间那一行的两颗芯片：视觉 36、热区 44（它所在的行本来就是 48）。 */
 @Composable
 private fun TimeChip(icon: String, label: String, mono: Boolean = false, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusControl)
-    Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusControl)
+    Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.height(36.dp).clip(shape).background(c.chip).border(UmbraDimens.borderW, c.border, shape).padding(horizontal = 12.dp),
+            Modifier.height(36.dp).clip(shape).background(c.chip).border(QuetailDimens.borderW, c.border, shape).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            UmbraIcon(icon, c.muted, size = 15.dp)
+            QuetailIcon(icon, c.muted, size = 15.dp)
             Text(
                 label, color = c.text,
-                style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560, fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default),
+                style = TextStyle(fontSize = 14.sp, fontWeight = QuetailType.weight560, fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default),
             )
         }
     }
@@ -983,13 +983,13 @@ private fun clockLabel(ms: Long): String {
 }
 
 /**
- * 「什么时候」面板 —— 走共用的 UmbraDateTimePanel 的 when 变体（iOS umbraWhenPicker：日期 + 时间是一个瞬间、
+ * 「什么时候」面板 —— 走共用的 QuetailDateTimePanel 的 when 变体（iOS quetailWhenPicker：日期 + 时间是一个瞬间、
  * 一个值，同一个面板两段切 —— 批次 007）。弹层由 Router 托管，弹出后立刻放下旗子。
  */
 @Composable
 private fun WhenPicker(form: MoneyAddForm, tab: String) {
     LaunchedEffect(tab) {
-        UmbraPickers.presentWhen(uiStr(R.string.duty_brief_time), form.atMs, if (tab == "date") UmbraWhenTab.Date else UmbraWhenTab.Time) { form.atMs = it }
+        QuetailPickers.presentWhen(uiStr(R.string.duty_brief_time), form.atMs, if (tab == "date") QuetailWhenTab.Date else QuetailWhenTab.Time) { form.atMs = it }
         form.whenTab = null
     }
 }
@@ -1000,40 +1000,40 @@ private fun WhenPicker(form: MoneyAddForm, tab: String) {
  */
 @Composable
 private fun RecurLinkRow(e: MoneyEntryDTO) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val rules by MoneyStore.recurRules.watch()
     val rule = rules.firstOrNull { it.id == e.rule_id }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) {
+        Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) {
             if (MoneyStore.recurRule(e.rule_id) != null) AppGraph.router.go(Route.MoneyRecurEdit(e.rule_id))
             else AppGraph.router.showToast(uiStr(R.string.ma_rule_gone))
         },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        MoneySrc.badge("recur")?.let { UmbraIcon(it.second, c.orangeText, size = 14.dp) }
+        MoneySrc.badge("recur")?.let { QuetailIcon(it.second, c.orangeText, size = 14.dp) }
         Text(
             rule?.let { uiStr(R.string.ma_by_rule, it.name) } ?: uiStr(R.string.s_1ca12a60),
             color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.weight(1f),
         )
-        if (rule != null) Text(uiStr(R.string.s_ff668f83), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+        if (rule != null) Text(uiStr(R.string.s_ff668f83), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560))
     }
 }
 
 /** 底栏：「再记一笔」+ 主钮 + 经营校验位 + 那行提示。iOS: MoneyAddView.swift:1304 */
 @Composable
 private fun MoneyAddBottomBar(form: MoneyAddForm, awaitingEntry: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val canSave = form.canSave(awaitingEntry)
-    UmbraBottomBar {
+    QuetailBottomBar {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                // ⚠️ 编辑态不出「再记一笔」（umbra-ios#35）：点完清空表单、人照吐司敲下一笔再保存，第二次 PUT 回同一个 id。
+                // ⚠️ 编辑态不出「再记一笔」（quetail-ios#35）：点完清空表单、人照吐司敲下一笔再保存，第二次 PUT 回同一个 id。
                 // 新建后存上、图没传上留页的那一笔同理（existing）。
                 if (MoneyAddTarget.allowsAgain(form.id, form.savedEntryId)) {
-                    UmbraButton(uiStr(R.string.ma_again), { form.save(true) }, Modifier.width(112.dp), kind = UmbraButtonKind.Secondary, enabled = canSave)
+                    QuetailButton(uiStr(R.string.ma_again), { form.save(true) }, Modifier.width(112.dp), kind = QuetailButtonKind.Secondary, enabled = canSave)
                 }
-                UmbraButton(if (form.existing) uiStr(R.string.ma_save) else uiStr(R.string.ma_commit), { form.save(false) }, Modifier.weight(1f), enabled = canSave)
+                QuetailButton(if (form.existing) uiStr(R.string.ma_save) else uiStr(R.string.ma_commit), { form.save(false) }, Modifier.weight(1f), enabled = canSave)
             }
             // ⚠️ 经营那条常驻校验位（recomputeRule）：人手改过不含税、而它和自动值对不上时说一句 —— 它不拦保存。
             form.bizDriftNote?.let { Text(it, color = c.warningText, style = TextStyle(fontSize = 11.5.sp, lineHeight = 17.8.sp)) }

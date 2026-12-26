@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.phrases
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -99,6 +99,18 @@ class PhraseSyncRulesTest {
         assertTrue(PhraseSyncRules.maxRounds >= 2)
     }
 
+    @Test fun freshClientRecoversRowsAndDeletions() = runBlocking {
+        val server = FakeServer()
+        server.items["A"] = FakePhrase("A", "服务器上的常用语", 10)
+        server.tombs["B"] = FakeTomb("B", 20)
+        val fresh = FakeStore(server, this)
+        fresh.sync()
+        assertEquals(listOf("A"), fresh.ids)
+        assertEquals(listOf("B"), fresh.tombIds)
+        assertEquals("服务器上的常用语", fresh.items.single().content)
+        assertEquals(PhraseSyncRules.Outcome.Applied, fresh.lastOutcome)
+    }
+
     @Test fun issueRepro() = runBlocking {
         val s = seeded(this)
         s.server.duringFlight.add { s.delete("B"); s.add("C", "途中新建的那段话") }
@@ -172,7 +184,7 @@ class PhraseSyncRulesTest {
         assertEquals(2 + PhraseSyncRules.maxRounds, s.server.items.size)
     }
 
-    // MARK: umbra-pc#83：内容与顺序分开盖戳（真的 Phrase 与真的 stamp）
+    // MARK: quetail-pc#83：内容与顺序分开盖戳（真的 Phrase 与真的 stamp）
 
     private fun P(id: String, order: Int, ts: Long = 100, content: String? = null) =
         Phrase(id, id.uppercase(), content ?: "c-$id", null, order, ts)
@@ -237,9 +249,9 @@ class PhraseSyncRulesTest {
     }
 
     @Test fun wire() {
-        val p = Phrase.decode(UmbraJson.parseToJsonElement("""{"id":"a","name":"A","content":"c","order":0,"updatedAt":123}"""))!!
+        val p = Phrase.decode(QuetailJson.parseToJsonElement("""{"id":"a","name":"A","content":"c","order":0,"updatedAt":123}"""))!!
         assertEquals("a", p.id); assertNull(p.orderUpdatedAt); assertEquals(123L, p.orderStamp)
-        assertEquals(456L, Phrase.decode(UmbraJson.parseToJsonElement("""{"id":"a","name":"A","content":"c","keyword":"","order":0,"updatedAt":123,"orderUpdatedAt":456}"""))!!.orderStamp)
+        assertEquals(456L, Phrase.decode(QuetailJson.parseToJsonElement("""{"id":"a","name":"A","content":"c","keyword":"","order":0,"updatedAt":123,"orderUpdatedAt":456}"""))!!.orderStamp)
         assertEquals(123L, p.wire()["orderUpdatedAt"]!!.jsonPrimitive.long)
         val q = P("q", 3, 100).copy(orderUpdatedAt = 777)
         assertEquals(777L, q.wire()["orderUpdatedAt"]!!.jsonPrimitive.long)
@@ -248,11 +260,11 @@ class PhraseSyncRulesTest {
         assertEquals("日报", P("k", 0).copy(keyword = "日报").wire()["keyword"]!!.jsonPrimitive.content)
         assertEquals(777L, PhraseBundle.decodeLossy(PhraseBundle(listOf(q), emptyList()).encode())!!.first.items.first().orderUpdatedAt)
         // 逐条丢坏、deleted 缺键当空。
-        val lossy = PhraseBundle.decodeLossy(UmbraJson.parseToJsonElement("""{"items":[{"id":"a","name":"A","content":"c","order":0,"updatedAt":1},{"id":"b"}]}"""))!!
+        val lossy = PhraseBundle.decodeLossy(QuetailJson.parseToJsonElement("""{"items":[{"id":"a","name":"A","content":"c","order":0,"updatedAt":1},{"id":"b"}]}"""))!!
         assertEquals(listOf("a"), lossy.first.items.map { it.id }); assertTrue(lossy.second); assertTrue(lossy.first.deleted.isEmpty())
     }
 
-    /** umbra-pc#83 端到端：B 改了 x 的内容；本机拿着旧内容拖了一下顺序 → x 的内容是 B 的、顺序是本机的。 */
+    /** quetail-pc#83 端到端：B 改了 x 的内容；本机拿着旧内容拖了一下顺序 → x 的内容是 B 的、顺序是本机的。 */
     @Test fun pc83() {
         val server = linkedMapOf<String, Phrase>()
         fun serverSync(items: List<Phrase>): List<Phrase> {

@@ -2,7 +2,7 @@
 //
 // ⚠️ 纯 Kotlin，不 import android.*：由 MoneyAmountKitTest 真跑。
 // iOS 那边原来待在一个 import 了 SwiftUI 的文件里，编不进用例 ——
-// 于是从来没有人喂过它一个 17 位的数，直到它在用户手上崩了（umbra-ios#36）。
+// 于是从来没有人喂过它一个 17 位的数，直到它在用户手上崩了（quetail-ios#36）。
 package com.geek.quetail.feature.money
 
 /**

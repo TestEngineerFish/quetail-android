@@ -1,4 +1,4 @@
-// 聊天里的图片消息：画和选（iOS: Features/Chat/UmbraImages.swift）。发和传在 ChatStore（sendImages / runUpload）。
+// 聊天里的图片消息：画和选（iOS: Features/Chat/QuetailImages.swift）。发和传在 ChatStore（sendImages / runUpload）。
 //
 // 三条稿定的规矩：①图文分条；②一条 = N 张图，不是 N 条（预览器里左右切的就是这一条里的图）；
 // ③多张走固定格子（3 列 68），不按比例排。
@@ -69,17 +69,17 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.SubcomposeAsyncImage
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraAttGonePlaceholder
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFixedColors
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.designsystem.QuetailAttGonePlaceholder
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFixedColors
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.navigation.QuetailSheet
 import com.geek.quetail.net.ImageTier
 import com.geek.quetail.net.PreparedImage
 import com.geek.quetail.net.ServerSettings
-import com.geek.quetail.net.UmbraImages
+import com.geek.quetail.net.QuetailImages
 import com.geek.quetail.net.Uploads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -100,7 +100,7 @@ object ChatImageMetric {
 }
 
 /** 字节 →「1.8 MB」。不足 0.1 MB 的也照 MB 说 —— 单位一致才好比大小。 */
-fun umbraMB(n: Int): String = String.format(Locale.ROOT, "%.1f MB", maxOf(0, n) / 1_048_576.0)
+fun quetailMB(n: Int): String = String.format(Locale.ROOT, "%.1f MB", maxOf(0, n) / 1_048_576.0)
 
 /** 还没发出去、攒在输入框上方那条里的一张图。超限那张**留在条里标红**，不吞掉（吞掉会以为没选中）。 */
 data class PendingImage(val id: String = UUID.randomUUID().toString(), val data: ByteArray, val prep: PreparedImage? = null) {
@@ -163,7 +163,7 @@ fun rememberLocalBitmap(data: ByteArray): ImageBitmap? {
 /** 一条图片消息的气泡：单图按比例长边 220；多图 3 列固定 68 格外套一层气泡底。 */
 @Composable
 fun ImageBubble(b: ChatBlock.Image, onOpen: (Int) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val failed = b.state == ImageState.Failed
     val border = if (failed) c.danger else c.borderSoft
     if (b.count == 1) {
@@ -171,7 +171,7 @@ fun ImageBubble(b: ChatBlock.Image, onOpen: (Int) -> Unit) {
         val r = b.ratioHint ?: (4f / 3f)
         val (w, h) = if (r >= 1) ChatImageMetric.SINGLE_MAX to ChatImageMetric.SINGLE_MAX / r else ChatImageMetric.SINGLE_MAX * r to ChatImageMetric.SINGLE_MAX
         val shape = bubbleShape(true)
-        Box(Modifier.size(w, h).alpha(if (failed) 0.55f else 1f).clip(shape).background(c.userBubble).border(UmbraDimens.borderW, border, shape)) {
+        Box(Modifier.size(w, h).alpha(if (failed) 0.55f else 1f).clip(shape).background(c.userBubble).border(QuetailDimens.borderW, border, shape)) {
             Cell(b, 0, true, onOpen)
         }
     } else {
@@ -184,7 +184,7 @@ fun ImageBubble(b: ChatBlock.Image, onOpen: (Int) -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(ChatImageMetric.GRID_GAP)) {
                     row.forEach { i ->
                         val shape = RoundedCornerShape(8.dp)
-                        Box(Modifier.size(ChatImageMetric.CELL).clip(shape).background(c.chip).border(UmbraDimens.borderW, border, shape)) { Cell(b, i, false, onOpen) }
+                        Box(Modifier.size(ChatImageMetric.CELL).clip(shape).background(c.chip).border(QuetailDimens.borderW, border, shape)) { Cell(b, i, false, onOpen) }
                     }
                 }
             }
@@ -199,9 +199,9 @@ private fun Cell(b: ChatBlock.Image, i: Int, single: Boolean, onOpen: (Int) -> U
     Box(Modifier.fillMaxSize().clickable(enabled = frac == null) { onOpen(i) }) {
         if (i < b.atts.size) {
             SubcomposeAsyncImage(
-                model = UmbraImages.fileUrl(b.atts[i]), imageLoader = UmbraImages.loader, contentDescription = null,
+                model = QuetailImages.fileUrl(b.atts[i]), imageLoader = QuetailImages.loader, contentDescription = null,
                 contentScale = if (single) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize(),
-                error = { UmbraAttGonePlaceholder() },
+                error = { QuetailAttGonePlaceholder() },
             )
         } else if (i < b.data.size) {
             rememberLocalBitmap(b.data[i])?.let {
@@ -222,7 +222,7 @@ private fun uploadFrac(b: ChatBlock.Image, i: Int): Float? {
 /** 上传罩：半透明底 + 白色**确定型**进度环 + 百分比（有真百分比就别用旋转弧）。 */
 @Composable
 private fun UploadVeil(frac: Float) {
-    Box(Modifier.fillMaxSize().background(UmbraFixedColors.viewerBg.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(QuetailFixedColors.viewerBg.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val white = Color.White
             Canvas(Modifier.size(27.dp)) {
@@ -241,7 +241,7 @@ private fun UploadVeil(frac: Float) {
  */
 @Composable
 fun PendingStrip(items: List<PendingImage>, onItems: (List<PendingImage>) -> Unit, tierOnce: ImageTier?, onTierOnce: (ImageTier?) -> Unit, origin: Boolean, onOrigin: (Boolean) -> Unit, onAdd: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     // settingsChatTier / longEdge 读的是 ServerSettings 快照：冷启动直接分享图进来时设置还没拉到、或经 socket 改了档位，
     // 不订阅的话这一行一直停在「只有大小」、也不会按档位重算。订阅并经由它们读。
     val settings by ServerSettings.settings.collectAsState()
@@ -275,7 +275,7 @@ fun PendingStrip(items: List<PendingImage>, onItems: (List<PendingImage>) -> Uni
                         drawRoundRect(dash, cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()),
                             style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
                     }
-                    UmbraIcon(UmbraIconPaths.plus, if (full) c.faint else c.muted, size = 18.dp)
+                    QuetailIcon(QuetailIconPaths.plus, if (full) c.faint else c.muted, size = 18.dp)
                 }
             }
             Spacer(Modifier.width(8.dp))
@@ -291,12 +291,12 @@ fun PendingStrip(items: List<PendingImage>, onItems: (List<PendingImage>) -> Uni
             )
             Spacer(Modifier.weight(1f))
             Row(
-                Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Checkbox) { onOrigin(!origin) },
+                Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Checkbox) { onOrigin(!origin) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val shape = RoundedCornerShape(4.dp)
-                Box(Modifier.size(14.dp).clip(shape).background(if (origin) c.orange else Color.Transparent).border(UmbraDimens.borderW, if (origin) c.orange else c.border, shape), contentAlignment = Alignment.Center) {
-                    if (origin) UmbraIcon(UmbraIconPaths.check, c.onAccent, size = 10.dp, strokeWidth = 2.6f)
+                Box(Modifier.size(14.dp).clip(shape).background(if (origin) c.orange else Color.Transparent).border(QuetailDimens.borderW, if (origin) c.orange else c.border, shape), contentAlignment = Alignment.Center) {
+                    if (origin) QuetailIcon(QuetailIconPaths.check, c.onAccent, size = 10.dp, strokeWidth = 2.6f)
                 }
                 Spacer(Modifier.width(5.dp))
                 Text(stringResource(R.string.imgQ_tierOrigin), color = if (origin) c.orangeText else c.muted, style = TextStyle(fontSize = 11.sp))
@@ -304,9 +304,9 @@ fun PendingStrip(items: List<PendingImage>, onItems: (List<PendingImage>) -> Uni
         }
         items.indexOfFirst { it.oversize }.takeIf { it >= 0 }?.let { bad ->
             Row(verticalAlignment = Alignment.Top) {
-                UmbraIcon(UmbraIconPaths.alertTriangle, c.dangerText, Modifier.padding(top = 2.dp), size = 13.dp)
+                QuetailIcon(QuetailIconPaths.alertTriangle, c.dangerText, Modifier.padding(top = 2.dp), size = 13.dp)
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.chat_img_oversize, bad + 1, umbraMB(items[bad].bytes), umbraMB(ChatImageMetric.MAX_BYTES)), color = c.dangerText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.6.sp))
+                Text(stringResource(R.string.chat_img_oversize, bad + 1, quetailMB(items[bad].bytes), quetailMB(ChatImageMetric.MAX_BYTES)), color = c.dangerText, style = TextStyle(fontSize = 12.sp, lineHeight = 18.6.sp))
             }
         }
     }
@@ -323,33 +323,33 @@ private fun <T> rememberUpdated(v: T): androidx.compose.runtime.State<T> {
 @Composable
 private fun entryText(items: List<PendingImage>, tier: ImageTier?): String {
     val before = items.sumOf { it.bytes }
-    if (tier == null) return umbraMB(before)
-    if (!items.all { it.prep != null }) return "${umbraMB(before)} → ${stringResource(R.string.chat_imgSizing)}"
+    if (tier == null) return quetailMB(before)
+    if (!items.all { it.prep != null }) return "${quetailMB(before)} → ${stringResource(R.string.chat_imgSizing)}"
     val after = items.sumOf { it.prep?.after ?: it.bytes }
     val px = ChatStore.longEdge(tier)
     val tail = if (tier == ImageTier.Origin || px == null) tierLabel(tier) else "${tierLabel(tier)} $px"
-    return "${umbraMB(before)} → ${umbraMB(after)} · $tail"
+    return "${quetailMB(before)} → ${quetailMB(after)} · $tail"
 }
 
 /** 「改这一次」：弹出四档，选完只改这一条消息，不动设置。 */
 private fun pickTierOnce(cur: ImageTier?, onPick: (ImageTier) -> Unit) {
-    AppGraph.router.present(UmbraSheet("chat-tier-once") { dismiss ->
-        val c = UmbraTheme.colors
-        Column(Modifier.fillMaxWidth().padding(horizontal = UmbraDimens.pagePadX).padding(bottom = 24.dp)) {
+    AppGraph.router.present(QuetailSheet("chat-tier-once") { dismiss ->
+        val c = QuetailTheme.colors
+        Column(Modifier.fillMaxWidth().padding(horizontal = QuetailDimens.pagePadX).padding(bottom = 24.dp)) {
             Text(stringResource(R.string.chat_imgTierOnce), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.chat_imgTierOnceNote), color = c.muted, style = TextStyle(fontSize = 13.sp))
             Spacer(Modifier.height(12.dp))
             ImageTier.entries.forEach { t ->
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = UmbraDimens.rowMinHSub).clickable { onPick(t); dismiss() }.padding(vertical = 8.dp),
+                    Modifier.fillMaxWidth().heightIn(min = QuetailDimens.rowMinHSub).clickable { onPick(t); dismiss() }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(tierLabel(t), color = c.text, style = TextStyle(fontSize = 16.sp))
                         tierHintPlain(t)?.let { Text(it, color = c.muted, style = TextStyle(fontSize = 13.sp)) }
                     }
-                    if (t == cur) UmbraIcon(UmbraIconPaths.check, c.orange, size = 18.dp)
+                    if (t == cur) QuetailIcon(QuetailIconPaths.check, c.orange, size = 18.dp)
                 }
             }
         }
@@ -358,20 +358,20 @@ private fun pickTierOnce(cur: ImageTier?, onPick: (ImageTier) -> Unit) {
 
 @Composable
 private fun Thumb(p: PendingImage, onRemove: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(10.dp)
     Box(Modifier.size(ChatImageMetric.PENDING)) {
-        Box(Modifier.fillMaxSize().clip(shape).background(c.chip).border(UmbraDimens.borderW, if (p.oversize) c.danger else c.borderSoft, shape)) {
+        Box(Modifier.fillMaxSize().clip(shape).background(c.chip).border(QuetailDimens.borderW, if (p.oversize) c.danger else c.borderSoft, shape)) {
             rememberLocalBitmap(p.data)?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
         }
         // 贴角 44 热区的「摘掉这张」（视觉 20 的圆，热区靠外框撑）
         Box(
-            Modifier.align(Alignment.TopEnd).size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onRemove)
+            Modifier.align(Alignment.TopEnd).size(QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onRemove)
                 .semantics { contentDescription = AppGraph.context.getString(R.string.chat_img_remove) },
             contentAlignment = Alignment.TopEnd,
         ) {
-            Box(Modifier.padding(4.dp).size(20.dp).clip(CircleShape).background(UmbraTheme.colors.toastGlass), contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.x, UmbraFixedColors.onNavText, size = 11.dp, strokeWidth = 2.4f)
+            Box(Modifier.padding(4.dp).size(20.dp).clip(CircleShape).background(QuetailTheme.colors.toastGlass), contentAlignment = Alignment.Center) {
+                QuetailIcon(QuetailIconPaths.x, QuetailFixedColors.onNavText, size = 11.dp, strokeWidth = 2.4f)
             }
         }
     }
@@ -385,12 +385,12 @@ data class ViewerGroup(val items: List<Pair<String, String>>, val start: Int)
 fun ImageViewer(group: ViewerGroup, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val pager = rememberPagerState(initialPage = group.start) { group.items.size }
-        Box(Modifier.fillMaxSize().background(UmbraFixedColors.viewerBg)) {
+        Box(Modifier.fillMaxSize().background(QuetailFixedColors.viewerBg)) {
             HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
                 var scale by remember { mutableFloatStateOf(1f) }
                 var offset by remember { mutableStateOf(Offset.Zero) }
                 SubcomposeAsyncImage(
-                    model = group.items[page].first, imageLoader = UmbraImages.loader, contentDescription = group.items[page].second,
+                    model = group.items[page].first, imageLoader = QuetailImages.loader, contentDescription = group.items[page].second,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
                         .pointerInput(Unit) {
@@ -400,16 +400,16 @@ fun ImageViewer(group: ViewerGroup, onClose: () -> Unit) {
                             }
                         }
                         .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
-                    error = { UmbraAttGonePlaceholder() },
+                    error = { QuetailAttGonePlaceholder() },
                 )
             }
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClose).semantics { contentDescription = AppGraph.context.getString(R.string.common_close) }, contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.x, UmbraFixedColors.onNavText, size = 20.dp)
+                Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onClose).semantics { contentDescription = AppGraph.context.getString(R.string.common_close) }, contentAlignment = Alignment.Center) {
+                    QuetailIcon(QuetailIconPaths.x, QuetailFixedColors.onNavText, size = 20.dp)
                 }
                 Spacer(Modifier.weight(1f))
                 // 一组里只有一项时翻页条不出
-                if (group.items.size > 1) Text("${pager.currentPage + 1} / ${group.items.size}", color = UmbraFixedColors.onNavText, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp))
+                if (group.items.size > 1) Text("${pager.currentPage + 1} / ${group.items.size}", color = QuetailFixedColors.onNavText, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp))
                 Spacer(Modifier.width(12.dp))
             }
         }

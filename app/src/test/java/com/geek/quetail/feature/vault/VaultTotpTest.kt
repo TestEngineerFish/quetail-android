@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * 两步验证码（TOTP）—— 逐条翻译 iOS `Tools/swifttests/VaultTOTPTests.swift`（umbra-ios#87）。
+ * 两步验证码（TOTP）—— 逐条翻译 iOS `Tools/swifttests/VaultTOTPTests.swift`（quetail-ios#87）。
  *
  * #87 的失败形状是崩溃：`digits=10` 过了旧闸、整型连乘溢出。这里拿 RFC 6238 附录 B 三种算法的向量证明算得对，
  * 再拿越界位数 / 周期各喂一次证明回 null、不崩。时间是毫秒（Android 的 `nowMs`），iOS 的秒 × 1000。

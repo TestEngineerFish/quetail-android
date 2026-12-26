@@ -1,9 +1,9 @@
-// 中号桌面小组件 · 今天的提醒（iOS: UmbraWidgets/UmbraReminderWidget.swift，规范增补 4.3）。
+// 中号桌面小组件 · 今天的提醒（iOS: QuetailWidgets/QuetailReminderWidget.swift，规范增补 4.3）。
 //
 // 行数（设计侧第 199 封答复第 10 条，出图 #10）：最小 = 默认 4×2，放 2 行 +「还有 N 条」（正好 3 条时直接显示第三行）；
 // 可拉高到 4×4，按可用高度逐行加，最多 6 行，超出仍「还有 N 条」收尾（TaskNotifyRules.reminderSlots / reminderRows）。
 // 勾选圈只作展示（小组件不做写操作），点整卡进提醒列表。
-// 已过期的圈转 danger、时间转 dangerText 并标「已过期」。**每一帧按这一刻现算**「已过期 + 今天」（umbra-ios#85）。
+// 已过期的圈转 danger、时间转 dangerText 并标「已过期」。**每一帧按这一刻现算**「已过期 + 今天」（quetail-ios#85）。
 // 提醒是本地功能（2026-10-10）：不看登录，未登录照画。
 //
 // Android 差异：和主 App 同进程，不落提醒快照文件 —— 直接读 ReminderStore（启动时 ReminderModule 已从磁盘载入），

@@ -1,11 +1,11 @@
 // 远程会话页（控制端，需求 §6.4 / §11.2 / §14.7）—— 照搬 iOS `Features/Remote/RemoteSessionView.swift`：
 // 全屏画面 + 手势层 + 可自动隐藏的两行浮起工具条（横屏拆成左列工具 + 右上状态）+ 修饰键栏 + 接管条 + 快照浮条
 // + 等待页 / 覆盖卡（连接中 / 重连中 / 已结束 / 没连上）+ 「对方当前窗口受保护」占位 + 无人值守整页（生物识别 → PIN → 核对短码）。
-// 形制照设计侧批次 262 iOS 稿 02–05（tokens remoteControl.iosSession / overlays），数值收在 designsystem/UmbraRemoteTokens.kt。
+// 形制照设计侧批次 262 iOS 稿 02–05（tokens remoteControl.iosSession / overlays），数值收在 designsystem/QuetailRemoteTokens.kt。
 //
-// ⚠️ 这一屏**不用 `UmbraScreen`**（工程约定「页面骨架」那条的例外，理由同 iOS）：
+// ⚠️ 这一屏**不用 `QuetailScreen`**（工程约定「页面骨架」那条的例外，理由同 iOS）：
 //   · 它不是导航栈里的一页，是外壳上的全屏层 —— 画面要铺满到状态栏和导航条底下；
-//   · `UmbraScreen` 的根是可滚动列表，自带下拉刷新 / 滚动 —— 这一屏上每一下点、每一下拖都是发给另一台电脑的鼠标动作；
+//   · `QuetailScreen` 的根是可滚动列表，自带下拉刷新 / 滚动 —— 这一屏上每一下点、每一下拖都是发给另一台电脑的鼠标动作；
 //   · 修饰键栏画在页面内容里、贴着键盘上沿（`WindowInsets.safeDrawing` 含 IME）。
 //
 // 手势（RC-4.5）由一个自写的 pointerInput 状态机接（[remoteGestures]）：Compose 自带的 detectTapGestures /
@@ -108,14 +108,14 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.FragmentActivity
 import com.geek.quetail.R
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFixedColors
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraRemoteColors
-import com.geek.quetail.designsystem.UmbraRemoteDimens
-import com.geek.quetail.designsystem.UmbraRemoteType
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFixedColors
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailRemoteColors
+import com.geek.quetail.designsystem.QuetailRemoteDimens
+import com.geek.quetail.designsystem.QuetailRemoteType
+import com.geek.quetail.designsystem.QuetailTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -513,7 +513,7 @@ internal fun RemoteSessionView(client: RemoteClient) {
         if (keyboardOn) setKeyboard(false) else RemoteCenter.close()
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(UmbraRemoteColors.stage)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(QuetailRemoteColors.stage)) {
         // 横屏（iOS 稿 04）：手机横过来时可用高度明显矮于宽度。平板两向都够大，照竖屏那一套画（同 iOS iPad 走 regular）。
         val landscape = maxWidth > maxHeight && maxHeight < 500.dp
         RemoteScreen(client, input, keyboardOn, scope, onTouch = { touched() }, onLongPress = {
@@ -534,7 +534,7 @@ internal fun RemoteSessionView(client: RemoteClient) {
             Spacer(Modifier.weight(1f))
             if (input.trackpad && client.mode == "control" && !client.snapshotMode && client.phase == RemoteClient.Phase.Active && !landscape) {
                 Text(
-                    stringResource(R.string.remote_trackpad_hint), color = UmbraRemoteColors.fgHint, style = UmbraRemoteType.trackpadHint,
+                    stringResource(R.string.remote_trackpad_hint), color = QuetailRemoteColors.fgHint, style = QuetailRemoteType.trackpadHint,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 )
             }
@@ -551,11 +551,11 @@ internal fun RemoteSessionView(client: RemoteClient) {
     if (showFiles) {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
-            onDismissRequest = { showFiles = false }, sheetState = state, containerColor = UmbraTheme.colors.bg,
-            shape = RoundedCornerShape(topStart = UmbraDimens.radiusSheet, topEnd = UmbraDimens.radiusSheet),
+            onDismissRequest = { showFiles = false }, sheetState = state, containerColor = QuetailTheme.colors.bg,
+            shape = RoundedCornerShape(topStart = QuetailDimens.radiusSheet, topEnd = QuetailDimens.radiusSheet),
             // 把手 36×4、圆角 999、border 色（设计侧 199 答复第 6 条，同外壳那张）。
             dragHandle = {
-                Box(Modifier.padding(top = 10.dp, bottom = 6.dp).size(36.dp, 4.dp).clip(RoundedCornerShape(50)).background(UmbraTheme.colors.border))
+                Box(Modifier.padding(top = 10.dp, bottom = 6.dp).size(36.dp, 4.dp).clip(RoundedCornerShape(50)).background(QuetailTheme.colors.border))
             },
         ) { RemoteFilesView(client) { showFiles = false } }
     }
@@ -615,8 +615,8 @@ private fun RemoteScreen(
         if (input.trackpad && client.mode == "control") {
             val cpos = RemoteGeometry.toView(input.cursor, view, client.frameSize, input.zoom, input.pan)
             Box(Modifier.fillMaxSize()) {
-                UmbraIcon(
-                    RemoteIcons.pointer, UmbraRemoteColors.fg, size = UmbraRemoteDimens.cursor,
+                QuetailIcon(
+                    RemoteIcons.pointer, QuetailRemoteColors.fg, size = QuetailRemoteDimens.cursor,
                     // Lucide 箭头的尖在 (3,3)/24：挪回来，让尖正好落在光标的帧坐标上。
                     modifier = Modifier.offset((cpos.x - 3).dp, (cpos.y - 3).dp),
                 )
@@ -751,7 +751,7 @@ private fun sessionTools(
     val control = client.mode == "control" && !client.snapshotMode
     val out = mutableListOf<Tool>()
     out += Tool(
-        "display", UmbraIconPaths.deviceDesktop, stringResource(R.string.remote_bar_display), enabled = client.displays.size > 1,
+        "display", QuetailIconPaths.deviceDesktop, stringResource(R.string.remote_bar_display), enabled = client.displays.size > 1,
         menu = client.displays.mapIndexed { i, d ->
             BarMenuItem(d.name.ifEmpty { stringResource(R.string.remote_display_n, i + 1) }, d.id == client.currentDisplay) {
                 client.selectDisplay(d.id); input.resetZoom()
@@ -771,12 +771,12 @@ private fun sessionTools(
         stringResource(if (input.trackpad) R.string.remote_bar_trackpad else R.string.remote_bar_touch),
         on = input.trackpad, enabled = control, action = { input.trackpad = !input.trackpad },
     )
-    out += Tool("keyboard", UmbraIconPaths.keyboard, stringResource(R.string.remote_bar_keyboard), on = keyboardOn, enabled = control, action = onKeyboard)
+    out += Tool("keyboard", QuetailIconPaths.keyboard, stringResource(R.string.remote_bar_keyboard), on = keyboardOn, enabled = control, action = onKeyboard)
     out += Tool("clip", RemoteIcons.clipboard, stringResource(R.string.remote_bar_clipboard), enabled = live, menu = listOf(
         BarMenuItem(stringResource(R.string.remote_clip_send), false) { client.sendClipboard() },
         BarMenuItem(stringResource(R.string.remote_clip_get), false) { client.fetchClipboard() },
     ))
-    out += Tool("files", UmbraIconPaths.folder, stringResource(R.string.remote_bar_files), enabled = live, action = onFiles)
+    out += Tool("files", QuetailIconPaths.folder, stringResource(R.string.remote_bar_files), enabled = live, action = onFiles)
     return out
 }
 
@@ -789,7 +789,7 @@ private fun sessionTools(
 private fun TopBar(client: RemoteClient, input: RemoteInputModel, tools: List<Tool>, onTouch: () -> Unit) {
     Column(
         Modifier.padding(horizontal = 8.dp).padding(top = 4.dp).fillMaxWidth()
-            .clip(RoundedCornerShape(UmbraRemoteDimens.barRadius)).background(UmbraRemoteColors.takeoverBg.copy(alpha = UmbraRemoteColors.barAlpha))
+            .clip(RoundedCornerShape(QuetailRemoteDimens.barRadius)).background(QuetailRemoteColors.takeoverBg.copy(alpha = QuetailRemoteColors.barAlpha))
             .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 2.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -815,8 +815,8 @@ private fun TopBar(client: RemoteClient, input: RemoteInputModel, tools: List<To
 private fun LandscapeBar(client: RemoteClient, input: RemoteInputModel, tools: List<Tool>, onTouch: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(top = 4.dp), verticalAlignment = Alignment.Top) {
         Column(
-            Modifier.padding(top = 40.dp).width(UmbraRemoteDimens.sideColumnW)
-                .clip(RoundedCornerShape(UmbraRemoteDimens.barRadius)).background(UmbraRemoteColors.takeoverBg.copy(alpha = UmbraRemoteColors.barAlpha))
+            Modifier.padding(top = 40.dp).width(QuetailRemoteDimens.sideColumnW)
+                .clip(RoundedCornerShape(QuetailRemoteDimens.barRadius)).background(QuetailRemoteColors.takeoverBg.copy(alpha = QuetailRemoteColors.barAlpha))
                 .verticalScroll(rememberScrollState()).padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -837,10 +837,10 @@ private fun LandscapeBar(client: RemoteClient, input: RemoteInputModel, tools: L
 @Composable
 private fun ToolButton(t: Tool, onTouch: () -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Box {
         Box(
-            Modifier.size(UmbraDimens.tapMin).alpha(if (t.enabled) 1f else UmbraRemoteColors.disabledAlpha)
+            Modifier.size(QuetailDimens.tapMin).alpha(if (t.enabled) 1f else QuetailRemoteColors.disabledAlpha)
                 .clickable(enabled = t.enabled, role = Role.Button) {
                     if (t.menu != null) open = true else { t.action?.invoke(); onTouch() }
                 }
@@ -848,16 +848,16 @@ private fun ToolButton(t: Tool, onTouch: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                Modifier.size(UmbraRemoteDimens.toolFace).clip(CircleShape).background(if (t.on) c.orange else Color.Transparent),
+                Modifier.size(QuetailRemoteDimens.toolFace).clip(CircleShape).background(if (t.on) c.orange else Color.Transparent),
                 contentAlignment = Alignment.Center,
-            ) { UmbraIcon(t.icon, if (t.on) c.onAccent else UmbraRemoteColors.fgTool, size = UmbraRemoteDimens.toolIcon) }
+            ) { QuetailIcon(t.icon, if (t.on) c.onAccent else QuetailRemoteColors.fgTool, size = QuetailRemoteDimens.toolIcon) }
         }
         t.menu?.let { items ->
             DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                 items.forEach { item ->
                     DropdownMenuItem(
                         text = { Text(item.label, color = c.text) },
-                        trailingIcon = if (item.checked) { { UmbraIcon(UmbraIconPaths.check, c.orangeText, size = 18.dp) } } else null,
+                        trailingIcon = if (item.checked) { { QuetailIcon(QuetailIconPaths.check, c.orangeText, size = 18.dp) } } else null,
                         onClick = { open = false; item.action(); onTouch() },
                     )
                 }
@@ -867,7 +867,7 @@ private fun ToolButton(t: Tool, onTouch: () -> Unit) {
 }
 
 /** 胶囊的热区：视觉 32 高，上下各补到 48（同 iOS 的正负一对）。 */
-private fun Modifier.pillHit(): Modifier = heightIn(min = UmbraDimens.tapMin)
+private fun Modifier.pillHit(): Modifier = heightIn(min = QuetailDimens.tapMin)
 
 /** ［结束］：白 14% 底胶囊，高 32、热区 48。 */
 @Composable
@@ -878,9 +878,9 @@ private fun EndPill() {
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.height(UmbraRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(UmbraRemoteColors.pillStrong).padding(horizontal = 12.dp),
+            Modifier.height(QuetailRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(QuetailRemoteColors.pillStrong).padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center,
-        ) { Text(stringResource(R.string.remote_bar_endShort), color = UmbraRemoteColors.fg, style = UmbraRemoteType.endPill) }
+        ) { Text(stringResource(R.string.remote_bar_endShort), color = QuetailRemoteColors.fg, style = QuetailRemoteType.endPill) }
     }
 }
 
@@ -898,13 +898,13 @@ private fun LinkPill(client: RemoteClient, modifier: Modifier = Modifier) {
     if (rtt != null && !client.snapshotMode) parts += "$rtt ms"
     val text = parts.joinToString(" · ")
     Row(
-        modifier.height(UmbraRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(UmbraRemoteColors.pillSoft).padding(horizontal = 10.dp)
+        modifier.height(QuetailRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(QuetailRemoteColors.pillSoft).padding(horizontal = 10.dp)
             .semantics(mergeDescendants = true) { contentDescription = text },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(UmbraRemoteDimens.linkDot).clip(CircleShape).background(if (client.snapshotMode) UmbraRemoteColors.tierControl else UmbraRemoteColors.tierView))
+        Box(Modifier.size(QuetailRemoteDimens.linkDot).clip(CircleShape).background(if (client.snapshotMode) QuetailRemoteColors.tierControl else QuetailRemoteColors.tierView))
         Spacer(Modifier.width(6.dp))
-        Text(text, color = UmbraRemoteColors.fgLink, style = UmbraRemoteType.linkPill, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, color = QuetailRemoteColors.fgLink, style = QuetailRemoteType.linkPill, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -914,10 +914,10 @@ private fun CodePill(client: RemoteClient) {
     val code = client.safetyCode ?: return
     val a11y = stringResource(R.string.remote_bar_codeA11y, code)
     Box(
-        Modifier.height(UmbraRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(UmbraRemoteColors.pillSoft).padding(horizontal = 10.dp)
+        Modifier.height(QuetailRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(QuetailRemoteColors.pillSoft).padding(horizontal = 10.dp)
             .semantics { contentDescription = a11y },
         contentAlignment = Alignment.Center,
-    ) { Text(code, color = UmbraRemoteColors.fgCode, style = UmbraRemoteType.codePill) }
+    ) { Text(code, color = QuetailRemoteColors.fgCode, style = QuetailRemoteType.codePill) }
 }
 
 /** 「适应屏幕」：放大之后才出的一颗小胶囊（32×32，热区 48）。 */
@@ -925,11 +925,11 @@ private fun CodePill(client: RemoteClient) {
 private fun FitPill(onTouch: () -> Unit, action: () -> Unit) {
     val a11y = stringResource(R.string.remote_bar_fit)
     Box(
-        Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { action(); onTouch() }.semantics { contentDescription = a11y },
+        Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { action(); onTouch() }.semantics { contentDescription = a11y },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(UmbraRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(UmbraRemoteColors.pillSoft), contentAlignment = Alignment.Center) {
-            UmbraIcon(RemoteIcons.fit, UmbraRemoteColors.fg, size = 13.dp)
+        Box(Modifier.size(QuetailRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(QuetailRemoteColors.pillSoft), contentAlignment = Alignment.Center) {
+            QuetailIcon(RemoteIcons.fit, QuetailRemoteColors.fg, size = 13.dp)
         }
     }
 }
@@ -954,11 +954,11 @@ private fun ModeButton(client: RemoteClient, onTouch: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.height(UmbraRemoteDimens.pillH).clip(RoundedCornerShape(50))
-                .background(if (control) UmbraRemoteColors.tierControl.copy(alpha = UmbraRemoteColors.tierControlSoft) else UmbraRemoteColors.tierView.copy(alpha = UmbraRemoteColors.tierViewSoft))
+            Modifier.height(QuetailRemoteDimens.pillH).clip(RoundedCornerShape(50))
+                .background(if (control) QuetailRemoteColors.tierControl.copy(alpha = QuetailRemoteColors.tierControlSoft) else QuetailRemoteColors.tierView.copy(alpha = QuetailRemoteColors.tierViewSoft))
                 .padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center,
-        ) { Text(label, color = if (control) UmbraRemoteColors.tierControlText else UmbraRemoteColors.tierViewText, style = UmbraRemoteType.tierPill) }
+        ) { Text(label, color = if (control) QuetailRemoteColors.tierControlText else QuetailRemoteColors.tierViewText, style = QuetailRemoteType.tierPill) }
     }
 }
 
@@ -968,10 +968,10 @@ private fun RevealHandle(onClick: () -> Unit) {
     val a11y = stringResource(R.string.remote_bar_show)
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(UmbraRemoteDimens.handleHitW, UmbraDimens.tapMin).clickable(onClick = onClick).semantics { contentDescription = a11y },
+            Modifier.size(QuetailRemoteDimens.handleHitW, QuetailDimens.tapMin).clickable(onClick = onClick).semantics { contentDescription = a11y },
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(UmbraRemoteDimens.handleW, UmbraRemoteDimens.handleH).clip(RoundedCornerShape(50)).background(UmbraRemoteColors.handle))
+            Box(Modifier.size(QuetailRemoteDimens.handleW, QuetailRemoteDimens.handleH).clip(RoundedCornerShape(50)).background(QuetailRemoteColors.handle))
         }
     }
 }
@@ -985,18 +985,18 @@ private fun RevealHandle(onClick: () -> Unit) {
 @Composable
 private fun TakeoverBar(client: RemoteClient) {
     Row(
-        Modifier.fillMaxWidth().background(UmbraRemoteColors.takeoverBg).padding(start = 16.dp, end = 12.dp),
+        Modifier.fillMaxWidth().background(QuetailRemoteColors.takeoverBg).padding(start = 16.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(UmbraRemoteDimens.takeoverDot).clip(CircleShape).background(UmbraRemoteColors.tierControl))
+        Box(Modifier.size(QuetailRemoteDimens.takeoverDot).clip(CircleShape).background(QuetailRemoteColors.tierControl))
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.remote_takeover_title), color = UmbraRemoteColors.fg, style = UmbraRemoteType.takeoverTitle, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.remote_takeover_title), color = QuetailRemoteColors.fg, style = QuetailRemoteType.takeoverTitle, maxLines = 1, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(4.dp))
         Box(Modifier.pillHit().clickable(role = Role.Button) { client.handback() }, contentAlignment = Alignment.Center) {
             Box(
-                Modifier.height(UmbraRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(UmbraRemoteColors.pillStrong).padding(horizontal = 12.dp),
+                Modifier.height(QuetailRemoteDimens.pillH).clip(RoundedCornerShape(50)).background(QuetailRemoteColors.pillStrong).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.remote_takeover_handback), color = UmbraRemoteColors.fg, style = UmbraRemoteType.takeoverButton) }
+            ) { Text(stringResource(R.string.remote_takeover_handback), color = QuetailRemoteColors.fg, style = QuetailRemoteType.takeoverButton) }
         }
     }
 }
@@ -1010,24 +1010,24 @@ private fun TakeoverBar(client: RemoteClient) {
  */
 @Composable
 private fun ModifierBar(input: RemoteInputModel, keyboardOn: Boolean, onTouch: () -> Unit) {
-    val shape = RoundedCornerShape(if (keyboardOn) 0.dp else UmbraRemoteDimens.modBarRadius)
+    val shape = RoundedCornerShape(if (keyboardOn) 0.dp else QuetailRemoteDimens.modBarRadius)
     Row(
         Modifier.fillMaxWidth()
-            .padding(horizontal = if (keyboardOn) 0.dp else 8.dp).padding(bottom = if (keyboardOn) 0.dp else UmbraRemoteDimens.modBarBottom)
-            .clip(shape).background(UmbraRemoteColors.takeoverBg.copy(alpha = UmbraRemoteColors.barAlpha))
+            .padding(horizontal = if (keyboardOn) 0.dp else 8.dp).padding(bottom = if (keyboardOn) 0.dp else QuetailRemoteDimens.modBarBottom)
+            .clip(shape).background(QuetailRemoteColors.takeoverBg.copy(alpha = QuetailRemoteColors.barAlpha))
             .horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp),
     ) {
         listOf("cmd" to "⌘", "alt" to "⌥", "ctrl" to "⌃", "shift" to "⇧").forEach { (m, glyph) -> ModKey(input, m, glyph, onTouch) }
         listOf("esc" to "Esc", "tab" to "Tab", "left" to "←", "up" to "↑", "down" to "↓", "right" to "→", "del" to "Del").forEach { (k, label) ->
             Box(
-                Modifier.defaultMinSize(UmbraDimens.tapMin, UmbraDimens.tapMin).clickable(role = Role.Button) { input.special(k); onTouch() },
+                Modifier.defaultMinSize(QuetailDimens.tapMin, QuetailDimens.tapMin).clickable(role = Role.Button) { input.special(k); onTouch() },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    Modifier.defaultMinSize(UmbraRemoteDimens.keyMinW, UmbraRemoteDimens.keyH).clip(RoundedCornerShape(UmbraRemoteDimens.keyRadius))
-                        .background(UmbraRemoteColors.pillSoft).padding(horizontal = 6.dp),
+                    Modifier.defaultMinSize(QuetailRemoteDimens.keyMinW, QuetailRemoteDimens.keyH).clip(RoundedCornerShape(QuetailRemoteDimens.keyRadius))
+                        .background(QuetailRemoteColors.pillSoft).padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text(label, color = UmbraRemoteColors.fgTool, style = if (label.length > 1) UmbraRemoteType.keyCapWord else UmbraRemoteType.keyCap) }
+                ) { Text(label, color = QuetailRemoteColors.fgTool, style = if (label.length > 1) QuetailRemoteType.keyCapWord else QuetailRemoteType.keyCap) }
             }
         }
     }
@@ -1035,7 +1035,7 @@ private fun ModifierBar(input: RemoteInputModel, keyboardOn: Boolean, onTouch: (
 
 @Composable
 private fun ModKey(input: RemoteInputModel, m: String, glyph: String, onTouch: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val lv = input.mods.level(m)
     val name = remoteString(RemoteCopy.modKey(m))
     val state = stringResource(
@@ -1046,17 +1046,17 @@ private fun ModKey(input: RemoteInputModel, m: String, glyph: String, onTouch: (
         },
     )
     Box(
-        Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { input.tapModifier(m); onTouch() }
+        Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { input.tapModifier(m); onTouch() }
             .semantics { contentDescription = name; stateDescription = state },
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.defaultMinSize(UmbraRemoteDimens.keyMinW, UmbraRemoteDimens.keyH).clip(RoundedCornerShape(UmbraRemoteDimens.keyRadius))
+            Modifier.defaultMinSize(QuetailRemoteDimens.keyMinW, QuetailRemoteDimens.keyH).clip(RoundedCornerShape(QuetailRemoteDimens.keyRadius))
                 .background(
                     when (lv) {
                         RemoteModifiers.Level.Locked -> c.orange
-                        RemoteModifiers.Level.Once -> c.orange.copy(alpha = UmbraRemoteColors.modOnceAlpha)
-                        RemoteModifiers.Level.Off -> UmbraRemoteColors.pillSoft
+                        RemoteModifiers.Level.Once -> c.orange.copy(alpha = QuetailRemoteColors.modOnceAlpha)
+                        RemoteModifiers.Level.Off -> QuetailRemoteColors.pillSoft
                     },
                 ),
             contentAlignment = Alignment.Center,
@@ -1064,15 +1064,15 @@ private fun ModKey(input: RemoteInputModel, m: String, glyph: String, onTouch: (
             Text(
                 glyph,
                 color = when (lv) {
-                    RemoteModifiers.Level.Off -> UmbraRemoteColors.fgTool
-                    RemoteModifiers.Level.Once -> UmbraFixedColors.onNavAccent
+                    RemoteModifiers.Level.Off -> QuetailRemoteColors.fgTool
+                    RemoteModifiers.Level.Once -> QuetailFixedColors.onNavAccent
                     RemoteModifiers.Level.Locked -> c.onAccent
                 },
-                style = if (lv == RemoteModifiers.Level.Off) UmbraRemoteType.modKey else UmbraRemoteType.modKeyOn,
+                style = if (lv == RemoteModifiers.Level.Off) QuetailRemoteType.modKey else QuetailRemoteType.modKeyOn,
             )
             // 锁定那一档底边一道亮线（稿 inset 0 -2 白 55%）：和「只管一次」一眼分得开，不只靠深浅。
             if (lv == RemoteModifiers.Level.Locked) {
-                Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp).fillMaxWidth().height(UmbraRemoteDimens.lockedLineH).background(UmbraRemoteColors.lockedLine))
+                Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp).fillMaxWidth().height(QuetailRemoteDimens.lockedLineH).background(QuetailRemoteColors.lockedLine))
             }
         }
     }
@@ -1085,17 +1085,17 @@ private fun ModKey(input: RemoteInputModel, m: String, glyph: String, onTouch: (
 private fun HintPill(client: RemoteClient, text: String, onTouch: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(UmbraRemoteColors.takeoverBg.copy(alpha = UmbraRemoteColors.barAlpha))
+            Modifier.clip(RoundedCornerShape(50)).background(QuetailRemoteColors.takeoverBg.copy(alpha = QuetailRemoteColors.barAlpha))
                 .padding(start = 14.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text, color = UmbraRemoteColors.fg, style = UmbraRemoteType.hint, modifier = Modifier.weight(1f, fill = false))
+            Text(text, color = QuetailRemoteColors.fg, style = QuetailRemoteType.hint, modifier = Modifier.weight(1f, fill = false))
             if (client.mode == "view" && !client.snapshotMode) {
                 Spacer(Modifier.width(10.dp))
                 Box(
-                    Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { client.requestUpgrade(); onTouch() },
+                    Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { client.requestUpgrade(); onTouch() },
                     contentAlignment = Alignment.Center,
-                ) { Text(stringResource(R.string.remote_bar_upgrade), color = UmbraFixedColors.onNavAccent, style = UmbraRemoteType.hintAction) }
+                ) { Text(stringResource(R.string.remote_bar_upgrade), color = QuetailFixedColors.onNavAccent, style = QuetailRemoteType.hintAction) }
             }
         }
     }
@@ -1105,8 +1105,8 @@ private fun HintPill(client: RemoteClient, text: String, onTouch: () -> Unit) {
 private fun ToastPill(text: String) {
     Box(Modifier.fillMaxWidth().padding(bottom = 10.dp, start = 24.dp, end = 24.dp), contentAlignment = Alignment.Center) {
         Text(
-            text, color = UmbraRemoteColors.fg, style = UmbraRemoteType.toast, textAlign = TextAlign.Center,
-            modifier = Modifier.clip(RoundedCornerShape(50)).background(UmbraTheme.colors.toastGlass).padding(horizontal = 14.dp, vertical = 9.dp),
+            text, color = QuetailRemoteColors.fg, style = QuetailRemoteType.toast, textAlign = TextAlign.Center,
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(QuetailTheme.colors.toastGlass).padding(horizontal = 14.dp, vertical = 9.dp),
         )
     }
 }
@@ -1117,16 +1117,16 @@ private fun ToastPill(text: String) {
  */
 @Composable
 private fun SnapshotStrip() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 8.dp)
-            .clip(RoundedCornerShape(UmbraDimens.radiusInput)).background(c.card).padding(horizontal = 12.dp, vertical = 10.dp),
+            .clip(RoundedCornerShape(QuetailDimens.radiusInput)).background(c.card).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.Top,
     ) {
         // 图标不是正文，稿上就是 --warning 实心那支。
-        UmbraIcon(UmbraIconPaths.alertTriangle, c.warning, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 2.dp))
+        QuetailIcon(QuetailIconPaths.alertTriangle, c.warning, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 2.dp))
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.remote_snapshot_strip), color = c.text, style = UmbraRemoteType.snapshotStrip)
+        Text(stringResource(R.string.remote_snapshot_strip), color = c.text, style = QuetailRemoteType.snapshotStrip)
     }
 }
 
@@ -1157,14 +1157,14 @@ private fun Overlay(client: RemoteClient) {
                 )
                 // 批次 265：副行只说「画面和操作都先停了。对方切到别的窗口就回来。」—— 不点名对方前台是哪个应用。
                 client.protectedApp != null -> Veil {
-                    UmbraIcon(UmbraIconPaths.lock, UmbraRemoteColors.fgLock, size = 22.dp)
-                    Text(stringResource(R.string.remote_protected_title), color = UmbraRemoteColors.fg, style = UmbraRemoteType.protectedTitle)
-                    Text(stringResource(R.string.remote_protected_sub), color = UmbraRemoteColors.fgHint, style = UmbraRemoteType.protectedSub, textAlign = TextAlign.Center)
+                    QuetailIcon(QuetailIconPaths.lock, QuetailRemoteColors.fgLock, size = 22.dp)
+                    Text(stringResource(R.string.remote_protected_title), color = QuetailRemoteColors.fg, style = QuetailRemoteType.protectedTitle)
+                    Text(stringResource(R.string.remote_protected_sub), color = QuetailRemoteColors.fgHint, style = QuetailRemoteType.protectedSub, textAlign = TextAlign.Center)
                 }
                 client.snapshotMode && why != null -> Box(Modifier.fillMaxSize().padding(bottom = 40.dp), contentAlignment = Alignment.BottomCenter) {
                     Text(
-                        why, color = UmbraRemoteColors.fg, style = UmbraRemoteType.snapshotFail,
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(UmbraRemoteColors.pill).padding(horizontal = 12.dp, vertical = 8.dp),
+                        why, color = QuetailRemoteColors.fg, style = QuetailRemoteType.snapshotFail,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(QuetailRemoteColors.pill).padding(horizontal = 12.dp, vertical = 8.dp),
                     )
                 }
             }
@@ -1220,7 +1220,7 @@ private fun shortTime(ms: Long): String =
  */
 @Composable
 private fun WaitingPage(client: RemoteClient) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     // 每秒走一下（倒数要真在动）。用单调时钟，和 consentSince 同一把尺子。
     var nowSec by remember { mutableStateOf(android.os.SystemClock.elapsedRealtime() / 1000.0) }
     LaunchedEffect(Unit) {
@@ -1245,14 +1245,14 @@ private fun WaitingPage(client: RemoteClient) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            IconBlock(UmbraIconPaths.deviceDesktop, UmbraRemoteDimens.waitBlock, UmbraRemoteDimens.waitBlockRadius, UmbraRemoteDimens.waitIcon)
-            Text(client.hostName, color = c.text, style = UmbraRemoteType.waitName, textAlign = TextAlign.Center)
+            IconBlock(QuetailIconPaths.deviceDesktop, QuetailRemoteDimens.waitBlock, QuetailRemoteDimens.waitBlockRadius, QuetailRemoteDimens.waitIcon)
+            Text(client.hostName, color = c.text, style = QuetailRemoteType.waitName, textAlign = TextAlign.Center)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(color = c.muted, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.remote_wait_title), color = c.text, style = UmbraRemoteType.waitTitle)
+                Text(stringResource(R.string.remote_wait_title), color = c.text, style = QuetailRemoteType.waitTitle)
             }
-            Text(sub, color = c.muted, style = UmbraRemoteType.waitSub, textAlign = TextAlign.Center)
+            Text(sub, color = c.muted, style = QuetailRemoteType.waitSub, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.weight(1f))
         BigButton(stringResource(R.string.remote_wait_cancel), primary = false, plain = true) { RemoteCenter.close() }
@@ -1263,10 +1263,10 @@ private fun WaitingPage(client: RemoteClient) {
 /** 等待页 / 无人值守页的设备块：card 底 + 1px 描边 + muted 图标。 */
 @Composable
 private fun IconBlock(icon: String, block: Dp, radius: Dp, iconSize: Dp) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(radius)
-    Box(Modifier.size(block).clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape), contentAlignment = Alignment.Center) {
-        UmbraIcon(icon, c.muted, size = iconSize)
+    Box(Modifier.size(block).clip(shape).background(c.card).border(QuetailDimens.borderW, c.border, shape), contentAlignment = Alignment.Center) {
+        QuetailIcon(icon, c.muted, size = iconSize)
     }
 }
 
@@ -1277,20 +1277,20 @@ private fun IconBlock(icon: String, block: Dp, radius: Dp, iconSize: Dp) {
  */
 @Composable
 private fun CoverCard(spin: Boolean, title: String, body: String?, buttons: List<CoverButton>) {
-    val c = UmbraTheme.colors
-    Box(Modifier.fillMaxSize().background(UmbraRemoteColors.coverScrim).blockTouches(), contentAlignment = Alignment.Center) {
+    val c = QuetailTheme.colors
+    Box(Modifier.fillMaxSize().background(QuetailRemoteColors.coverScrim).blockTouches(), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.padding(UmbraRemoteDimens.coverOuter).widthIn(max = UmbraRemoteDimens.coverMaxW).fillMaxWidth()
-                .clip(RoundedCornerShape(UmbraRemoteDimens.coverRadius)).background(c.card).padding(UmbraRemoteDimens.coverPad),
+            Modifier.padding(QuetailRemoteDimens.coverOuter).widthIn(max = QuetailRemoteDimens.coverMaxW).fillMaxWidth()
+                .clip(RoundedCornerShape(QuetailRemoteDimens.coverRadius)).background(c.card).padding(QuetailRemoteDimens.coverPad),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (spin) CircularProgressIndicator(color = c.muted, strokeWidth = 2.dp, modifier = Modifier.size(UmbraRemoteDimens.coverIcon))
-                else UmbraIcon(UmbraIconPaths.xCircle, c.muted, size = UmbraRemoteDimens.coverIcon, strokeWidth = 2f)
+                if (spin) CircularProgressIndicator(color = c.muted, strokeWidth = 2.dp, modifier = Modifier.size(QuetailRemoteDimens.coverIcon))
+                else QuetailIcon(QuetailIconPaths.xCircle, c.muted, size = QuetailRemoteDimens.coverIcon, strokeWidth = 2f)
                 Spacer(Modifier.width(10.dp))
-                Text(title, color = c.text, style = UmbraRemoteType.coverTitle)
+                Text(title, color = c.text, style = QuetailRemoteType.coverTitle)
             }
-            if (!body.isNullOrEmpty()) Text(body, color = c.muted, style = UmbraRemoteType.coverBody)
+            if (!body.isNullOrEmpty()) Text(body, color = c.muted, style = QuetailRemoteType.coverBody)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 buttons.forEach { b -> CardButton(b.title, b.primary, Modifier.weight(1f), onClick = b.action) }
             }
@@ -1301,15 +1301,15 @@ private fun CoverCard(spin: Boolean, title: String, body: String?, buttons: List
 /** 50 高、圆角 12 的钮：主钮实心橙白字，其余 card 底 1px 描边、text 色。 */
 @Composable
 private fun CardButton(title: String, primary: Boolean, modifier: Modifier = Modifier, plain: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraRemoteDimens.bigButtonRadius)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailRemoteDimens.bigButtonRadius)
     Box(
-        modifier.heightIn(min = UmbraRemoteDimens.bigButtonH).clip(shape).background(if (primary) c.orange else c.card)
-            .then(if (primary) Modifier else Modifier.border(UmbraDimens.borderW, c.border, shape))
+        modifier.heightIn(min = QuetailRemoteDimens.bigButtonH).clip(shape).background(if (primary) c.orange else c.card)
+            .then(if (primary) Modifier else Modifier.border(QuetailDimens.borderW, c.border, shape))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(title, color = if (primary) c.onAccent else c.text, style = if (plain) UmbraRemoteType.bigButtonPlain else UmbraRemoteType.bigButton)
+        Text(title, color = if (primary) c.onAccent else c.text, style = if (plain) QuetailRemoteType.bigButtonPlain else QuetailRemoteType.bigButton)
     }
 }
 
@@ -1322,9 +1322,9 @@ private fun BigButton(title: String, primary: Boolean, plain: Boolean = false, e
 /** 「对方当前窗口受保护」那层：半透明黑，吃掉底下画面的触摸。 */
 @Composable
 private fun Veil(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(UmbraRemoteColors.veil).blockTouches(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(QuetailRemoteColors.veil).blockTouches(), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.widthIn(max = UmbraRemoteDimens.veilMaxW).padding(28.dp),
+            Modifier.widthIn(max = QuetailRemoteDimens.veilMaxW).padding(28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) { content() }
@@ -1338,7 +1338,7 @@ private fun Modifier.blockTouches(): Modifier = pointerInput(Unit) { awaitEachGe
 
 /**
  * 无人值守的三步一整页：生物识别 → 核对短码（记住的电脑侧指纹对不上时）→ PIN。
- * 顺序改过（refs umbra-ios#95）：原来 PIN 在短码之前，PIN 会先交给中间人。判据在 [RemoteUnattended]。
+ * 顺序改过（refs quetail-ios#95）：原来 PIN 在短码之前，PIN 会先交给中间人。判据在 [RemoteUnattended]。
  */
 private fun showsUnattended(client: RemoteClient): Boolean {
     if (!client.unattended || client.phase == RemoteClient.Phase.Ended) return false
@@ -1355,11 +1355,11 @@ private typealias UnattendedStep = RemoteUnattended.Step
  *     满 6 位才出［连接］、不自动提交；错了红字（带了 left 就写「还能试 N 次」）；
  *   · 锁定：「先停一下」+ 锁到几点 + 「到点再试；急用就请那边的人点「允许」」，键盘 35% 置灰；
  *     稿上［改成请对方允许］没做（同 iOS）：无人值守是被控端判的，控制端发不出「这次要人点允许」的请求；
- *   · 核对短码：「第一次连「X」」+ 大号等宽短码 +［一致，继续］［对不上］—— 在 PIN 之前（refs umbra-ios#95）。
+ *   · 核对短码：「第一次连「X」」+ 大号等宽短码 +［一致，继续］［对不上］—— 在 PIN 之前（refs quetail-ios#95）。
  */
 @Composable
 private fun UnattendedPage(client: RemoteClient) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var pin by remember { mutableStateOf("") }
     // 锁到点了要自己换回 PIN 那一态：到点那一刻重组一次（iOS 是下一次重画时才换）。
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -1384,17 +1384,17 @@ private fun UnattendedPage(client: RemoteClient) {
     ) {
       Column {
         Box(
-            Modifier.padding(horizontal = 8.dp).heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { RemoteCenter.close() }.padding(horizontal = 10.dp),
+            Modifier.padding(horizontal = 8.dp).heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { RemoteCenter.close() }.padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center,
-        ) { Text(stringResource(R.string.remote_ended_close), color = c.orangeText, style = UmbraRemoteType.closeLink) }
+        ) { Text(stringResource(R.string.remote_ended_close), color = c.orangeText, style = QuetailRemoteType.closeLink) }
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 28.dp).padding(top = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             IconBlock(
-                when (step) { UnattendedStep.Face -> UmbraIconPaths.faceId; UnattendedStep.Locked -> UmbraIconPaths.lock; else -> RemoteIcons.lockShield },
-                UmbraRemoteDimens.lockBlock, UmbraRemoteDimens.lockBlockRadius, UmbraRemoteDimens.lockIcon,
+                when (step) { UnattendedStep.Face -> QuetailIconPaths.faceId; UnattendedStep.Locked -> QuetailIconPaths.lock; else -> RemoteIcons.lockShield },
+                QuetailRemoteDimens.lockBlock, QuetailRemoteDimens.lockBlockRadius, QuetailRemoteDimens.lockIcon,
             )
             Text(
                 when (step) {
@@ -1403,7 +1403,7 @@ private fun UnattendedPage(client: RemoteClient) {
                     UnattendedStep.Locked -> stringResource(R.string.remote_pin_lockedTitle)
                     UnattendedStep.Code -> stringResource(if (client.codeRecheck) R.string.remote_verify_recheckTitle else R.string.remote_verify_title, client.hostName)
                 },
-                color = c.text, style = UmbraRemoteType.unattendedTitle, textAlign = TextAlign.Center,
+                color = c.text, style = QuetailRemoteType.unattendedTitle, textAlign = TextAlign.Center,
             )
             Text(
                 when (step) {
@@ -1412,13 +1412,13 @@ private fun UnattendedPage(client: RemoteClient) {
                     UnattendedStep.Locked -> stringResource(R.string.remote_pin_locked, client.hostName, lockedAt)
                     UnattendedStep.Code -> stringResource(if (client.codeRecheck) R.string.remote_verify_recheckBody else R.string.remote_verify_body)
                 },
-                color = c.muted, style = UmbraRemoteType.unattendedBody, textAlign = TextAlign.Center,
+                color = c.muted, style = QuetailRemoteType.unattendedBody, textAlign = TextAlign.Center,
             )
             if (step == UnattendedStep.Pin || step == UnattendedStep.Locked) PinDots(pin.length, client.pinError != null)
-            if (step == UnattendedStep.Pin) client.pinError?.let { ErrLine(it, UmbraIconPaths.xCircle, c.dangerText) }
-            if (step == UnattendedStep.Locked) ErrLine(stringResource(R.string.remote_pin_lockedHint, lockedAt), UmbraIconPaths.clock, c.muted)
+            if (step == UnattendedStep.Pin) client.pinError?.let { ErrLine(it, QuetailIconPaths.xCircle, c.dangerText) }
+            if (step == UnattendedStep.Locked) ErrLine(stringResource(R.string.remote_pin_lockedHint, lockedAt), QuetailIconPaths.clock, c.muted)
             if (step == UnattendedStep.Code) client.safetyCode?.let {
-                Text(it, color = c.text, style = UmbraRemoteType.safetyCode, modifier = Modifier.padding(vertical = 10.dp))
+                Text(it, color = c.text, style = QuetailRemoteType.safetyCode, modifier = Modifier.padding(vertical = 10.dp))
             }
         }
       }
@@ -1449,17 +1449,17 @@ private fun UnattendedPage(client: RemoteClient) {
 /** PIN 点：已输的实心 text 色，没输的空心（有错时描边换 danger）。 */
 @Composable
 private fun PinDots(count: Int, hasError: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val a11y = stringResource(R.string.remote_pin_dotsA11y, count.toString())
     Row(
         Modifier.padding(top = 6.dp).clearAndSetSemantics { contentDescription = a11y },
-        horizontalArrangement = Arrangement.spacedBy(UmbraRemoteDimens.pinDotGap),
+        horizontalArrangement = Arrangement.spacedBy(QuetailRemoteDimens.pinDotGap),
     ) {
         repeat(RemoteCommand.pinDots(count)) { i ->
             val filled = i < count
             Box(
-                Modifier.size(UmbraRemoteDimens.pinDot).clip(CircleShape).background(if (filled) c.text else Color.Transparent)
-                    .then(if (filled) Modifier else Modifier.border(UmbraRemoteDimens.pinDotStroke, if (hasError) c.danger else c.faint, CircleShape)),
+                Modifier.size(QuetailRemoteDimens.pinDot).clip(CircleShape).background(if (filled) c.text else Color.Transparent)
+                    .then(if (filled) Modifier else Modifier.border(QuetailRemoteDimens.pinDotStroke, if (hasError) c.danger else c.faint, CircleShape)),
             )
         }
     }
@@ -1468,40 +1468,40 @@ private fun PinDots(count: Int, hasError: Boolean) {
 @Composable
 private fun ErrLine(text: String, icon: String, tint: Color) {
     Row(verticalAlignment = Alignment.Top) {
-        UmbraIcon(icon, tint, size = 14.dp, strokeWidth = 2.2f, modifier = Modifier.padding(top = 2.dp))
+        QuetailIcon(icon, tint, size = 14.dp, strokeWidth = 2.2f, modifier = Modifier.padding(top = 2.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text, color = tint, style = UmbraRemoteType.unattendedErr)
+        Text(text, color = tint, style = QuetailRemoteType.unattendedErr)
     }
 }
 
 /** 数字键盘（3 × 4：1–9、空、0、⌫），键 62 高胶囊（iOS: RemoteSessionView.swift:1056）。锁定时整块 35%、点不动。 */
 @Composable
 private fun Keypad(disabled: Boolean, onKey: (String) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫")
     val delA11y = stringResource(R.string.remote_pin_deleteA11y)
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = UmbraRemoteDimens.keypadPadX).padding(bottom = 16.dp)
-            .alpha(if (disabled) UmbraRemoteColors.disabledAlpha else 1f),
-        verticalArrangement = Arrangement.spacedBy(UmbraRemoteDimens.keypadRowGap),
+        Modifier.fillMaxWidth().padding(horizontal = QuetailRemoteDimens.keypadPadX).padding(bottom = 16.dp)
+            .alpha(if (disabled) QuetailRemoteColors.disabledAlpha else 1f),
+        verticalArrangement = Arrangement.spacedBy(QuetailRemoteDimens.keypadRowGap),
     ) {
         keys.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(UmbraRemoteDimens.keypadColGap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(QuetailRemoteDimens.keypadColGap)) {
                 row.forEach { k ->
-                    val m = Modifier.weight(1f).height(UmbraRemoteDimens.keypadKeyH)
+                    val m = Modifier.weight(1f).height(QuetailRemoteDimens.keypadKeyH)
                     if (k.isEmpty()) {
                         Spacer(m)
                     } else {
                         val isDel = k == "⌫"
                         Box(
                             m.clip(RoundedCornerShape(50)).background(if (isDel) Color.Transparent else c.card)
-                                .then(if (isDel) Modifier else Modifier.border(UmbraDimens.borderW, c.border, RoundedCornerShape(50)))
+                                .then(if (isDel) Modifier else Modifier.border(QuetailDimens.borderW, c.border, RoundedCornerShape(50)))
                                 .clickable(enabled = !disabled, role = Role.Button) { onKey(k) }
                                 .semantics { contentDescription = if (isDel) delA11y else k },
                             contentAlignment = Alignment.Center,
                         ) {
-                            if (isDel) UmbraIcon(RemoteIcons.deleteLeft, c.text, size = 22.dp)
-                            else Text(k, color = c.text, style = UmbraRemoteType.keypadDigit)
+                            if (isDel) QuetailIcon(RemoteIcons.deleteLeft, c.text, size = 22.dp)
+                            else Text(k, color = c.text, style = QuetailRemoteType.keypadDigit)
                         }
                     }
                 }

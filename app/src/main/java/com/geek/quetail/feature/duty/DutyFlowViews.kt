@@ -22,16 +22,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraColorScheme
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraNotice
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailColorScheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailNotice
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.navigation.Route
 
 // MARK: - 执勤页上的「流程」区
 
-internal fun dutyFlowSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, flows: List<DutyFlow>): DutySection {
+internal fun dutyFlowSection(ctx: Context, tr: DutyTr, c: QuetailColorScheme, flows: List<DutyFlow>): DutySection {
     var rows = DutyFlowKit.sortFlows(flows).map { f ->
         DutyRow(
             f.name.ifEmpty { ctx.getString(R.string.duty_edit_unnamed) },
@@ -48,13 +48,13 @@ internal fun dutyFlowSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, flow
 }
 
 /** 结果的值色：同日志那一行（成了绿、失败红，其余灰）。 */
-internal fun flowTint(c: UmbraColorScheme, status: String?): Color? = when (status) {
+internal fun flowTint(c: QuetailColorScheme, status: String?): Color? = when (status) {
     "ok" -> c.success
     "failed" -> c.dangerText
     else -> null
 }
 
-private val pagePadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp5, bottom = 28.dp)
+private val pagePadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp5, bottom = 28.dp)
 
 // MARK: - 流程页
 
@@ -63,7 +63,7 @@ internal fun DutyFlowView(id: String) {
     val st by DutyStore.state.collectAsState()
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var loadError by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableStateOf(0) }
 
@@ -76,7 +76,7 @@ internal fun DutyFlowView(id: String) {
     // 详情（带 graph）没拉到之前先用列表里那一份画上半页（名字、额度、引用），节点区说「正在读取」。
     val f = st.flowDetail[id] ?: st.flows?.firstOrNull { it.id == id }
     val title = f?.let { it.name.ifEmpty { ctx.getString(R.string.duty_edit_unnamed) } } ?: ctx.getString(R.string.duty_flow)
-    UmbraScreen(title = title, onBack = { AppGraph.router.back() }, spacing = UmbraDimens.sp6, contentPadding = pagePadding) {
+    QuetailScreen(title = title, onBack = { AppGraph.router.back() }, spacing = QuetailDimens.sp6, contentPadding = pagePadding) {
         when {
             f != null -> {
                 item(key = "intro") { DutyIntro(ctx.getString(if (f.isBuiltin) R.string.duty_flow_builtinIntro else R.string.duty_flow_editOnPC)) }
@@ -120,7 +120,7 @@ private fun runFlow(ctx: Context, f: DutyFlow) {
     }
 }
 
-private fun runsSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, runs: List<DutyFlowRun>): DutySection {
+private fun runsSection(ctx: Context, tr: DutyTr, c: QuetailColorScheme, runs: List<DutyFlowRun>): DutySection {
     val rows = if (runs.isEmpty()) listOf(DutyRow(ctx.getString(R.string.duty_flow_runsEmpty), tint = c.faint))
     else runs.map { r ->
         DutyRow(
@@ -133,7 +133,7 @@ private fun runsSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, runs: Lis
 
 // MARK: 节点（只读，竖排）
 
-private fun nodesSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, f: DutyFlow, catalog: DutyFlowCatalog?, loadError: String?): DutySection {
+private fun nodesSection(ctx: Context, tr: DutyTr, c: QuetailColorScheme, f: DutyFlow, catalog: DutyFlowCatalog?, loadError: String?): DutySection {
     val g = f.graph ?: return DutySection(
         // 列表那一份没有 graph：详情还在路上（或读失败，失败的原话在组脚）。
         "nodes", header = ctx.getString(R.string.duty_flow_nodesHeader),
@@ -179,7 +179,7 @@ private fun showNode(ctx: Context, tr: DutyTr, o: DutyFlowKit.OrderedNode, name:
     val cfg = DutyFlowKit.configLines(o.node, catalog, tr)
     lines += cfg.ifEmpty { listOf(ctx.getString(R.string.duty_flow_noConfig)) }
     lines += ctx.getString(R.string.duty_flow_editOnPCShort)
-    UmbraNotice.present(name, lines.joinToString("\n"))
+    QuetailNotice.present(name, lines.joinToString("\n"))
 }
 
 // MARK: - 运行详情
@@ -189,7 +189,7 @@ internal fun DutyFlowRunView(runId: String) {
     val st by DutyStore.state.collectAsState()
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var loadError by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableStateOf(0) }
 
@@ -206,7 +206,7 @@ internal fun DutyFlowRunView(runId: String) {
 
     val run = st.runDetail[runId] ?: st.flowRuns.values.asSequence().mapNotNull { rs -> rs.firstOrNull { it.id == runId } }.firstOrNull()
     val flowName = run?.flow_id?.let { fid -> st.flowDetail[fid]?.name ?: DutyStore.flowName(fid, st) } ?: ""
-    UmbraScreen(title = ctx.getString(R.string.duty_flow_runTitle), onBack = { AppGraph.router.back() }, spacing = UmbraDimens.sp6, contentPadding = pagePadding) {
+    QuetailScreen(title = ctx.getString(R.string.duty_flow_runTitle), onBack = { AppGraph.router.back() }, spacing = QuetailDimens.sp6, contentPadding = pagePadding) {
         when {
             run != null -> {
                 dutySection(headSection(ctx, tr, c, run, flowName))
@@ -221,7 +221,7 @@ internal fun DutyFlowRunView(runId: String) {
     }
 }
 
-private fun headSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, r: DutyFlowRun, flowName: String): DutySection {
+private fun headSection(ctx: Context, tr: DutyTr, c: QuetailColorScheme, r: DutyFlowRun, flowName: String): DutySection {
     val rows = mutableListOf(
         DutyRow(ctx.getString(R.string.duty_flow_runStatus), value = tr.k(DutyFlowKit.statusKey(r.status)), valueTint = flowTint(c, r.status)),
     )
@@ -233,7 +233,7 @@ private fun headSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, r: DutyFl
     return DutySection("head", footer = if (r.finished) null else ctx.getString(R.string.duty_flow_runningHelp), rows = rows)
 }
 
-private fun stepsSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, r: DutyFlowRun, st: DutyState): DutySection {
+private fun stepsSection(ctx: Context, tr: DutyTr, c: QuetailColorScheme, r: DutyFlowRun, st: DutyState): DutySection {
     val graph = st.flowDetail[r.flow_id]?.graph
     val stepRows = DutyFlowKit.stepRows(graph, r.steps ?: emptyList())
     // 还没拉到带 steps 的那份（只有列表 / WS 那一行）：说「正在读取」，而不是「没有步骤」。
@@ -245,7 +245,7 @@ private fun stepsSection(ctx: Context, tr: DutyTr, c: UmbraColorScheme, r: DutyF
     return DutySection("steps", header = ctx.getString(R.string.duty_flow_steps), footer = ctx.getString(R.string.duty_flow_stepsHelp), rows = rows)
 }
 
-private fun stepRow(ctx: Context, tr: DutyTr, c: UmbraColorScheme, n: Int, row: DutyFlowKit.StepRow, running: Boolean, catalog: DutyFlowCatalog?): DutyRow {
+private fun stepRow(ctx: Context, tr: DutyTr, c: QuetailColorScheme, n: Int, row: DutyFlowKit.StepRow, running: Boolean, catalog: DutyFlowCatalog?): DutyRow {
     val name = DutyFlowKit.nodeName(row.type, catalog)
     val s = row.step
         // 图里有、这次没记到：还在跑 = 没轮到；跑完了还没有 = 服务端没记（老数据），照实说「没有记录」。
@@ -268,7 +268,7 @@ private fun stepRow(ctx: Context, tr: DutyTr, c: UmbraColorScheme, n: Int, row: 
             val lines = mutableListOf<String>()
             if (s.error.isNotEmpty()) lines += ctx.getString(R.string.duty_flow_stepError, s.error)
             if (s.out_summary.isNotEmpty()) lines += s.out_summary
-            UmbraNotice.present(name, lines.joinToString("\n\n"))
+            QuetailNotice.present(name, lines.joinToString("\n\n"))
         }
     }
 }

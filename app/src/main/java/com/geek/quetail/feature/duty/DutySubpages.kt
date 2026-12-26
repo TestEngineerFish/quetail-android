@@ -3,7 +3,7 @@
 //
 //   · 例程（[DutyFlowsView]）：原来执勤页上的「流程」区原样搬进来（dutyFlowSection），点一行进 DutyFlowView；
 //     例程在电脑上编辑，手机上不删不改，所以这一页没有左滑。
-//   · 关注（[DutyFollowsView]）：左滑「删除 / 结束 / 静音」（UmbraRevealSwipeRow：只露钮、不滑到底自动执行，同 iOS allowsFullSwipe: false），
+//   · 关注（[DutyFollowsView]）：左滑「删除 / 结束 / 静音」（QuetailRevealSwipeRow：只露钮、不滑到底自动执行，同 iOS allowsFullSwipe: false），
 //     点一行仍是原来那张动作表（改重要度那一项只在那里）。
 //   · 规矩（[DutyRulesView]）：静默时段、每天最多说几次、预算 —— 原来执勤页「规矩」组整组搬进来。
 //   · 日志：推到原有的「全部日志」页（DutyLogView），不另起一页。
@@ -52,37 +52,37 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraProgressBar
-import com.geek.quetail.designsystem.UmbraPrompt
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailProgressBar
+import com.geek.quetail.designsystem.QuetailPrompt
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.LocalTime
 
-private val pagePadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp5, bottom = 28.dp)
+private val pagePadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp5, bottom = 28.dp)
 
 // MARK: - 图标
 
-/** 判据回的图标名 → path（iOS `UmbraIconPath.named`）。表里没有就不画，不印一个错的形。 */
+/** 判据回的图标名 → path（iOS `QuetailIconPath.named`）。表里没有就不画，不印一个错的形。 */
 internal fun dutyIconPath(name: String): String? = when (name) {
-    "check" -> UmbraIconPaths.check
-    "xCircle" -> UmbraIconPaths.xCircle
-    "clock" -> UmbraIconPaths.clock
-    "minusCircle" -> UmbraIconPaths.minusCircle
+    "check" -> QuetailIconPaths.check
+    "xCircle" -> QuetailIconPaths.xCircle
+    "clock" -> QuetailIconPaths.clock
+    "minusCircle" -> QuetailIconPaths.minusCircle
     else -> null
 }
 
@@ -100,7 +100,7 @@ internal fun dutyOutcomeIconPath(s: DutyShift): String? = DutyKit.outcomeIcon(s)
 internal fun DutyHeadLine(state: DutyKit.HeadState) {
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val tint = when (state) {
         DutyKit.HeadState.On -> c.success
         is DutyKit.HeadState.PausedUntil, DutyKit.HeadState.PausedForever -> c.warningText
@@ -116,8 +116,8 @@ internal fun DutyHeadLine(state: DutyKit.HeadState) {
         Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
             when (state) {
                 DutyKit.HeadState.On -> Box(Modifier.size(7.dp).clip(CircleShape).background(c.success))
-                is DutyKit.HeadState.PausedUntil, DutyKit.HeadState.PausedForever -> UmbraIcon(UmbraIconPaths.pauseCircle, tint, size = 14.dp, strokeWidth = 2f)
-                DutyKit.HeadState.Off -> UmbraIcon(UmbraIconPaths.minusCircle, tint, size = 14.dp, strokeWidth = 2f)
+                is DutyKit.HeadState.PausedUntil, DutyKit.HeadState.PausedForever -> QuetailIcon(QuetailIconPaths.pauseCircle, tint, size = 14.dp, strokeWidth = 2f)
+                DutyKit.HeadState.Off -> QuetailIcon(QuetailIconPaths.minusCircle, tint, size = 14.dp, strokeWidth = 2f)
             }
         }
         Text(text, color = tint, style = TextStyle(fontSize = 15.sp))
@@ -134,10 +134,10 @@ internal fun DutyHeadLine(state: DutyKit.HeadState) {
 internal fun DutyBudgetBar(b: DutyBudget) {
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape)
+        Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -146,7 +146,7 @@ internal fun DutyBudgetBar(b: DutyBudget) {
             Spacer(Modifier.width(8.dp))
             Text(DutyKit.budgetText(b, tr), color = c.muted, style = TextStyle(fontSize = 14.5.sp, fontFeatureSettings = "tnum"))
         }
-        UmbraProgressBar(DutyKit.budgetFraction(b).toFloat(), c.orange, Modifier.clearAndSetSemantics {}, height = 6.dp)
+        QuetailProgressBar(DutyKit.budgetFraction(b).toFloat(), c.orange, Modifier.clearAndSetSemantics {}, height = 6.dp)
     }
 }
 
@@ -160,11 +160,11 @@ internal fun DutyBudgetBar(b: DutyBudget) {
 @Composable
 internal fun DutyTierCard(tag: String, detail: String?, action: DutyKit.TierAction, onAction: () -> Unit) {
     val ctx = LocalContext.current
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val offers = action != DutyKit.TierAction.None
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape)
+        Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape)
             .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = if (offers) 0.dp else 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -172,13 +172,13 @@ internal fun DutyTierCard(tag: String, detail: String?, action: DutyKit.TierActi
             Modifier.clip(RoundedCornerShape(50)).background(c.warningSoft).padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2f)
+            QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2f)
             Text(tag, color = c.warningText, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
         }
         if (!detail.isNullOrEmpty()) Text(detail, color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp))
         if (offers) {
-            // iOS UmbraStripAction(align: .leading)：Android 那一颗自带左右 8 内边距，往左收回去让字和上面对齐。
-            UmbraStripAction(
+            // iOS QuetailStripAction(align: .leading)：Android 那一颗自带左右 8 内边距，往左收回去让字和上面对齐。
+            QuetailStripAction(
                 ctx.getString(if (action == DutyKit.TierAction.Membership) R.string.duty_tier_join else R.string.duty_tier_raise),
                 c.orangeText, onAction, Modifier.offset(x = (-8).dp),
             )
@@ -194,12 +194,12 @@ internal fun DutyFlowsView() {
     val st by DutyStore.state.collectAsState()
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     DisposableEffect(Unit) {
         DutyStore.appear()
         onDispose { DutyStore.disappear() }
     }
-    UmbraScreen(title = ctx.getString(R.string.duty_flow), onBack = { AppGraph.router.back() }, spacing = UmbraDimens.sp6, contentPadding = pagePadding) {
+    QuetailScreen(title = ctx.getString(R.string.duty_flow), onBack = { AppGraph.router.back() }, spacing = QuetailDimens.sp6, contentPadding = pagePadding) {
         dutySection(dutyFlowSection(ctx, tr, c, st.flows ?: emptyList()))
     }
 }
@@ -219,7 +219,7 @@ internal fun DutyRulesView() {
         onDispose { DutyStore.disappear() }
     }
     val title = ctx.getString(R.string.duty_rules)
-    UmbraScreen(title = title, onBack = { AppGraph.router.back() }, spacing = UmbraDimens.sp6, contentPadding = pagePadding) {
+    QuetailScreen(title = title, onBack = { AppGraph.router.back() }, spacing = QuetailDimens.sp6, contentPadding = pagePadding) {
         val s = st.list?.settings
         if (s != null) {
             dutySection(DutySection(
@@ -256,10 +256,10 @@ internal fun DutyRulesView() {
 
 /** 「每天最多主动说几次」（契约 §16.1 `duty.dailyNudges`，回包键名 daily_nudges，2026-10-16 对齐）。 */
 private fun askNudges(ctx: Context, s: DutySettings) {
-    UmbraChoice.present(
+    QuetailChoice.present(
         title = ctx.getString(R.string.duty_nudges),
         items = DutyKit.nudgeOptions.map { v ->
-        UmbraChoiceItem(ctx.getString(R.string.duty_nudges_value, "$v"), checked = s.daily_nudges == v) {
+        QuetailChoiceItem(ctx.getString(R.string.duty_nudges_value, "$v"), checked = s.daily_nudges == v) {
             if (!DutyStore.state.value.busy) dutyLaunch { dutyReport(DutyStore.putSettings(buildJsonObject { put("daily_nudges", v) })) }
         }
     },
@@ -270,10 +270,10 @@ private fun askNudges(ctx: Context, s: DutySettings) {
 
 /** 预算面板。执勤页档位那一块的「调高预算」也开这一张（同一个设置，同一张面板）。iOS DutyRulesView.askBudget */
 internal fun askBudget(ctx: Context, s: DutySettings) {
-    UmbraChoice.present(
+    QuetailChoice.present(
         title = ctx.getString(R.string.duty_budget),
         items = DutyRules.budgetOptions.map { v ->
-        UmbraChoiceItem(ctx.getString(R.string.duty_budget_value, "$v%"), checked = Math.round(s.budget_pct).toInt() == v) {
+        QuetailChoiceItem(ctx.getString(R.string.duty_budget_value, "$v%"), checked = Math.round(s.budget_pct).toInt() == v) {
             if (!DutyStore.state.value.busy) dutyLaunch { dutyReport(DutyStore.putSettings(buildJsonObject { put("budget_pct", v) })) }
         }
     },
@@ -290,26 +290,26 @@ internal fun DutyFollowsView() {
     val st by DutyStore.state.collectAsState()
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var refreshing by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         DutyStore.appear()
         onDispose { DutyStore.disappear() }
     }
-    UmbraScreen(
-        title = ctx.getString(R.string.duty_follow), onBack = { AppGraph.router.back() }, spacing = UmbraDimens.sp2, contentPadding = pagePadding,
+    QuetailScreen(
+        title = ctx.getString(R.string.duty_follow), onBack = { AppGraph.router.back() }, spacing = QuetailDimens.sp2, contentPadding = pagePadding,
         refreshing = refreshing,
         onRefresh = { refreshing = true; dutyLaunch { try { DutyStore.reload() } finally { refreshing = false } } },
     ) {
         val follows = DutyKit.sortFollows(st.follows ?: emptyList())
         item(key = "follows") {
-            UmbraGroupCard {
+            QuetailGroupCard {
                 follows.forEach { f ->
                     FollowRow(ctx, tr, f)
-                    UmbraRowDivider(Modifier.padding(start = 14.dp))
+                    QuetailRowDivider(Modifier.padding(start = 14.dp))
                 }
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { askAdd(ctx) }
+                    Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { askAdd(ctx) }
                         .padding(horizontal = 14.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
@@ -328,22 +328,22 @@ internal fun DutyFollowsView() {
  */
 @Composable
 private fun FollowRow(ctx: Context, tr: DutyTr, f: DutyFollow) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val trailing = buildList {
-        add(UmbraSwipeAction(ctx.getString(R.string.duty_follow_delete), UmbraIconPaths.trash, c.danger) { askDelete(ctx, f) })
+        add(QuetailSwipeAction(ctx.getString(R.string.duty_follow_delete), QuetailIconPaths.trash, c.danger) { askDelete(ctx, f) })
         if (f.state == "ended") {
-            add(UmbraSwipeAction(ctx.getString(R.string.duty_follow_restart), UmbraIconPaths.play, c.orange) { write { DutyStore.patchFollow(f.id, state("active")) } })
+            add(QuetailSwipeAction(ctx.getString(R.string.duty_follow_restart), QuetailIconPaths.play, c.orange) { write { DutyStore.patchFollow(f.id, state("active")) } })
         } else {
-            add(UmbraSwipeAction(ctx.getString(R.string.duty_follow_end), UmbraIconPaths.ban, c.faint) { write { DutyStore.patchFollow(f.id, state("ended")) } })
-            add(UmbraSwipeAction(
+            add(QuetailSwipeAction(ctx.getString(R.string.duty_follow_end), QuetailIconPaths.ban, c.faint) { write { DutyStore.patchFollow(f.id, state("ended")) } })
+            add(QuetailSwipeAction(
                 ctx.getString(if (f.state == "quiet") R.string.duty_follow_unquietShort else R.string.duty_follow_quietShort),
-                if (f.state == "quiet") UmbraExtraIcons.bellRing else UmbraExtraIcons.bellOff, c.warning,
+                if (f.state == "quiet") QuetailExtraIcons.bellRing else QuetailExtraIcons.bellOff, c.warning,
             ) { write { DutyStore.patchFollow(f.id, state(if (f.state == "quiet") "active" else "quiet")) } })
         }
     }
-    UmbraRevealSwipeRow(trailing = trailing, resetKey = f) {
+    QuetailRevealSwipeRow(trailing = trailing, resetKey = f) {
         Row(
-            Modifier.fillMaxWidth().background(c.card).defaultMinSize(minHeight = UmbraDimens.rowMinH)
+            Modifier.fillMaxWidth().background(c.card).defaultMinSize(minHeight = QuetailDimens.rowMinH)
                 .clickable(role = Role.Button) { askFollow(ctx, tr, f) }
                 .padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -365,17 +365,17 @@ private fun write(op: suspend () -> String?) = dutyLaunch { dutyReport(op()) }
 /** 一条关注的完整操作：改重要度 / 只进早报或恢复 / 结束 / 删除（左滑只放得下三颗，重要度只在这里）。 */
 private fun askFollow(ctx: Context, tr: DutyTr, f: DutyFollow) {
     val items = mutableListOf(
-        UmbraChoiceItem(ctx.getString(R.string.duty_follow_importance), note = DutyKit.priorityText(f.importance, tr)) { askImportance(ctx, tr, f) },
+        QuetailChoiceItem(ctx.getString(R.string.duty_follow_importance), note = DutyKit.priorityText(f.importance, tr)) { askImportance(ctx, tr, f) },
     )
     if (f.state != "ended") {
-        items += if (f.state == "quiet") UmbraChoiceItem(ctx.getString(R.string.duty_follow_unquiet)) { write { DutyStore.patchFollow(f.id, state("active")) } }
-        else UmbraChoiceItem(ctx.getString(R.string.duty_follow_quiet), note = ctx.getString(R.string.duty_follow_quietNote)) { write { DutyStore.patchFollow(f.id, state("quiet")) } }
-        items += UmbraChoiceItem(ctx.getString(R.string.duty_follow_end)) { write { DutyStore.patchFollow(f.id, state("ended")) } }
+        items += if (f.state == "quiet") QuetailChoiceItem(ctx.getString(R.string.duty_follow_unquiet)) { write { DutyStore.patchFollow(f.id, state("active")) } }
+        else QuetailChoiceItem(ctx.getString(R.string.duty_follow_quiet), note = ctx.getString(R.string.duty_follow_quietNote)) { write { DutyStore.patchFollow(f.id, state("quiet")) } }
+        items += QuetailChoiceItem(ctx.getString(R.string.duty_follow_end)) { write { DutyStore.patchFollow(f.id, state("ended")) } }
     } else {
-        items += UmbraChoiceItem(ctx.getString(R.string.duty_follow_restart)) { write { DutyStore.patchFollow(f.id, state("active")) } }
+        items += QuetailChoiceItem(ctx.getString(R.string.duty_follow_restart)) { write { DutyStore.patchFollow(f.id, state("active")) } }
     }
-    items += UmbraChoiceItem(ctx.getString(R.string.duty_follow_delete), destructive = true) { askDelete(ctx, f) }
-    UmbraChoice.present(title = f.topic, items = items, subtitle = f.query.ifEmpty { null }, key = "duty-follow-${f.id}")
+    items += QuetailChoiceItem(ctx.getString(R.string.duty_follow_delete), destructive = true) { askDelete(ctx, f) }
+    QuetailChoice.present(title = f.topic, items = items, subtitle = f.query.ifEmpty { null }, key = "duty-follow-${f.id}")
 }
 
 /**
@@ -383,7 +383,7 @@ private fun askFollow(ctx: Context, tr: DutyTr, f: DutyFollow) {
  * （`DELETE /duties/follows/{id}`：「关注是轻东西，不进回收站」）—— 批次 265 定成「关注不进回收站，删除后就找不回了。」
  */
 private fun askDelete(ctx: Context, f: DutyFollow) {
-    AppGraph.router.confirm(UmbraAlert(
+    AppGraph.router.confirm(QuetailAlert(
         title = ctx.getString(R.string.duty_follow_deleteTitle, f.topic),
         message = ctx.getString(R.string.duty_follow_deleteBody),
         cancelLabel = ctx.getString(R.string.duty_cancel),
@@ -393,10 +393,10 @@ private fun askDelete(ctx: Context, f: DutyFollow) {
 }
 
 private fun askImportance(ctx: Context, tr: DutyTr, f: DutyFollow) {
-    UmbraChoice.present(
+    QuetailChoice.present(
         title = ctx.getString(R.string.duty_follow_importance),
         items = (5 downTo 1).map { v ->
-        UmbraChoiceItem(DutyKit.priorityText(v, tr), checked = f.importance == v) {
+        QuetailChoiceItem(DutyKit.priorityText(v, tr), checked = f.importance == v) {
             write { DutyStore.patchFollow(f.id, buildJsonObject { put("importance", v) }) }
         }
     },
@@ -407,7 +407,7 @@ private fun askImportance(ctx: Context, tr: DutyTr, f: DutyFollow) {
 
 /** 手动加一个关注话题（iOS 系统 alert 里一格输入；Android 落成带输入框的底部弹层，同早报「城市」那一格）。 */
 private fun askAdd(ctx: Context) {
-    UmbraPrompt.present(
+    QuetailPrompt.present(
         key = "duty-follow", title = ctx.getString(R.string.duty_follow_add), message = ctx.getString(R.string.duty_follow_addHelp),
         placeholder = ctx.getString(R.string.duty_follow_addPlaceholder), confirmLabel = ctx.getString(R.string.duty_save),
     ) { raw ->

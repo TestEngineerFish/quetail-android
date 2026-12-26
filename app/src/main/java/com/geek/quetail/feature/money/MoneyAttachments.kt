@@ -58,19 +58,19 @@ import coil3.compose.SubcomposeAsyncImage
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraAttGonePlaceholder
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraErrorStrip
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraListRow
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailAttGonePlaceholder
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailErrorStrip
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailListRow
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.navigation.QuetailAlert
+import com.geek.quetail.navigation.QuetailSheet
 import com.geek.quetail.net.AttLimit
 import com.geek.quetail.net.AttachFailCopy
 import com.geek.quetail.net.AttachSubject
@@ -79,7 +79,7 @@ import com.geek.quetail.net.ImageQuality
 import com.geek.quetail.net.ImageTier
 import com.geek.quetail.net.PreparedImage
 import com.geek.quetail.net.ServerSettings
-import com.geek.quetail.net.UmbraImages
+import com.geek.quetail.net.QuetailImages
 import com.geek.quetail.net.UploadError
 import com.geek.quetail.net.Uploads
 import kotlinx.coroutines.Dispatchers
@@ -151,7 +151,7 @@ internal fun rememberMoneyAttachPickers(form: MoneyAddForm): MoneyAttachPickers 
             askAddImage = {
                 // 满额时「加图」那格根本不出，这一道只防竞态；该说的话由附件区那条常驻 strip 说（219 §三4）。
                 if (AttLimit.showsAddTile(form.attCount())) {
-                    router.present(UmbraSheet("money-add-image") { dismiss ->
+                    router.present(QuetailSheet("money-add-image") { dismiss ->
                         AddImageSheet(dismiss,
                             onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                             onCamera = {
@@ -174,18 +174,18 @@ internal fun rememberMoneyAttachPickers(form: MoneyAddForm): MoneyAttachPickers 
     }
 }
 
-/** 「加图」来源选择（iOS UmbraSheet：标题「加图」+ 副标题 + 三项）。 */
+/** 「加图」来源选择（iOS QuetailSheet：标题「加图」+ 副标题 + 三项）。 */
 @Composable
 private fun AddImageSheet(dismiss: () -> Unit, onPhotos: () -> Unit, onCamera: () -> Unit, onFiles: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.fillMaxWidth().padding(vertical = 14.dp).navigationBarsPadding()) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
-            Text(uiStr(R.string.mat_add), color = c.text, style = UmbraType.sectionTitle)
-            Text(uiStr(R.string.mat_max), color = c.muted, style = UmbraType.rowSub)
+            Text(uiStr(R.string.mat_add), color = c.text, style = QuetailType.sectionTitle)
+            Text(uiStr(R.string.mat_max), color = c.muted, style = QuetailType.rowSub)
         }
-        UmbraListRow(uiStr(R.string.mat_pick_gallery), onClick = { dismiss(); onPhotos() })
-        UmbraListRow(uiStr(R.string.mat_take), onClick = { dismiss(); onCamera() })
-        UmbraListRow(uiStr(R.string.mat_pick_file), onClick = { dismiss(); onFiles() })
+        QuetailListRow(uiStr(R.string.mat_pick_gallery), onClick = { dismiss(); onPhotos() })
+        QuetailListRow(uiStr(R.string.mat_take), onClick = { dismiss(); onCamera() })
+        QuetailListRow(uiStr(R.string.mat_pick_file), onClick = { dismiss(); onFiles() })
     }
 }
 
@@ -306,7 +306,7 @@ private fun MoneyAddForm.failAction(f: AttFail): () -> Unit {
 /** 删一张已挂上的附件：破坏性，过确认。iOS: MoneyAddView.swift:1272 */
 private fun confirmDeleteAtt(e: MoneyEntryDTO, a: MoneyAttDTO) {
     val router = AppGraph.router
-    router.confirm(UmbraAlert(
+    router.confirm(QuetailAlert(
         title = uiStr(R.string.mat_del_q),
         message = uiStr(R.string.mat_del_body),
         confirmLabel = uiStr(R.string.mat_delete),
@@ -325,7 +325,7 @@ private fun confirmDeleteAtt(e: MoneyEntryDTO, a: MoneyAttDTO) {
 /** 附件卡。新建、编辑都出现（新建时先攒本地、保存后上传）。iOS: MoneyAddView.swift:981 */
 @Composable
 internal fun MoneyAttachmentsCard(form: MoneyAddForm, editing: MoneyEntryDTO?, isBiz: Boolean, pickers: MoneyAttachPickers) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val photos = InvoicePdfKit.photos(editing?.attList ?: emptyList())
     val count = photos.size + form.pending.size
     Column(Modifier.moneyCard().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -343,14 +343,14 @@ internal fun MoneyAttachmentsCard(form: MoneyAddForm, editing: MoneyEntryDTO?, i
             if (AttLimit.showsAddTile(count)) AddTile(pickers.askAddImage)
         }
         // at_limit（设计侧 219 §三4）：满 4 张时常驻一条 strip，不给钮，一直在到删掉一张为止。warning 档：什么都没坏，只是满了。
-        if (AttLimit.shown(count)) UmbraErrorStrip(AttLimit.MONEY_TEXT, Modifier.clip(RoundedCornerShape(UmbraDimens.radiusControl)), tone = UmbraTone.Warning)
+        if (AttLimit.shown(count)) QuetailErrorStrip(AttLimit.MONEY_TEXT, Modifier.clip(RoundedCornerShape(QuetailDimens.radiusControl)), tone = QuetailTone.Warning)
         // 三段式在附件区下面一条，不塞进 78 的瓦片里。多张同时失败只出一条，账号级那两档优先（AttachFailCopy.worst）。
         AttachFailCopy.worst(form.attFails.toList()) { it.err }?.let { f ->
             val s = attSubject
-            UmbraErrorCard(
+            QuetailErrorCard(
                 title = AttachFailCopy.title(s, form.attFails.size, f.err, f.mb),
                 body = AttachFailCopy.reason(s, f.err, ServerSettings.imageTiers.value[ImageTier.Clear.wire]),
-                tone = UmbraTone.Danger,
+                tone = QuetailTone.Danger,
                 actions = listOf(AttachFailCopy.actionLabel(s, f.err, form.canResend()) to form.failAction(f)),
             )
         }
@@ -365,39 +365,39 @@ internal fun MoneyAttachmentsCard(form: MoneyAddForm, editing: MoneyEntryDTO?, i
     }
 }
 
-/** 附件图的数据源：本机暂存的（local:）读本机文件；服务端的走 /files/{id}（交给 [UmbraImages.loader]，令牌由统一出口带）。 */
+/** 附件图的数据源：本机暂存的（local:）读本机文件；服务端的走 /files/{id}（交给 [QuetailImages.loader]，令牌由统一出口带）。 */
 private fun attModel(fileId: String): Any? =
-    if (MoneyLocalRules.isLocalFileId(fileId)) MoneyLocal.fileFor(fileId) else UmbraImages.fileUrl(fileId)
+    if (MoneyLocalRules.isLocalFileId(fileId)) MoneyLocal.fileFor(fileId) else QuetailImages.fileUrl(fileId)
 
 /** 加载中 / 读不出来时那块灰底（只有图标）。 */
 @Composable
 private fun ThumbPlaceholder() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Box(Modifier.fillMaxSize().background(c.chip), contentAlignment = Alignment.Center) {
-        UmbraIcon(UmbraIconPaths.image, c.faint, size = 18.dp, strokeWidth = 1.8f)
+        QuetailIcon(QuetailIconPaths.image, c.faint, size = 18.dp, strokeWidth = 1.8f)
     }
 }
 
 
 /**
- * 编辑态缩略图右上角的删除角标（iOS UmbraPrimitives.swift:109 UmbraAttachRemoveBadge）：视觉圆 20、贴角撑 44，
+ * 编辑态缩略图右上角的删除角标（iOS QuetailPrimitives.swift:109 QuetailAttachRemoveBadge）：视觉圆 20、贴角撑 44，
  * 热区往左下长、全落在图里。底色是 iOS 写死的近黑 72%，这里取 nav（同一种近黑）—— token 表里没有专门的遮罩色。
  */
 @Composable
 private fun RemoveBadge(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val c = UmbraTheme.colors
-    Box(modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.TopEnd) {
+    val c = QuetailTheme.colors
+    Box(modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.TopEnd) {
         Box(
             Modifier.padding(4.dp).size(20.dp).clip(CircleShape).background(c.nav.copy(alpha = 0.72f)),
             contentAlignment = Alignment.Center,
-        ) { UmbraIcon(UmbraIconPaths.x, Color.White, size = 10.dp, strokeWidth = 3f, contentDescription = label) }
+        ) { QuetailIcon(QuetailIconPaths.x, Color.White, size = 10.dp, strokeWidth = 3f, contentDescription = label) }
     }
 }
 
 /** 已挂上的一张。原始截图没有删除键（它是凭证），普通附件右上角一个 ×。iOS: MoneyAddView.swift:1046 */
 @Composable
 private fun AttThumb(e: MoneyEntryDTO, a: MoneyAttDTO) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(THUMB_RADIUS)
     val model = attModel(a.file_id)
     Column(Modifier.width(THUMB), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -405,9 +405,9 @@ private fun AttThumb(e: MoneyEntryDTO, a: MoneyAttDTO) {
             // 点开预览只留给原始截图（attachThumb.editing，批次 016）：编辑态别的图上 × 是唯一的动作 ——
             // 44 的 × 钉在 78 的图上会把图的正中心划进删除区。原始截图没有删除键，冲突不存在。
             SubcomposeAsyncImage(
-                model = model, imageLoader = UmbraImages.loader, contentDescription = null, contentScale = ContentScale.Crop,
-                loading = { ThumbPlaceholder() }, error = { UmbraAttGonePlaceholder() },
-                modifier = Modifier.size(THUMB).clip(shape).border(UmbraDimens.borderW, c.border, shape)
+                model = model, imageLoader = QuetailImages.loader, contentDescription = null, contentScale = ContentScale.Crop,
+                loading = { ThumbPlaceholder() }, error = { QuetailAttGonePlaceholder() },
+                modifier = Modifier.size(THUMB).clip(shape).border(QuetailDimens.borderW, c.border, shape)
                     .then(if (a.origin) Modifier.clickable(role = Role.Image) { previewOrigin(a.file_id) } else Modifier),
             )
             if (!a.origin) RemoveBadge(uiStr(R.string.mat_remove), { confirmDeleteAtt(e, a) }, Modifier.align(Alignment.TopEnd))
@@ -421,19 +421,19 @@ private fun AttThumb(e: MoneyEntryDTO, a: MoneyAttDTO) {
 
 /**
  * 原始截图点开看一眼（记一笔时想核对一眼原始账单是真诉求）。
- * iOS 是全 App 共用的应用内预览器（UmbraImageViewer）；Android 的 designsystem 还没有这件，
+ * iOS 是全 App 共用的应用内预览器（QuetailImageViewer）；Android 的 designsystem 还没有这件，
  * 这里先用底部弹层摆一张大图，补上共用预览器后换掉（报告里写了）。
  */
 private fun previewOrigin(fileId: String) {
-    AppGraph.router.present(UmbraSheet("money-origin-preview") { _ ->
-        val c = UmbraTheme.colors
+    AppGraph.router.present(QuetailSheet("money-origin-preview") { _ ->
+        val c = QuetailTheme.colors
         Column(Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(uiStr(R.string.mat_origin), color = c.text, style = UmbraType.sectionTitle)
+            Text(uiStr(R.string.mat_origin), color = c.text, style = QuetailType.sectionTitle)
             SubcomposeAsyncImage(
-                model = attModel(fileId), imageLoader = UmbraImages.loader, contentDescription = uiStr(R.string.mat_origin), contentScale = ContentScale.Fit,
+                model = attModel(fileId), imageLoader = QuetailImages.loader, contentDescription = uiStr(R.string.mat_origin), contentScale = ContentScale.Fit,
                 loading = { Box(Modifier.fillMaxWidth().heightIn(min = 200.dp)) { ThumbPlaceholder() } },
-                error = { Box(Modifier.fillMaxWidth().heightIn(min = 200.dp)) { UmbraAttGonePlaceholder() } },
-                modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).clip(RoundedCornerShape(UmbraDimens.radiusShot)),
+                error = { Box(Modifier.fillMaxWidth().heightIn(min = 200.dp)) { QuetailAttGonePlaceholder() } },
+                modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).clip(RoundedCornerShape(QuetailDimens.radiusShot)),
             )
         }
     })
@@ -445,7 +445,7 @@ private fun previewOrigin(fileId: String) {
  */
 @Composable
 private fun PendingThumb(form: MoneyAddForm, p: PendingAtt) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(THUMB_RADIUS)
     val failed = form.attFails.any { it.key == p.key }
     Column(Modifier.width(THUMB), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -454,7 +454,7 @@ private fun PendingThumb(form: MoneyAddForm, p: PendingAtt) {
                 model = p.data, contentDescription = null, contentScale = ContentScale.Crop,
                 loading = { ThumbPlaceholder() }, error = { ThumbPlaceholder() },
                 modifier = Modifier.size(THUMB).clip(shape)
-                    .border(if (failed) 2.dp else UmbraDimens.borderW, if (failed) c.danger else c.border, shape),
+                    .border(if (failed) 2.dp else QuetailDimens.borderW, if (failed) c.danger else c.border, shape),
             )
             if (failed) {
                 Box(
@@ -471,14 +471,14 @@ private fun PendingThumb(form: MoneyAddForm, p: PendingAtt) {
 /** 「加图」瓦片：虚线框，点了先出来源选择（稿：不直接塞空位）。 */
 @Composable
 private fun AddTile(onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val border = c.border
     Column(
         Modifier.size(THUMB)
             .drawBehind {
                 drawRoundRect(
                     border, cornerRadius = CornerRadius(THUMB_RADIUS.toPx()),
-                    style = Stroke(UmbraDimens.borderW.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+                    style = Stroke(QuetailDimens.borderW.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
                 )
             }
             .clip(RoundedCornerShape(THUMB_RADIUS))
@@ -486,7 +486,7 @@ private fun AddTile(onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
-        UmbraIcon(UmbraIconPaths.image, c.muted, size = 18.dp)
+        QuetailIcon(QuetailIconPaths.image, c.muted, size = 18.dp)
         Text(uiStr(R.string.mat_add), color = c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
     }
 }

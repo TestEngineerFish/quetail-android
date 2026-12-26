@@ -1,4 +1,4 @@
-// 日期 / 时间选择面板 —— 对应 iOS DesignSystem/UmbraPickers.swift（批次 007 答复稿，tokens.dateTimePicker.ios）。
+// 日期 / 时间选择面板 —— 对应 iOS DesignSystem/QuetailPickers.swift（批次 007 答复稿，tokens.dateTimePicker.ios）。
 //
 // 规则照搬 iOS 文件头：
 // - 禁止系统原生 date/time picker 的替代品，统一从**字段整行**弹出；
@@ -10,7 +10,7 @@
 // - 结束日期复用 date 面板 + 下界：早于 min 的日子不可点（faint + 34% 透明），下方一行 faint 说明为什么；
 //   「进来时值就已经不对」才转红字。
 //
-// 值一律用 epoch 毫秒 + 本机时区（iOS 是 Date + Calendar.current）。入口是 [UmbraPickers]，经 Router.present 弹底部面板 ——
+// 值一律用 epoch 毫秒 + 本机时区（iOS 是 Date + Calendar.current）。入口是 [QuetailPickers]，经 Router.present 弹底部面板 ——
 // 其他模块（记账、周期规则…）直接复用，不必再写一份。
 package com.geek.quetail.designsystem
 
@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.navigation.QuetailSheet
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -66,13 +66,13 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /** 面板变体：只选日期（点选即落）/ 只选时间（确定落）/ 日期 + 时间（两段一次确定）。 */
-enum class UmbraPickerKind { Date, Time, When }
+enum class QuetailPickerKind { Date, Time, When }
 
 /** when 面板的两段：点日期行开在日期段、点时间行开在时间段。 */
-enum class UmbraWhenTab { Date, Time }
+enum class QuetailWhenTab { Date, Time }
 
 /** 面板文案的共用处（「今天 / 明天 / 8月5日 周三」）—— 提醒表单行、结束日期说明句、面板自己共用一份。 */
-object UmbraDateText {
+object QuetailDateText {
     /** 面板现在是不是英文界面（整个 App 共用这一张面板，所以字面在这里一次换掉）。 */
     val english: Boolean get() = com.geek.quetail.app.UiLang.english
 
@@ -80,7 +80,7 @@ object UmbraDateText {
 
     /**
      * 「今天」/「明天」/「8月5日 周三」（跨年带年份）；英文 Today / Tomorrow / Wed, Aug 5（跨年 Wed, Aug 5, 2027）。
-     * 相对词只给最近两天。英文 locale 写死 en_US：跟系统区域走的话，区域设成中国的英文界面会念出「八月」。iOS: UmbraPickers.swift:476
+     * 相对词只给最近两天。英文 locale 写死 en_US：跟系统区域走的话，区域设成中国的英文界面会念出「八月」。iOS: QuetailPickers.swift:476
      */
     fun dayText(day: LocalDate): String {
         val today = LocalDate.now(zone)
@@ -102,43 +102,43 @@ object UmbraDateText {
     fun hm(ms: Long): String = Instant.ofEpochMilli(ms).atZone(zone).format(DateTimeFormatter.ofPattern("HH:mm"))
 }
 
-/** 弹面板的入口：经 Router.present(UmbraSheet)。三个入口对应三种变体，其他模块直接复用。 */
-object UmbraPickers {
+/** 弹面板的入口：经 Router.present(QuetailSheet)。三个入口对应三种变体，其他模块直接复用。 */
+object QuetailPickers {
     /** 「什么时候」（日期 + 时间，一个瞬间一个值）。[tab] 决定面板开在哪一段。 */
-    fun presentWhen(field: String, initialMs: Long, tab: UmbraWhenTab, onPick: (Long) -> Unit) =
-        present(UmbraPickerKind.When, field, initialMs, null, null, tab, onPick)
+    fun presentWhen(field: String, initialMs: Long, tab: QuetailWhenTab, onPick: (Long) -> Unit) =
+        present(QuetailPickerKind.When, field, initialMs, null, null, tab, onPick)
 
     /** 只选日期（点选即落值）。结束日期这类传 [minDayMs] / [minNote]：早于下界的日子不可点。 */
     fun presentDate(field: String, initialMs: Long, minDayMs: Long? = null, minNote: String? = null, onPick: (Long) -> Unit) =
-        present(UmbraPickerKind.Date, field, initialMs, minDayMs, minNote, UmbraWhenTab.Date, onPick)
+        present(QuetailPickerKind.Date, field, initialMs, minDayMs, minNote, QuetailWhenTab.Date, onPick)
 
     /** 只选时间（时 / 分滚轮 + 确定）；只换时分，年月日保持传进来的。 */
     fun presentTime(field: String, initialMs: Long, onPick: (Long) -> Unit) =
-        present(UmbraPickerKind.Time, field, initialMs, null, null, UmbraWhenTab.Time, onPick)
+        present(QuetailPickerKind.Time, field, initialMs, null, null, QuetailWhenTab.Time, onPick)
 
-    private fun present(kind: UmbraPickerKind, field: String, initialMs: Long, minDayMs: Long?, minNote: String?, tab: UmbraWhenTab, onPick: (Long) -> Unit) {
-        AppGraph.router.present(UmbraSheet("picker-${System.nanoTime()}") { dismiss ->
-            UmbraDateTimePanel(kind, field, initialMs, minDayMs, minNote, tab, onCancel = dismiss, onConfirm = { dismiss(); onPick(it) })
+    private fun present(kind: QuetailPickerKind, field: String, initialMs: Long, minDayMs: Long?, minNote: String?, tab: QuetailWhenTab, onPick: (Long) -> Unit) {
+        AppGraph.router.present(QuetailSheet("picker-${System.nanoTime()}") { dismiss ->
+            QuetailDateTimePanel(kind, field, initialMs, minDayMs, minNote, tab, onCancel = dismiss, onConfirm = { dismiss(); onPick(it) })
         })
     }
 }
 
 /**
  * 面板本体。初值的年月日 / 时分各自拆开，确定时只合并回自己那一部分（date 只换年月日、time 只换时分）。
- * 秒一律归零：面板落值都是分钟精度。iOS: UmbraPickers.swift:31
+ * 秒一律归零：面板落值都是分钟精度。iOS: QuetailPickers.swift:31
  */
 @Composable
-fun UmbraDateTimePanel(
-    kind: UmbraPickerKind,
+fun QuetailDateTimePanel(
+    kind: QuetailPickerKind,
     field: String,
     initialMs: Long,
     minDayMs: Long? = null,
     minNote: String? = null,
-    initialTab: UmbraWhenTab = UmbraWhenTab.Date,
+    initialTab: QuetailWhenTab = QuetailWhenTab.Date,
     onCancel: () -> Unit,
     onConfirm: (Long) -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val zone = remember { ZoneId.systemDefault() }
     val initial = remember(initialMs) { Instant.ofEpochMilli(initialMs).atZone(zone).toLocalDateTime() }
     var selDay by remember { mutableStateOf(initial.toLocalDate()) }
@@ -147,7 +147,7 @@ fun UmbraDateTimePanel(
     var shownMonth by remember { mutableStateOf(initial.toLocalDate().withDayOfMonth(1)) }
     var tab by remember { mutableStateOf(initialTab) }
     val minDay = minDayMs?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
-    val english = UmbraDateText.english
+    val english = QuetailDateText.english
 
     fun ms(dt: LocalDateTime) = dt.atZone(zone).toInstant().toEpochMilli()
     fun compose(day: LocalDate) = ms(day.atTime(initial.hour, initial.minute))
@@ -156,16 +156,16 @@ fun UmbraDateTimePanel(
     val hm = "%02d:%02d".format(hour, minute)
 
     Column(
-        Modifier.fillMaxWidth().padding(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = 14.dp, bottom = UmbraDimens.sp3),
+        Modifier.fillMaxWidth().padding(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = 14.dp, bottom = QuetailDimens.sp3),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // 顶条：待落值 + 字段名 + 「今天 / 现在」快捷（一步落完整值、直接关掉）
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 val pending = when (kind) {
-                    UmbraPickerKind.Date -> UmbraDateText.dayText(selDay)
-                    UmbraPickerKind.Time -> hm
-                    UmbraPickerKind.When -> "${UmbraDateText.dayText(selDay)} $hm"
+                    QuetailPickerKind.Date -> QuetailDateText.dayText(selDay)
+                    QuetailPickerKind.Time -> hm
+                    QuetailPickerKind.When -> "${QuetailDateText.dayText(selDay)} $hm"
                 }
                 Text(pending, color = c.text, maxLines = 1, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"))
                 Spacer(Modifier.height(2.dp))
@@ -173,33 +173,33 @@ fun UmbraDateTimePanel(
             }
             val today = LocalDate.now(zone)
             val quick: String? = when {
-                kind == UmbraPickerKind.Date && minDay != null && today < minDay -> null // 今天早于下界：点了也是非法值
-                kind == UmbraPickerKind.Date -> AppGraph.context.getString(R.string.picker_today)
+                kind == QuetailPickerKind.Date && minDay != null && today < minDay -> null // 今天早于下界：点了也是非法值
+                kind == QuetailPickerKind.Date -> AppGraph.context.getString(R.string.picker_today)
                 else -> if (english) "Now" else uiStr(R.string.pk_now)
             }
             if (quick != null) {
                 Box(
-                    Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) {
+                    Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) {
                         val now = LocalDateTime.now(zone).truncatedTo(ChronoUnit.MINUTES)
                         onConfirm(
                             when (kind) {
-                                UmbraPickerKind.Date -> compose(now.toLocalDate())
-                                UmbraPickerKind.Time -> composeTime(now.hour, now.minute)
-                                UmbraPickerKind.When -> ms(now)
+                                QuetailPickerKind.Date -> compose(now.toLocalDate())
+                                QuetailPickerKind.Time -> composeTime(now.hour, now.minute)
+                                QuetailPickerKind.When -> ms(now)
                             },
                         )
                     }.padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text(quick, color = c.orangeText, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560)) }
+                ) { Text(quick, color = c.orangeText, style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560)) }
             }
         }
 
-        if (kind == UmbraPickerKind.When) {
+        if (kind == QuetailPickerKind.When) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.chip).padding(3.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                listOf(UmbraWhenTab.Date to UmbraDateText.dayText(selDay), UmbraWhenTab.Time to hm).forEach { (t, label) ->
+                listOf(QuetailWhenTab.Date to QuetailDateText.dayText(selDay), QuetailWhenTab.Time to hm).forEach { (t, label) ->
                     val on = tab == t
                     // 段的视觉 34、热区撑到 44（设计侧 171 §五）
                     Box(
@@ -214,23 +214,23 @@ fun UmbraDateTimePanel(
             }
         }
 
-        if (kind == UmbraPickerKind.Date || (kind == UmbraPickerKind.When && tab == UmbraWhenTab.Date)) {
+        if (kind == QuetailPickerKind.Date || (kind == QuetailPickerKind.When && tab == QuetailWhenTab.Date)) {
             CalendarGrid(shownMonth, selDay, minDay, english, onMonth = { shownMonth = it }) { day ->
                 selDay = day
                 if (day.withDayOfMonth(1) != shownMonth) shownMonth = day.withDayOfMonth(1) // 邻月的点了跟着翻月
-                if (kind == UmbraPickerKind.Date) onConfirm(compose(day)) // date 变体点一下即落值
+                if (kind == QuetailPickerKind.Date) onConfirm(compose(day)) // date 变体点一下即落值
             }
         }
-        if (kind == UmbraPickerKind.Time || (kind == UmbraPickerKind.When && tab == UmbraWhenTab.Time)) {
+        if (kind == QuetailPickerKind.Time || (kind == QuetailPickerKind.When && tab == QuetailWhenTab.Time)) {
             TimeWheels(hour, minute, english, { hour = it }, { minute = it })
         }
 
         // 下界说明 / 非法初值：常态给 minNote（faint）；「进来时值就已经不对」才转红字。
         val badIncoming = minDay != null && selDay < minDay
         val hint: String? = when {
-            kind == UmbraPickerKind.Time -> null
-            badIncoming -> if (english) "This date is before ${UmbraDateText.dayText(minDay)}."
-            else uiStr(R.string.pk_before_min, UmbraDateText.dayText(minDay))
+            kind == QuetailPickerKind.Time -> null
+            badIncoming -> if (english) "This date is before ${QuetailDateText.dayText(minDay)}."
+            else uiStr(R.string.pk_before_min, QuetailDateText.dayText(minDay))
             else -> minNote
         }
         if (hint != null) {
@@ -240,13 +240,13 @@ fun UmbraDateTimePanel(
         // 底条：date 只留全宽「取消」；time / when 要点「确定」。
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
-                Modifier.weight(1f).height(UmbraDimens.buttonH).clip(RoundedCornerShape(50)).background(c.chip).clickable(role = Role.Button, onClick = onCancel),
+                Modifier.weight(1f).height(QuetailDimens.buttonH).clip(RoundedCornerShape(50)).background(c.chip).clickable(role = Role.Button, onClick = onCancel),
                 contentAlignment = Alignment.Center,
-            ) { Text(AppGraph.context.getString(R.string.common_cancel), color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = UmbraType.weight560)) }
-            if (kind != UmbraPickerKind.Date) {
+            ) { Text(AppGraph.context.getString(R.string.common_cancel), color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = QuetailType.weight560)) }
+            if (kind != QuetailPickerKind.Date) {
                 Box(
-                    Modifier.weight(1f).height(UmbraDimens.buttonH).clip(RoundedCornerShape(50)).background(c.orangeDeep)
-                        .clickable(role = Role.Button) { onConfirm(if (kind == UmbraPickerKind.Time) composeTime(hour, minute) else composeWhen()) },
+                    Modifier.weight(1f).height(QuetailDimens.buttonH).clip(RoundedCornerShape(50)).background(c.orangeDeep)
+                        .clickable(role = Role.Button) { onConfirm(if (kind == QuetailPickerKind.Time) composeTime(hour, minute) else composeWhen()) },
                     contentAlignment = Alignment.Center,
                 ) { Text(AppGraph.context.getString(R.string.picker_confirm), color = c.onAccent, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)) }
             }
@@ -260,7 +260,7 @@ private fun CalendarGrid(
     shownMonth: LocalDate, selDay: LocalDate, minDay: LocalDate?, english: Boolean,
     onMonth: (LocalDate) -> Unit, onPick: (LocalDate) -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val today = LocalDate.now()
     val title = if (english) shownMonth.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.US))
     else "${shownMonth.year}年${shownMonth.monthValue}月"
@@ -269,9 +269,9 @@ private fun CalendarGrid(
     val gridStart = shownMonth.minusDays(firstDow.toLong())
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraTopBarIcon(UmbraIconPaths.chevronLeft, if (english) "Previous month" else uiStr(R.string.pk_prev_month), { onMonth(shownMonth.minusMonths(1)) }, tint = c.muted)
+            QuetailTopBarIcon(QuetailIconPaths.chevronLeft, if (english) "Previous month" else uiStr(R.string.pk_prev_month), { onMonth(shownMonth.minusMonths(1)) }, tint = c.muted)
             Text(title, Modifier.weight(1f), color = c.text, textAlign = TextAlign.Center, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"))
-            UmbraTopBarIcon(UmbraIconPaths.chevronRight, if (english) "Next month" else uiStr(R.string.pk_next_month), { onMonth(shownMonth.plusMonths(1)) }, tint = c.muted)
+            QuetailTopBarIcon(QuetailIconPaths.chevronRight, if (english) "Next month" else uiStr(R.string.pk_next_month), { onMonth(shownMonth.plusMonths(1)) }, tint = c.muted)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             heads.forEach { h -> Text(h, Modifier.weight(1f).height(18.dp), color = c.faint, textAlign = TextAlign.Center, style = TextStyle(fontSize = 11.5.sp)) }
@@ -287,7 +287,7 @@ private fun CalendarGrid(
                     val shape = RoundedCornerShape(12.dp)
                     Box(
                         Modifier.weight(1f).height(44.dp).clip(shape).background(if (on) c.orangeDeep else Color.Transparent)
-                            .border(UmbraDimens.borderW, if (isToday && !on) c.border else Color.Transparent, shape)
+                            .border(QuetailDimens.borderW, if (isToday && !on) c.border else Color.Transparent, shape)
                             .clickable(enabled = !disabled, role = Role.Button) { onPick(day) },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -297,7 +297,7 @@ private fun CalendarGrid(
                             color = when { disabled -> c.faint; on -> c.onAccent; other -> c.faint; else -> c.text },
                             style = TextStyle(
                                 fontSize = 16.sp, fontFeatureSettings = "tnum",
-                                fontWeight = when { on -> FontWeight.SemiBold; isToday -> UmbraType.weight650; else -> FontWeight.Normal },
+                                fontWeight = when { on -> FontWeight.SemiBold; isToday -> QuetailType.weight650; else -> FontWeight.Normal },
                             ),
                         )
                     }
@@ -310,14 +310,14 @@ private fun CalendarGrid(
 /** 时 / 分两列滚轮（惯性 + 吸附）。中文每格带单位「时 / 分」，英文只写两位数、单位交给读屏。 */
 @Composable
 private fun TimeWheels(hour: Int, minute: Int, english: Boolean, onHour: (Int) -> Unit, onMinute: (Int) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(14.dp)
     Box(
-        Modifier.fillMaxWidth().height(200.dp).clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape),
+        Modifier.fillMaxWidth().height(200.dp).clip(shape).background(c.card).border(QuetailDimens.borderW, c.border, shape),
         contentAlignment = Alignment.Center,
     ) {
         // 橙软选中带垫在滚轮后面（与 iOS 同：选中行从带上透出来）
-        Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(40.dp).clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.orangeSoft))
+        Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(40.dp).clip(RoundedCornerShape(QuetailDimens.radiusControl)).background(c.orangeSoft))
         Row(Modifier.fillMaxWidth()) {
             Wheel(24, hour, Modifier.weight(1f), { h -> if (english) "%02d".format(h) else "%02d 时".format(h) },
                 { h -> if (english) "$h ${if (h == 1) "hour" else "hours"}" else "%02d 时".format(h) }, onHour)
@@ -330,7 +330,7 @@ private fun TimeWheels(hour: Int, minute: Int, english: Boolean, onHour: (Int) -
 /** 一列滚轮：上下各垫两格空白，中间那格是选中。滚停时把居中的那格回报出去。 */
 @Composable
 private fun Wheel(count: Int, value: Int, modifier: Modifier, label: (Int) -> String, voice: (Int) -> String, onChange: (Int) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val itemH = 40.dp
     val state = rememberLazyListState(initialFirstVisibleItemIndex = value)
     val pxH = with(LocalDensity.current) { itemH.toPx() }

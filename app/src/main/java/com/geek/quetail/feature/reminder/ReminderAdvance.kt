@@ -5,9 +5,9 @@
 // **同一个 at 推出来的结果三端必须一模一样**。java.time 的日历加法和 JS Date 有同样的三处不同（iOS 文件头列过）：
 //   1. 月末：锚定原始那一天、短月取月末、够长的月份回到它（1/31 → 2/28 → 3/31）；plusMonths 不记锚定日；
 //   2. 夏令时缺口：不存在的 2:30 解成 3:30（缺口之前的偏移），重复的 1:30 取较早那个 —— 自己按同一规则解（utcFromLocal）；
-//   3. 「工作日」写死周六周日，再认法定节假日与调休（umbra#93）。
+//   3. 「工作日」写死周六周日，再认法定节假日与调休（quetail-server#93）。
 // 「每 N 小时」按绝对时长算；天 / 周 / 月 / 年 / 工作日都在**提醒自己的时区**取墙上时间算，最后一次换回 UTC。
-// 全程整数毫秒，溢出 / 越过 JS Date 范围（±8.64e15）一律回 null，不抛（iOS umbra-ios#68：溢出 trap = 冷启动必崩）。
+// 全程整数毫秒，溢出 / 越过 JS Date 范围（±8.64e15）一律回 null，不抛（iOS quetail-ios#68：溢出 trap = 冷启动必崩）。
 //
 // 用例（ReminderAdvanceTest）的期望值是 iOS 夹具里那份 —— 由 node 直接执行 PC 的 scanner.ts 取得。
 // 纯 Kotlin：只用 java.time 取时区偏移（tzdb，与 Apple / Intl 同一份数据）。
@@ -35,7 +35,7 @@ object ReminderAdvance {
     /** 「工作日」一步最多往后找几天；找满停在第 60 天（不是 null），与 PC 同。iOS: ReminderAdvance.swift:56 */
     const val workdayScanMax = 60
 
-    // MARK: 结束重复的截点（umbra-ios#81）
+    // MARK: 结束重复的截点（quetail-ios#81）
 
     /** 结束重复的截点：就是存着的原值，不在任何时区里重取「那天 23:59:59」。推进与排通知唯一的取法。 */
     fun endCapMs(r: Reminder): Long? = r.repeatEndMs
@@ -278,7 +278,7 @@ object ReminderAdvance {
     }
 
     /**
-     * 冷启动那次推进该不该**先放着这一行、等同步拉完节假日表再推**（umbra-ios#72）：「工作日」规则且日历缺 now 那一年
+     * 冷启动那次推进该不该**先放着这一行、等同步拉完节假日表再推**（quetail-ios#72）：「工作日」规则且日历缺 now 那一年
      * 或推进落点那一年（按提醒时区取公历年）→ 先放着。iOS: ReminderAdvance.swift:377
      */
     fun waitsForHolidayTable(r: Reminder, advanced: Reminder, nowMs: Long, cal: HolidayCalendar?, fallbackTz: ZoneId = ZoneId.systemDefault()): Boolean {
@@ -435,7 +435,7 @@ object ReminderAdvance {
         return utc(makeDay(l.y, m, minOf(anchor, daysInMonth(l.y, m))), l.tod, tz)
     }
 
-    // MARK: 工作日判定（umbra#93）
+    // MARK: 工作日判定（quetail-server#93）
 
     /** off 有这天 → 不是；work 有 → 是；其余（含没表、这年没表）→ 周一到周五。weekday 0 = 周日。 */
     private fun isWorkday(y: Long, m0: Long, d: Long, weekday: Long, cal: HolidayCalendar?): Boolean {

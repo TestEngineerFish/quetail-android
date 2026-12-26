@@ -6,8 +6,8 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
 import com.geek.quetail.navigation.Route
 import com.geek.quetail.net.BackgroundWork
 import kotlinx.coroutines.CancellationException
@@ -90,7 +90,7 @@ class KbDocsModel(val kbId: String) {
         val ctx = AppGraph.context
         val title = if (bad.size == 1) ctx.getString(R.string.kb_reject_one, bad[0]) else ctx.getString(R.string.kb_reject_many, bad.size)
         val list = if (bad.size == 1) "" else bad.joinToString("\n") { "「$it」" } + "\n\n"
-        AppGraph.router.confirm(com.geek.quetail.navigation.UmbraAlert(
+        AppGraph.router.confirm(com.geek.quetail.navigation.QuetailAlert(
             title = title,
             message = list + ctx.getString(R.string.kb_reject_supported),
             confirmLabel = ctx.getString(R.string.kb_reject_ok),
@@ -190,21 +190,21 @@ class KbDocsModel(val kbId: String) {
         val key = "kbclash-${System.nanoTime()}"
         withContext(Dispatchers.Main) {
             if (check is KbNameCheck.Clash) {
-                UmbraChoice.present(
+                QuetailChoice.present(
                     title = ctx.getString(R.string.kb_clash_title, check.existing),
                     items = listOf(
                         // 「覆盖」标破坏性：库里那份的内容被换掉，手机上找不回旧版本（只在服务端 git 历史里）。
-                        UmbraChoiceItem(ctx.getString(R.string.kb_clash_overwrite), destructive = true) { d.complete(KbClashChoice.Overwrite) },
-                        UmbraChoiceItem(ctx.getString(R.string.kb_clash_keepBoth)) { d.complete(KbClashChoice.KeepBoth) },
+                        QuetailChoiceItem(ctx.getString(R.string.kb_clash_overwrite), destructive = true) { d.complete(KbClashChoice.Overwrite) },
+                        QuetailChoiceItem(ctx.getString(R.string.kb_clash_keepBoth)) { d.complete(KbClashChoice.KeepBoth) },
                     ),
                     subtitle = ctx.getString(R.string.kb_clash_keepBothNote, KnowledgeRules.keepBothName(picked, existing)),
                     key = key,
                     onDismissed = { if (!it) d.complete(KbClashChoice.Cancel) },
                 )
             } else {
-                UmbraChoice.present(
+                QuetailChoice.present(
                     title = ctx.getString(R.string.kb_clash_unknownTitle, picked),
-                    items = listOf(UmbraChoiceItem(ctx.getString(R.string.kb_clash_uploadAnyway), destructive = true) { d.complete(KbClashChoice.Overwrite) }),
+                    items = listOf(QuetailChoiceItem(ctx.getString(R.string.kb_clash_uploadAnyway), destructive = true) { d.complete(KbClashChoice.Overwrite) }),
                     subtitle = ctx.getString(R.string.kb_clash_unknownBody),
                     key = key,
                     onDismissed = { if (!it) d.complete(KbClashChoice.Cancel) },

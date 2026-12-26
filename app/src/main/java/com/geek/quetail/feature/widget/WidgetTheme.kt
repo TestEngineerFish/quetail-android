@@ -1,8 +1,8 @@
-// 小组件用的配色与几件共用小部件 —— 对应 iOS UmbraWidgets/WidgetTheme.swift（WTheme + WSignedOutView）。
+// 小组件用的配色与几件共用小部件 —— 对应 iOS QuetailWidgets/WidgetTheme.swift（WTheme + WSignedOutView）。
 //
-// 为什么不用 UmbraTheme：Glance 不是 Compose UI，没有 CompositionLocal 的 UmbraTheme.colors 可读，
-// 而且小组件跟着**系统**深浅色走（iOS 也一样，不读 App 内的外观设置）。所以这里逐个从 UmbraLight / UmbraDark
-// 取值，包成 Glance 的 day/night ColorProvider —— 值仍然只有 UmbraTokens.kt 那一份，改主题色不用两边改。
+// 为什么不用 QuetailTheme：Glance 不是 Compose UI，没有 CompositionLocal 的 QuetailTheme.colors 可读，
+// 而且小组件跟着**系统**深浅色走（iOS 也一样，不读 App 内的外观设置）。所以这里逐个从 QuetailLight / QuetailDark
+// 取值，包成 Glance 的 day/night ColorProvider —— 值仍然只有 QuetailTokens.kt 那一份，改主题色不用两边改。
 package com.geek.quetail.feature.widget
 
 import android.content.Context
@@ -36,41 +36,41 @@ import androidx.glance.unit.ColorProvider
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.R
 import com.geek.quetail.app.MainActivity
-import com.geek.quetail.designsystem.UmbraDark
-import com.geek.quetail.designsystem.UmbraLight
-import com.geek.quetail.designsystem.UmbraThemePalette
+import com.geek.quetail.designsystem.QuetailDark
+import com.geek.quetail.designsystem.QuetailLight
+import com.geek.quetail.designsystem.QuetailThemePalette
 import com.geek.quetail.designsystem.themeColor
 
 /**
  * 小组件那七八个颜色（iOS: WidgetTheme.swift `WTheme`），按系统深浅色自动切。
- * 主题（二期，iOS a95213a）：标了主题键的几色先问当前主题（[UmbraThemePalette]），没有就用内置值；语义色锁死、不跟主题。
+ * 主题（二期，iOS a95213a）：标了主题键的几色先问当前主题（[QuetailThemePalette]），没有就用内置值；语义色锁死、不跟主题。
  * 做成 getter 而不是 val：换主题后 `WidgetBridge.themeChanged()` 让小组件重画一遍，重画时现取。
  * 试用中的那套也会被取到 —— 但试用不刷小组件（同 iOS「试用不进 App Group」），它只在别的原因重画时碰巧赶上，30 秒后又会被正式那套盖回。
  */
 internal object WTheme {
     private fun themed(key: String, light: androidx.compose.ui.graphics.Color, dark: androidx.compose.ui.graphics.Color): ColorProvider {
-        val p = UmbraThemePalette.current.value
+        val p = QuetailThemePalette.current.value
         val l = p?.get("light")?.get(key)?.let(::themeColor) ?: light
         val d = p?.get("dark")?.get(key)?.let(::themeColor) ?: dark
         return ColorProvider(l, d)
     }
 
     /** 品牌橙（主题键 accent）。 */
-    val orange get() = themed("accent", UmbraLight.orange, UmbraDark.orange)
+    val orange get() = themed("accent", QuetailLight.orange, QuetailDark.orange)
     /** 橙色文字：深色下提亮保对比（主题键 accentText）。 */
-    val orangeText get() = themed("accentText", UmbraLight.orangeText, UmbraDark.orangeText)
-    val card get() = themed("card", UmbraLight.card, UmbraDark.card)
-    val chip get() = themed("chip", UmbraLight.chip, UmbraDark.chip)
-    val text get() = themed("text", UmbraLight.text, UmbraDark.text)
-    val muted get() = themed("muted", UmbraLight.muted, UmbraDark.muted)
-    val faint get() = themed("faint", UmbraLight.faint, UmbraDark.faint)
+    val orangeText get() = themed("accentText", QuetailLight.orangeText, QuetailDark.orangeText)
+    val card get() = themed("card", QuetailLight.card, QuetailDark.card)
+    val chip get() = themed("chip", QuetailLight.chip, QuetailDark.chip)
+    val text get() = themed("text", QuetailLight.text, QuetailDark.text)
+    val muted get() = themed("muted", QuetailLight.muted, QuetailDark.muted)
+    val faint get() = themed("faint", QuetailLight.faint, QuetailDark.faint)
     /** 过期的圈（实心那支给描边）。语义色锁死、不跟主题（规格 `locked`）。 */
-    val danger = ColorProvider(UmbraLight.danger, UmbraDark.danger)
+    val danger = ColorProvider(QuetailLight.danger, QuetailDark.danger)
     /** 过期的时间文字（规则：文字一律走 *Text 那支）。 */
-    val dangerText = ColorProvider(UmbraLight.dangerText, UmbraDark.dangerText)
+    val dangerText = ColorProvider(QuetailLight.dangerText, QuetailDark.dangerText)
 }
 
-/** 点小组件 = 打开 MainActivity 并带上 quetail:// 深链（MainActivity.handle → DeepLinks.receive；旧 umbra:// 照收，门关时要登录的页会被丢弃）。 */
+/** 点小组件 = 打开 MainActivity 并带上 quetail:// 深链（MainActivity.handle → DeepLinks.receive，门关时要登录的页会被丢弃）。 */
 internal fun deepLinkAction(context: Context, uri: String): Action =
     actionStartActivity(
         Intent(context, MainActivity::class.java)
@@ -106,7 +106,7 @@ internal fun WHeader(label: String, trailing: String? = null, modifier: GlanceMo
 
 /**
  * 未登录占位（iOS: WidgetTheme.swift `WSignedOutView`，设计侧批次 217 §二⒝ 的正式样式）：
- * 卡底色不变，左上字标，下方锁 +「请登录 Umbra」；**不画任何数据**（不画「0」、不画空进度条 ——
+ * 卡底色不变，左上字标，下方锁 +「请登录长尾雀」；**不画任何数据**（不画「0」、不画空进度条 ——
  * 那些读起来像「你今天没有任务」，事实是「这台设备没登录，看不到」）。整卡一个点击区，挂在调用处。
  * 只有任务小组件会用到：提醒是本地功能（2026-10-10），未登录照画。
  */

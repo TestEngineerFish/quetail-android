@@ -1,4 +1,4 @@
-// 首次拉历史时，怎么和「历史回来之前已经推到的块」合并（iOS: Features/Chat/ChatHistoryMerge.swift，umbra-ios#32）。
+// 首次拉历史时，怎么和「历史回来之前已经推到的块」合并（iOS: Features/Chat/ChatHistoryMerge.swift，quetail-ios#32）。
 //
 // 纯判据，用例照抄 iOS Tools/swifttests/ChatHistoryMergeTests.swift。
 //
@@ -58,7 +58,7 @@ object ChatHistoryMerge {
     }
 
     /**
-     * device_message 广播里的消息 id（umbra#104：落库成功时带 `"message_id": <整数>`）。
+     * device_message 广播里的消息 id（quetail-server#104：落库成功时带 `"message_id": <整数>`）。
      * 只认整数且 > 0；字符串、null、布尔、小数一律 null。⚠️ 键名是 message_id，不是 id。
      */
     fun pushId(json: JsonObject): Long? {

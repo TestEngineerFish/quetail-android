@@ -2,7 +2,7 @@
 // 任务详情底部动作条、聊天任务卡、任务列表「已不在」那一行、任务通知四处共用这一份。
 // 聊天包从前另抄过一份（ChatTaskKit），字面与判据逐条一致，已合并到这里（开发文档第五节技术债）。
 //
-// 出处：设计侧批次 222 §二。条件和字面都同 PC 221（UmbraPC/src/features/tasks/taskRetry.ts、zh-CN.json 的 tasks.retry*）。
+// 出处：设计侧批次 222 §二。条件和字面都同 PC 221（quetail-pc/src/features/tasks/taskRetry.ts、zh-CN.json 的 tasks.retry*）。
 // **钮名也住在这里**：发请求的路径（retryPath）和钮名放在同一个文件，视图一律引用 TaskRetryCopy，不手写这四个字。
 // 纯 Kotlin，配 JUnit 用例（TaskRetryRulesTest.kt，照抄 iOS Tools/swifttests/TaskRetryRulesTests.swift）。
 package com.geek.quetail.feature.task
@@ -10,7 +10,7 @@ package com.geek.quetail.feature.task
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.net.TaskFailAction
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 
 /** 重试相关的全部字面。除了两句灰色提示，其余逐字同 PC（带参数的两句保留 PC i18n 的 `{{…}}` 占位原样）。 */
 object TaskRetryCopy {
@@ -88,7 +88,7 @@ sealed interface TaskCardAction {
 
 object TaskRetryRules {
     /** 发重试的路径。id 按**一个路径段**编码：带 `/` 的 id 不许多切出一段路径（台账 deeplink-task-id-unescaped）。 */
-    fun retryPath(id: String): String = "/tasks/${UmbraUrl.segment(id)}/retry"
+    fun retryPath(id: String): String = "/tasks/${QuetailUrl.segment(id)}/retry"
 
     /** 是不是电脑操作任务：**只看 executor == "operate"**，null / 不认识的值一律按普通任务。 */
     fun isOperate(executor: String?): Boolean = executor == "operate"

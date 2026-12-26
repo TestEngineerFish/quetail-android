@@ -34,17 +34,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 
 /** 经营统计屏：成本概览 + 按科目。onGoList 带科目 slug 跳流水（支出方向）。iOS: MoneyStatsBizView.swift:22 */
 @Composable
 fun MoneyStatsBiz(st: MoneyStatsDTO, catName: (String) -> String, onGoList: (String?) -> Unit) {
     val cost = st.cost ?: 0L
     val notCost = st.not_cost ?: 0L
-    Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp4)) {
+    Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp4)) {
         BizSummary(st, cost, notCost)
         BizByAccount(st, cost, catName, onGoList)
     }
@@ -53,11 +53,11 @@ fun MoneyStatsBiz(st: MoneyStatsDTO, catName: (String) -> String, onGoList: (Str
 /** 概览卡：主角从「支出」换成「成本」—— 不是换个标签，数也换了。iOS: MoneyStatsBizView.swift:37 */
 @Composable
 private fun BizSummary(st: MoneyStatsDTO, cost: Long, notCost: Long) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.moneyCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(uiStr(R.string.msb_cost), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
-            Text(MoneyFmt.yuan(cost), color = c.text, style = TextStyle(fontSize = 34.sp, fontWeight = UmbraType.weight650))
+            Text(MoneyFmt.yuan(cost), color = c.text, style = TextStyle(fontSize = 34.sp, fontWeight = QuetailType.weight650))
         }
         // ⚠️ 环比那一行整块不出，换成「差在哪儿」那一句 —— 回答的是「我这个月明明花了更多，为什么成本是这个数」。
         Text(
@@ -85,13 +85,13 @@ private fun BizSummary(st: MoneyStatsDTO, cost: Long, notCost: Long) {
 /** 按科目卡：每行可点去流水；**没有色块**（科目没有色槽，灰方块是说不出话的占位符）。iOS: MoneyStatsBizView.swift:77 */
 @Composable
 private fun BizByAccount(st: MoneyStatsDTO, cost: Long, catName: (String) -> String, onGoList: (String?) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.moneyCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(uiStr(R.string.msb_by_subject), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(bottom = 5.dp))
-        if (st.by_cat.isEmpty()) MoneyCardNoData(UmbraIconPaths.briefcase, uiStr(R.string.msb_no_cost))
+        if (st.by_cat.isEmpty()) MoneyCardNoData(QuetailIconPaths.briefcase, uiStr(R.string.msb_no_cost))
         st.by_cat.forEach { r ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { onGoList(r.cat) },
+                Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { onGoList(r.cat) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(catName(r.cat), color = c.text, style = TextStyle(fontSize = 13.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -118,7 +118,7 @@ private fun BizByAccount(st: MoneyStatsDTO, cost: Long, catName: (String) -> Str
  */
 @Composable
 private fun CostBar(cents: Long, cost: Long) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ratio = if (cost > 0) minOf(1f, cents.toFloat() / cost.toFloat()) else 0f
     val pill = RoundedCornerShape(50)
     Box(Modifier.size(width = 72.dp, height = 6.dp).clip(pill).background(c.chip)) {

@@ -20,13 +20,8 @@ import java.util.concurrent.TimeUnit
  * 公开客户端，不带 client_secret。浏览器用 Custom Tabs，回调 `<scheme>://auth/callback` 由 MainActivity 的 intent-filter 收。
  */
 object OidcRules {
-    /**
-     * 对外发出去的 `redirect_uri` 仍是旧 scheme `umbra`：Passport / Casdoor 的回调白名单里还没有
-     * `quetail://auth/callback`，现在切会登不进去。回调解析新旧 scheme 都收（[CALLBACK_SCHEMES]）。
-     */
-    const val REDIRECT = "umbra://auth/callback"
-    /** 回调认的 scheme：新 `quetail` + 旧 `umbra`（大小写不敏感，同 DeepLinkRules.SCHEMES）。 */
-    private val CALLBACK_SCHEMES = setOf("quetail", "umbra")
+    /** 与 AndroidManifest 及账号中心登记的回调地址保持一致。 */
+    const val REDIRECT = "quetail://auth/callback"
     const val DEFAULT_SCOPE = "openid profile email"
 
     private fun b64url(b: ByteArray) = Base64.encodeToString(b, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
@@ -80,10 +75,15 @@ object OidcRules {
         return c.authorization_endpoint + sep + q.entries.joinToString("&") { "${form(it.key)}=${form(it.value)}" }
     }
 
-    /** 回调校验：scheme quetail / umbra（[CALLBACK_SCHEMES]）/ host auth / path /callback，state 一致且非空。返回 code 或 null。 */
+    /** 系统入口和授权码解析共用精确地址，避免一处放行额外的协议、端口或用户信息。 */
+    fun isCallback(uri: URI?): Boolean =
+        uri != null && uri.scheme.equals("quetail", ignoreCase = true) &&
+            uri.rawAuthority.equals("auth", ignoreCase = true) && uri.rawPath == "/callback"
+
+    /** 仅接受回调地址与本轮 state 都匹配的非空授权码。 */
     fun codeFrom(callback: String, expectedState: String): String? {
         val u = runCatching { URI(callback) }.getOrNull() ?: return null
-        if (u.scheme?.lowercase()?.let { it in CALLBACK_SCHEMES } != true || u.host?.lowercase() != "auth" || u.path != "/callback") return null
+        if (!isCallback(u)) return null
         val q = (u.rawQuery ?: "").split('&').mapNotNull {
             val i = it.indexOf('='); if (i < 0) null else it.substring(0, i) to java.net.URLDecoder.decode(it.substring(i + 1), "UTF-8")
         }.toMap()
@@ -139,7 +139,7 @@ class OidcTokens {
             client.newCall(req).execute().use { r ->
                 if (r.code >= 500) return@withContext Result.Unreachable
                 if (r.code !in 200..299) return@withContext Result.Rejected
-                val o = runCatching { UmbraJson.parseToJsonElement(r.body.string()) as JsonObject }.getOrNull()
+                val o = runCatching { QuetailJson.parseToJsonElement(r.body.string()) as JsonObject }.getOrNull()
                     ?: return@withContext Result.Rejected
                 val at = o.str("access_token") ?: return@withContext Result.Rejected
                 Result.Ok(at, o.str("refresh_token"))

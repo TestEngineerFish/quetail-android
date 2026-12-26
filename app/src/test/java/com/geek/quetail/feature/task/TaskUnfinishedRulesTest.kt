@@ -2,7 +2,7 @@ package com.geek.quetail.feature.task
 
 import com.geek.quetail.feature.widget.TaskNotifyRules
 import com.geek.quetail.model.StepError
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -53,10 +53,10 @@ class TaskUnfinishedRulesTest {
     }
 
     @Test fun decodesNextStep() {
-        val e = UmbraJson.decodeFromString(StepError.serializer(),
+        val e = QuetailJson.decodeFromString(StepError.serializer(),
             """{"kind":"unfinished","message":"m","detail":"d","reason_kind":"unfinished","next_step":"先登录"}""")
         assertEquals("先登录", e.next_step)
-        assertNull(UmbraJson.decodeFromString(StepError.serializer(), """{"kind":"x"}""").next_step)
+        assertNull(QuetailJson.decodeFromString(StepError.serializer(), """{"kind":"x"}""").next_step)
     }
 
     @Test fun sayAndEcho() {
@@ -84,7 +84,7 @@ class TaskUnfinishedRulesTest {
     }
 
     @Test fun decodesNextAction() {
-        val e = UmbraJson.decodeFromString(StepError.serializer(),
+        val e = QuetailJson.decodeFromString(StepError.serializer(),
             """{"kind":"unfinished","reason_kind":"unfinished","next_step":"s","next_action":{"say":"帮我建一个 pw 工作流"}}""")
         assertEquals("帮我建一个 pw 工作流", e.next_action?.say)
     }

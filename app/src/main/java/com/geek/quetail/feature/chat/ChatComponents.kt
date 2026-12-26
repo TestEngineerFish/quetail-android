@@ -1,6 +1,6 @@
 // 聊天页的共用小件：气泡形状、思考三点、流式光标、长按菜单、带鉴权的取图、任务状态映射、按 iOS 点分 key 取文案。
 //
-// iOS 出处：ChatThreadView.swift:2373-2486（UmbraBubbleShape / UmbraBlinkCaret / UmbraThinkingDots / UmbraStatus(taskStatus:)）。
+// iOS 出处：ChatThreadView.swift:2373-2486（QuetailBubbleShape / QuetailBlinkCaret / QuetailThinkingDots / QuetailStatus(taskStatus:)）。
 package com.geek.quetail.feature.chat
 
 import androidx.compose.foundation.layout.widthIn
@@ -37,25 +37,25 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.geek.quetail.R
-import com.geek.quetail.designsystem.UmbraStatus
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailStatus
+import com.geek.quetail.designsystem.QuetailTheme
 import kotlinx.coroutines.delay
 
 /** 气泡形状：我方 16 16 4 16（右下收角），对方 16 16 16 4（左下收角）。 */
 fun bubbleShape(mine: Boolean) = if (mine) RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp) else RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
 
-/** 气泡对侧留白 56（iOS UmbraMetric.bubbleGutter）。动态字号 AX 档在 Android 没有对等分档，恒 56。 */
+/** 气泡对侧留白 56（iOS QuetailMetric.bubbleGutter）。动态字号 AX 档在 Android 没有对等分档，恒 56。 */
 val BUBBLE_GUTTER = 56.dp
 
 /** 服务端任务 / 操控 status → 状态枚举。认不出来的一律当「执行中」（iOS ChatThreadView.swift:2475）。 */
-fun taskStatus(s: String): UmbraStatus = when (s) {
-    "done", "succeeded", "success" -> UmbraStatus.Done
-    "failed", "error" -> UmbraStatus.Failed
-    "awaiting_confirm" -> UmbraStatus.AwaitingReview
-    "suspended", "paused" -> UmbraStatus.Suspended
-    "pending", "queued" -> UmbraStatus.Pending
-    "cancelled", "canceled", "stopped" -> UmbraStatus.Cancelled
-    else -> UmbraStatus.Running
+fun taskStatus(s: String): QuetailStatus = when (s) {
+    "done", "succeeded", "success" -> QuetailStatus.Done
+    "failed", "error" -> QuetailStatus.Failed
+    "awaiting_confirm" -> QuetailStatus.AwaitingReview
+    "suspended", "paused" -> QuetailStatus.Suspended
+    "pending", "queued" -> QuetailStatus.Pending
+    "cancelled", "canceled", "stopped" -> QuetailStatus.Cancelled
+    else -> QuetailStatus.Running
 }
 
 /** iOS 点分 key → 资源 id（只收聊天里按类别动态取的那几条；资源名由 gen_strings 把 . 换成 _）。 */
@@ -76,7 +76,7 @@ fun chatKeyRes(key: String): Int = when (key) {
 /** 占位气泡里的三点：7 圆点、muted、1.2 秒一轮，三颗错开 0.2 秒。 */
 @Composable
 fun ThinkingDots() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val t = rememberInfiniteTransition(label = "dots")
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         repeat(3) { i ->
@@ -95,14 +95,14 @@ fun ThinkingDots() {
 fun BlinkCaret() {
     var on by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) { while (true) { delay(500); on = !on } }
-    Box(Modifier.size(7.dp, 16.dp).alpha(if (on) 1f else 0f).background(UmbraTheme.colors.orange))
+    Box(Modifier.size(7.dp, 16.dp).alpha(if (on) 1f else 0f).background(QuetailTheme.colors.orange))
 }
 
 /** 长按菜单的一项。danger 画红字（删除这类仍要再过确认弹窗）。 */
 data class ChatMenuItem(val label: String, val danger: Boolean = false, val onClick: () -> Unit)
 
 /**
- * 有条件地挂长按菜单（iOS UmbraConditionalMenu + 系统 contextMenu）。Android 换成 combinedClickable + DropdownMenu。
+ * 有条件地挂长按菜单（iOS QuetailConditionalMenu + 系统 contextMenu）。Android 换成 combinedClickable + DropdownMenu。
  * items 为空 = 不挂（不给一个长按了什么都没有的反馈）。onClick 给可点的那一层（如图片点开预览）。
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -110,7 +110,7 @@ data class ChatMenuItem(val label: String, val danger: Boolean = false, val onCl
 fun ChatMenuBox(items: List<ChatMenuItem>, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Box(
         modifier.then(
             if (items.isEmpty() && onClick == null) Modifier

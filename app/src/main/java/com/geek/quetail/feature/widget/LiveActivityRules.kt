@@ -12,7 +12,7 @@ import com.geek.quetail.app.uiStr
 object LiveActivityRules {
 
     /**
-     * 冷启动认领（umbra-ios#22）：系统里还挂着的那几条进行中通知，留哪一条、撤掉哪些。
+     * 冷启动认领（quetail-ios#22）：系统里还挂着的那几条进行中通知，留哪一条、撤掉哪些。
      *
      * 通知和 Live Activity 一样**活得比进程久**：杀掉 App，通知栏那条照样在。控制器只在内存里记「当前那条」的话，
      * 冷启动后必然是 null，下一次 sync 无条件再发一条 —— Android 上同 tag 会覆盖、不会叠，但「换了任务」那一支

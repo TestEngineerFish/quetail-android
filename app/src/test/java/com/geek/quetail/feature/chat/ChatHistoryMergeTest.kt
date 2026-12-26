@@ -2,7 +2,7 @@ package com.geek.quetail.feature.chat
 
 import com.geek.quetail.feature.chat.ChatHistoryMerge as M
 import com.geek.quetail.feature.chat.ChatHistoryPaging as P
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -67,7 +67,7 @@ class ChatHistoryMergeTest {
     }
 
     @Test fun pushIdCases() {
-        fun pid(text: String): Long? = M.pushId(UmbraJson.parseToJsonElement(text) as JsonObject)
+        fun pid(text: String): Long? = M.pushId(QuetailJson.parseToJsonElement(text) as JsonObject)
         assertEquals(42L, pid("""{"type":"device_message","message_id":42}"""))
         assertEquals(null, pid("""{"type":"device_message","text":"ok"}"""))
         assertEquals(null, pid("""{"message_id":"42"}"""))
