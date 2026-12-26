@@ -9,16 +9,16 @@ import com.geek.quetail.feature.vault.VAccount
 import com.geek.quetail.feature.vault.Tree3
 import com.geek.quetail.feature.vault.VItem
 import com.geek.quetail.feature.vault.VaultAutofill3
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 
-/** 列表里的一行 = 一条记录里的**一个**账号（umbra-ios#14：一条记录两个账号就是两行）。 */
+/** 列表里的一行 = 一条记录里的**一个**账号（quetail-ios#14：一条记录两个账号就是两行）。 */
 data class AutofillRow(val item: VItem, val account: VAccount) {
     val id: String get() = item.id + "#" + account.id
 }
 
 /** 系统交来的「当前在哪个网站 / App 上要填」。 */
 data class AutofillTarget(
-    /** 网页里的域名（`ViewNode.webDomain`），已经过 [UmbraUrl.host] 归一；不是网页时为空串。 */
+    /** 网页里的域名（`ViewNode.webDomain`），已经过 [QuetailUrl.host] 归一；不是网页时为空串。 */
     val domain: String,
     /** 请求填充的那个 App 的包名（网页里是浏览器的包名）。 */
     val packageName: String,
@@ -67,13 +67,13 @@ object AutofillRules {
 
     /**
      * 输入框下面的**直接建议**只认这两档「确定属于」（#43）：
-     * - 域名来自可信浏览器 → 按域名标签边界（[UmbraUrl.sameSite]，防钓鱼）；
+     * - 域名来自可信浏览器 → 按域名标签边界（[QuetailUrl.sameSite]，防钓鱼）；
      * - 原生 App（没有域名）→ 包名以域名倒序开头（[packageDirect]）。
      * 其它一切（包名任意段相等、名称像、网址空）只进解锁后的挑选面板。
      */
     fun directMatch(target: AutofillTarget, url: String): Boolean {
-        if (target.domain.isNotEmpty()) return UmbraUrl.sameSite(UmbraUrl.host(url), target.domain)
-        return packageDirect(target.packageName, UmbraUrl.host(url))
+        if (target.domain.isNotEmpty()) return QuetailUrl.sameSite(QuetailUrl.host(url), target.domain)
+        return packageDirect(target.packageName, QuetailUrl.host(url))
     }
 
     /**
@@ -96,9 +96,9 @@ object AutofillRules {
 
     /** 这一行是不是「属于当前站点 / App」：网页按域名标签边界比（防钓鱼），App 按包名段比。 */
     fun sameTarget(target: AutofillTarget, url: String): Boolean {
-        val host = UmbraUrl.host(url)
+        val host = QuetailUrl.host(url)
         if (host.isEmpty()) return false
-        if (target.domain.isNotEmpty()) return UmbraUrl.sameSite(host, target.domain)
+        if (target.domain.isNotEmpty()) return QuetailUrl.sameSite(host, target.domain)
         return packageMatches(target.packageName, host)
     }
 

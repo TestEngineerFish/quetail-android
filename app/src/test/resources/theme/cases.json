@@ -1,5 +1,5 @@
 {
-  "$comment": "主题 tokens 判据（规格 v1.1）的跨语言用例：Node scripts/lib/theme.mjs 与 Umbra 服务端 private_ai_assistant/theme_tokens.py 都要逐条对上。expect = 该红在哪几条规则上（去重排序，空 = 过）；paths = 出问题的位置（T1 的路径写法各家 schema 校验器不同，不比）；pairs = T3 不过的「套|字|底」；warnings = 作者自查给 T7 提示的位置（锁死键）。改判据后用 node scripts/test-validate.mjs 看哪条变了，**想清楚再改 expect**。",
+  "$comment": "主题 tokens 判据（规格 v1.1）的跨语言用例：Node scripts/lib/theme.mjs 与 Quetail 服务端 private_ai_assistant/theme_tokens.py 都要逐条对上。expect = 该红在哪几条规则上（去重排序，空 = 过）；paths = 出问题的位置（T1 的路径写法各家 schema 校验器不同，不比）；pairs = T3 不过的「套|字|底」；warnings = 作者自查给 T7 提示的位置（锁死键）。改判据后用 node scripts/test-validate.mjs 看哪条变了，**想清楚再改 expect**。",
   "cases": [
     {
       "name": "默认主题（sdk/theme-base.json，20 键全量；浅色 border 压窗口底只有 1.10 —— 设计侧 342 起 bg 那一项不量，照过）",

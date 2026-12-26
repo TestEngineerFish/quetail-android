@@ -5,7 +5,7 @@
 // 流程：
 //   onFillRequest → 从 AssistStructure 里找出账号框 / 密码框，取网页域名（webDomain）或请求方包名；
 //   · 保险箱解锁着：同站 / 同 App 的账号直接给成建议（最多 5 条）；
-//   · 末尾永远有一条「Umbra · 解锁 / 挑一个账号填充」：它是**要认证的 dataset**，点了拉起 [AutofillActivity]
+//   · 末尾永远有一条「Quetail · 解锁 / 挑一个账号填充」：它是**要认证的 dataset**，点了拉起 [AutofillActivity]
 //     （主密码或生物识别解锁 → 列表 → 挑一个），挑好的那一条经 EXTRA_AUTHENTICATION_RESULT 回填。
 // 未登录也能填（2026-10-10 起保险箱是本地功能）。iOS 那个「系统身份库 / QuickType」Android 没有对等物。
 package com.geek.quetail.feature.autofill
@@ -31,7 +31,7 @@ import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.feature.vault.VaultSession
 import com.geek.quetail.feature.vault.VaultStore
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 
 /** 从一次填充请求里认出来的东西。 */
 data class ParsedFields(
@@ -41,7 +41,7 @@ data class ParsedFields(
     val packageName: String,
 ) {
     val all: List<AutofillId> get() = username + password
-    val target: AutofillTarget get() = AutofillTarget(UmbraUrl.host(webDomain), packageName)
+    val target: AutofillTarget get() = AutofillTarget(QuetailUrl.host(webDomain), packageName)
 }
 
 object AutofillParser {
@@ -106,7 +106,7 @@ object AutofillParser {
     }
 }
 
-class UmbraAutofillService : AutofillService() {
+class QuetailAutofillService : AutofillService() {
     override fun onFillRequest(request: FillRequest, cancellationSignal: CancellationSignal, callback: FillCallback) {
         val structure = request.fillContexts.lastOrNull()?.structure ?: return callback.onSuccess(null)
         val parsed = AutofillParser.parse(structure)
@@ -138,10 +138,10 @@ class UmbraAutofillService : AutofillService() {
 
     companion object {
         fun presentation(ctx: Context, title: String, sub: String? = null): RemoteViews =
-            RemoteViews(ctx.packageName, R.layout.umbra_autofill_item).apply {
-                setTextViewText(R.id.umbra_autofill_text, title)
-                if (sub.isNullOrEmpty()) setViewVisibility(R.id.umbra_autofill_sub, android.view.View.GONE)
-                else setTextViewText(R.id.umbra_autofill_sub, sub)
+            RemoteViews(ctx.packageName, R.layout.quetail_autofill_item).apply {
+                setTextViewText(R.id.quetail_autofill_text, title)
+                if (sub.isNullOrEmpty()) setViewVisibility(R.id.quetail_autofill_sub, android.view.View.GONE)
+                else setTextViewText(R.id.quetail_autofill_sub, sub)
             }
 
         /** 一条能直接填的 dataset：账号框填用户名、密码框填密码。一个框都填不上回 null。 */

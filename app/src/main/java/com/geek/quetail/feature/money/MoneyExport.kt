@@ -11,7 +11,7 @@
 // · iOS 在系统分享面板**收起时**当场删明文；Android 的 chooser 没有「收起」回调，而且接收方可能在 chooser 关掉之后
 //   才去读那个 content:// —— 当场删会让它读空。所以这里改成**每次开始导出前**把 cacheDir 下上一轮留下的清掉，
 //   以及面板没走到分享那一步就关掉时清一次。明文最多留到下一次导出（cacheDir 是 App 私有目录，系统空间紧时也会清）。
-// · 生成中不许划掉面板（iOS interactiveDismissDisabled）：地基的 UmbraSheet 没有这个开关；划掉时协程随面板取消、
+// · 生成中不许划掉面板（iOS interactiveDismissDisabled）：地基的 QuetailSheet 没有这个开关；划掉时协程随面板取消、
 //   并在 onDispose 里清掉写了一半的目录，不留半份。
 package com.geek.quetail.feature.money
 
@@ -58,14 +58,14 @@ import androidx.core.content.FileProvider
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraSpinningIcon
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.navigation.UmbraSheet
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailSpinningIcon
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.navigation.QuetailSheet
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.dataOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -91,7 +91,7 @@ fun presentMoneyExport(
     catLabel: String?,
     rcpt: MoneyExportRcpt?,
 ) {
-    AppGraph.router.present(UmbraSheet("money-export") { dismiss ->
+    AppGraph.router.present(QuetailSheet("money-export") { dismiss ->
         MoneyExportSheet(filtered, ym, dirLabel, catLabel, catName = { MoneyStore.catName(it) }, onClose = dismiss, rcpt = rcpt)
     })
 }
@@ -110,7 +110,7 @@ fun MoneyExportSheet(
     /** 「待补票」那一筛开着时的口径（filtered 那时是整季含往季那一份）。null = 没开那一筛。 */
     rcpt: MoneyExportRcpt? = null,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var exportScope by remember { mutableStateOf(MoneyExportScope.Filtered) }
@@ -137,21 +137,21 @@ fun MoneyExportSheet(
 
     Column(Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding()) {
         Text(
-            uiStr(R.string.mx_title), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = UmbraType.weight650),
-            modifier = Modifier.padding(horizontal = UmbraDimens.pagePadX).padding(top = UmbraDimens.sp5),
+            uiStr(R.string.mx_title), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = QuetailType.weight650),
+            modifier = Modifier.padding(horizontal = QuetailDimens.pagePadX).padding(top = QuetailDimens.sp5),
         )
         // 范围那句话。**笔数在这句里**，跟着开关和范围一起重算。
         Text(
             if (counting) uiStr(R.string.mx_counting) else range.sentence,
             color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = (13 * 1.6).sp),
-            modifier = Modifier.padding(horizontal = UmbraDimens.pagePadX).padding(top = UmbraDimens.sp2, bottom = UmbraDimens.sp4),
+            modifier = Modifier.padding(horizontal = QuetailDimens.pagePadX).padding(top = QuetailDimens.sp2, bottom = QuetailDimens.sp4),
         )
         MoneyRowSeparator()
 
         // 「一起导出凭证图」。**默认关**：手机下一步就是发微信 / 存到别处 —— 明文凭证第一次离开 App 就在这儿。
         Row(
             Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(enabled = !busy, role = Role.Checkbox) { withAtts = !withAtts }
-                .padding(horizontal = UmbraDimens.pagePadX),
+                .padding(horizontal = QuetailDimens.pagePadX),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(uiStr(R.string.mx_with_imgs), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
@@ -182,12 +182,12 @@ fun MoneyExportSheet(
                         }
                     }
                 }
-            }.padding(horizontal = UmbraDimens.pagePadX),
+            }.padding(horizontal = QuetailDimens.pagePadX),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(if (exportScope == MoneyExportScope.All) uiStr(R.string.mx_back_filter) else uiStr(R.string.mx_export_all), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
             if (counting) {
-                UmbraSpinningIcon(UmbraIconPaths.spinnerArc, c.muted, size = 16.dp)
+                QuetailSpinningIcon(QuetailIconPaths.spinnerArc, c.muted, size = 16.dp)
             } else if (exportScope == MoneyExportScope.Filtered) {
                 Text(uiStr(R.string.mx_all_months), color = c.faint, style = TextStyle(fontSize = 12.5.sp))
             }
@@ -197,7 +197,7 @@ fun MoneyExportSheet(
         if (note.isNotEmpty()) {
             Text(
                 note, color = c.dangerText, style = TextStyle(fontSize = 12.5.sp, lineHeight = (12.5 * 1.6).sp),
-                modifier = Modifier.padding(horizontal = UmbraDimens.pagePadX).padding(top = UmbraDimens.sp3),
+                modifier = Modifier.padding(horizontal = QuetailDimens.pagePadX).padding(top = QuetailDimens.sp3),
             )
         }
 
@@ -237,14 +237,14 @@ fun MoneyExportSheet(
 /** 面板里那个开关：用勾不用开关件（iOS 理由：系统 Toggle 是这一屏里唯一不走 token 的颜色）。iOS: MoneyExportSheet.swift:400（圆角 6 写死） */
 @Composable
 private fun ExportCheck(on: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(6.dp)
     Box(
         Modifier.size(22.dp).clip(shape).background(if (on) c.orange else c.bg).border(1.5.dp, if (on) c.orange else c.border, shape),
         contentAlignment = Alignment.Center,
     ) {
         // 实底上的勾：图标不是正文，走 onWarning 那种「实底上的前景」不合适，这里用 card（亮 / 暗都与 orange 实底对比够）。
-        if (on) UmbraIcon(UmbraIconPaths.check, c.card, size = 13.dp, strokeWidth = 2.4f)
+        if (on) QuetailIcon(QuetailIconPaths.check, c.card, size = 13.dp, strokeWidth = 2.4f)
     }
 }
 
@@ -315,7 +315,7 @@ private suspend fun runExport(
     }
     val cache = ctx.cacheDir
     return withContext(Dispatchers.IO) {
-        // 上一次导出（或旧版散在 cache 根上的那几份）先清掉，再开这一次自己的目录。
+        // 上一次导出先清掉，再开这一次自己的目录。
         sweepTmp(cache)
         val work = File(cache, MoneyExportKit.TMP_DIR_PREFIX + UUID.randomUUID().toString())
         val csv = runCatching {
@@ -368,7 +368,7 @@ private suspend fun writeAttachmentsZip(entries: List<MoneyEntryDTO>, base: Stri
 /** 一张附件的字节：本机暂存的读本机文件；服务端的走统一出口按字节读（带令牌）。拿不到回 null。 */
 private suspend fun attBytes(fileId: String): ByteArray? {
     if (MoneyLocalRules.isLocalFileId(fileId)) return MoneyLocal.fileFor(fileId)?.takeIf { it.exists() }?.readBytes()
-    return AppGraph.http.bytes("/files/" + UmbraUrl.segment(fileId)).dataOrNull
+    return AppGraph.http.bytes("/files/" + QuetailUrl.segment(fileId)).dataOrNull
 }
 
 /** 按魔数判后缀：服务端 /files/<id> 根本没有后缀，后缀错了接收方会把一张 JPEG 当未知文件。iOS: MoneyExportSheet.swift:375 */

@@ -1,6 +1,6 @@
 // 远程控制（Android 与 iOS 一样只做控制端）的纯判据 —— 逐段照搬 iOS `Features/Remote/RemoteRules.swift`。
 // 契约是需求文档 `doc/远程控制(Remote Control)-需求文档.md` 的 **§十四**，服务端那一半在
-// `Umbra/private_ai_assistant/remote_control.py`（字段名照它一个字不差）。
+// `quetail-server/private_ai_assistant/remote_control.py`（字段名照它一个字不差）。
 //
 // ⚠️ 为什么单独一个文件、且不 import android.*：`app/src/test/.../RemoteRulesTest.kt` 在 JVM 上直接跑它，
 // 用例照抄 iOS `Tools/swifttests/RemoteRulesTests.swift`。这里装的全是「错了不报错、只是点歪 / 说错话 / 连不上」那一类：
@@ -15,7 +15,7 @@ package com.geek.quetail.feature.remote
 
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -569,14 +569,14 @@ class RemoteRevealCheck(private val nb: ByteArray = RemoteSafetyCode.nonce()) {
     }
 }
 
-// MARK: - 无人值守的顺序（§14.6 + S13，refs umbra-ios#95）
+// MARK: - 无人值守的顺序（§14.6 + S13，refs quetail-ios#95）
 
 /**
  * 无人值守三道的顺序与「这台核过没有」。**先核短码、后给 PIN**（geek-99 10-22 定的修法）：
  * 短码防的是信令被攻破后的中间人（S13）—— 它要在 PIN 交出去**之前**确认 DataChannel 真连到了自己的电脑。
  * 原来是 face → pin → code：PIN 以明文命令先到了中间人手里，核对发生在泄密之后。
  *
- * 「核过」不再是一个布尔值（原 `umbra.remote.codeChecked.<deviceId>`，已废）：短码每次会话都变，只记「核过」等于只保护第一次。
+ * 「核过」不再是一个布尔值：短码每次会话都变，只记「核过」等于只保护第一次。
  * 现在按 deviceId 记住**电脑那一侧的 DTLS 指纹**（PC 持久化证书后它跨会话不变），每次会话比对，对不上就重新核短码。
  * PC 证书若仍是每次新生成，指纹每次都对不上 —— 退化成「每次都核」，安全，只是多一步。
  */
@@ -905,7 +905,7 @@ object RemoteSignal {
     fun request(
         requestId: String, deviceId: String, mode: String, source: String,
         runId: String? = null, askId: String? = null, clientId: String, clientName: String,
-        clientKind: String = UmbraUrl.CLIENT_SRC,
+        clientKind: String = QuetailUrl.CLIENT_SRC,
     ): JsonObject = buildJsonObject {
         put("type", "rc_request"); put("request_id", requestId); put("device_id", deviceId); put("mode", mode)
         put("source", source); put("client_id", clientId); put("client_name", clientName); put("client_kind", clientKind)
@@ -1392,7 +1392,7 @@ object RemoteBytes {
 }
 
 /**
- * 被控端给的文件名 → 本机落盘名（iOS: RemoteClient.swift:588 `localName` + UmbraShareName.base）：
+ * 被控端给的文件名 → 本机落盘名（iOS: RemoteClient.swift:588 `localName` + QuetailShareName.base）：
  * 另一台机器上的字符串可能带 `../`、`:`、控制字符 —— 洗成纯文件名段；原后缀（只留字母数字、≤12）接回来，系统靠它认类型。
  */
 object RemoteFileName {

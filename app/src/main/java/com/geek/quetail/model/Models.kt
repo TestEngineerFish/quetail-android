@@ -1,6 +1,6 @@
 // 跨功能的数据模型 —— 对应 iOS Models/Models.swift。只放被两个以上功能用到的（任务、设备、上传、回收站）；
 // 某个功能自己的 DTO 放回 feature/<功能>/。
-// 解码一律宽松（UmbraJson：ignoreUnknownKeys + coerceInputValues），字段全给默认值：
+// 解码一律宽松（QuetailJson：ignoreUnknownKeys + coerceInputValues），字段全给默认值：
 // 服务端少给一个字段不许让整条丢掉。
 package com.geek.quetail.model
 

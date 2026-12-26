@@ -25,7 +25,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * - [revoked]：会话被服务端判失效（只有重新登录能清掉）。
  */
 class AuthService(
-    private val http: UmbraHttp,
+    private val http: QuetailHttp,
     private val session: SessionStore,
     private val prefs: Prefs,
     private val scope: CoroutineScope,
@@ -72,7 +72,7 @@ class AuthService(
      */
     suspend fun fetchConfig(): AuthConfig? = withContext(BackgroundWork) {
         val c = when (val r = http.raw("GET", "/auth/config")) {
-            is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString(AuthConfig.serializer(), r.body) }.getOrNull() ?: AuthConfig()
+            is HttpResult.Ok -> runCatching { QuetailJson.decodeFromString(AuthConfig.serializer(), r.body) }.getOrNull() ?: AuthConfig()
             is HttpResult.Fail -> AuthConfig()
             is HttpResult.Offline, is HttpResult.Blocked -> return@withContext null
         }
@@ -96,7 +96,7 @@ class AuthService(
         val asked = if (c?.isOidc == true) Gate.Login else withContext(BackgroundWork) {
             when (val r = http.raw("GET", "/auth/invite-required")) {
                 is HttpResult.Ok -> {
-                    val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
+                    val o = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
                     if (o?.bool("invite_required") == false) Gate.Register else Gate.Login
                 }
                 is HttpResult.Fail -> if (r.status == 503) Gate.Open else Gate.Login
@@ -116,7 +116,7 @@ class AuthService(
         if (session.token != sent) return
         when (r) {
             is HttpResult.Ok -> {
-                val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
+                val o = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
                 val u = AuthUser.parse(o?.obj("user"))
                 if (u != null) {
                     val devices = o!!.arr("devices").mapNotNull { (it as? JsonObject) }.map {
@@ -141,7 +141,7 @@ class AuthService(
         val body = buildJsonObject { put("email", email.trim()); put("password", password); put("device", prefs.deviceName) }
         val r = http.raw("POST", "/auth/login", body = body.toString().toRequestBodyJson(), authed = false)
         if (r !is HttpResult.Ok) return AuthFailure.of(r)
-        val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
+        val o = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
         val token = o?.str("token") ?: return AuthFailure.Other(r.status, uiStr(R.string.auth_no_token))
         signedInWith(token)
         return null
@@ -153,7 +153,7 @@ class AuthService(
         }
         val r = http.raw("POST", "/auth/register", body = body.toString().toRequestBodyJson(), authed = false)
         if (r !is HttpResult.Ok) return AuthFailure.of(r) to false
-        val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
+        val o = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
         return null to (o?.bool("verification_sent") ?: false)
     }
 
@@ -211,7 +211,7 @@ class AuthService(
             is OidcTokens.Result.Ok -> {
                 signedInWith(r.access)
                 session.refreshToken = r.refresh
-                session.oidcClient = UmbraJson.encodeToString(OidcClient.serializer(), client)
+                session.oidcClient = QuetailJson.encodeToString(OidcClient.serializer(), client)
                 null
             }
             OidcTokens.Result.Rejected -> AuthFailure.Rejected(uiStr(R.string.auth_denied))
@@ -256,14 +256,14 @@ class AuthService(
         if (existing != null) return existing.await()
         val outcome = run {
             val rt = session.refreshToken
-            val cl = session.oidcClient?.let { runCatching { UmbraJson.decodeFromString(OidcClient.serializer(), it) }.getOrNull() }
+            val cl = session.oidcClient?.let { runCatching { QuetailJson.decodeFromString(OidcClient.serializer(), it) }.getOrNull() }
             if (rt == null || cl == null) return@run RenewOutcome.Rejected
             when (val r = tokens.refresh(cl, rt)) {
                 is OidcTokens.Result.Ok -> {
                     session.token = r.access
                     // 刷新令牌会轮换：回包带了新的就换上；没带沿用旧的。IdP 配置照旧存着。
                     session.refreshToken = r.refresh ?: rt
-                    session.oidcClient = UmbraJson.encodeToString(OidcClient.serializer(), cl)
+                    session.oidcClient = QuetailJson.encodeToString(OidcClient.serializer(), cl)
                     RenewOutcome.Renewed
                 }
                 OidcTokens.Result.Rejected -> RenewOutcome.Rejected
@@ -276,4 +276,4 @@ class AuthService(
     }
 }
 
-private fun String.toRequestBodyJson() = toRequestBody(UmbraHttp.JSON)
+private fun String.toRequestBodyJson() = toRequestBody(QuetailHttp.JSON)

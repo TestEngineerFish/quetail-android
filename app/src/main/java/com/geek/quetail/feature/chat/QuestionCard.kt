@@ -42,13 +42,13 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
 import com.geek.quetail.designsystem.SelectionCheck
 import com.geek.quetail.designsystem.SelectionCheckbox
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.feature.engine.EngineChain
 import com.geek.quetail.feature.engine.EngineRules
 import com.geek.quetail.feature.engine.EngineStore
@@ -58,20 +58,20 @@ private val CUSTOM_LABEL: String get() = uiStr(R.string.qc_other)
 
 @Composable
 fun QuestionCard(q: ChatBlock.Question) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     val headBg = if (q.done) c.successSoft else c.orangeSoft
     val headFg = if (q.done) c.success else c.orangeText
     // 确认 / 问话卡统一 chip 底、无描边（设计侧 342）；选项行反过来用白，346 的行尾勾不变
     Column(Modifier.width(CARD_W).clip(shape).background(c.chip)) {
         Row(Modifier.fillMaxWidth().background(headBg).padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(if (q.done) UmbraIconPaths.check else UmbraIconPaths.task, headFg, size = 16.dp, strokeWidth = 2f)
+            QuetailIcon(if (q.done) QuetailIconPaths.check else QuetailIconPaths.task, headFg, size = 16.dp, strokeWidth = 2f)
             Spacer(Modifier.width(8.dp))
             Text(if (q.done) uiStr(R.string.qc_done) else uiStr(R.string.qc_title), color = headFg, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
             if (!q.done) Text("${minOf(q.at + 1, q.questions.size)} / ${q.questions.size}", color = headFg, style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.alpha(0.75f))
         }
-        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp4)) {
-            if (q.title.isNotEmpty()) Text(q.title, color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560, lineHeight = 21.75.sp))
+        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp4)) {
+            if (q.title.isNotEmpty()) Text(q.title, color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = QuetailType.weight560, lineHeight = 21.75.sp))
             if (q.showsEngineRoles) PlanAssigneeRows(q)
             if (q.done) Submitted(q) else Pending(q)
         }
@@ -83,9 +83,9 @@ fun QuestionCard(q: ChatBlock.Question) {
  * 不在卡上改承接人 —— 要改在聊天里说，秘书重出方案卡。老服务端没给 steps/reviewer 时什么都不画。 */
 @Composable
 private fun PlanAssigneeRows(q: ChatBlock.Question) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     if (q.planSteps.isEmpty() && !q.hasPlanReviewer) return
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.card).padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(QuetailDimens.radiusControl)).background(c.card).padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         q.planSteps.forEachIndexed { i, step ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${i + 1}. " + step.title.ifEmpty { uiStr(R.string.qc_step) }, color = c.text, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), modifier = Modifier.weight(1f), maxLines = 2)
@@ -108,7 +108,7 @@ private fun Tag(text: String, fg: Color, bg: Color) {
 
 @Composable
 private fun Pending(q: ChatBlock.Question) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val cur = q.questions.getOrNull(minOf(q.at, q.questions.size - 1).coerceAtLeast(0))
     if (cur == null) {
         // 服务端给了一张没有题目的卡：如实说，不画一张空壳
@@ -121,7 +121,7 @@ private fun Pending(q: ChatBlock.Question) {
     val canGo = if (isLast) q.allFilled else q.filled(cur)
     Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Row(verticalAlignment = Alignment.Top) {
-            Text(cur.text, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560, lineHeight = 21.75.sp), modifier = Modifier.weight(1f))
+            Text(cur.text, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560, lineHeight = 21.75.sp), modifier = Modifier.weight(1f))
             if (cur.multi) { Spacer(Modifier.width(8.dp)); Tag(uiStr(R.string.qc_multi), c.orangeText, c.orangeSoft) }
             if (cur.optional) { Spacer(Modifier.width(8.dp)); Tag(uiStr(R.string.qc_skippable), c.faint, c.chip) }
         }
@@ -130,7 +130,7 @@ private fun Pending(q: ChatBlock.Question) {
             opts.forEach { (key, label) -> OptionRow(q.cardId, cur, key, label, key in picked) }
         }
         if (QuestionAnswerRules.CUSTOM_KEY in picked) {
-            val shape = RoundedCornerShape(UmbraDimens.radiusControl)
+            val shape = RoundedCornerShape(QuetailDimens.radiusControl)
             val value = q.custom[cur.id] ?: ""
             BasicTextField(
                 value = value,
@@ -140,7 +140,7 @@ private fun Pending(q: ChatBlock.Question) {
                 cursorBrush = SolidColor(c.orange),
                 modifier = Modifier.fillMaxWidth(),
                 decorationBox = { inner ->
-                    Box(Modifier.fillMaxWidth().height(44.dp).clip(shape).background(c.bg).border(1.5.dp, c.orange, shape).padding(horizontal = UmbraDimens.sp4), contentAlignment = Alignment.CenterStart) {
+                    Box(Modifier.fillMaxWidth().height(44.dp).clip(shape).background(c.bg).border(1.5.dp, c.orange, shape).padding(horizontal = QuetailDimens.sp4), contentAlignment = Alignment.CenterStart) {
                         if (value.isEmpty()) Text(uiStr(R.string.qc_answer_here), color = c.faint, style = TextStyle(fontSize = 15.sp))
                         inner()
                     }
@@ -148,13 +148,13 @@ private fun Pending(q: ChatBlock.Question) {
             )
         }
         Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val shape = RoundedCornerShape(UmbraDimens.radiusControl)
+            val shape = RoundedCornerShape(QuetailDimens.radiusControl)
             if (q.at > 0) {
                 Box(
-                    Modifier.height(44.dp).clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape)
+                    Modifier.height(44.dp).clip(shape).background(c.card).border(QuetailDimens.borderW, c.border, shape)
                         .clickable(role = Role.Button) { ChatStore.moveQuestion(q.cardId, -1) }.padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text(uiStr(R.string.qc_prev), color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560)) }
+                ) { Text(uiStr(R.string.qc_prev), color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = QuetailType.weight560)) }
             }
             val notConnected = stringResource(R.string.chat_notConnected)
             Box(
@@ -173,14 +173,14 @@ private fun Pending(q: ChatBlock.Question) {
 
 @Composable
 private fun OptionRow(cardId: String, item: QuestionItem, key: String, label: String, on: Boolean) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusControl)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusControl)
     Row(
         // 整行选项（设计侧 346 / geek-13 11-13 定）：行底不着色；单选行尾 18 勾、多选行尾 16 勾选框
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.tapMin).clip(shape).background(c.card)
-            .border(UmbraDimens.borderW, c.border, shape)
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.tapMin).clip(shape).background(c.card)
+            .border(QuetailDimens.borderW, c.border, shape)
             .clickable(role = if (item.multi) Role.Checkbox else Role.RadioButton) { ChatStore.pickAnswer(cardId, item.id, key, item.multi) }
-            .padding(horizontal = UmbraDimens.sp4, vertical = UmbraDimens.sp3),
+            .padding(horizontal = QuetailDimens.sp4, vertical = QuetailDimens.sp3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, color = c.text, style = TextStyle(fontSize = 14.5.sp, lineHeight = 20.3.sp), modifier = Modifier.weight(1f))
@@ -191,19 +191,19 @@ private fun OptionRow(cardId: String, item: QuestionItem, key: String, label: St
 
 @Composable
 private fun Submitted(q: ChatBlock.Question) {
-    val c = UmbraTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp3)) {
+    val c = QuetailTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp3)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(UmbraIconPaths.check, c.success, size = 15.dp, strokeWidth = 2.4f)
+            QuetailIcon(QuetailIconPaths.check, c.success, size = 15.dp, strokeWidth = 2.4f)
             Spacer(Modifier.width(7.dp))
             // 别的端答的，我们拿不到答案 —— 那就不显示，别编
-            Text(if (q.answered.isEmpty()) uiStr(R.string.qc_answered_elsewhere) else uiStr(R.string.qc_submitted), color = c.success, style = TextStyle(fontSize = 13.5.sp, fontWeight = UmbraType.weight560))
+            Text(if (q.answered.isEmpty()) uiStr(R.string.qc_answered_elsewhere) else uiStr(R.string.qc_submitted), color = c.success, style = TextStyle(fontSize = 13.5.sp, fontWeight = QuetailType.weight560))
         }
         q.answered.forEach { (qq, v) ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(c.chip).padding(horizontal = 10.dp, vertical = 8.dp)) {
                 Text(qq, color = c.faint, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), modifier = Modifier.width(96.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(v, color = c.text, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560, lineHeight = 18.sp), modifier = Modifier.weight(1f))
+                Text(v, color = c.text, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560, lineHeight = 18.sp), modifier = Modifier.weight(1f))
             }
         }
     }

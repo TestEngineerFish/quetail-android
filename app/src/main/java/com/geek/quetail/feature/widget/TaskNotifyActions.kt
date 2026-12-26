@@ -31,12 +31,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** 动作名与 extra 键。 */
 internal object TaskNotifyIntents {
-    const val EXTRA_ACTION = "umbra.task.notify.action"
-    const val EXTRA_TASK = "umbra.task.notify.task"
-    const val EXTRA_TEXT = "umbra.task.notify.text"
+    const val EXTRA_ACTION = "quetail.task.notify.action"
+    const val EXTRA_TASK = "quetail.task.notify.task"
+    const val EXTRA_TEXT = "quetail.task.notify.text"
 
     /** 账号作用域只放在显式、不可变的 Intent 内，不写进公开深链。 */
-    const val EXTRA_OWNER = "umbra.task.notify.owner"
+    const val EXTRA_OWNER = "quetail.task.notify.owner"
     /** 点常驻通知或结果通知。 */
     const val DETAIL = "detail"
     /** 任务已删除时只开列表。 */

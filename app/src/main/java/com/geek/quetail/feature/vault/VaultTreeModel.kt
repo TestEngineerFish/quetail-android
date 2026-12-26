@@ -1,5 +1,5 @@
 // 保险箱数据模型 **fmt 3（树形）**：节点 / 多账号条目 / 关联线 / 附件四种对象，以及分数索引与「扁平表 → 树」。
-// 方案正本 doc/保险箱树形-实现方案.md §一；PC 参考实现 UmbraPC electron/core/vault/fmt3.ts、ord.ts、tree.ts（7bfebdb）。
+// 方案正本 doc/保险箱树形-实现方案.md §一；PC 参考实现 quetail-pc electron/core/vault/fmt3.ts、ord.ts、tree.ts（7bfebdb）。
 //
 // 逻辑上是一棵树 `{id, kind, title, children[]}`；**存的是扁平表**：每个节点只记自己的 `parent` + `ord`，children 读进来现算。
 // 理由（方案 §一第 2 条）：合并按节点逐个比 `rev`，移动一个节点只改它自己那一行；存成嵌套数组的话，两台设备改同一棵子树

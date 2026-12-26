@@ -12,7 +12,7 @@ import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.designsystem.*
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.launch
 
 /** 切标签页时保留正在编辑的表单。发送中的状态也属于同一个对象，不能靠反复进出页面重复发信。 */
@@ -85,7 +85,7 @@ internal fun MailCompose(editor: MailEditor, accounts: List<MailAccount>, done: 
             draft.to.isNotBlank() || draft.cc.isNotBlank() || draft.bcc.isNotBlank() ||
                 draft.subject.isNotBlank() || draft.text.isNotBlank() || draft.files.isNotEmpty()
         if (!dirty || pending) editor.perform { editor.close() }
-        else AppGraph.router.confirm(UmbraAlert(uiStr(R.string.mail_unsaved), uiStr(R.string.mail_unsaved_hint),
+        else AppGraph.router.confirm(QuetailAlert(uiStr(R.string.mail_unsaved), uiStr(R.string.mail_unsaved_hint),
             confirmLabel = uiStr(R.string.mail_discard), destructive = true) {
             editor.perform { editor.close() }
         })
@@ -99,17 +99,17 @@ internal fun MailCompose(editor: MailEditor, accounts: List<MailAccount>, done: 
         }
     }
     BackHandler { back() }
-    UmbraScreen(uiStr(R.string.mail_compose), onBack = ::back, actions = {
-        UmbraTopBarText(uiStr(R.string.mail_save_draft), ::save, enabled = enabled)
+    QuetailScreen(uiStr(R.string.mail_compose), onBack = ::back, actions = {
+        QuetailTopBarText(uiStr(R.string.mail_save_draft), ::save, enabled = enabled)
     }, bottomBar = {
-        UmbraBottomBar {
-            UmbraButton(uiStr(R.string.mail_attach),
-                { picker.launch(arrayOf("*/*")) }, Modifier.weight(1f), UmbraButtonKind.Secondary,
+        QuetailBottomBar {
+            QuetailButton(uiStr(R.string.mail_attach),
+                { picker.launch(arrayOf("*/*")) }, Modifier.weight(1f), QuetailButtonKind.Secondary,
                 enabled = enabled && remaining > 0 && draft.files.size < 20)
-            UmbraButton(uiStr(R.string.mail_send), {
+            QuetailButton(uiStr(R.string.mail_send), {
                 if (account != null && enabled) {
                     val recipients = listOf(draft.to, draft.cc, draft.bcc).filter { it.isNotBlank() }.joinToString(", ")
-                    AppGraph.router.confirm(UmbraAlert(
+                    AppGraph.router.confirm(QuetailAlert(
                         uiStr(R.string.mail_send_now), uiStr(R.string.mail_send_hint, account.email, recipients,
                             mailSubject(draft.subject), draft.files.size), confirmLabel = uiStr(R.string.mail_send),
                     ) {
@@ -127,35 +127,35 @@ internal fun MailCompose(editor: MailEditor, accounts: List<MailAccount>, done: 
         val problem = if (pending) MailIssue.Uncertain else editor.issue
         if (problem != null) item { MailError(problem) }
         item {
-            UmbraCard {
-                Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                    UmbraFieldLabel(uiStr(R.string.mail_from))
+            QuetailCard {
+                Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                    QuetailFieldLabel(uiStr(R.string.mail_from))
                     if (persisted != null || accounts.size <= 1) {
-                        Text(account?.email.orEmpty(), color = UmbraTheme.colors.text, style = UmbraType.rowTitle)
-                    } else UmbraFilterChips {
+                        Text(account?.email.orEmpty(), color = QuetailTheme.colors.text, style = QuetailType.rowTitle)
+                    } else QuetailFilterChips {
                         accounts.forEach { a ->
-                            UmbraTagPill(a.email, a.id == draft.account, {
+                            QuetailTagPill(a.email, a.id == draft.account, {
                                 if (enabled) editor.draft = draft.copy(account = a.id)
                             })
                         }
                     }
-                    UmbraTextField(draft.to, { if (enabled) editor.draft = draft.copy(to = it) }, placeholder = uiStr(R.string.mail_to))
+                    QuetailTextField(draft.to, { if (enabled) editor.draft = draft.copy(to = it) }, placeholder = uiStr(R.string.mail_to))
                     if (more) {
-                        UmbraTextField(draft.cc, { if (enabled) editor.draft = draft.copy(cc = it) }, placeholder = uiStr(R.string.mail_cc))
-                        UmbraTextField(draft.bcc, { if (enabled) editor.draft = draft.copy(bcc = it) }, placeholder = uiStr(R.string.mail_bcc))
-                    } else UmbraTopBarText(uiStr(R.string.mail_more_to), { more = true })
-                    UmbraTextField(draft.subject, { if (enabled) editor.draft = draft.copy(subject = it) },
+                        QuetailTextField(draft.cc, { if (enabled) editor.draft = draft.copy(cc = it) }, placeholder = uiStr(R.string.mail_cc))
+                        QuetailTextField(draft.bcc, { if (enabled) editor.draft = draft.copy(bcc = it) }, placeholder = uiStr(R.string.mail_bcc))
+                    } else QuetailTopBarText(uiStr(R.string.mail_more_to), { more = true })
+                    QuetailTextField(draft.subject, { if (enabled) editor.draft = draft.copy(subject = it) },
                         placeholder = uiStr(R.string.mail_subject))
                 }
             }
         }
         item {
-            UmbraTextField(draft.text, { if (enabled) editor.draft = draft.copy(text = it) },
-                placeholder = uiStr(R.string.mail_body), singleLine = false, maxLines = 16, minHeight = UmbraDimens.rowMinHSub * 3)
+            QuetailTextField(draft.text, { if (enabled) editor.draft = draft.copy(text = it) },
+                placeholder = uiStr(R.string.mail_body), singleLine = false, maxLines = 16, minHeight = QuetailDimens.rowMinHSub * 3)
         }
         val source = editor.forward
         if (source != null && source.files.isNotEmpty() && !editor.included) item {
-            UmbraButton(uiStr(R.string.mail_forward_files), {
+            QuetailButton(uiStr(R.string.mail_forward_files), {
                 editor.perform {
                     if (draft.files.size + source.files.size > 20) throw MailFailure(MailIssue.TooLarge)
                     var left = remaining
@@ -168,13 +168,13 @@ internal fun MailCompose(editor: MailEditor, accounts: List<MailAccount>, done: 
                     editor.draft = draft.copy(files = draft.files + added)
                     editor.included = true
                 }
-            }, Modifier.fillMaxWidth(), UmbraButtonKind.Secondary, enabled)
+            }, Modifier.fillMaxWidth(), QuetailButtonKind.Secondary, enabled)
         }
         items(draft.files) { item ->
-            UmbraGroupCard {
-                UmbraListRow(item.name, sub = item.size.toString() + " B", trailing = {
-                    if (enabled) UmbraMoreMenu(listOf(UmbraMenuItem(uiStr(R.string.mail_remove_file), true) {
-                        AppGraph.router.confirm(UmbraAlert(uiStr(R.string.mail_remove_file),
+            QuetailGroupCard {
+                QuetailListRow(item.name, sub = item.size.toString() + " B", trailing = {
+                    if (enabled) QuetailMoreMenu(listOf(QuetailMenuItem(uiStr(R.string.mail_remove_file), true) {
+                        AppGraph.router.confirm(QuetailAlert(uiStr(R.string.mail_remove_file),
                             uiStr(R.string.mail_remove_file_hint, item.name), confirmLabel = uiStr(R.string.mail_remove_file),
                             destructive = true) { if (!editor.busy) editor.draft = editor.draft.copy(files = editor.draft.files - item) })
                     }))

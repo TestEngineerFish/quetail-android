@@ -6,7 +6,7 @@ import com.geek.quetail.app.SessionGuard
 import com.geek.quetail.net.HttpResult
 import com.geek.quetail.net.Initiator
 import com.geek.quetail.net.InitiatorRules
-import com.geek.quetail.net.UmbraHttp
+import com.geek.quetail.net.QuetailHttp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -79,10 +79,10 @@ object PresencePinger {
         pinging = true
         lastPingMs = now
         AppGraph.scope.launch {
-            // **显式带** X-Umbra-Initiator: user（契约：ping 本身同样带这个头）—— 不靠 3 秒窗口，发出去那一刻未必还在窗口里。
+            // **显式带** X-Quetail-Initiator: user（契约：ping 本身同样带这个头）—— 不靠 3 秒窗口，发出去那一刻未必还在窗口里。
             // 失败不重试、不出声：丢一次只是少算几分钟。
             val r = AppGraph.http.raw(
-                "POST", "/presence/ping", body = "{}".toRequestBody(UmbraHttp.JSON),
+                "POST", "/presence/ping", body = "{}".toRequestBody(QuetailHttp.JSON),
                 headers = mapOf(InitiatorRules.HEADER to InitiatorRules.USER),
             )
             @Suppress("UNUSED_VARIABLE") val ok = r is HttpResult.Ok

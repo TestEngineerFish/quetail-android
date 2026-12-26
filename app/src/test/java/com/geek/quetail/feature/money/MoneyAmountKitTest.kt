@@ -3,7 +3,7 @@ package com.geek.quetail.feature.money
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** iOS Tools/swifttests/MoneyAmountKitTests.swift 逐条照抄（umbra-ios#36）。 */
+/** iOS Tools/swifttests/MoneyAmountKitTests.swift 逐条照抄（quetail-ios#36）。 */
 class MoneyAmountKitTest {
     @Test fun outOfRange() {
         // ── 越界：iOS 原来是运行时 trap，不是回 nil ──

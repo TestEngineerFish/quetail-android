@@ -41,30 +41,30 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraDropdown
-import com.geek.quetail.designsystem.UmbraDropdownItem
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraStatusDot
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailDropdown
+import com.geek.quetail.designsystem.QuetailDropdownItem
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailStatusDot
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.feature.bot.confirmDeleteBot
 import com.geek.quetail.feature.me.DevicesStore
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.SocketState
 import kotlinx.coroutines.launch
 import java.net.URI
 
 @Composable
 fun ChatContactsPage() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val devices by ChatStore.devices.collectAsState()
     val bots by com.geek.quetail.feature.bot.BotStore.bots.collectAsState()
     val previews by ChatStore.previews.collectAsState()
@@ -74,12 +74,12 @@ fun ChatContactsPage() {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { DevicesStore.load(); com.geek.quetail.feature.bot.BotStore.load() }
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.tab_chat),
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; DevicesStore.reload(); com.geek.quetail.feature.bot.BotStore.load(); refreshing = false } },
         actions = {
-            UmbraIcon(UmbraIconPaths.plus, c.muted, size = 20.dp, modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).clickable {
+            QuetailIcon(QuetailIconPaths.plus, c.muted, size = 20.dp, modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).clickable {
                 com.geek.quetail.feature.bot.BotDraft.start(null)
                 AppGraph.router.go(Route.BotEdit(null))
             })
@@ -94,10 +94,10 @@ fun ChatContactsPage() {
             }
         }
         item(key = "list") {
-            UmbraGroupCard {
+            QuetailGroupCard {
                 val contacts = ChatStore.contacts(devices)
                 contacts.forEachIndexed { i, conv ->
-                    if (i > 0) UmbraRowDivider()
+                    if (i > 0) QuetailRowDivider()
                     ContactRow(conv, devices.firstOrNull { it.conversation == conv }, previews[conv], conv in unread)
                 }
             }
@@ -108,9 +108,9 @@ fun ChatContactsPage() {
                 Text("Bot", color = c.faint, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em), modifier = Modifier.padding(horizontal = 4.dp))
             }
             item(key = "bots") {
-                UmbraGroupCard {
+                QuetailGroupCard {
                     botList.forEachIndexed { i, bot ->
-                        if (i > 0) UmbraRowDivider()
+                        if (i > 0) QuetailRowDivider()
                         BotContactRow(bot, previews[com.geek.quetail.feature.bot.BotRules.conversation(bot.id)], com.geek.quetail.feature.bot.BotRules.conversation(bot.id) in unread)
                     }
                 }
@@ -125,7 +125,7 @@ fun ChatContactsPage() {
  */
 @Composable
 private fun ConnChip(ws: SocketState) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val online = ws == SocketState.Online
     val label = when (ws) {
         SocketState.Online -> uiStr(R.string.s_65fe35c4)
@@ -135,7 +135,7 @@ private fun ConnChip(ws: SocketState) {
     }
     val server = remember { serverHost(AppGraph.http.server) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
-        UmbraStatusDot(online, if (online) c.success else c.muted)
+        QuetailStatusDot(online, if (online) c.success else c.muted)
         Spacer(Modifier.width(6.dp))
         Text(
             "$label · $server", color = if (online) c.success else c.muted, style = TextStyle(fontSize = 12.sp),
@@ -153,20 +153,20 @@ private fun serverHost(raw: String): String {
 /** S16 行尾「⋯」菜单：打开 → 设置 →（分隔线）→ 删除。秘书行没有删除。 */
 @Composable
 private fun ConvRowMenu(items: List<Pair<String, () -> Unit>>, danger: Pair<String, () -> Unit>? = null) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Box {
         Text("⋯", color = c.muted, style = TextStyle(fontSize = 18.sp), modifier = Modifier.clickable { open = true }.padding(start = 6.dp, end = 2.dp, top = 2.dp, bottom = 2.dp))
-        UmbraDropdown(expanded = open, onDismiss = { open = false }) {
-            items.forEach { (label, act) -> UmbraDropdownItem(label) { open = false; act() } }
-            danger?.let { (label, act) -> UmbraDropdownItem(label, danger = true) { open = false; act() } }
+        QuetailDropdown(expanded = open, onDismiss = { open = false }) {
+            items.forEach { (label, act) -> QuetailDropdownItem(label) { open = false; act() } }
+            danger?.let { (label, act) -> QuetailDropdownItem(label, danger = true) { open = false; act() } }
         }
     }
 }
 
 @Composable
 private fun ContactRow(conv: String, dev: com.geek.quetail.model.KnownDevice?, preview: ConvPreview?, unread: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val isSecretary = conv == ChatStore.MAIN_CONV
     val row: @Composable () -> Unit = {
         Row(
@@ -175,21 +175,21 @@ private fun ContactRow(conv: String, dev: com.geek.quetail.model.KnownDevice?, p
                     ChatStore.switchConversation(conv)
                     AppGraph.router.go(Route.ChatThread(conv))
                 }
-                .defaultMinSize(minHeight = UmbraDimens.rowMinH)
+                .defaultMinSize(minHeight = QuetailDimens.rowMinH)
                 .padding(horizontal = 13.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Avatar(isSecretary, dev?.online ?: false)
-            Spacer(Modifier.width(UmbraDimens.sp4))
+            Spacer(Modifier.width(QuetailDimens.sp4))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(ChatStore.convLabel(conv), color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = UmbraType.weight560), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(ChatStore.convLabel(conv), color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = QuetailType.weight560), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.width(8.dp))
                     // 在线：绿点 +「已连接」文字；离线只有空心圈 —— 状态不只靠颜色
                     if (dev != null && dev.online) {
                         Box(Modifier.size(6.dp).clip(CircleShape).background(c.success))
                         Spacer(Modifier.width(4.dp))
-                        Text(uiStr(R.string.s_65fe35c4), color = c.success, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560))
+                        Text(uiStr(R.string.s_65fe35c4), color = c.success, style = TextStyle(fontSize = 11.sp, fontWeight = QuetailType.weight560))
                     } else if (dev != null) {
                         Box(Modifier.size(7.dp).clip(CircleShape).border(1.5.dp, c.faint, CircleShape))
                     }
@@ -202,10 +202,10 @@ private fun ContactRow(conv: String, dev: com.geek.quetail.model.KnownDevice?, p
                         ?: if (isSecretary) uiStr(R.string.chat_contact_secretaryDesc) else uiStr(R.string.chat_contact_empty)
                     // 「没做成：任务名」前面一枚灰禁行圈（设计侧 320 §4：13 muted，不用红 ❌）。
                     if (preview?.unfinished == true) {
-                        UmbraIcon(UmbraIconPaths.ban, c.muted, size = 13.dp, strokeWidth = 2f)
+                        QuetailIcon(QuetailIconPaths.ban, c.muted, size = 13.dp, strokeWidth = 2f)
                         Spacer(Modifier.width(4.dp))
                     }
-                    Text(pv, color = c.muted, style = UmbraType.rowSub, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(pv, color = c.muted, style = QuetailType.rowSub, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
                     if (unread) {
                         // 未读用圆点而不是数字（只记有没有，编不出一个真实的条数）；颜色橙 —— 未读不是错误（设计侧 191）
@@ -228,9 +228,9 @@ private fun ContactRow(conv: String, dev: com.geek.quetail.model.KnownDevice?, p
     }
     if (dev == null) { row(); return }
     // 只有设备行能左滑：露出「移除」钮（公共件，拖到底不执行），点了再过确认（破坏性操作必过确认）。
-    val remove = UmbraSwipeAction(uiStr(R.string.s_2f752c00), UmbraIconPaths.minusCircle, c.danger, c.onDanger) {
+    val remove = QuetailSwipeAction(uiStr(R.string.s_2f752c00), QuetailIconPaths.minusCircle, c.danger, c.onDanger) {
         AppGraph.router.confirm(
-            UmbraAlert(
+            QuetailAlert(
                 title = uiStr(R.string.chatc_remove_title, ChatStore.convLabel(conv)),
                 message = uiStr(R.string.chatc_remove_body),
                 confirmLabel = uiStr(R.string.s_2f752c00), destructive = true,
@@ -240,27 +240,27 @@ private fun ContactRow(conv: String, dev: com.geek.quetail.model.KnownDevice?, p
             },
         )
     }
-    UmbraRevealSwipeRow(trailing = listOf(remove), resetKey = dev.device_id) { row() }
+    QuetailRevealSwipeRow(trailing = listOf(remove), resetKey = dev.device_id) { row() }
 }
 
 @Composable
 private fun BotContactRow(bot: com.geek.quetail.feature.bot.Bot, preview: ConvPreview?, unread: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val conv = com.geek.quetail.feature.bot.BotRules.conversation(bot.id)
     Row(
         Modifier.fillMaxWidth().background(c.card)
             .clickable { ChatStore.switchConversation(conv); AppGraph.router.go(Route.ChatThread(conv)) }
-            .defaultMinSize(minHeight = UmbraDimens.rowMinH)
+            .defaultMinSize(minHeight = QuetailDimens.rowMinH)
             .padding(horizontal = 13.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).background(c.chip), contentAlignment = Alignment.Center) {
-            UmbraIcon(UmbraIconPaths.robot, c.muted, size = 22.dp)
+            QuetailIcon(QuetailIconPaths.robot, c.muted, size = 22.dp)
         }
-        Spacer(Modifier.width(UmbraDimens.sp4))
+        Spacer(Modifier.width(QuetailDimens.sp4))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(bot.name, color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = UmbraType.weight560), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(bot.name, color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = QuetailType.weight560), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(8.dp))
                 Spacer(Modifier.weight(1f))
                 Text(ChatTimeRules.label(preview?.at), color = c.faint, style = TextStyle(fontSize = 12.sp))
@@ -289,11 +289,11 @@ private fun BotContactRow(bot: com.geek.quetail.feature.bot.Bot, preview: ConvPr
 
 @Composable
 private fun Avatar(isSecretary: Boolean, online: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(if (isSecretary) 24.dp else 14.dp)
     Box(Modifier.size(48.dp).clip(shape).background(if (isSecretary) c.orange else c.chip), contentAlignment = Alignment.Center) {
-        UmbraIcon(
-            if (isSecretary) UmbraIconPaths.robot else UmbraIconPaths.monitor,
+        QuetailIcon(
+            if (isSecretary) QuetailIconPaths.robot else QuetailIconPaths.monitor,
             if (isSecretary) c.onAccent else if (online) c.muted else c.faint, size = 22.dp,
         )
     }

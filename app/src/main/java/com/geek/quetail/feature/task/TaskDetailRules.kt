@@ -1,4 +1,4 @@
-// 任务详情页「拉不到」怎么分档、什么时候继续拉（iOS: Features/Task/TaskDetailRules.swift，umbra-ios#38）。
+// 任务详情页「拉不到」怎么分档、什么时候继续拉（iOS: Features/Task/TaskDetailRules.swift，quetail-ios#38）。
 //
 // 纯 Kotlin、不碰 android.*：配 JUnit 用例（app/src/test/.../feature/task/TaskDetailRulesTest.kt），
 // 输入输出照抄 iOS Tools/swifttests/TaskDetailRulesTests.swift。

@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 保险箱加密**跨端互通**用例：向量由 PC 端原件 `UmbraPC/electron/core/vault/crypto.ts` 用 node 生成
+ * 保险箱加密**跨端互通**用例：向量由 PC 端原件 `quetail-pc/electron/core/vault/crypto.ts` 用 node 生成
  * （生成脚本在 test/resources/vault/gen_crypto_vectors.mts，`node gen_crypto_vectors.mts > crypto_vectors.json` 重生成）。
  * Kotlin 派生出来的 AUK / authHash / verifier、解开的 v1 密文、固定 iv 加密出的密文串，必须与 PC 逐字节一致 ——
  * 这是「Android 打得开 iOS / PC 的保险箱」唯一的证据。PBKDF2 60 万次在这里真的跑（每条约一秒）。

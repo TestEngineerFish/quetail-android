@@ -19,10 +19,10 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import java.util.UUID
 
-private val Context.umbraStore by preferencesDataStore("umbra_prefs")
+private val Context.quetailStore by preferencesDataStore("quetail_prefs")
 
 /** 全工程共用的 JSON 配置：宽松解码 —— 服务端多给字段、少给字段、给 null 都不许整条解码失败（iOS AuthUser 那次事故）。 */
-val UmbraJson = Json {
+val QuetailJson = Json {
     ignoreUnknownKeys = true
     coerceInputValues = true
     explicitNulls = false
@@ -38,43 +38,34 @@ val UmbraJson = Json {
  */
 class Prefs(private val context: Context, private val scope: CoroutineScope) {
     object K {
-        val serverUrl = stringPreferencesKey("umbra.serverUrl")
+        val serverUrl = stringPreferencesKey("quetail.serverUrl")
         /** 隐私政策同意时间（epoch 秒；0 = 还没同意）。#34：同意前不发任何请求。 */
         val privacyConsentedAt = longPreferencesKey("quetail.privacyConsentedAt")
-        val clientId = stringPreferencesKey("umbra.clientId")
-        val deviceName = stringPreferencesKey("umbra.deviceName")
-        val allowDeviceSend = booleanPreferencesKey("umbra.allowDeviceSend")
-        val autoApproveOperate = booleanPreferencesKey("umbra.autoApproveOperate")
-        val ledger = stringPreferencesKey("umbra.money.ledger")
-        val standalone = booleanPreferencesKey("umbra.standalone")
-        val signedOut = booleanPreferencesKey("umbra.session.signedOut")
-        val appearance = stringPreferencesKey("umbra.appearance")
+        val clientId = stringPreferencesKey("quetail.clientId")
+        val deviceName = stringPreferencesKey("quetail.deviceName")
+        val allowDeviceSend = booleanPreferencesKey("quetail.allowDeviceSend")
+        val autoApproveOperate = booleanPreferencesKey("quetail.autoApproveOperate")
+        val ledger = stringPreferencesKey("quetail.money.ledger")
+        val standalone = booleanPreferencesKey("quetail.standalone")
+        val signedOut = booleanPreferencesKey("quetail.session.signedOut")
+        val appearance = stringPreferencesKey("quetail.appearance")
         val language = stringPreferencesKey("appLanguage")
-        val lastSignedOutByUser = booleanPreferencesKey("umbra.session.userSignedOut")
+        val lastSignedOutByUser = booleanPreferencesKey("quetail.session.userSignedOut")
         /** 问过通知权限没有（Android 13+ 系统不告诉 App「从没问过」和「拒过」的区别，只能自己记）。 */
-        val notifyAsked = booleanPreferencesKey("umbra.notify.asked")
+        val notifyAsked = booleanPreferencesKey("quetail.notify.asked")
         /** 只记在线邮件翻译的会话指纹，切换服务或重新登录必须再次说明。 */
         val mailTranslationConsent = stringPreferencesKey("mail.translation.consent.v1")
         /** 账号页存储条幅「不再提示」（iOS StorageRules.silenceKey，只收 warn 档那条）。 */
         val storageWarnSilenced = booleanPreferencesKey("storage.warnBannerSilenced")
         /** 选着的主题 id（iOS `ThemeStore.selectedKey`）。默认主题 = 这个键不存在。 */
-        val themeId = stringPreferencesKey("umbra.themeId")
+        val themeId = stringPreferencesKey("quetail.themeId")
     }
 
-    private val store = context.umbraStore
+    private val store = context.quetailStore
 
     val snapshot: StateFlow<Preferences> = runBlocking {
         val first = runCatching { store.data.first() }.getOrDefault(emptyPreferences())
-        // 在首个快照之前迁移。写盘失败时 getter 仍必须直接返回新地址，以免首个网络请求发给旧域。
-        val previous = first[K.serverUrl]
-        val current = if (previous != null && OfficialServer.migrated(previous) != previous) {
-            runCatching {
-                store.edit { prefs ->
-                    if (prefs[K.serverUrl] == previous) prefs[K.serverUrl] = OfficialServer.migrated(previous)
-                }
-            }.getOrDefault(first)
-        } else first
-        store.data.stateIn(scope, SharingStarted.Eagerly, current)
+        store.data.stateIn(scope, SharingStarted.Eagerly, first)
     }
 
     init {
@@ -103,8 +94,8 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
      * setter 留着给将来的「连接」页用：去首尾空白和末尾 `/`。
      */
     var serverUrl: String
-        get() = OfficialServer.effective(this[K.serverUrl], com.geek.quetail.BuildConfig.DEBUG)
-        set(v) = set(K.serverUrl, OfficialServer.migrated(v.trim().trimEnd('/')))
+        get() = OfficialServer.effective(this[K.serverUrl])
+        set(v) = set(K.serverUrl, OfficialServer.effective(v.trim().trimEnd('/')))
 
     val clientId: String get() = this[K.clientId] ?: "android-unknown"
 

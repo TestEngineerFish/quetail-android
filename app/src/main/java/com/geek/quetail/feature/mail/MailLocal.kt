@@ -4,7 +4,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.security.KeyStore
@@ -142,7 +142,7 @@ internal object MailLocal {
     fun load(): MailCatalog {
         val target = file("catalog")
         val model = if (target.baseFile.exists() || File(directory, "catalog.bak").exists())
-            UmbraJson.decodeFromString<MailCatalog>(String(read("catalog"), Charsets.UTF_8))
+            QuetailJson.decodeFromString<MailCatalog>(String(read("catalog"), Charsets.UTF_8))
         else MailCatalog()
         val referenced = model.snapshot.drafts.flatMap { draft -> draft.files.map { it.id } }.toSet()
         directory.listFiles()?.filter { it.name.matches(Regex("[a-f0-9-]{36}")) && it.name !in referenced }
@@ -151,7 +151,7 @@ internal object MailLocal {
     }
 
     /** 密封整个索引，信头缓存和本机草稿不会出现明文临时副本。 */
-    fun save(catalog: MailCatalog) = write("catalog", UmbraJson.encodeToString(catalog).toByteArray())
+    fun save(catalog: MailCatalog) = write("catalog", QuetailJson.encodeToString(catalog).toByteArray())
 
     /** 原子提交，磁盘写入失败不替换原件。 */
     fun write(id: String, data: ByteArray) {

@@ -5,8 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
 import com.geek.quetail.feature.vault.Node3
 import com.geek.quetail.feature.vault.VaultState
 import com.geek.quetail.feature.vault.VaultStore
@@ -37,8 +37,8 @@ internal fun mailVaultMatch(state: VaultState, email: String, providerId: String
 internal fun MailVaultButton(email: String, providerId: String, use: (String) -> Unit) {
     val state by VaultStore.state.collectAsStateWithLifecycle()
     if (mailVaultMatch(state, email, providerId) == null) return
-    UmbraButton(uiStr(R.string.mail_fillFromVault), {
-        val node = mailVaultMatch(VaultStore.state.value, email, providerId) ?: return@UmbraButton
+    QuetailButton(uiStr(R.string.mail_fillFromVault), {
+        val node = mailVaultMatch(VaultStore.state.value, email, providerId) ?: return@QuetailButton
         node.data["pwd"].vString.takeIf { it.isNotEmpty() }?.let(use)
-    }, kind = UmbraButtonKind.Secondary)
+    }, kind = QuetailButtonKind.Secondary)
 }

@@ -6,7 +6,7 @@
 // 金额一律**整数分**，类型用 Long（iOS 的 Int 是 64 位）：单笔上限 999_999_999 放得进 Int，
 // 但合计 / 趋势是很多笔相加，用 Int 会在一个攒了几年的账本上悄悄溢出。
 //
-// 可选字段一律给 null 默认值：UmbraJson 是 `explicitNulls = false`，null 在上行时整个省掉 ——
+// 可选字段一律给 null 默认值：QuetailJson 是 `explicitNulls = false`，null 在上行时整个省掉 ——
 // 等价于 iOS synthesized Codable 的 encodeIfPresent。**生活账本那一路因此一个经营字段都不会传上去。**
 package com.geek.quetail.feature.money
 

@@ -3,13 +3,13 @@
      本地数据（提醒、记账生活账本、灵感、常用语）可以随备份走。 -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="sharedpref" path="umbra_secure.xml" />
+        <!-- 登录态、远程设备信任和保险箱凭据均绑定本机，连同残留文件一起排除。 -->
+        <exclude domain="sharedpref" path="." />
         <exclude domain="file" path="vault" />
-        <exclude domain="sharedpref" path="umbra_vault.xml" />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="sharedpref" path="umbra_secure.xml" />
+        <!-- 登录态、远程设备信任和保险箱凭据均绑定本机，连同残留文件一起排除。 -->
+        <exclude domain="sharedpref" path="." />
         <exclude domain="file" path="vault" />
-        <exclude domain="sharedpref" path="umbra_vault.xml" />
     </device-transfer>
 </data-extraction-rules>

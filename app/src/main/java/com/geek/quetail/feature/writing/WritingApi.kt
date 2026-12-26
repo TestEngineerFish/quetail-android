@@ -8,10 +8,10 @@ import com.geek.quetail.app.SessionGuard
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.BackgroundWork
 import com.geek.quetail.net.HttpResult
-import com.geek.quetail.net.UmbraHttp
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailHttp
+import com.geek.quetail.net.QuetailJson
 import com.geek.quetail.net.Uploads
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.dataOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +28,7 @@ internal object WritingModule {
     /** 旋转和切换标签页时暂存未完成的编辑。切换账号销毁，不写磁盘。 */
     var edit: EditSession? = null
     /** 弹窗在 AppShell 层，单独记录归属，避免上一个账号的确认文本留在登录界面。 */
-    private var owned: UmbraAlert? = null
+    private var owned: QuetailAlert? = null
 
     /** 只清理本模块自己仍在显示的弹窗。 */
     fun dismiss() {
@@ -37,7 +37,7 @@ internal object WritingModule {
     }
 
     /** 确认和取消之后都立即释放包含版本或账号信息的闭包。 */
-    fun confirm(alert: UmbraAlert) {
+    fun confirm(alert: QuetailAlert) {
         val dialog = alert.copy(
             onCancel = { owned = null; alert.onCancel?.invoke() },
             onConfirm = { owned = null; alert.onConfirm() },
@@ -153,7 +153,7 @@ internal class WritingApi(private val owner: Long, private val generation: Int, 
         checkOwner()
         if (result !is HttpResult.Ok) throw WritingFailure("upload")
         val id = runCatching {
-            UmbraJson.parseToJsonElement(result.body).jsonObject["file_id"]?.jsonPrimitive?.contentOrNull
+            QuetailJson.parseToJsonElement(result.body).jsonObject["file_id"]?.jsonPrimitive?.contentOrNull
         }.getOrNull()
         return id?.takeIf(WritingRules::id) ?: throw WritingFailure("upload")
     }
@@ -191,17 +191,17 @@ internal class WritingApi(private val owner: Long, private val generation: Int, 
         }
         checkOwner()
         val result = AppGraph.http.raw("POST", "/articles/channels/$path",
-            body = payload.toString().toRequestBody(UmbraHttp.JSON), timeoutMs = if (syncing) 250_000 else null)
+            body = payload.toString().toRequestBody(QuetailHttp.JSON), timeoutMs = if (syncing) 250_000 else null)
         checkOwner()
         val fallback = if (syncing) "unknown" else "unavailable"
         if (result is HttpResult.Fail) {
             val code = runCatching {
-                UmbraJson.parseToJsonElement(result.body).jsonObject["channel_error"]?.jsonPrimitive?.contentOrNull
+                QuetailJson.parseToJsonElement(result.body).jsonObject["channel_error"]?.jsonPrimitive?.contentOrNull
             }.getOrNull()
             throw WritingFailure(code ?: fallback)
         }
         if (result !is HttpResult.Ok) throw WritingFailure(fallback)
-        val record = runCatching { UmbraJson.decodeFromString<Delivery>(result.body) }.getOrNull()
+        val record = runCatching { QuetailJson.decodeFromString<Delivery>(result.body) }.getOrNull()
         if (record == null || !WritingRules.matches(v, state, record, url)) throw WritingFailure(fallback)
         return record
     }

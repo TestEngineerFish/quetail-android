@@ -1,11 +1,11 @@
 // 提醒模型的界面侧派生（分组、时间文案、选项显示名、结束日校验、「再来一条」）。
-// 对应 iOS ReminderViews.swift 开头的 `extension UmbraReminder`。跟本机日历走，所以不放进纯判据。
+// 对应 iOS ReminderViews.swift 开头的 `extension QuetailReminder`。跟本机日历走，所以不放进纯判据。
 package com.geek.quetail.feature.reminder
 
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.UiLang
-import com.geek.quetail.designsystem.UmbraDateText
+import com.geek.quetail.designsystem.QuetailDateText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -105,7 +105,7 @@ object ReminderOptions {
     /** 结束日期面板底部那句：日期跟界面语言格式化，英文相对词嵌进句子时小写。 */
     fun endMinNote(minDayMs: Long): String {
         val day = dateOf(minDayMs)
-        val text = UmbraDateText.dayText(day)
+        val text = QuetailDateText.dayText(day)
         val today = LocalDate.now(zone)
         val relative = day == today || day == today.plusDays(1)
         return str(R.string.reminder_endPicker_minNote, if (reminderEnglish && relative) text.lowercase() else text)

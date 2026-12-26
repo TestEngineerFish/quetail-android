@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.task
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -14,7 +14,7 @@ import org.junit.Test
 
 /**
  * 任务挂起两档 + 接着跑：**两端共享夹具**（设计侧批次 223 / 224「两端逐字同源」）。
- * 夹具 = UmbraPC/tests/fixtures/taskSuspendCases.json 的拷贝（app/src/test/resources/）；PC 改了要重新拷一份。
+ * 夹具 = quetail-pc/tests/fixtures/taskSuspendCases.json 的拷贝（app/src/test/resources/）；PC 改了要重新拷一份。
  * 照 iOS Tools/swifttests/TaskSuspendFixtureTests.swift：用真实的 TaskSuspendRules 渲染，逐条和期望比。
  */
 class TaskSuspendFixtureTest {
@@ -22,7 +22,7 @@ class TaskSuspendFixtureTest {
 
     @Test fun fixture() {
         val text = javaClass.classLoader!!.getResource("taskSuspendCases.json")!!.readText()
-        val doc = UmbraJson.parseToJsonElement(text) as JsonObject
+        val doc = QuetailJson.parseToJsonElement(text) as JsonObject
         val cases = (doc["cases"] as JsonArray).map { it as JsonObject }
         val resumes = (doc["resumeCases"] as JsonArray).map { it as JsonObject }
         // 读错文件 / 夹具被清空时先红：一条都没比也算「全过」，正是这类闸门最贵的坏法。

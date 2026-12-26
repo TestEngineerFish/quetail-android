@@ -65,33 +65,33 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraProgressBar
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailProgressBar
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** 强度档 → 颜色（0 弱 danger / 1 中 warning / 2 强 success）。图标 / 条用实心色。 */
 @Composable
-fun strengthColor(level: Int): Color = UmbraTheme.colors.let { c ->
+fun strengthColor(level: Int): Color = QuetailTheme.colors.let { c ->
     when (level.coerceIn(0, 2)) { 0 -> c.danger; 1 -> c.warning; else -> c.success }
 }
 
 /** 强度档 → 文字色（走 *Text 那支）。 */
 @Composable
-fun strengthTextColor(level: Int): Color = UmbraTheme.colors.let { c ->
+fun strengthTextColor(level: Int): Color = QuetailTheme.colors.let { c ->
     when (level.coerceIn(0, 2)) { 0 -> c.dangerText; 1 -> c.warningText; else -> c.success }
 }
 
 /** 一段明文里把查找词标出来：其它命中卡浅橙底；当前那张实心橙底白字（同 PC 画布查找条）。⚠️ 只许拿非密文调它。 */
 @Composable
 fun markedText(text: String, mark: VaultFindMark?): AnnotatedString {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     if (mark == null) return AnnotatedString(text)
     return buildAnnotatedString {
         append(text)
@@ -105,7 +105,7 @@ fun markedText(text: String, mark: VaultFindMark?): AnnotatedString {
 }
 
 /**
- * 字段行（iOS `UmbraFieldRow`）：标签 + 值（敏感值等宽 + 遮罩）+ 44 的显示 / 复制按钮。
+ * 字段行（iOS `QuetailFieldRow`）：标签 + 值（敏感值等宽 + 遮罩）+ 44 的显示 / 复制按钮。
  * - 敏感值显示 **8 秒后自动重新遮盖**；
  * - 复制反馈是**行内**「图标转对勾 + 已复制」1.5 秒；复制一律走敏感入口（不按 secret 分两路）。
  * ⚠️ 密文那几行不许传 [mark]（这里再兜一层：secret 为真一律不画高亮）。
@@ -124,7 +124,7 @@ fun VaultFieldRow(
     // 查看态允许划选一段。遮盖着的圆点不给划（划出来也只是一串圆点），显出来的敏感值复制仍走 VaultFrame 的敏感剪贴板。
     selectable: Boolean = true,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var revealed by remember { mutableStateOf(false) }
     var revealTick by remember { mutableIntStateOf(0) }
     var copied by remember { mutableStateOf(false) }
@@ -142,7 +142,7 @@ fun VaultFieldRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            UmbraFieldLabel(label)
+            QuetailFieldLabel(label)
             val valueText: @Composable () -> Unit = {
                 Text(
                     if (mark != null && !secret && value.isNotEmpty()) markedText(value, mark) else AnnotatedString(display),
@@ -156,26 +156,26 @@ fun VaultFieldRow(
             if (showStrength && value.isNotEmpty()) {
                 val st = PasswordStrength.of(value)
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
-                    UmbraProgressBar(st.pct / 100f, strengthColor(st.level), Modifier.width(56.dp))
+                    QuetailProgressBar(st.pct / 100f, strengthColor(st.level), Modifier.width(56.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(uiStr(R.string.vcomp_strength, PasswordStrength.label(st.level)), color = strengthTextColor(st.level), style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
+                    Text(uiStr(R.string.vcomp_strength, PasswordStrength.label(st.level)), color = strengthTextColor(st.level), style = TextStyle(fontSize = 11.5.sp, fontWeight = QuetailType.weight560))
                 }
             }
         }
         if (secret && value.isNotEmpty()) {
-            Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { revealed = !revealed; revealTick++ }, contentAlignment = Alignment.Center) {
-                UmbraIcon(if (revealed) UmbraIconPaths.eyeOff else UmbraIconPaths.eye, c.muted, size = 20.dp, contentDescription = if (revealed) uiStr(R.string.s_bb0e7e01) else uiStr(R.string.s_71b6771b))
+            Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { revealed = !revealed; revealTick++ }, contentAlignment = Alignment.Center) {
+                QuetailIcon(if (revealed) QuetailIconPaths.eyeOff else QuetailIconPaths.eye, c.muted, size = 20.dp, contentDescription = if (revealed) uiStr(R.string.s_bb0e7e01) else uiStr(R.string.s_71b6771b))
             }
         }
         if (value.isNotEmpty()) {
             Column(
-                Modifier.defaultMinSize(UmbraDimens.tapMin, UmbraDimens.tapMin)
+                Modifier.defaultMinSize(QuetailDimens.tapMin, QuetailDimens.tapMin)
                     .clickable(role = Role.Button) { VaultClipboard.copySensitive(value); copied = true; copyTick++ },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 val tint = if (copied) c.success else c.muted
-                UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) uiStr(R.string.chat_copied) else uiStr(R.string.chat_copy))
-                if (copied) Text(uiStr(R.string.chat_copied), color = tint, style = TextStyle(fontSize = 9.5.sp, fontWeight = UmbraType.weight560))
+                QuetailIcon(if (copied) QuetailIconPaths.check else QuetailIconPaths.copy, tint, size = 19.dp, contentDescription = if (copied) uiStr(R.string.chat_copied) else uiStr(R.string.chat_copy))
+                if (copied) Text(uiStr(R.string.chat_copied), color = tint, style = TextStyle(fontSize = 9.5.sp, fontWeight = QuetailType.weight560))
             }
         }
     }
@@ -183,26 +183,26 @@ fun VaultFieldRow(
 
 /** 一张圆角卡里的若干行，行间细线。 */
 @Composable
-fun VaultRowsCard(modifier: Modifier = Modifier, stroke: Color? = null, strokeWidth: Dp = UmbraDimens.borderW, rows: List<@Composable () -> Unit>) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+fun VaultRowsCard(modifier: Modifier = Modifier, stroke: Color? = null, strokeWidth: Dp = QuetailDimens.borderW, rows: List<@Composable () -> Unit>) {
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     Column(modifier.fillMaxWidth().clip(shape).background(c.card).border(strokeWidth, stroke ?: c.border, shape)) {
-        rows.forEachIndexed { i, r -> if (i > 0) UmbraRowDivider(); r() }
+        rows.forEachIndexed { i, r -> if (i > 0) QuetailRowDivider(); r() }
     }
 }
 
 /** 卡片外壳（不分行）。 */
 @Composable
 fun VaultCardBox(modifier: Modifier = Modifier, padding: Dp = 14.dp, content: @Composable ColumnScope.() -> Unit) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
-    Column(modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape).padding(padding), content = content)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
+    Column(modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape).padding(padding), content = content)
 }
 
 /** 分数环：≥80 success、≥50 orange、其余 danger；三档尺寸（72 / 44 / 22）。 */
 @Composable
 fun VaultScoreRing(score: Int, size: Dp = 72.dp) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val lw = if (size >= 60.dp) 5.dp else if (size >= 40.dp) 3.dp else 2.dp
     val fs = if (size >= 60.dp) 24.sp else if (size >= 40.dp) 15.sp else 10.sp
     val ring = if (score >= 80) c.success else if (score >= 50) c.orange else c.danger
@@ -218,7 +218,7 @@ private val iconCache = android.util.LruCache<String, androidx.compose.ui.graphi
 /** 记录图标方块：图片 → 内置名（PC 保险箱 16 个）→ 首字（判据在 [VaultIconRef]）。列表 34、自动填充 28。 */
 @Composable
 fun VaultRecordIcon(value: String?, monogram: String, side: Dp = 28.dp, corner: Dp = 8.dp) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(corner)
     // 白面上的图标方块一律 track（设计侧 344 四.3）
     Box(Modifier.size(side).clip(shape).background(c.track), contentAlignment = Alignment.Center) {
@@ -235,13 +235,13 @@ fun VaultRecordIcon(value: String?, monogram: String, side: Dp = 28.dp, corner: 
                 }
                 if (bmp != null) Image(bmp, null, Modifier.size(side), contentScale = ContentScale.Crop) else letter()
             }
-            is VaultIconRef.Builtin -> UmbraIcon(ref.d, c.muted, size = side * 16f / 28f)
+            is VaultIconRef.Builtin -> QuetailIcon(ref.d, c.muted, size = side * 16f / 28f)
             VaultIconRef.Monogram -> letter()
         }
     }
 }
 
-/** 底部选择面板的一项（iOS UmbraSheetItem）。 */
+/** 底部选择面板的一项（iOS QuetailSheetItem）。 */
 /**
  * 保险箱输入框：卡片底 / bg 底、圆角 10、1px 描边。`password` 时画圆点；关掉联想 / 自动更正（键盘不记密码）。
  * 长按复制 / 剪切由外层 [VaultFrame] 改道到敏感剪贴板。
@@ -269,8 +269,8 @@ fun VaultInput(
     // 就地编辑进入时要把焦点放进框里；普通表单不传，不抢页面初焦。
     focusRequester: FocusRequester? = null,
 ) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusControl)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusControl)
     BasicTextField(
         value = value, onValueChange = onValueChange, singleLine = singleLine,
         textStyle = TextStyle(fontSize = fontSize.sp, color = c.text, textAlign = if (center) TextAlign.Center else TextAlign.Start,
@@ -288,7 +288,7 @@ fun VaultInput(
         decorationBox = { inner ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = height).clip(shape).background(background ?: if (onCard) c.card else c.bg)
-                    .border(UmbraDimens.borderW, borderColor ?: if (error) c.danger else c.border, shape).padding(horizontal = 12.dp, vertical = 8.dp),
+                    .border(QuetailDimens.borderW, borderColor ?: if (error) c.danger else c.border, shape).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
             ) {
                 Box(Modifier.weight(1f), contentAlignment = if (center) Alignment.Center else Alignment.CenterStart) {
@@ -304,22 +304,22 @@ fun VaultInput(
 /** 一行灰色可点链接（锁屏页底部那两行）。 */
 @Composable
 fun VaultLinkText(text: String, onClick: () -> Unit) {
-    Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        Text(text, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 13.sp))
+    Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(text, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 13.sp))
     }
 }
 
 /** 页面里的说明小字（12 muted，行高 1.65）。 */
 @Composable
 fun VaultNote(text: String, modifier: Modifier = Modifier, size: Float = 12f) {
-    Text(text, modifier, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = size.sp, lineHeight = (size * 1.65f).sp))
+    Text(text, modifier, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = size.sp, lineHeight = (size * 1.65f).sp))
 }
 
 /** 小号「生成」文字钮：视觉 34、热区 44。 */
 @Composable
 fun VaultGenButton(onClick: () -> Unit) {
-    Box(Modifier.heightIn(min = UmbraDimens.tapMin).widthIn(min = 40.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        Text(uiStr(R.string.s_4aa23063), color = UmbraTheme.colors.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+    Box(Modifier.heightIn(min = QuetailDimens.tapMin).widthIn(min = 40.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(uiStr(R.string.s_4aa23063), color = QuetailTheme.colors.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560))
     }
 }
 

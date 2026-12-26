@@ -1,6 +1,6 @@
 <resources>
     <!-- app_name / brand_name 在 brand.xml（tools/gen_brand.py 按 app/Brand.kt 生成）。 -->
-    <!-- 公共「知道了」：单钮说明弹层（UmbraNotice）的默认钮。iOS 没有通用的这一条（各模块各一个 *_ok / *_gotIt），所以手写在这里。 -->
+    <!-- 公共「知道了」：单钮说明弹层（QuetailNotice）的默认钮。iOS 没有通用的这一条（各模块各一个 *_ok / *_gotIt），所以手写在这里。 -->
     <string name="common_gotIt">知道了</string>
     <string name="remote_clip_write_failed">未能写入手机剪贴板，请重试</string>
     <string name="account_title">账号</string>
@@ -1835,7 +1835,7 @@
     <string name="stg_empty_body">清空后这 %1$s 项立刻删掉，不能再找回，马上腾出 %2$s。</string>
     <string name="stg_empty">清空</string>
     <string name="stg_restored">已找回「%1$s」，放回知识库「%2$s」</string>
-    <string name="tp_not_gzip">这不是一个 .umbraplugin 包（gzip 解不开）</string>
+    <string name="tp_not_gzip">这不是一个 .quetailplugin 包（gzip 解不开）</string>
     <string name="tp_bad_json">包里不是合法 JSON</string>
     <string name="tp_not_obj">包里不是对象</string>
     <string name="tp_version">包格式版本认不了，这一版只认 1</string>

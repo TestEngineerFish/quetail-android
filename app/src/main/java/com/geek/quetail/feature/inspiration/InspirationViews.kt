@@ -9,7 +9,7 @@ import com.geek.quetail.app.uiStr
 import com.geek.quetail.feature.vault.TrashGoneState
 import androidx.compose.foundation.layout.widthIn
 import com.geek.quetail.app.Brand
-import com.geek.quetail.designsystem.UmbraDimens
+import com.geek.quetail.designsystem.QuetailDimens
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,44 +54,44 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraFilterChips
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraMenuItem
-import com.geek.quetail.designsystem.UmbraMoreMenu
-import com.geek.quetail.designsystem.UmbraPhaseFailedCard
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraScreenPhase
-import com.geek.quetail.designsystem.UmbraSkeleton
-import com.geek.quetail.designsystem.UmbraSwitch
-import com.geek.quetail.designsystem.UmbraTagPill
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.umbraPhaseTop
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailFilterChips
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailMenuItem
+import com.geek.quetail.designsystem.QuetailMoreMenu
+import com.geek.quetail.designsystem.QuetailPhaseFailedCard
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailScreenPhase
+import com.geek.quetail.designsystem.QuetailSkeleton
+import com.geek.quetail.designsystem.QuetailSwitch
+import com.geek.quetail.designsystem.QuetailTagPill
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.quetailPhaseTop
 import com.geek.quetail.feature.chat.ChatApi
 import com.geek.quetail.feature.task.CollapsingSearch
 import com.geek.quetail.feature.task.SimpleMarkdown
 import com.geek.quetail.feature.task.TaskTime
 import com.geek.quetail.feature.task.VisiblePolling
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.BackgroundWork
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** 排序（iOS UmbraInspSort）。 */
+/** 排序（iOS QuetailInspSort）。 */
 enum class InspSort(val label: String) { Recent(uiStr(R.string.insp_recent)), Updated(uiStr(R.string.insp_updated)), Tag(uiStr(R.string.insp_bytag)) }
 
 /** 状态 → （中文, 底色, 字色）。open 也给一份，详情页要显示「待办」徽标。字色走 *Text 那支。 */
 @Composable
 private fun statusChrome(s: String): Triple<String, Color, Color> {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     return when (s) {
         "done" -> Triple(uiStr(R.string.insp_done), c.successSoft, c.success)
         "archived" -> Triple(uiStr(R.string.insp_archive), c.chip, c.faint)
@@ -115,7 +115,7 @@ private val CardShape = RoundedCornerShape(18.dp)
 private fun confirmDelete(onConfirm: () -> Unit) {
     val ctx = AppGraph.context
     AppGraph.router.confirm(
-        UmbraAlert(
+        QuetailAlert(
             title = ctx.getString(R.string.insp_deleteTitle),
             message = ctx.getString(R.string.trash_deleteBody),
             confirmLabel = ctx.getString(R.string.trash_deleteConfirm),
@@ -135,7 +135,7 @@ private fun setStatus(i: Inspiration, to: String) {
 
 @Composable
 fun InspListView() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     val list by InspirationStore.list.collectAsState()
     val loadedOnce by InspirationStore.loadedOnce.collectAsState()
@@ -155,9 +155,9 @@ fun InspListView() {
         if (first) InspirationStore.load() else withContext(BackgroundWork) { InspirationStore.load() }
     }
 
-    val phase = UmbraScreenPhase.resolve(list.isNotEmpty(), firstLoading, loadedOnce, offline)
+    val phase = QuetailScreenPhase.resolve(list.isNotEmpty(), firstLoading, loadedOnce, offline)
     val retry: () -> Unit = { AppGraph.scope.launch { InspirationStore.retry() } }
-    val dim = if (phase is UmbraScreenPhase.Content && phase.offline) 0.6f else 1f
+    val dim = if (phase is QuetailScreenPhase.Content && phase.offline) 0.6f else 1f
     val searchQ = query.trim()
     val isFiltered = searchQ.isNotEmpty() || tag != null || status.isNotEmpty()
     val allTags = InspirationStore.allTags(list)
@@ -172,16 +172,16 @@ fun InspListView() {
         }
     }
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.duty_sec_inspirations),
         onBack = { router.back() },
         refreshing = refreshing,
         onRefresh = { AppGraph.scope.launch { InspirationStore.refresh() } },
         // 右侧动作组顺序是规矩：主动作「＋」更靠左，次级「排序」更靠右（iosShell.toolbar.right）。
         actions = {
-            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.common_new), { router.go(Route.InspEdit(null)) }, tint = c.orange)
+            QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.common_new), { router.go(Route.InspEdit(null)) }, tint = c.orange)
             Box {
-                UmbraTopBarIcon(UmbraIconPaths.sortLines, uiStr(R.string.s_dc35af8d), { sortOpen = true }, tint = c.orange)
+                QuetailTopBarIcon(QuetailIconPaths.sortLines, uiStr(R.string.s_dc35af8d), { sortOpen = true }, tint = c.orange)
                 DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                     InspSort.entries.forEach { o ->
                         DropdownMenuItem(
@@ -192,28 +192,28 @@ fun InspListView() {
                 }
             }
         },
-        topContent = umbraPhaseTop(phase, live = true, retry),
+        topContent = quetailPhaseTop(phase, live = true, retry),
         spacing = 10.dp,
     ) {
         when (phase) {
-            UmbraScreenPhase.Skeleton -> item("skel") { UmbraSkeleton() }
-            is UmbraScreenPhase.Failed -> item("fail") { UmbraPhaseFailedCard(phase.offline, retry, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), uiStr(R.string.insp_load_fail)) }
-            is UmbraScreenPhase.Content -> {
+            QuetailScreenPhase.Skeleton -> item("skel") { QuetailSkeleton() }
+            is QuetailScreenPhase.Failed -> item("fail") { QuetailPhaseFailedCard(phase.offline, retry, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), uiStr(R.string.insp_load_fail)) }
+            is QuetailScreenPhase.Content -> {
                 item("status") {
-                    UmbraFilterChips(Modifier.alpha(dim)) {
+                    QuetailFilterChips(Modifier.alpha(dim)) {
                         listOf("" to uiStr(R.string.insp_all), "open" to uiStr(R.string.insp_statusOpen), "done" to uiStr(R.string.insp_done), "archived" to uiStr(R.string.insp_archive)).forEach { (k, label) ->
-                            UmbraTagPill(label, status == k, { status = k }, count = if (k.isEmpty()) list.size else list.count { it.status == k })
+                            QuetailTagPill(label, status == k, { status = k }, count = if (k.isEmpty()) list.size else list.count { it.status == k })
                         }
                     }
                 }
                 if (allTags.isNotEmpty()) {
                     item("tags") {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).alpha(dim), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(uiStr(R.string.s_ae0a7afe), color = c.faint, style = UmbraType.fieldLabel.copy(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold))
-                            allTags.forEach { t -> UmbraTagPill(t, tag == t, { tag = if (tag == t) null else t }) }
+                            Text(uiStr(R.string.s_ae0a7afe), color = c.faint, style = QuetailType.fieldLabel.copy(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold))
+                            allTags.forEach { t -> QuetailTagPill(t, tag == t, { tag = if (tag == t) null else t }) }
                             if (tag != null) {
-                                Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { tag = null }.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-                                    Text(uiStr(R.string.s_7b15e5e8), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+                                Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { tag = null }.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                                    Text(uiStr(R.string.s_7b15e5e8), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560))
                                 }
                             }
                         }
@@ -224,8 +224,8 @@ fun InspListView() {
                     item("empty") {
                         // 空态说「怎么开始」，无结果说「改什么条件」（states.emptyVsNoResult）。
                         if (isFiltered) {
-                            UmbraEmptyState(
-                                UmbraIconPaths.filter,
+                            QuetailEmptyState(
+                                QuetailIconPaths.filter,
                                 if (searchQ.isEmpty()) uiStr(R.string.insp_filter_empty) else uiStr(R.string.insp_no_match, searchQ),
                                 hint = uiStr(R.string.insp_filter_hint),
                                 action = uiStr(R.string.vaulth_clear_filter),
@@ -233,8 +233,8 @@ fun InspListView() {
                                 onAction = { query = ""; tag = null; status = "" },
                             )
                         } else {
-                            UmbraEmptyState(
-                                UmbraIconPaths.bulb, uiStr(R.string.insp_none_yet),
+                            QuetailEmptyState(
+                                QuetailIconPaths.bulb, uiStr(R.string.insp_none_yet),
                                 hint = uiStr(R.string.insp_empty_hint),
                                 action = uiStr(R.string.s_2f70579a), onAction = { router.go(Route.InspEdit(null)) },
                             )
@@ -252,7 +252,7 @@ fun InspListView() {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun InspCard(i: Inspiration) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var menu by remember { mutableStateOf(false) }
     Box {
         Column(
@@ -263,7 +263,7 @@ private fun InspCard(i: Inspiration) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 // 标题空着时用原文前 20 字顶着 —— 后台补整理那几秒里显示「（还没有标题）」会让人以为没记上。
-                Text(i.displayTitle, color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = UmbraType.weight560, lineHeight = 22.sp), modifier = Modifier.weight(1f))
+                Text(i.displayTitle, color = c.text, style = TextStyle(fontSize = 16.sp, fontWeight = QuetailType.weight560, lineHeight = 22.sp), modifier = Modifier.weight(1f))
                 if (i.status != "open") StatusBadge(i.status)
             }
             Text(i.summary.ifEmpty { i.raw }, color = c.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -300,7 +300,7 @@ private fun InspCard(i: Inspiration) {
 /** 「整理中 / 调研中」：faint 字 + chip 底 —— 它是状态说明，不是标签，不该和用户自己打的标签抢注意力。 */
 @Composable
 private fun SoftChip(text: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Text(text, color = c.faint, style = TextStyle(fontSize = 11.5.sp),
         modifier = Modifier.clip(RoundedCornerShape(50)).background(c.chip).padding(horizontal = 8.dp, vertical = 2.dp))
 }
@@ -316,7 +316,7 @@ private fun StatusBadge(s: String, big: Boolean = false) {
 
 @Composable
 fun InspDetailView(id: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     val list by InspirationStore.list.collectAsState()
     val loadedOnce by InspirationStore.loadedOnce.collectAsState()
@@ -373,17 +373,17 @@ fun InspDetailView(id: String) {
         if (!here) deleting = false
     }
 
-    UmbraScreen(
+    QuetailScreen(
         title = if (editing) uiStr(R.string.s_ed148142) else uiStr(R.string.s_0cbc68b3),
         onBack = if (editing) null else ({ router.back() }),
         // 编辑态藏返回：会丢改动的出口只留「取消」一个。
-        leading = if (editing) ({ UmbraTopBarText(uiStr(R.string.common_cancel), { editing = false }) }) else null,
+        leading = if (editing) ({ QuetailTopBarText(uiStr(R.string.common_cancel), { editing = false }) }) else null,
         actions = {
-            if (editing) UmbraTopBarText(uiStr(R.string.common_save), { saveEdit() }, strong = true)
+            if (editing) QuetailTopBarText(uiStr(R.string.common_save), { saveEdit() }, strong = true)
             else if (item != null) {
-                UmbraTopBarText(uiStr(R.string.insp_edit), { startEdit(item) }, strong = true)
+                QuetailTopBarText(uiStr(R.string.insp_edit), { startEdit(item) }, strong = true)
                 // 「⋯」：破坏性操作不占详情页底部，收进这里。
-                UmbraMoreMenu(listOf(UmbraMenuItem(uiStr(R.string.chat_menu_delete), danger = true) { confirmDelete { delete(item) } }))
+                QuetailMoreMenu(listOf(QuetailMenuItem(uiStr(R.string.chat_menu_delete), danger = true) { confirmDelete { delete(item) } }))
             }
         },
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
@@ -396,10 +396,10 @@ fun InspDetailView(id: String) {
             }
             item != null -> inspDetailContent(item)
             // 本机账本还没读过（冷进详情的第一帧）：别先闪一下「这条灵感不在了」
-            !loadedOnce -> item("skel") { UmbraSkeleton() }
+            !loadedOnce -> item("skel") { QuetailSkeleton() }
             !deleting -> item("missing") {
                 // 灵感被别的端删了：如实说明并给出口，而不是留一个空白页（字面照批次 290 §五 A，同提醒那一页）。
-                TrashGoneState(UmbraIconPaths.bulb, "idea", id, uiStr(R.string.duty_sec_inspirations), "idea", R.string.insp_gone_body, R.string.insp_gone_back, pendingLocalDelete = false, onBack = { router.back() })
+                TrashGoneState(QuetailIconPaths.bulb, "idea", id, uiStr(R.string.duty_sec_inspirations), "idea", R.string.insp_gone_body, R.string.insp_gone_back, pendingLocalDelete = false, onBack = { router.back() })
             }
         }
     }
@@ -407,7 +407,7 @@ fun InspDetailView(id: String) {
 
 private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: Inspiration) {
     item("head") {
-        val c = UmbraTheme.colors
+        val c = QuetailTheme.colors
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(i.displayTitle, color = c.text, style = TextStyle(fontSize = 23.sp, fontWeight = FontWeight.SemiBold, lineHeight = 32.sp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -417,7 +417,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: 
         }
     }
     item("raw") {
-        val c = UmbraTheme.colors
+        val c = QuetailTheme.colors
         DetailSection(uiStr(R.string.insp_original)) {
             SelectionContainer {
                 Text(i.raw, color = c.text, style = TextStyle(fontSize = 15.5.sp, lineHeight = 25.5.sp),
@@ -428,7 +428,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: 
     // 秘书整理是异步补的。**正在补的时候要说一句**：这一节空着会让人以为没在整理，转头就手动去填标题了。
     if (i.summary.isEmpty() && i.organizeState == "pending") {
         item("org") {
-            val c = UmbraTheme.colors
+            val c = QuetailTheme.colors
             DetailSection(uiStr(R.string.insp_ai_organize)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     CircularProgressIndicator(Modifier.size(16.dp), color = c.orange, strokeWidth = 2.dp)
@@ -438,7 +438,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: 
         }
     } else if (i.summary.isNotEmpty()) {
         item("org") {
-            val c = UmbraTheme.colors
+            val c = QuetailTheme.colors
             DetailSection(uiStr(R.string.insp_ai_organize)) {
                 SelectionContainer {
                     Text(i.summary, color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 24.75.sp),
@@ -449,7 +449,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: 
     }
     item("research") { DetailSection(uiStr(R.string.insp_ai_research)) { ResearchSection(i) } }
     item("tags") {
-        val c = UmbraTheme.colors
+        val c = QuetailTheme.colors
         DetailSection(uiStr(R.string.s_ae0a7afe)) {
             if (i.tags.isEmpty()) Text(uiStr(R.string.s_5e4b6981), color = c.muted, style = TextStyle(fontSize = 13.sp))
             else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -465,7 +465,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.inspDetailContent(i: 
 @Composable
 private fun DetailSection(title: String, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        UmbraFieldLabel(title)
+        QuetailFieldLabel(title)
         content()
     }
 }
@@ -476,7 +476,7 @@ private fun DetailSection(title: String, content: @Composable () -> Unit) {
  */
 @Composable
 private fun ResearchSection(i: Inspiration) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val boxed = Modifier.fillMaxWidth().clip(CardShape).background(c.card).border(1.dp, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), CardShape).padding(13.dp)
     when {
         i.researchState == "queued" || i.researchState == "running" -> Row(
@@ -491,19 +491,19 @@ private fun ResearchSection(i: Inspiration) {
             SelectionContainer { SimpleMarkdown(i.researchText, 15f) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(i.research_at?.let { uiStr(R.string.insp_researched_at) + TaskTime.relative(it) } ?: "", color = c.faint, style = TextStyle(fontSize = 11.5.sp), modifier = Modifier.weight(1f))
-                Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { research(i) }.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-                    Text(uiStr(R.string.insp_reresearch), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+                Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { research(i) }.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+                    Text(uiStr(R.string.insp_reresearch), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560))
                 }
             }
         }
         i.researchState == "failed" -> Column(boxed, verticalArrangement = Arrangement.spacedBy(9.dp)) {
             // 失败原因是服务端写进 research 字段的 —— 原样显示，别翻译成「出错了」这种等于没说的话。
             Text(i.researchText.ifEmpty { uiStr(R.string.insp_research_fail) }, color = c.muted, style = TextStyle(fontSize = 14.sp))
-            UmbraButton(uiStr(R.string.share_conv_tryAgain), { research(i) }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 40.dp)
+            QuetailButton(uiStr(R.string.share_conv_tryAgain), { research(i) }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary, height = 40.dp)
         }
         else -> Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(uiStr(R.string.insp_research_hint), color = c.muted, style = TextStyle(fontSize = 13.5.sp, lineHeight = 20.sp))
-            UmbraButton(uiStr(R.string.intent_insp_research), { research(i) }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 40.dp)
+            QuetailButton(uiStr(R.string.intent_insp_research), { research(i) }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary, height = 40.dp)
         }
     }
 }
@@ -518,11 +518,11 @@ private fun research(i: Inspiration) {
 
 @Composable
 private fun InspDetailBottomBar(i: Inspiration) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.fillMaxWidth().background(c.bg)) {
-        Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(c.borderSoft))
+        Box(Modifier.fillMaxWidth().height(QuetailDimens.hairline).background(c.borderSoft))
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            UmbraButton(uiStr(R.string.insp_let_do, Brand.displayName), {
+            QuetailButton(uiStr(R.string.insp_let_do, Brand.displayName), {
                 // 跳到与秘书的会话，挂「创建任务」芯片 + 填灵感原文 + 亮来源横幅。**不自动发送** —— 发之前让用户能改一句。
                 ChatApi.startDraft(
                     i.raw.ifEmpty { i.title },
@@ -531,10 +531,10 @@ private fun InspDetailBottomBar(i: Inspiration) {
                 )
             }, Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                UmbraButton(if (i.status == "done") uiStr(R.string.s_8025d3c9) else uiStr(R.string.insp_markDone), { setStatus(i, if (i.status == "done") "open" else "done") },
-                    Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 44.dp)
-                UmbraButton(if (i.status == "archived") uiStr(R.string.s_18362bb2) else uiStr(R.string.insp_archive), { setStatus(i, if (i.status == "archived") "open" else "archived") },
-                    Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 44.dp)
+                QuetailButton(if (i.status == "done") uiStr(R.string.s_8025d3c9) else uiStr(R.string.insp_markDone), { setStatus(i, if (i.status == "done") "open" else "done") },
+                    Modifier.weight(1f), kind = QuetailButtonKind.Secondary, height = 44.dp)
+                QuetailButton(if (i.status == "archived") uiStr(R.string.s_18362bb2) else uiStr(R.string.insp_archive), { setStatus(i, if (i.status == "archived") "open" else "archived") },
+                    Modifier.weight(1f), kind = QuetailButtonKind.Secondary, height = 44.dp)
             }
         }
     }
@@ -601,11 +601,11 @@ fun InspEditView(id: String?) {
     }
 
     val canSave = raw.isNotBlank()
-    UmbraScreen(
+    QuetailScreen(
         title = if (id == null) uiStr(R.string.s_2f70579a) else uiStr(R.string.s_ed148142),
         // 左上角是「取消」不是返回箭头 —— 放弃这次编辑，不是回上一页。
-        leading = { UmbraTopBarText(uiStr(R.string.common_cancel), { router.back() }) },
-        actions = { UmbraTopBarText(if (committed) uiStr(R.string.duty_edit_saved) else uiStr(R.string.common_save), { save() }, enabled = canSave && !committed, strong = true) },
+        leading = { QuetailTopBarText(uiStr(R.string.common_cancel), { router.back() }) },
+        actions = { QuetailTopBarText(if (committed) uiStr(R.string.duty_edit_saved) else uiStr(R.string.common_save), { save() }, enabled = canSave && !committed, strong = true) },
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
         spacing = 0.dp,
     ) {
@@ -625,7 +625,7 @@ private fun InspForm(
     allTags: List<String>, isNew: Boolean,
     research: Boolean = false, onResearch: ((Boolean) -> Unit)? = null,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Field(uiStr(R.string.intent_insp_content)) { Input(raw, onRaw, uiStr(R.string.s_280bef78), multiline = true) }
         Field(uiStr(R.string.insp_field_title)) { Input(title, onTitle, uiStr(R.string.insp_title_hint)) }
@@ -636,7 +636,7 @@ private fun InspForm(
                         allTags.take(10).forEach { t ->
                             val cur = InspWriteRules.parseTags(tagsText)
                             val on = t in cur
-                            Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Checkbox) {
+                            Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Checkbox) {
                                 onTags((if (on) cur - t else cur + t).joinToString("，"))
                             }, contentAlignment = Alignment.Center) {
                                 Text(t, color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 12.5.sp),
@@ -656,10 +656,10 @@ private fun InspForm(
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(uiStr(R.string.s_39997cd4), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560))
+                    Text(uiStr(R.string.s_39997cd4), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = QuetailType.weight560))
                     Text(uiStr(R.string.s_771c01fd), color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 19.sp))
                 }
-                UmbraSwitch(research, onResearch)
+                QuetailSwitch(research, onResearch)
             }
         }
     }
@@ -667,13 +667,13 @@ private fun InspForm(
 
 @Composable
 private fun Field(label: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { UmbraFieldLabel(label); content() }
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { QuetailFieldLabel(label); content() }
 }
 
 /** 表单输入框：card 底、圆角 12、borderSoft 描边；正文框最少 150 高。 */
 @Composable
 private fun Input(value: String, onValue: (String) -> Unit, placeholder: String, multiline: Boolean = false) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(12.dp)
     BasicTextField(
         value = value, onValueChange = onValue, singleLine = !multiline,

@@ -1,4 +1,4 @@
-// 记账首屏（统计）—— 照抄 iOS Features/Money/MoneyViews.swift:10-640 UmbraMoneyHomeView。
+// 记账首屏（统计）—— 照抄 iOS Features/Money/MoneyViews.swift:10-640 QuetailMoneyHomeView。
 //
 // 稿里统计屏还有「待确认」横幅（四期）、「预算」卡（三期），这一版都不画 —— 放一个点了没反应的入口比不放更糟。
 // 经营账本（stats.hasBiz）整块换成另一屏（MoneyStatsBiz.kt），不是把四张卡一张一张藏起来。
@@ -57,18 +57,18 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.umbraPhaseTop
-import com.geek.quetail.designsystem.umbraScreenPhase
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.quetailPhaseTop
+import com.geek.quetail.designsystem.quetailScreenPhase
 import com.geek.quetail.navigation.Route
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -80,7 +80,7 @@ import java.util.Locale
 private const val ARROW_UP = "M12,19L12,5M6,11L12,5L18,11"
 private const val ARROW_DOWN = "M12,5L12,19M6,13L12,19L18,13"
 
-/** 等宽数字字体（iOS UmbraFont.mono）。不是字号字面量，只是字族。 */
+/** 等宽数字字体（iOS QuetailFont.mono）。不是字号字面量，只是字族。 */
 internal val MoneyMono = FontFamily.Monospace
 
 /**
@@ -95,7 +95,7 @@ internal fun Modifier.moneyBleed(pad: Dp): Modifier = this.layout { m, c ->
 
 /** 满宽出血的行间线（统计屏两张卡共用，不在经营那边另画一条）。 */
 @Composable
-internal fun MoneyBleedSeparator(pad: Dp, tint: Color = UmbraTheme.colors.borderSoft) {
+internal fun MoneyBleedSeparator(pad: Dp, tint: Color = QuetailTheme.colors.borderSoft) {
     MoneyRowSeparator(Modifier.moneyBleed(pad), tint)
 }
 
@@ -125,7 +125,7 @@ internal fun MoneyFitText(
 /** 记账首屏。iOS: MoneyViews.swift:10 */
 @Composable
 fun MoneyHomeView() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     // 页面订阅这些流才会在拉取 / 断网 / 切账本时重画（screenPhase 本身读的是 .value）。
     val phase by MoneyStore.phase.watch()
@@ -149,25 +149,25 @@ fun MoneyHomeView() {
 
     LaunchedEffect(Unit) { MoneyStore.enter() }
 
-    // ⚠️ 标题槽换成账本切换器（G1 / switcherLayer）。UmbraScreen 的推入页标题槽画不了自定义件，
+    // ⚠️ 标题槽换成账本切换器（G1 / switcherLayer）。QuetailScreen 的推入页标题槽画不了自定义件，
     // 所以用 leading 把「返回 + 切换器」一起画，title 留给读屏 / 页面名（不画出来）。
     val leading: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            com.geek.quetail.designsystem.UmbraBackButton { router.back() }
+            com.geek.quetail.designsystem.QuetailBackButton { router.back() }
             MoneyLedgerSwitch()
         }
     }
     // 齿轮钉右角、「＋」在它左边（骨架 02 的满配行）。**不加 ⋯** —— 那颗现在没有内容可放。
     val actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-        UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.s_1f62e3f5), { router.go(Route.MoneyAdd(null)) }, tint = c.orange)
-        UmbraTopBarIcon(UmbraIconPaths.settings, uiStr(R.string.s_47c10423), { router.go(Route.MoneySettings) }, tint = c.muted)
+        QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.s_1f62e3f5), { router.go(Route.MoneyAdd(null)) }, tint = c.orange)
+        QuetailTopBarIcon(QuetailIconPaths.settings, uiStr(R.string.s_47c10423), { router.go(Route.MoneySettings) }, tint = c.muted)
     }
 
     // 经营账本仍在服务端：未登录时画「要登录」，不画一片离线。iOS: MoneyViews.swift:33
     // ⚠️ 与 iOS 的差异：iOS 整屏换成 NeedLoginView（没有切换器）；这里保留顶栏的切换器 ——
     // 否则切到经营账本又没登录的人，在这一屏上没有任何一条路切回生活账本。
     if (locked && !MoneyStore.isLocal(ledger)) {
-        UmbraScreen(title = uiStr(R.string.duty_sec_money), leading = leading, actions = actions) {
+        QuetailScreen(title = uiStr(R.string.duty_sec_money), leading = leading, actions = actions) {
             item(key = "needLogin") { MoneyNeedLogin() }
         }
         return
@@ -178,7 +178,7 @@ fun MoneyHomeView() {
     // 「这个月一笔都没有」才算空 —— 统计为 0 但有收入（或反过来）都不算。iOS: MoneyViews.swift:86
     val isEmpty = entries.isEmpty() && (stats?.let { it.expense == 0L && it.income == 0L } ?: true)
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.duty_sec_money),
         leading = leading,
         actions = actions,
@@ -191,19 +191,19 @@ fun MoneyHomeView() {
                 refreshing = false
             }
         },
-        spacing = UmbraDimens.sp4,
-        contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp2, bottom = 24.dp),
-        topContent = umbraPhaseTop(screen, live = true) { MoneyStore.launch { MoneyStore.retry() } },
+        spacing = QuetailDimens.sp4,
+        contentPadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp2, bottom = 24.dp),
+        topContent = quetailPhaseTop(screen, live = true) { MoneyStore.launch { MoneyStore.retry() } },
     ) {
-        umbraScreenPhase(screen, { MoneyStore.launch { MoneyStore.retry() } }, uiStr(R.string.mh_load_fail)) {
+        quetailScreenPhase(screen, { MoneyStore.launch { MoneyStore.retry() } }, uiStr(R.string.mh_load_fail)) {
             val st = stats
             if (isEmpty) {
                 // ⚠️ 与 iOS 的差异：iOS 空态整个替换内容区，连月份行一起没了 —— 翻到一个空月之后
                 // 只能退出页面（而 pinnedYm 还留着，回来还是那个空月）。这里把月份行留在空态上面。
                 item(key = "month") { MonthRow(ym) }
                 item(key = "empty") {
-                    UmbraEmptyState(
-                        UmbraIconPaths.wallet, uiStr(R.string.mh_empty),
+                    QuetailEmptyState(
+                        QuetailIconPaths.wallet, uiStr(R.string.mh_empty),
                         hint = uiStr(R.string.mh_empty_hint),
                         action = uiStr(R.string.s_1f62e3f5), onAction = { router.go(Route.MoneyAdd(null)) },
                     )
@@ -231,11 +231,11 @@ fun MoneyHomeView() {
                     item(key = "top") { TopCard(entries) }
                 }
                 item(key = "all") {
-                    UmbraButton(uiStr(R.string.mh_all), {
+                    QuetailButton(uiStr(R.string.mh_all), {
                         MoneyStore.listDir.value = "all"
                         MoneyStore.listCat.value = null
                         router.go(Route.MoneyList)
-                    }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary, height = 46.dp)
+                    }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary, height = 46.dp)
                 }
             }
         }
@@ -251,7 +251,7 @@ fun MoneyHomeView() {
  */
 @Composable
 private fun MonthRow(ym: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         MonthArrow(back = true) { MoneyStore.launch { MoneyStore.shiftMonth(-1) } }
         Spacer(Modifier.width(14.dp - 6.dp))
@@ -262,7 +262,7 @@ private fun MonthRow(ym: String) {
         if (ym != MoneyFmt.ymNow()) {
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { MoneyStore.launch { MoneyStore.goMonth(null) } }
+                Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { MoneyStore.launch { MoneyStore.goMonth(null) } }
                     .padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(uiStr(R.string.s_aea5edfe), color = c.orangeText, style = TextStyle(fontSize = 13.sp)) }
@@ -273,17 +273,17 @@ private fun MonthRow(ym: String) {
 /** 圆钮画 32、点 44（规范：热区用透明外框撑，不把控件画大）。只有一个箭头：读屏要说出往哪边翻。iOS: MoneyViews.swift:151 */
 @Composable
 private fun MonthArrow(back: Boolean, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Box(
-        Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClick)
+        Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = if (back) uiStr(R.string.s_41abc31a) else uiStr(R.string.s_e44e1c62) },
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(32.dp).clip(CircleShape).background(c.card).border(UmbraDimens.borderW, c.border, CircleShape),
+            Modifier.size(32.dp).clip(CircleShape).background(c.card).border(QuetailDimens.borderW, c.border, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            UmbraIcon(UmbraIconPaths.chevronRight, c.faint, Modifier.rotate(if (back) 180f else 0f), size = 16.dp, strokeWidth = 2.2f)
+            QuetailIcon(QuetailIconPaths.chevronRight, c.faint, Modifier.rotate(if (back) 180f else 0f), size = 16.dp, strokeWidth = 2.2f)
         }
     }
 }
@@ -296,7 +296,7 @@ private fun MonthArrow(back: Boolean, onClick: () -> Unit) {
  */
 @Composable
 private fun RecurCard() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val rules by MoneyStore.recurRules.watch()
     val loaded by MoneyStore.recurLoadedOnce.watch()
     val live = rules.filter { !it.paused && it.next_at_ms > 0 }
@@ -307,7 +307,7 @@ private fun RecurCard() {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(MoneySrc.badge("recur")!!.second, c.orangeText, size = 15.dp)
+            QuetailIcon(MoneySrc.badge("recur")!!.second, c.orangeText, size = 15.dp)
             Spacer(Modifier.width(8.dp))
             Text(uiStr(R.string.s_6bfdd1ac), color = c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold))
             Spacer(Modifier.weight(1f))
@@ -317,7 +317,7 @@ private fun RecurCard() {
                 color = c.muted, style = TextStyle(fontSize = 12.sp),
             )
             Spacer(Modifier.width(8.dp))
-            UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
+            QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2.2f)
         }
         if (next2.isEmpty()) {
             Text(
@@ -329,7 +329,7 @@ private fun RecurCard() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(r.name, color = c.text, style = TextStyle(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
-                    Text(MoneyFmt.yuan(r.cents), color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560, fontFamily = MoneyMono))
+                    Text(MoneyFmt.yuan(r.cents), color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560, fontFamily = MoneyMono))
                     Spacer(Modifier.width(8.dp))
                     Text(uiStr(R.string.mh_next, MoneyRecurFmt.shortDate(r.next_date)), color = c.orangeText, style = TextStyle(fontSize = 11.5.sp))
                 }
@@ -343,11 +343,11 @@ private fun RecurCard() {
 /** 本月支出大卡：大数 + 环比 + 收入 / 结余两小格。iOS: MoneyViews.swift:217 */
 @Composable
 private fun SummaryCard(st: MoneyStatsDTO) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.moneyCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(uiStr(R.string.s_eb515982), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
-            Text(MoneyFmt.yuan(st.expense), color = c.text, style = TextStyle(fontSize = 34.sp, fontWeight = UmbraType.weight650))
+            Text(MoneyFmt.yuan(st.expense), color = c.text, style = TextStyle(fontSize = 34.sp, fontWeight = QuetailType.weight650))
         }
         MomRow(st)
         Column {
@@ -372,7 +372,7 @@ private fun SummaryCard(st: MoneyStatsDTO) {
  */
 @Composable
 private fun MomRow(st: MoneyStatsDTO) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ym by MoneyStore.ym.watch()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val prev = st.prev_expense
@@ -380,8 +380,8 @@ private fun MomRow(st: MoneyStatsDTO) {
             val up = st.expense > prev
             val pct = Math.round(Math.abs(st.expense - prev).toDouble() / prev.toDouble() * 100)
             val tone = if (up) c.dangerText else c.success
-            UmbraIcon(if (up) ARROW_UP else ARROW_DOWN, tone, size = 14.dp, strokeWidth = 2.2f)
-            Text(uiStr(R.string.mh_vs_month, uiStr(if (up) R.string.mh_more else R.string.mh_less), pct), color = tone, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+            QuetailIcon(if (up) ARROW_UP else ARROW_DOWN, tone, size = 14.dp, strokeWidth = 2.2f)
+            Text(uiStr(R.string.mh_vs_month, uiStr(if (up) R.string.mh_more else R.string.mh_less), pct), color = tone, style = TextStyle(fontSize = 13.sp, fontWeight = QuetailType.weight560))
         } else if (prev == 0L) {
             Text(uiStr(R.string.s_2bc25d7e), color = c.muted, style = TextStyle(fontSize = 13.sp))
         } else {
@@ -407,7 +407,7 @@ private fun daysLeft(): Int {
 /** 分类占比卡：环形 + 排行（可点带筛选跳流水）/ 表格。iOS: MoneyViews.swift:289 */
 @Composable
 private fun CatShareCard(st: MoneyStatsDTO, table: Boolean, onToggle: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.moneyCard().padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(uiStr(R.string.s_b3d6e43b), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
@@ -416,7 +416,7 @@ private fun CatShareCard(st: MoneyStatsDTO, table: Boolean, onToggle: () -> Unit
         }
         if (st.by_cat.isEmpty()) {
             // 卡内无数据走 compact 档（states.cardNoData），不用整屏态 —— 屏上别的卡还有数。
-            MoneyCardNoData(UmbraIconPaths.columns, uiStr(R.string.mh_no_cats))
+            MoneyCardNoData(QuetailIconPaths.columns, uiStr(R.string.mh_no_cats))
         } else if (table) {
             CatTable(st)
         } else {
@@ -438,7 +438,7 @@ private fun CatShareCard(st: MoneyStatsDTO, table: Boolean, onToggle: () -> Unit
  */
 @Composable
 private fun Donut(st: MoneyStatsDTO) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     watchMoneyCats() // 色槽 / 图标 / 分类名读的是 cats 快照：在这一层订阅，同步改了分类而 st 没变时才不画旧的
     val total = maxOf(st.expense, 1L)
     val segs = ArrayList<Pair<Color, Long>>()
@@ -467,7 +467,7 @@ private fun Donut(st: MoneyStatsDTO) {
                 }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(MoneyFmt.yuan(st.expense), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = UmbraType.weight650))
+                Text(MoneyFmt.yuan(st.expense), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = QuetailType.weight650))
                 Text(uiStr(R.string.s_be4351de), color = c.muted, style = TextStyle(fontSize = 11.sp))
             }
         }
@@ -477,12 +477,12 @@ private fun Donut(st: MoneyStatsDTO) {
 /** 排行的一行：可点，带「支出 + 这个分类」的筛选跳流水。iOS: MoneyViews.swift:366 */
 @Composable
 private fun CatRow(row: MoneyCatStatDTO, total: Long, first: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     watchMoneyCats() // 色槽 / 图标 / 分类名读的是 cats 快照：在这一层订阅，同步改了分类而 st 没变时才不画旧的
     val slot = MoneyStore.catSlot(row.cat)
     Box {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) {
+            Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) {
                 MoneyStore.listDir.value = "expense"
                 MoneyStore.listCat.value = row.cat
                 AppGraph.router.go(Route.MoneyList)
@@ -496,7 +496,7 @@ private fun CatRow(row: MoneyCatStatDTO, total: Long, first: Boolean) {
             Spacer(Modifier.width(9.dp))
             Text(MoneyStore.catName(row.cat), color = c.text, style = TextStyle(fontSize = 14.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(6.dp))
-            Text(MoneyFmt.yuan(row.cents), color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560, fontFamily = MoneyMono))
+            Text(MoneyFmt.yuan(row.cents), color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = QuetailType.weight560, fontFamily = MoneyMono))
             Spacer(Modifier.width(9.dp))
             Text(pct(row.cents, total), color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontFamily = MoneyMono, textAlign = TextAlign.End), modifier = Modifier.width(48.dp))
         }
@@ -507,7 +507,7 @@ private fun CatRow(row: MoneyCatStatDTO, total: Long, first: Boolean) {
 /** 「以表格查看」那张表 + 合计行。iOS: MoneyViews.swift:400 */
 @Composable
 private fun CatTable(st: MoneyStatsDTO) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     watchMoneyCats() // 色槽 / 图标 / 分类名读的是 cats 快照：在这一层订阅，同步改了分类而 st 没变时才不画旧的
     val head = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = c.faint)
     Column {
@@ -552,7 +552,7 @@ private fun CatTable(st: MoneyStatsDTO) {
  */
 @Composable
 private fun TrendCard(st: MoneyStatsDTO, trend12: Boolean, table: Boolean, onTrend12: (Boolean) -> Unit, onToggleTable: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val pts = if (trend12) st.trend else st.trend.takeLast(6)
     val maxCents = maxOf(pts.maxOfOrNull { it.cents } ?: 1L, 1L)
     val labels = MoneyTrend.barLabels(pts.map { it.ym })
@@ -566,7 +566,7 @@ private fun TrendCard(st: MoneyStatsDTO, trend12: Boolean, table: Boolean, onTre
             }
         }
         if (pts.isEmpty()) {
-            MoneyCardNoData(UmbraIconPaths.sortLines, uiStr(R.string.mh_no_months))
+            MoneyCardNoData(QuetailIconPaths.sortLines, uiStr(R.string.mh_no_months))
         } else if (table) {
             Column {
                 // ⚠️ 每一行**可点，点了跳到那个月** —— sam 是在这张表上看到某个月对不上的，走到明细的入口就该在这里。
@@ -574,7 +574,7 @@ private fun TrendCard(st: MoneyStatsDTO, trend12: Boolean, table: Boolean, onTre
                 pts.forEachIndexed { i, p ->
                     Box {
                         Row(
-                            Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin)
+                            Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin)
                                 .clickable(role = Role.Button) { MoneyStore.launch { MoneyStore.goMonth(p.ym) } },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -613,13 +613,13 @@ private fun TrendCard(st: MoneyStatsDTO, trend12: Boolean, table: Boolean, onTre
 /** 大额支出卡（本月前 5）：点哪一行都去流水的支出筛选。iOS: MoneyViews.swift:547 */
 @Composable
 private fun TopCard(entries: List<MoneyEntryDTO>) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     watchMoneyCats() // 色槽 / 图标 / 分类名读的是 cats 快照：在这一层订阅，同步改了分类而 entries 没变时才不画旧的
     val top = entries.filter { it.direction == "expense" }.sortedByDescending { it.cents }.take(5)
     Column(Modifier.moneyCard().padding(15.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(uiStr(R.string.s_79cb886a), color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(bottom = 5.dp))
         // 本月没有支出时，这张卡原来只剩一行标题、底下一片空 —— 像是内容没渲染出来。
-        if (top.isEmpty()) MoneyCardNoData(UmbraIconPaths.wallet, uiStr(R.string.mh_no_spend))
+        if (top.isEmpty()) MoneyCardNoData(QuetailIconPaths.wallet, uiStr(R.string.mh_no_spend))
         top.forEachIndexed { idx, e ->
             Box {
                 Row(
@@ -638,7 +638,7 @@ private fun TopCard(entries: List<MoneyEntryDTO>) {
                         Text(topSub(e), color = c.faint, style = TextStyle(fontSize = 11.5.sp))
                     }
                     Spacer(Modifier.width(6.dp))
-                    Text(MoneyFmt.yuan(e.cents), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560, fontFamily = MoneyMono))
+                    Text(MoneyFmt.yuan(e.cents), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560, fontFamily = MoneyMono))
                 }
                 if (idx > 0) Box(Modifier.align(Alignment.TopCenter)) { MoneyBleedSeparator(15.dp) }
             }

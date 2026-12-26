@@ -4,8 +4,8 @@ import com.geek.quetail.app.AppGraph
 import com.geek.quetail.net.HttpResult
 import com.geek.quetail.net.InitiatorRules
 import com.geek.quetail.net.SessionLock
-import com.geek.quetail.net.UmbraHttp
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailHttp
+import com.geek.quetail.net.QuetailJson
 import java.security.MessageDigest
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -35,12 +35,12 @@ internal fun mailTranslationConsentKey(): String? {
 internal suspend fun translateMailBody(text: String, approvedKey: String): String? =
     MailTranslation.translate(text, approvedKey, ::mailTranslationConsentKey) { chunk ->
         val result = AppGraph.http.raw(
-            "POST", "/llm/complete", body = MailTranslation.request(chunk).toRequestBody(UmbraHttp.JSON),
+            "POST", "/llm/complete", body = MailTranslation.request(chunk).toRequestBody(QuetailHttp.JSON),
             headers = mapOf(InitiatorRules.HEADER to InitiatorRules.USER, "Cache-Control" to "no-store"),
             timeoutMs = 60_000, followRedirects = false,
         )
         check(result is HttpResult.Ok)
-        val value = (UmbraJson.parseToJsonElement(result.body) as? JsonObject)?.get("text") as? JsonPrimitive
+        val value = (QuetailJson.parseToJsonElement(result.body) as? JsonObject)?.get("text") as? JsonPrimitive
         check(value != null && value.isString)
         value.content
     }

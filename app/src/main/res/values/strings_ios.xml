@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 自动生成，请勿手改：tools/gen_strings.py ← UmbraiOS Localizable.xcstrings -->
+<!-- 自动生成，请勿手改：tools/gen_strings.py ← iOS Localizable.xcstrings -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,UnusedResources,Typos">
     <string name="s_da39a3ee"></string>
     <string name="s_a1bd9614"> / %s</string>
@@ -46,7 +46,7 @@
     <string name="s_75980643">Working on step %d</string>
     <string name="account_loginAgain">登录 / 重新登录</string>
     <string name="account_refreshFailed">刚才没能确认登录状态：</string>
-    <string name="auth_bootstrap_hint">在服务器上运行 journalctl -u umbra | grep 引导码 查看。格式 XXXX-XXXX-XXXX-XXXX，大小写、连字符、空格都不算数；本次启动有效，重启会换新码。</string>
+    <string name="auth_bootstrap_hint">在服务器上运行 journalctl -u quetail | grep 引导码 查看。格式 XXXX-XXXX-XXXX-XXXX，大小写、连字符、空格都不算数；本次启动有效，重启会换新码。</string>
     <string name="auth_bootstrap_label">这是第一个账号：填服务器启动日志里的引导码</string>
     <string name="auth_bootstrap_wrong">引导码不对。去服务器启动日志里再核对一遍 —— 服务重启过的话，码已经换了。</string>
     <string name="auth_inviteField_wrong">邀请码不对</string>
@@ -1296,9 +1296,6 @@
     <string name="theme_fbLicenseUntil">使用期到 %s 为止。</string>
     <string name="theme_fbLicenseWhat">「%s」的使用期到了，已换回「默认」</string>
     <string name="theme_fbLicenseWhyBare">还没有它的使用授权。</string>
-    <string name="theme_fbReinstallAct">现在装</string>
-    <string name="theme_fbReinstallWhat">「%s」这次没装上，先用着「默认」</string>
-    <string name="theme_fbReinstallWhy">「%s」改成从商城装了，这次没连上商城。联网后会自动装回。</string>
     <string name="theme_fbSignatureWhat">「%s」没通过校验，已换回「默认」</string>
     <string name="theme_fbSignatureWhy">主题包和商城发布的那份对不上，可能被改过。</string>
     <string name="theme_fbToast">「%s」用不了，已换回「默认」</string>

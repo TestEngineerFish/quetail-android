@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.mail
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -30,7 +30,7 @@ class MailLocalTest {
     @Test fun encryptAndAuthenticate() {
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         val cipher = MailCipher(key)
-        val bytes = UmbraJson.encodeToString(locked).toByteArray()
+        val bytes = QuetailJson.encodeToString(locked).toByteArray()
         val encrypted = cipher.encrypt("catalog", bytes)
         assertFalse(encrypted.contentEquals(cipher.encrypt("catalog", bytes)))
         assertFalse(String(encrypted).contains("synthetic-credential"))
@@ -108,7 +108,7 @@ class MailLocalTest {
         assertNull(MailTap(url, null).open(restored))
         assertNull(MailTap(url, byteArrayOf(1)).open(restored))
         assertNull(MailTap("quetail://mail/other", bytes).open(restored))
-        assertNull(MailTap(url, UmbraJson.encodeToString(header.ref).toByteArray()).open(restored))
+        assertNull(MailTap(url, QuetailJson.encodeToString(header.ref).toByteArray()).open(restored))
         bytes[12] = (bytes[12].toInt() xor 1).toByte()
         assertNull(MailTap(url, bytes).open(restored))
     }
@@ -134,7 +134,7 @@ class MailLocalTest {
 
     /** DATA 后断线、进程重启，旧编辑器和跨账号表单均不能覆盖或重投。 */
     @Test fun unresolvedDeliverySurvivesRestart() {
-        val restored = UmbraJson.decodeFromString<MailCatalog>(UmbraJson.encodeToString(locked))
+        val restored = QuetailJson.decodeFromString<MailCatalog>(QuetailJson.encodeToString(locked))
         assertEquals(locked, restored)
         val failure = assertThrows(MailFailure::class.java) { restored.save(draft) }
         assertEquals(MailIssue.Uncertain, failure.issue)

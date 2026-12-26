@@ -5,7 +5,7 @@ package com.geek.quetail.feature.engine
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.HttpResult
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -20,18 +20,18 @@ object EngineApi {
 
     /** feature_disabled 的细分 state 在 body 里，不在错误头里。 */
     fun disabledState(body: String): String? = runCatching {
-        (UmbraJson.parseToJsonElement(body) as? JsonObject)?.get("state")?.jsonPrimitive?.content
+        (QuetailJson.parseToJsonElement(body) as? JsonObject)?.get("state")?.jsonPrimitive?.content
     }.getOrNull()
 
     /** 一次读请求；Ok 解码失败按 null 回，失败细节原样带出。 */
     private inline fun <reified T> decode(r: HttpResult, crossinline pick: (T) -> Unit = {}): Pair<T?, HttpResult?> = when (r) {
-        is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString<T>(r.body) }.getOrNull()?.also { pick(it) } to null
+        is HttpResult.Ok -> runCatching { QuetailJson.decodeFromString<T>(r.body) }.getOrNull()?.also { pick(it) } to null
         is HttpResult.Fail -> null to r
         else -> null to r
     }
 
     suspend fun catalog(role: String = "secretary"): Pair<EngineCatalog?, HttpResult?> = when (val r = http.raw("GET", "/engines/catalog", mapOf("role" to role))) {
-        is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString(EngineCatalog.serializer(), EngineRules.normalizeCatalogJson(r.body)) }.getOrNull() to null
+        is HttpResult.Ok -> runCatching { QuetailJson.decodeFromString(EngineCatalog.serializer(), EngineRules.normalizeCatalogJson(r.body)) }.getOrNull() to null
         else -> null to r
     }
 
@@ -46,12 +46,12 @@ object EngineApi {
     }
 
     suspend fun sources(): Pair<List<EngineConnectSource>, HttpResult?> = when (val r = http.raw("GET", "/engines/sources")) {
-        is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString(kotlinx.serialization.builtins.ListSerializer(EngineConnectSource.serializer()), r.body) }.getOrNull().orEmpty() to null
+        is HttpResult.Ok -> runCatching { QuetailJson.decodeFromString(kotlinx.serialization.builtins.ListSerializer(EngineConnectSource.serializer()), r.body) }.getOrNull().orEmpty() to null
         else -> emptyList<EngineConnectSource>() to r
     }
 
     suspend fun keys(): Pair<List<EngineKeyRow>, HttpResult?> = when (val r = http.raw("GET", "/engines/keys")) {
-        is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString(kotlinx.serialization.builtins.ListSerializer(EngineKeyRow.serializer()), r.body) }.getOrNull().orEmpty() to null
+        is HttpResult.Ok -> runCatching { QuetailJson.decodeFromString(kotlinx.serialization.builtins.ListSerializer(EngineKeyRow.serializer()), r.body) }.getOrNull().orEmpty() to null
         else -> emptyList<EngineKeyRow>() to r
     }
 
@@ -75,7 +75,7 @@ object EngineApi {
     )
 
     suspend fun switches(taskId: String? = null, limit: Int = 50): Pair<List<EngineSwitchRow>, HttpResult?> = when (val r = http.raw("GET", "/engines/switches", mapOf("limit" to limit, "task_id" to taskId))) {
-        is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString(kotlinx.serialization.builtins.ListSerializer(EngineSwitchRow.serializer()), r.body) }.getOrNull().orEmpty() to null
+        is HttpResult.Ok -> runCatching { QuetailJson.decodeFromString(kotlinx.serialization.builtins.ListSerializer(EngineSwitchRow.serializer()), r.body) }.getOrNull().orEmpty() to null
         else -> emptyList<EngineSwitchRow>() to r
     }
 }

@@ -217,7 +217,7 @@ class MoneyLocalRulesTest {
         assertEquals("改挂的账要推上去", true, es[0].dirty)
     }
 
-    /** umbra-ios#89：换账号时已同步的清掉、分类回内置；带过去只留没推上去的流水 / 规则和它们挂着的自建分类。 */
+    /** quetail-ios#89：换账号时已同步的清掉、分类回内置；带过去只留没推上去的流水 / 规则和它们挂着的自建分类。 */
     @Test fun accountSwitchCases() {
         val rule = rule.copy(cat = "mine2", dirty = true)
         val syncedRule = rule.copy(id = "r0", dirty = null)

@@ -4,32 +4,30 @@
 package com.geek.quetail.net
 
 import com.geek.quetail.R
-import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.Brand
+import com.geek.quetail.app.uiStr
 
 import java.net.URI
 
-/** iOS: URLRules.swift。旧站仅作历史存储标识，所有网络调用都直接使用新站。 */
+/** 所有客户端标识都使用同一协议前缀，不能随界面语言改变。 */
+private const val HEADER_PREFIX = "X-" + Brand.productNameEn + "-"
+
+/** 仅规范化正式站根地址。自建服务的端口、前缀和路径必须保持原样。 */
 object OfficialServer {
-    /** 正式环境首次安装和旧站迁移的唯一目标。 */
     const val current = "https://api.quetail.com"
 
-    /** 严格匹配 HTTPS 根地址。保留自建地址、其他端口和前缀路径，不按域名后缀替换。 */
-    fun migrated(server: String): String {
-        val base = server.trim().lowercase().trimEnd('/').removeSuffix(":443")
-        return if (base == "https://umbra.tingyusha.xyz" || base == current) current else server
+    /** 调试和正式安装都默认使用正式站，显式配置优先。 */
+    fun effective(stored: String?): String = if (stored.isNullOrBlank()) current else normalized(stored)
+
+    /** 比对已保存的账号身份时，空地址不能被视为正式站。 */
+    fun normalized(stored: String): String {
+        val base = stored.trim().lowercase().trimEnd('/').removeSuffix(":443")
+        return if (base == current) current else stored
     }
-
-    /** 未显式指定一律回正式站（issue #40：debug 包写死回环预览地址是预览注入残留，release 之外调试包也会撞上）。 */
-    fun effective(stored: String?, debug: Boolean): String =
-        stored?.takeIf { it.isNotBlank() }?.let(::migrated) ?: current
-
-    /** 只供本机缓存和同步水位判断。凭据和网络跳转仍须检查真实目标。 */
-    fun same(stored: String, server: String): Boolean = stored == server || migrated(stored) == migrated(server)
 }
 
 /** URL 相关。 */
-object UmbraUrl {
+object QuetailUrl {
     /**
      * 往 URL 里放值（令牌、id、用户输入）一律用这一档 —— 等价于 JS 的 encodeURIComponent，
      * 只放行 `A-Za-z0-9 - _ . ! ~ * ' ( )`。服务端把 `+` 当空格，令牌里有 `+` 时用宽松编码会被判失效。
@@ -67,7 +65,7 @@ object UmbraUrl {
     }
 
     /**
-     * 一条完整地址是不是自己的服务端（[UmbraHttp.bytes] 据此决定带不带登录令牌、过不过请求闸）：
+     * 一条完整地址是不是自己的服务端（[QuetailHttp.bytes] 据此决定带不带登录令牌、过不过请求闸）：
      * 以服务端地址打头（路径前缀按整段比），或与它同主机同端口（含 http→https 升级）。`a.com.evil.com` 不算 `a.com`。
      */
     fun isServer(server: String, full: String): Boolean {
@@ -111,6 +109,8 @@ object UmbraUrl {
      * 认不得时退回 "ios"（见 docs/Android开发文档.md §六）。改这一处即可。
      */
     const val CLIENT_SRC = "android"
+    /** 与长连接来源一致，供 HTTP 授权卡上报客户端身份。 */
+    const val CLIENT_HEADER = HEADER_PREFIX + "Client"
 }
 
 /** 账本：凡是记账接口，统一出口自动追加 `ledger=`（漏一处会把经营账记进生活账）。 */
@@ -128,21 +128,15 @@ enum class Ledger(val wire: String, val displayName: String) {
 
 /** 会话失效判定。 */
 object SessionRevokeRules {
-    const val SESSION_HEADER = "X-Umbra-Session"
-    const val ERROR_HEADER = "X-Umbra-Error"
-    /** 新标识的错误码响应头（切 quetail 过渡期）：服务端新旧头都可能回，读的时候先新后旧（[errorCode]）。 */
-    const val ERROR_HEADER_NEW = "X-" + Brand.productNameEn + "-Error"
+    const val SESSION_HEADER = HEADER_PREFIX + "Session"
+    const val ERROR_HEADER = HEADER_PREFIX + "Error"
     const val CODE = "session_invalid"
     const val CLOSE_CODE = 4001
 
-    /**
-     * 读错误码响应头（[read] = `Response::header` 那种取法）：先精确读 `X-Quetail-Error`，没有或为空再回退
-     * `X-Umbra-Error`；两个都在时用新头的值。只读不写 —— 客户端不往请求里塞错误头（那是服务端的事）。
-     */
-    fun errorCode(read: (String) -> String?): String? =
-        read(ERROR_HEADER_NEW)?.takeIf { it.isNotEmpty() } ?: read(ERROR_HEADER)?.takeIf { it.isNotEmpty() }
+    /** 错误码为空时由调用方按响应体分档。 */
+    fun errorCode(read: (String) -> String?): String? = read(ERROR_HEADER)?.takeIf { it.isNotEmpty() }
 
-    /** 401 + 错误头（先 `X-Quetail-Error`，回退 `X-Umbra-Error`）`session_invalid`；或任意状态码下 `X-Umbra-Session: invalid`。 */
+    /** 401 与 session_invalid 同时出现，或会话头明确报告失效时，关闭本机会话。 */
     fun http(status: Int, errorCode: String?, sessionHeader: String?): Boolean {
         if (status == 401 && errorCode == CODE) return true
         return (sessionHeader ?: "").trim().lowercase() == "invalid"
@@ -234,7 +228,7 @@ object SessionGuardRules {
 
     /**
      * 半路上的东西还属不属于现在这个会话：开始时记下的代数 [captured] 等于现在的 [current]、且守卫开着。
-     * 会话被吊销 / 登出（哪怕随后又登了另一个号）之后落地的回包、要发的通知都作废（refs TestEngineerFish/umbra#134：
+     * 会话被吊销 / 登出（哪怕随后又登了另一个号）之后落地的回包、要发的通知都作废（refs TestEngineerFish/quetail-server#134：
      * iOS 是推送 payload 带 uid、对不上不展示；Android 没有服务端推送，任务通知是本机拉了再发，同一道门放在这里）。
      */
     fun stillCurrent(captured: Int, current: Int, locked: Boolean): Boolean = !locked && captured == current
@@ -269,7 +263,7 @@ object SessionRequestGate {
 
 /** 「人引起的请求」打标。 */
 object InitiatorRules {
-    const val HEADER = "X-Umbra-Initiator"
+    const val HEADER = HEADER_PREFIX + "Initiator"
     const val USER = "user"
     const val INPUT_WINDOW_MS = 3_000L
     const val PING_INTERVAL_MS = 5 * 60_000L

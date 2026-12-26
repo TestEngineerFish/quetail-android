@@ -1,11 +1,11 @@
-// 行内 Markdown 解析（iOS: Features/Chat/UmbraMarkdown.swift `UmbraMarkdown.inline`）。
+// 行内 Markdown 解析（iOS: Features/Chat/QuetailMarkdown.swift `QuetailMarkdown.inline`）。
 //
 // iOS 用系统的 `AttributedString(markdown:, .inlineOnlyPreservingWhitespace)`；Android 没有对等的系统解析器，
 // 这里手写一个够聊天用的子集（CommonMark 行内规则的简化版）：反斜杠转义、`代码`、**粗体** / __粗体__、*斜体* / _斜体_、
 // ~~删除线~~、[文字](目标)、<scheme:自动链接>、![图](地址)（只显示替代文字）。不自动识别裸网址（系统解析器也不）。
 // 空白与换行原样保留（preservingWhitespace）。
 //
-// ⚠️ 解析完**必须过 ChatLinkRules.sanitize**：不合格的链接剥成纯文本（umbra-ios#31）。parse() 已经替调用方做了。
+// ⚠️ 解析完**必须过 ChatLinkRules.sanitize**：不合格的链接剥成纯文本（quetail-ios#31）。parse() 已经替调用方做了。
 // 纯 Kotlin，不 import android.*；链接闸的用例从这里走起（同 iOS 用例「从一段 Markdown 原文走起」）。
 package com.geek.quetail.feature.chat
 

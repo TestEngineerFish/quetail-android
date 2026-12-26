@@ -2,9 +2,9 @@
 // 对应 iOS ShareExtension/ShareModel.swift + ShareClient.swift。
 //
 // 三件不能错的事（与「记个灵感」页外入口同一套，判据也是同一份）：
-// 1. **先问会话守卫**：未登录时**一个请求都不发**，面板里说「先打开 Umbra 登录」。请求闸（UmbraHttp 第一句）是兜底不是主闸。
+// 1. **先问会话守卫**：未登录时**一个请求都不发**，面板里说「先打开长尾雀 登录」。请求闸（QuetailHttp 第一句）是兜底不是主闸。
 // 2. **等结果再关**（#60）：失败一律留在面板里如实说，内容原样还在。面板一关人就回到原来的 App，没有草稿可找。
-// 3. **来源报端标识**：请求体只经 ShareInspRules.createBody（意图那一份 + atts），source_channel = UmbraUrl.CLIENT_SRC。
+// 3. **来源报端标识**：请求体只经 ShareInspRules.createBody（意图那一份 + atts），source_channel = QuetailUrl.CLIENT_SRC。
 //
 // Android 差异：分享 Activity 和主 App 同进程，网络直接走 AppGraph.http / Uploads（iOS 扩展是独立进程，自己写了一段最小网络）。
 package com.geek.quetail.feature.share

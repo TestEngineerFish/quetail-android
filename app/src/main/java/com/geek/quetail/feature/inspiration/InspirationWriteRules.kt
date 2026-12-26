@@ -1,5 +1,5 @@
 // 灵感增 / 删 / 改 / 改状态 / 交调研之后，屏上说哪句、页面走不走、失败了本地收回到哪
-// （iOS: Features/Inspiration/InspirationWriteRules.swift，umbra-ios#60 / #69）。
+// （iOS: Features/Inspiration/InspirationWriteRules.swift，quetail-ios#60 / #69）。
 // 「失败就留页」「失败的吐司不说成功」在屏上**失败时才看得出来**，所以写成判据钉住。纯 Kotlin，配 JUnit 用例。
 package com.geek.quetail.feature.inspiration
 
@@ -41,7 +41,7 @@ object InspWriteRules {
     fun deletedCount(status: Int, body: String): Int? {
         if (status !in 200..299) return null
         val n = runCatching {
-            (com.geek.quetail.net.UmbraJson.parseToJsonElement(body) as? kotlinx.serialization.json.JsonObject)
+            (com.geek.quetail.net.QuetailJson.parseToJsonElement(body) as? kotlinx.serialization.json.JsonObject)
                 ?.get("deleted")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() }
         }.getOrNull()
         return n ?: 1

@@ -97,7 +97,7 @@ sealed interface AuthFailure {
             is HttpResult.Ok -> Other(r.status, null)
             is HttpResult.Fail -> {
                 val retry = r.headers?.get("Retry-After")?.toIntOrNull()
-                val field = runCatching { UmbraJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()?.str("field")
+                val field = runCatching { QuetailJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()?.str("field")
                 when {
                     r.status == 401 && r.code == "bad_credentials" -> BadCredentials
                     (r.status == 401 || r.status == 429) && r.code == "too_many_attempts" -> Locked(retry ?: 60)

@@ -1,4 +1,4 @@
-// 换账号那一问（umbra-ios#89）—— 照 iOS App/AccountSwitch.swift 的 AccountSwitchGate + AppShell.presentAccountSwitch。
+// 换账号那一问（quetail-ios#89）—— 照 iOS App/AccountSwitch.swift 的 AccountSwitchGate + AppShell.presentAccountSwitch。
 //
 // **记账（生活账本）和灵感共用一次询问**：两边的同步各自走到「换了账号且本机有没推的」那一步时都来问这里，
 // 同一次换号（from→to）只弹一次，正文同时列两边的待推条数；答了两边一起补一轮同步。
@@ -14,16 +14,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.feature.inspiration.InspirationLocal
 import com.geek.quetail.feature.inspiration.InspirationStore
 import com.geek.quetail.feature.money.MoneyLocal
 import com.geek.quetail.feature.money.MoneyStore
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.navigation.QuetailSheet
 import com.geek.quetail.net.AccountSwitchChoice
 import com.geek.quetail.net.AccountSwitchRules
 import kotlinx.coroutines.launch
@@ -58,25 +58,25 @@ object AccountSwitchGate {
     }
 
     /**
-     * 三个选项：UmbraAlert 只有两颗钮，所以用底部弹层。「丢掉」画红（丢前本机另存一份备份，正文里写了）。
+     * 三个选项：QuetailAlert 只有两颗钮，所以用底部弹层。「丢掉」画红（丢前本机另存一份备份，正文里写了）。
      * 下拉关掉弹层 = 没答：ask 留着，这次运行不再弹，下一次启动再问。
      */
     private fun present() {
         AppGraph.scope.launch {
-            AppGraph.router.present(UmbraSheet("account-switch") { dismiss ->
-                val c = UmbraTheme.colors
+            AppGraph.router.present(QuetailSheet("account-switch") { dismiss ->
+                val c = QuetailTheme.colors
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = UmbraDimens.sp7, vertical = UmbraDimens.sp6).navigationBarsPadding(),
+                    Modifier.fillMaxWidth().padding(horizontal = QuetailDimens.sp7, vertical = QuetailDimens.sp6).navigationBarsPadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(AccountSwitchRules.TITLE, color = c.text, style = UmbraType.sectionTitle)
+                    Text(AccountSwitchRules.TITLE, color = c.text, style = QuetailType.sectionTitle)
                     Text(
                         AccountSwitchRules.body(MoneyLocal.pendingCount, InspirationLocal.pendingCount),
-                        color = c.muted, style = UmbraType.sheetBody,
+                        color = c.muted, style = QuetailType.sheetBody,
                     )
-                    UmbraButton(AccountSwitchRules.CARRY_LABEL, { dismiss(); answer(AccountSwitchChoice.Carry) }, Modifier.fillMaxWidth())
-                    UmbraButton(AccountSwitchRules.DROP_LABEL, { dismiss(); answer(AccountSwitchChoice.Drop) }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.DangerOutline)
-                    UmbraButton(AccountSwitchRules.LATER_LABEL, { dismiss(); answer(AccountSwitchChoice.Later) }, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+                    QuetailButton(AccountSwitchRules.CARRY_LABEL, { dismiss(); answer(AccountSwitchChoice.Carry) }, Modifier.fillMaxWidth())
+                    QuetailButton(AccountSwitchRules.DROP_LABEL, { dismiss(); answer(AccountSwitchChoice.Drop) }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.DangerOutline)
+                    QuetailButton(AccountSwitchRules.LATER_LABEL, { dismiss(); answer(AccountSwitchChoice.Later) }, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary)
                 }
             })
         }

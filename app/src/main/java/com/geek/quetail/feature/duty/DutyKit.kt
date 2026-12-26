@@ -289,7 +289,7 @@ object DutyKit {
         if (DutyRules.day(ms) == DutyRules.day(nowMs)) tr.k("duty.today.at", DutyRules.hhmm(ms)) else DutyRules.monthDayTime(ms)
 
     /**
-     * 日志 / 执勤表上结局的图标名（iOS `UmbraIconPath` 的名字；这个文件不碰 Compose，只回名字，页面上 [dutyOutcomeIconPath] 换成 path）。
+     * 日志 / 执勤表上结局的图标名（iOS `QuetailIconPath` 的名字；这个文件不碰 Compose，只回名字，页面上 [dutyOutcomeIconPath] 换成 path）。
      * 批次 261 §四：说了 / 建了任务 = 对勾，没事 = 横线圈，跳过 = 钟，没跑成 = 圆叉。
      * 「没事」= 交给秘书判断之后决定不发（`skipped` 且有 decision）；规矩直接拦下的跳过（没有 decision）、错过、被拦下都是钟。
      * 没结案的（进行中 / 延后 / 等信号）不画图标 —— 它们还不是结局。

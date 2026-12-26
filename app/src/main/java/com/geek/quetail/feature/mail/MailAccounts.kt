@@ -15,7 +15,7 @@ import com.geek.quetail.app.NotificationPermission
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.designsystem.*
 import com.geek.quetail.feature.chat.openSafeLink
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.launch
 
 /** 账号、目录与提醒放在同一页，展开某个邮箱时才列服务器文件夹。 */
@@ -36,29 +36,29 @@ internal fun MailAccounts(
         try { folders = MailStore.folders(id) }
         catch (e: MailFailure) { issue = e.issue }
     }
-    UmbraScreen(uiStr(R.string.mail_accounts), onBack = back,
-        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.mail_add), { setup(null) }) }) {
+    QuetailScreen(uiStr(R.string.mail_accounts), onBack = back,
+        actions = { QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.mail_add), { setup(null) }) }) {
         item {
-            UmbraGroupCard {
+            QuetailGroupCard {
                 Column {
-                    UmbraListRow(uiStr(R.string.mail_all), trailing = { MailCount(snapshot.unread) },
+                    QuetailListRow(uiStr(R.string.mail_all), trailing = { MailCount(snapshot.unread) },
                         onClick = { choose(MailSelection(null)) }, chevron = true)
-                    UmbraRowDivider()
-                    UmbraListRow(uiStr(R.string.mail_local_drafts), trailing = { MailCount(snapshot.drafts.size) },
+                    QuetailRowDivider()
+                    QuetailListRow(uiStr(R.string.mail_local_drafts), trailing = { MailCount(snapshot.drafts.size) },
                         onClick = drafts, chevron = true)
                 }
             }
         }
         snapshot.accounts.forEach { account ->
             item {
-                UmbraCard(onClick = { expanded = if (expanded == account.id) null else account.id }) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                        Text(account.email, style = UmbraType.rowTitle, color = UmbraTheme.colors.text, modifier = Modifier.weight(1f))
+                QuetailCard(onClick = { expanded = if (expanded == account.id) null else account.id }) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                        Text(account.email, style = QuetailType.rowTitle, color = QuetailTheme.colors.text, modifier = Modifier.weight(1f))
                         MailCount(snapshot.inbox[account.id]?.unread ?: 0)
-                        UmbraMoreMenu(listOf(
-                            UmbraMenuItem(uiStr(R.string.mail_renew)) { setup(account) },
-                            UmbraMenuItem(uiStr(R.string.mail_remove), true) {
-                                AppGraph.router.confirm(UmbraAlert(
+                        QuetailMoreMenu(listOf(
+                            QuetailMenuItem(uiStr(R.string.mail_renew)) { setup(account) },
+                            QuetailMenuItem(uiStr(R.string.mail_remove), true) {
+                                AppGraph.router.confirm(QuetailAlert(
                                     uiStr(R.string.mail_remove), uiStr(R.string.mail_remove_hint, account.email),
                                     confirmLabel = uiStr(R.string.mail_remove), destructive = true,
                                 ) {
@@ -77,11 +77,11 @@ internal fun MailAccounts(
             }
             if (expanded == account.id) {
                 item {
-                    UmbraGroupCard {
+                    QuetailGroupCard {
                         Column {
-                            UmbraListRow(uiStr(R.string.mail_notify), sub = uiStr(R.string.mail_notify_hint),
+                            QuetailListRow(uiStr(R.string.mail_notify), sub = uiStr(R.string.mail_notify_hint),
                                 trailing = {
-                                    UmbraSwitch(account.notify, { on ->
+                                    QuetailSwitch(account.notify, { on ->
                                         if (on) NotificationPermission.requestIfNeeded()
                                         scope.launch {
                                             try { MailStore.reminders(account.id, on) }
@@ -90,7 +90,7 @@ internal fun MailAccounts(
                                     })
                                 })
                             if (account.notify && tick >= 0 && NotificationPermission.status() != NotificationPermission.Status.Granted) {
-                                UmbraListRow(uiStr(R.string.mail_notify_settings), chevron = true, onClick = NotificationPermission::enableTapped)
+                                QuetailListRow(uiStr(R.string.mail_notify_settings), chevron = true, onClick = NotificationPermission::enableTapped)
                             }
                         }
                     }
@@ -99,21 +99,21 @@ internal fun MailAccounts(
                 if (problem != null) item { MailError(problem) { refresh += 1 } }
                 else if (folders == null) item { MailBusy() }
                 items(folders.orEmpty()) { folder ->
-                    UmbraGroupCard {
-                        UmbraListRow(mailFolderName(folder), leading = { UmbraIcon(UmbraIconPaths.folder, UmbraTheme.colors.muted) },
+                    QuetailGroupCard {
+                        QuetailListRow(mailFolderName(folder), leading = { QuetailIcon(QuetailIconPaths.folder, QuetailTheme.colors.muted) },
                             chevron = true, onClick = { choose(MailSelection(account.id, folder)) })
                     }
                 }
             }
         }
-        item { UmbraButton(uiStr(R.string.mail_add), { setup(null) }, Modifier.fillMaxWidth(), UmbraButtonKind.Secondary) }
+        item { QuetailButton(uiStr(R.string.mail_add), { setup(null) }, Modifier.fillMaxWidth(), QuetailButtonKind.Secondary) }
     }
 }
 
 /** 未读数字走等宽文字，零不占位。 */
 @Composable
 internal fun MailCount(n: Int) {
-    if (n > 0) Text(n.toString(), style = UmbraType.mono, color = UmbraTheme.colors.muted)
+    if (n > 0) Text(n.toString(), style = QuetailType.mono, color = QuetailTheme.colors.muted)
 }
 
 /** 平台名用本地翻译。 */
@@ -158,20 +158,20 @@ internal fun MailSetup(original: MailAccount?, back: () -> Unit, saved: () -> Un
         "aliyun-qiye" -> R.string.mail_ali_hint
         else -> R.string.mail_custom_hint
     }
-    UmbraScreen(uiStr(if (original == null) R.string.mail_add else R.string.mail_renew), onBack = back) {
+    QuetailScreen(uiStr(if (original == null) R.string.mail_add else R.string.mail_renew), onBack = back) {
         item {
-            UmbraCard {
-                Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp3)) {
-                    UmbraFieldLabel(uiStr(R.string.mail_address))
-                    if (original != null) Text(email, style = UmbraType.rowTitle, color = UmbraTheme.colors.text)
+            QuetailCard {
+                Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp3)) {
+                    QuetailFieldLabel(uiStr(R.string.mail_address))
+                    if (original != null) Text(email, style = QuetailType.rowTitle, color = QuetailTheme.colors.text)
                     else {
-                        UmbraTextField(email, {
+                        QuetailTextField(email, {
                             if (!busy) { email = it; issue = null }
                         }, placeholder = "name@example.com", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-                        UmbraFieldLabel(uiStr(R.string.mail_provider))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
+                        QuetailFieldLabel(uiStr(R.string.mail_provider))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
                             providers.forEach { option ->
-                                UmbraTagPill(providerName(option), provider == option,
+                                QuetailTagPill(providerName(option), provider == option,
                                     { if (!busy) { manual = option.id; issue = null } })
                             }
                         }
@@ -179,24 +179,24 @@ internal fun MailSetup(original: MailAccount?, back: () -> Unit, saved: () -> Un
                     if (provider != null) {
                         MailNote(uiStr(help))
                         guide(provider)?.let { url ->
-                            UmbraButton(uiStr(R.string.mail_help), { openSafeLink(url) }, kind = UmbraButtonKind.Secondary)
+                            QuetailButton(uiStr(R.string.mail_help), { openSafeLink(url) }, kind = QuetailButtonKind.Secondary)
                         }
                     }
                 }
             }
         }
         // 新地址既没有可靠的自动识别结果、又没有手选平台时，禁止输入或导入授权码。
-        if (provider == null) return@UmbraScreen
+        if (provider == null) return@QuetailScreen
         val account = original ?: MailAccount(email = email.trim(), provider = provider.id, imap = imap, smtp = smtp)
         if (provider.id == "custom" && original == null) {
             item { HostFields("IMAP", imap) { if (!busy) imap = it } }
             item { HostFields("SMTP", smtp) { if (!busy) smtp = it } }
         } else item { MailNote("IMAP    " + imap.host + ":" + imap.port + "\nSMTP   " + smtp.host + ":" + smtp.port) }
         item {
-            UmbraCard {
-                Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                    UmbraFieldLabel(uiStr(label))
-                    UmbraTextField(secret, { if (!busy) secret = it }, visualTransformation = PasswordVisualTransformation(),
+            QuetailCard {
+                Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                    QuetailFieldLabel(uiStr(label))
+                    QuetailTextField(secret, { if (!busy) secret = it }, visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                     if (!busy && provider.id != "custom" && provider.imap == imap && provider.smtp == smtp) {
                         MailVaultButton(email, provider.id) { secret = it }
@@ -207,7 +207,7 @@ internal fun MailSetup(original: MailAccount?, back: () -> Unit, saved: () -> Un
         issue?.let { item { MailError(it) } }
         if (busy) item { MailBusy(R.string.mail_testing) }
         item {
-            UmbraButton(uiStr(if (original == null) R.string.mail_test_add else R.string.mail_verify), {
+            QuetailButton(uiStr(if (original == null) R.string.mail_test_add else R.string.mail_verify), {
                 if (!busy) {
                     val password = if (provider.id == "gmail") secret.filterNot(Char::isWhitespace) else secret
                     busy = true
@@ -230,16 +230,16 @@ internal fun MailSetup(original: MailAccount?, back: () -> Unit, saved: () -> Un
 /** 端口和主机分开输入，TLS 选项不提供明文协议。 */
 @Composable
 private fun HostFields(name: String, spec: MailHost, update: (MailHost) -> Unit) {
-    UmbraCard {
-        Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-            UmbraFieldLabel(name + " · " + uiStr(R.string.mail_host))
-            UmbraTextField(spec.host, { update(spec.copy(host = it.trim())) }, placeholder = name.lowercase() + ".example.com")
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                UmbraTextField(if (spec.port == 0) "" else spec.port.toString(), {
+    QuetailCard {
+        Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+            QuetailFieldLabel(name + " · " + uiStr(R.string.mail_host))
+            QuetailTextField(spec.host, { update(spec.copy(host = it.trim())) }, placeholder = name.lowercase() + ".example.com")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                QuetailTextField(if (spec.port == 0) "" else spec.port.toString(), {
                     if (it.length <= 5 && it.all(Char::isDigit)) update(spec.copy(port = it.toIntOrNull() ?: 0))
                 }, Modifier.weight(1f), placeholder = uiStr(R.string.mail_port), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                UmbraTagPill("TLS", spec.secure, { update(spec.copy(secure = true)) })
-                UmbraTagPill("STARTTLS", !spec.secure, { update(spec.copy(secure = false)) })
+                QuetailTagPill("TLS", spec.secure, { update(spec.copy(secure = true)) })
+                QuetailTagPill("STARTTLS", !spec.secure, { update(spec.copy(secure = false)) })
             }
         }
     }

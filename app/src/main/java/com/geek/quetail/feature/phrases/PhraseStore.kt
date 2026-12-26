@@ -2,7 +2,7 @@
 //
 // 同步约定（与 PC 完全一样，服务端 POST /phrases/sync）：每条两个毫秒戳（内容 updatedAt、位置 orderUpdatedAt），
 // 逐条各比各的 LWW；删除留墓碑；一次往返 = 推本地全量 + 墓碑，服务端合并后回全量。
-// 本地存 `filesDir/phrases/phrases.json`（明文 —— 页面上也这么写了，密钥类要放保险箱）。
+// 本地存 `filesDir/quetail-phrases/phrases.json`（明文 —— 页面上也这么写了，密钥类要放保险箱）。
 package com.geek.quetail.feature.phrases
 
 import android.content.ClipData
@@ -15,7 +15,7 @@ import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.BackgroundWork
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -44,12 +44,12 @@ object PhraseStore {
     private val _syncing = MutableStateFlow(false)
     val syncing: StateFlow<Boolean> = _syncing
 
-    /** 本地版本号：每改一次本地 +1，同步回包落地不加（umbra-ios#40）。不持久化：只在一次往返的两端之间比大小。 */
+    /** 本地版本号：每改一次本地 +1，同步回包落地不加（quetail-ios#40）。不持久化：只在一次往返的两端之间比大小。 */
     private var revision = 0
     private var loaded = false
     private var syncedAtMs: Long = 0
 
-    private val dir: File get() = File(AppGraph.context.filesDir, "phrases").also { it.mkdirs() }
+    private val dir: File get() = File(AppGraph.context.filesDir, "quetail-phrases").also { it.mkdirs() }
     private const val FILE = "phrases.json"
     private const val META = "meta.json"
 
@@ -62,7 +62,7 @@ object PhraseStore {
         val f = File(dir, FILE)
         if (f.exists()) {
             val raw = runCatching { f.readText() }.getOrNull()
-            val got = raw?.let { runCatching { UmbraJson.parseToJsonElement(it) }.getOrNull() }?.let { PhraseBundle.decodeLossy(it) }
+            val got = raw?.let { runCatching { QuetailJson.parseToJsonElement(it) }.getOrNull() }?.let { PhraseBundle.decodeLossy(it) }
             if (got == null) { raw?.let { backupOnce(it) } }
             else {
                 if (got.second) backupOnce(raw)
@@ -70,7 +70,7 @@ object PhraseStore {
                 tombs = got.first.deleted
             }
         }
-        syncedAtMs = runCatching { (UmbraJson.parseToJsonElement(File(dir, META).readText()) as JsonObject)["syncedAt"] as JsonPrimitive }
+        syncedAtMs = runCatching { (QuetailJson.parseToJsonElement(File(dir, META).readText()) as JsonObject)["syncedAt"] as JsonPrimitive }
             .getOrNull()?.longOrNull ?: 0
         if (syncedAtMs > 0) _syncNote.value = uiStr(R.string.phr_last) + relative(syncedAtMs)
     }
@@ -123,7 +123,7 @@ object PhraseStore {
         syncNow()
     }
 
-    /** 拖动排序后重排 order（= 下标）：只盖顺序戳，不许盖内容戳（umbra-pc#83）。 */
+    /** 拖动排序后重排 order（= 下标）：只盖顺序戳，不许盖内容戳（quetail-pc#83）。 */
     fun reorder(ids: List<String>) {
         val byId = _items.value.associateBy { it.id }
         val list = ids.mapNotNull { byId[it] }.mapIndexed { i, p -> p.copy(order = i) }

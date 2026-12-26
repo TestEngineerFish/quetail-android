@@ -13,8 +13,8 @@ import com.geek.quetail.feature.account.StorageRules
 import com.geek.quetail.net.BackgroundWork
 import com.geek.quetail.net.BytesResult
 import com.geek.quetail.net.HttpResult
-import com.geek.quetail.net.UmbraHttp
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailHttp
+import com.geek.quetail.net.QuetailJson
 import com.geek.quetail.net.Uploads
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -36,11 +36,11 @@ import java.util.UUID
 object KbNet {
     private val http get() = AppGraph.http
 
-    /** HttpResult → 分档原料。码先看错误头（先 X-Quetail-Error，回退 X-Umbra-Error）、再看体（统一出口已经这么取了）；storage_full 的三个数从体顶层读。 */
+    /** HttpResult → 分档原料。码先看错误头 X-Quetail-Error、再看体（统一出口已经这么取了）；storage_full 的三个数从体顶层读。 */
     fun response(r: HttpResult): KbWriteResponse = when (r) {
         is HttpResult.Ok -> KbWriteResponse(r.status, null, null, "")
         is HttpResult.Fail -> {
-            val o = runCatching { UmbraJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()
+            val o = runCatching { QuetailJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()
             KbWriteResponse(
                 r.status, r.code, (o?.get("state") as? JsonPrimitive)?.contentOrNull, r.detail ?: "",
                 used = o?.let { StorageRules.long(it, "used") } ?: 0,
@@ -65,7 +65,7 @@ object KbNet {
     suspend fun fetchKbs(): Pair<KbWriteResponse, List<KbDTO>?> {
         val (r, raw) = send("GET", "/kb")
         val list = if (KnowledgeRules.outcome(r) == KbOutcome.Ok && raw is HttpResult.Ok)
-            runCatching { UmbraJson.decodeFromString(ListSerializer(KbDTO.serializer()), raw.body) }.getOrNull()?.filter { it.kb_id.isNotEmpty() }
+            runCatching { QuetailJson.decodeFromString(ListSerializer(KbDTO.serializer()), raw.body) }.getOrNull()?.filter { it.kb_id.isNotEmpty() }
         else null
         return r to list
     }
@@ -74,7 +74,7 @@ object KbNet {
     suspend fun fetchKbDocs(kbId: String): Pair<KbWriteResponse, KbDocsDTO?> {
         val (r, raw) = send("GET", "/kb/${KnowledgeRules.segment(kbId)}/docs")
         val dto = if (KnowledgeRules.outcome(r) == KbOutcome.Ok && raw is HttpResult.Ok)
-            runCatching { UmbraJson.decodeFromString(KbDocsDTO.serializer(), raw.body) }.getOrNull()
+            runCatching { QuetailJson.decodeFromString(KbDocsDTO.serializer(), raw.body) }.getOrNull()
                 ?.let { d -> d.copy(docs = d.docs.filter { it.doc_id.isNotEmpty() && it.path.isNotEmpty() }) }
         else null
         return r to dto
@@ -108,7 +108,7 @@ object KbNet {
         }
         val r = response(raw)
         val dto = if (KnowledgeRules.outcome(r) == KbOutcome.Ok && raw is HttpResult.Ok)
-            runCatching { UmbraJson.decodeFromString(KbUploadDTO.serializer(), raw.body) }.getOrNull() else null
+            runCatching { QuetailJson.decodeFromString(KbUploadDTO.serializer(), raw.body) }.getOrNull() else null
         return r to dto
     }
 
@@ -134,12 +134,12 @@ object KbNet {
         }
     }
 
-    /** 按**字节**拿原文（统一出口的 [com.geek.quetail.net.UmbraHttp.bytes]：请求闸、Bearer、会话失效都在那一处）。后台路径。 */
+    /** 按**字节**拿原文（统一出口的 [com.geek.quetail.net.QuetailHttp.bytes]：请求闸、Bearer、会话失效都在那一处）。后台路径。 */
     private suspend fun rawBytes(path: String): Pair<KbWriteResponse, ByteArray?> =
         when (val r = withContext(BackgroundWork) { http.bytes(path, timeoutMs = RAW_TIMEOUT_MS) }) {
             is BytesResult.Ok -> KbWriteResponse(r.status, null, null, "") to r.data
             is BytesResult.Fail -> {
-                val o = runCatching { UmbraJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()
+                val o = runCatching { QuetailJson.parseToJsonElement(r.body) as? JsonObject }.getOrNull()
                 KbWriteResponse(r.status, r.code, (o?.get("state") as? JsonPrimitive)?.contentOrNull, r.detail ?: "") to null
             }
             is BytesResult.Offline -> KbWriteResponse(0, null, null, r.message) to null
@@ -150,7 +150,7 @@ object KbNet {
     /** 原文下载的总时限：从前只设了 120 秒读超时、不限总时长；统一出口的时限是整次请求，所以放宽到 5 分钟，大 PDF 走蜂窝也够。 */
     private const val RAW_TIMEOUT_MS = 300_000L
 
-    private fun String.toBody(): RequestBody = toRequestBody(UmbraHttp.JSON)
+    private fun String.toBody(): RequestBody = toRequestBody(QuetailHttp.JSON)
 }
 
 /**

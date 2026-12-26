@@ -6,5 +6,5 @@
   "themeApi": "^1",
   "modes": ["light", "dark"],
   "tokens": "tokens.json",
-  "author": "Umbra"
+  "author": "长尾雀"
 }

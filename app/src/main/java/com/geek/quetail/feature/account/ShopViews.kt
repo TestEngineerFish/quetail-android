@@ -15,20 +15,20 @@ import androidx.compose.ui.res.stringResource
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
 import com.geek.quetail.feature.theme.shopThemesSection
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSettingRow
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSettingRow
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.designsystem.settingSection
 import com.geek.quetail.feature.me.MeRow
 import com.geek.quetail.feature.me.introItem
 import com.geek.quetail.feature.me.meSection
 import com.geek.quetail.feature.me.openWebLink
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.BackgroundWork
 import kotlinx.coroutines.Job
@@ -109,7 +109,7 @@ object ShopStore {
     /** 付钱的那一件：确认 → 下单 → 开支付页 → 进等待态。 */
     fun checkout(p: ShopProductDTO) {
         if (buying) return
-        router.confirm(UmbraAlert(
+        router.confirm(QuetailAlert(
             title = uiStr(R.string.sv_alipay_q, PayRules.amountText(p.price_cents), p.name),
             message = uiStr(R.string.sv_alipay_hint),
             confirmLabel = uiStr(R.string.sv_pay),
@@ -137,7 +137,7 @@ object ShopStore {
     fun buy(p: ShopProductDTO) {
         if (buying) return
         val charged = ShopRules.chargedPoints(p)
-        router.confirm(UmbraAlert(
+        router.confirm(QuetailAlert(
             title = uiStr(R.string.sv_credits_q, charged, p.name),
             message = (if (charged < p.price_points) uiStr(R.string.sv_member_price, p.price_points) else "") + ShopRules.buyTail(p.kind),
             confirmLabel = uiStr(R.string.sv_buy),
@@ -167,7 +167,7 @@ object ShopStore {
         val at = PayRules.parseIso(q?.resets_at)?.let {
             val z = it.atZone(ZoneId.systemDefault()); uiStr(R.string.sv_time, z.monthValue, z.dayOfMonth, z.hour, z.minute)
         } ?: "—"
-        router.confirm(UmbraAlert(title = uiStr(R.string.sv_use_q, i.name), message = ItemRules.confirmBody(i, q, at), confirmLabel = uiStr(R.string.duty_notice_confirmOk)) {
+        router.confirm(QuetailAlert(title = uiStr(R.string.sv_use_q, i.name), message = ItemRules.confirmBody(i, q, at), confirmLabel = uiStr(R.string.duty_notice_confirmOk)) {
             buying = true
             AppGraph.scope.launch {
                 try {
@@ -184,7 +184,7 @@ object ShopStore {
 
 @Composable
 fun ShopPage() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shop by ShopStore.shop.collectAsState()
     val membership by ShopStore.membership.collectAsState()
     val credits by ShopStore.credits.collectAsState()
@@ -198,9 +198,9 @@ fun ShopPage() {
     val tab by ShopStore.tab.collectAsState()
     val usableCount = items?.let { ItemRules.split(it).first.size }
     val segs = listOf(
-        UmbraSegment(stringResource(R.string.shop_tabGoods)),
-        UmbraSegment(stringResource(R.string.shop_tabThemes)),
-        UmbraSegment(stringResource(R.string.shop_tabMine), count = usableCount),
+        QuetailSegment(stringResource(R.string.shop_tabGoods)),
+        QuetailSegment(stringResource(R.string.shop_tabThemes)),
+        QuetailSegment(stringResource(R.string.shop_tabMine), count = usableCount),
     )
 
     // 「去购买」重置卡：商品栏、那一组滚到顶上。行的顺序在下面写死（tabs、说明、等待支付?、我的?、各组），所以下标算得出来。
@@ -217,42 +217,42 @@ fun ShopPage() {
         listState.animateScrollToItem(2 + (if (pending != null) 1 else 0) + (if (mineShown) 1 else 0) + at)
     }
 
-    UmbraScreen(title = uiStr(R.string.me_shop), onBack = { router.back() }, listState = listState) {
-        item(key = "tabs") { UmbraSegmentedControl(segs, tab, { ShopStore.tab.value = it }) }
+    QuetailScreen(title = uiStr(R.string.me_shop), onBack = { router.back() }, listState = listState) {
+        item(key = "tabs") { QuetailSegmentedControl(segs, tab, { ShopStore.tab.value = it }) }
         when (tab) {
-            1 -> { shopThemesSection(); return@UmbraScreen }
+            1 -> { shopThemesSection(); return@QuetailScreen }
             2 -> {
                 val all = items
-                if (all == null) settingSection("items", uiStr(R.string.shop_tabMine), listOf(UmbraSettingRow(if (loaded) uiStr(R.string.shop_no_items) else uiStr(R.string.duty_loading), enabled = false)))
+                if (all == null) settingSection("items", uiStr(R.string.shop_tabMine), listOf(QuetailSettingRow(if (loaded) uiStr(R.string.shop_no_items) else uiStr(R.string.duty_loading), enabled = false)))
                 else itemsSection(all, membership, now, c.faint, c.orangeText)
-                return@UmbraScreen
+                return@QuetailScreen
             }
         }
         introItem(uiStr(R.string.shop_footer))
         pending?.let { w ->
             settingSection("wait", uiStr(R.string.shop_pending), listOf(
-                UmbraSettingRow(w.productName, value = PayRules.amountText(w.amountCents), mono = true, valueIcon = UmbraIconPaths.spinnerArc, valueIconSpins = true),
-                UmbraSettingRow(uiStr(R.string.shop_order_no), value = w.orderId.toString(), mono = true),
-                UmbraSettingRow(uiStr(R.string.shop_paid), tint = c.orangeText, chevron = true, action = { AppGraph.scope.launch { ShopStore.pollOnce(w) } }),
-                UmbraSettingRow(uiStr(R.string.shop_reopen_pay), chevron = true, action = { openWebLink(w.payUrl) }),
-                UmbraSettingRow(uiStr(R.string.common_cancel), tint = c.muted, action = { ShopStore.stopWaiting() }),
+                QuetailSettingRow(w.productName, value = PayRules.amountText(w.amountCents), mono = true, valueIcon = QuetailIconPaths.spinnerArc, valueIconSpins = true),
+                QuetailSettingRow(uiStr(R.string.shop_order_no), value = w.orderId.toString(), mono = true),
+                QuetailSettingRow(uiStr(R.string.shop_paid), tint = c.orangeText, chevron = true, action = { AppGraph.scope.launch { ShopStore.pollOnce(w) } }),
+                QuetailSettingRow(uiStr(R.string.shop_reopen_pay), chevron = true, action = { openWebLink(w.payUrl) }),
+                QuetailSettingRow(uiStr(R.string.common_cancel), tint = c.muted, action = { ShopStore.stopWaiting() }),
             ), footer = uiStr(R.string.shop_pending_hint))
         }
         // 头一组：手里有什么。买之前先看见余额，不用回账号页查。
         val mine = buildList {
-            credits?.let { add(UmbraSettingRow(uiStr(R.string.account_credits_available), value = it.balance.toString(), mono = true)) }
+            credits?.let { add(QuetailSettingRow(uiStr(R.string.account_credits_available), value = it.balance.toString(), mono = true)) }
             membership?.let { m ->
                 val mem = m.member
-                if (mem != null) add(UmbraSettingRow(uiStr(R.string.account_membership_section), value = uiStr(R.string.shop_mem_days_left, mem.tier_name, MembershipRules.daysLeft(mem.end_at, now))))
-                else add(UmbraSettingRow(uiStr(R.string.account_membership_section), value = uiStr(R.string.s_9647b856), valueTint = c.muted))
-                ShopRules.discountText(m.discount_pct)?.let { add(UmbraSettingRow(uiStr(R.string.account_member_shopping), value = it, mono = true)) }
+                if (mem != null) add(QuetailSettingRow(uiStr(R.string.account_membership_section), value = uiStr(R.string.shop_mem_days_left, mem.tier_name, MembershipRules.daysLeft(mem.end_at, now))))
+                else add(QuetailSettingRow(uiStr(R.string.account_membership_section), value = uiStr(R.string.s_9647b856), valueTint = c.muted))
+                ShopRules.discountText(m.discount_pct)?.let { add(QuetailSettingRow(uiStr(R.string.account_member_shopping), value = it, mono = true)) }
             }
         }
         if (mine.isNotEmpty()) settingSection("mine", uiStr(R.string.me_title), mine)
 
         val s = shop
         if (s == null || s.items.isEmpty()) {
-            settingSection("goods", uiStr(R.string.shop_tabGoods), listOf(UmbraSettingRow(if (loaded) uiStr(R.string.shop_none) else uiStr(R.string.duty_loading), enabled = false)))
+            settingSection("goods", uiStr(R.string.shop_tabGoods), listOf(QuetailSettingRow(if (loaded) uiStr(R.string.shop_none) else uiStr(R.string.duty_loading), enabled = false)))
         } else {
             listOf("会员", "积分充值", "重置卡与加量包").forEach { group ->
                 val list = s.items.filter { ShopRules.group(it.kind) == group }
@@ -272,17 +272,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsSection(
 ) {
     val (usable, history) = ItemRules.split(all)
     if (usable.isEmpty() && history.isEmpty()) {
-        meSection("items", uiStr(R.string.shop_tabMine), listOf(MeRow(UmbraSettingRow(uiStr(R.string.shop_no_items), sub = uiStr(R.string.shop_items_hint)))))
+        meSection("items", uiStr(R.string.shop_tabMine), listOf(MeRow(QuetailSettingRow(uiStr(R.string.shop_no_items), sub = uiStr(R.string.shop_items_hint)))))
         return
     }
     val rows = usable.map { i ->
         val why = ItemRules.blocker(i, membership?.quota)
         val (warn, rest) = ItemRules.rowSub(i, now, why)
         // 白用的：「使用」灰掉、原因进副行（iOS 一行放不下「原因 + 灰钮」两段）。
-        if (why != null) MeRow(UmbraSettingRow(i.name, sub = rest, value = uiStr(R.string.duty_notice_confirmOk), valueTint = faint), warn = warn)
-        else MeRow(UmbraSettingRow(i.name, sub = rest, value = uiStr(R.string.duty_notice_confirmOk), valueTint = orangeText, chevron = true, action = { ShopStore.use(i) }), warn = warn)
+        if (why != null) MeRow(QuetailSettingRow(i.name, sub = rest, value = uiStr(R.string.duty_notice_confirmOk), valueTint = faint), warn = warn)
+        else MeRow(QuetailSettingRow(i.name, sub = rest, value = uiStr(R.string.duty_notice_confirmOk), valueTint = orangeText, chevron = true, action = { ShopStore.use(i) }), warn = warn)
     }.toMutableList()
-    if (history.isNotEmpty()) rows += MeRow(UmbraSettingRow(uiStr(R.string.shop_history), value = uiStr(R.string.shop_history_count, history.size), chevron = true, action = { router.go(Route.SetShopHistory) }))
+    if (history.isNotEmpty()) rows += MeRow(QuetailSettingRow(uiStr(R.string.shop_history), value = uiStr(R.string.shop_history_count, history.size), chevron = true, action = { router.go(Route.SetShopHistory) }))
     meSection(
         "items", uiStr(R.string.shop_my_items, usable.size), rows,
         footer = if (usable.isEmpty()) null else uiStr(R.string.shop_items_hint),
@@ -290,16 +290,16 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsSection(
 }
 
 /** 一件商品那一行：付钱的可下单 / 积分的可买 / 都不行就灰字写原因。 */
-private fun productRow(p: ShopProductDTO, paymentConnected: Boolean): UmbraSettingRow {
+private fun productRow(p: ShopProductDTO, paymentConnected: Boolean): QuetailSettingRow {
     val price = ShopRules.priceText(p)
     val sub = p.description.ifEmpty { null }
     if (PayRules.canCheckout(p, paymentConnected)) {
-        return UmbraSettingRow(p.name, sub = sub, value = price, mono = true, chevron = true, action = { ShopStore.checkout(p) })
+        return QuetailSettingRow(p.name, sub = sub, value = price, mono = true, chevron = true, action = { ShopStore.checkout(p) })
     }
     if (!ShopRules.canBuy(p)) {
-        return UmbraSettingRow(p.name, sub = sub, value = "$price · ${ShopRules.reasonLabel(p.reason)}", valueTint = null)
+        return QuetailSettingRow(p.name, sub = sub, value = "$price · ${ShopRules.reasonLabel(p.reason)}", valueTint = null)
     }
-    return UmbraSettingRow(p.name, sub = sub, value = price, mono = true, chevron = true, action = { ShopStore.buy(p) })
+    return QuetailSettingRow(p.name, sub = sub, value = price, mono = true, chevron = true, action = { ShopStore.buy(p) })
 }
 
 // MARK: - 道具历史（设计侧 236：「历史」一行 push 进这一页，不就地展开）
@@ -308,18 +308,18 @@ private fun productRow(p: ShopProductDTO, paymentConnected: Boolean): UmbraSetti
 fun ShopHistoryPage() {
     val items by ShopStore.items.collectAsState()
     LaunchedEffect(Unit) { ShopStore.items.value = AccountApi.shopItems()?.items ?: ShopStore.items.value }
-    UmbraScreen(title = uiStr(R.string.shop_item_history), onBack = { router.back() }) {
+    QuetailScreen(title = uiStr(R.string.shop_item_history), onBack = { router.back() }) {
         val all = items
         if (all == null) {
-            settingSection("h", null, listOf(UmbraSettingRow(uiStr(R.string.duty_loading), enabled = false)))
-            return@UmbraScreen
+            settingSection("h", null, listOf(QuetailSettingRow(uiStr(R.string.duty_loading), enabled = false)))
+            return@QuetailScreen
         }
         val history = ItemRules.split(all).second
         if (history.isEmpty()) {
-            settingSection("h", null, listOf(UmbraSettingRow(uiStr(R.string.shop_history_empty), enabled = false)))
-            return@UmbraScreen
+            settingSection("h", null, listOf(QuetailSettingRow(uiStr(R.string.shop_history_empty), enabled = false)))
+            return@QuetailScreen
         }
         // 用过 / 过期 / 退款收回的道具，新到旧。每行「名字 / 时间 / 状态词」。
-        settingSection("h", null, history.map { UmbraSettingRow(it.name, sub = ItemRules.historySub(it), value = ItemRules.stateLabel(it.state)) })
+        settingSection("h", null, history.map { QuetailSettingRow(it.name, sub = ItemRules.historySub(it), value = ItemRules.stateLabel(it.state)) })
     }
 }

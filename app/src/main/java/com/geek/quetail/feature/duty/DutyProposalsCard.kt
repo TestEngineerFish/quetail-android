@@ -51,12 +51,12 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraSpinningIcon
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailSpinningIcon
+import com.geek.quetail.designsystem.QuetailTheme
 
 /** 数字等宽（iOS `.monospacedDigit()`）：前后对比的时刻上下不跳。 */
 private const val TNUM = "tnum"
@@ -65,13 +65,13 @@ private const val TNUM = "tnum"
 internal fun DutyProposalsCard(proposals: List<DutyProposal>, st: DutyState) {
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     /** 点过「还有 N 条」。 */
     var showAll by rememberSaveable { mutableStateOf(false) }
     // 屏上要画的：点过、还在撤销窗口里的先不画（heldProposals）。
     val list = proposals.filter { it.id !in st.heldProposals }
     val fold = DutyKit.proposalShown(list.size, showAll)
-    Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
+    Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
         Header(list.size, st.scanning)
         if (list.isEmpty()) {
             Text(
@@ -82,7 +82,7 @@ internal fun DutyProposalsCard(proposals: List<DutyProposal>, st: DutyState) {
             for (p in list.take(fold.shown)) ProposalCard(p, st, tr)
             if (fold.more > 0) {
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { showAll = true },
+                    Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { showAll = true },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(ctx.getString(R.string.duty_pr_more, "${fold.more}"), color = c.orangeText, style = TextStyle(fontSize = 15.sp))
@@ -97,9 +97,9 @@ internal fun DutyProposalsCard(proposals: List<DutyProposal>, st: DutyState) {
 @Composable
 private fun Header(count: Int, scanning: Boolean) {
     val ctx = LocalContext.current
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.fillMaxWidth().padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        UmbraFieldLabel(ctx.getString(R.string.duty_pr_title))
+        QuetailFieldLabel(ctx.getString(R.string.duty_pr_title))
         if (count > 0) {
             Spacer(Modifier.width(6.dp))
             Text("$count", color = c.faint, style = TextStyle(fontSize = 12.sp, fontFeatureSettings = TNUM))
@@ -107,13 +107,13 @@ private fun Header(count: Int, scanning: Boolean) {
         Spacer(Modifier.weight(1f).width(8.dp))
         val tint = if (scanning) c.faint else c.orangeText
         Row(
-            Modifier.heightIn(min = UmbraDimens.tapMin)
+            Modifier.heightIn(min = QuetailDimens.tapMin)
                 .clickable(enabled = !scanning, role = Role.Button) { scan(ctx) }
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            if (scanning) UmbraSpinningIcon(UmbraIconPaths.spinnerArc, tint, size = 13.dp)
+            if (scanning) QuetailSpinningIcon(QuetailIconPaths.spinnerArc, tint, size = 13.dp)
             Text(ctx.getString(if (scanning) R.string.duty_pr_scanning else R.string.duty_pr_scan), color = tint, style = TextStyle(fontSize = 15.sp))
         }
     }
@@ -123,12 +123,12 @@ private fun Header(count: Int, scanning: Boolean) {
 
 @Composable
 private fun ProposalCard(p: DutyProposal, st: DutyState, tr: DutyTr) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val name = dutyName(p, st)
     val change = DutyKit.proposalChange(p, tr, dutyName = name, currentBlocks = st.list?.brief?.params?.blocks)
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape)
+        Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -183,11 +183,11 @@ private fun dutyName(p: DutyProposal, st: DutyState): String {
  */
 @Composable
 internal fun DutyChangeBlock(change: DutyKit.ProposalChange) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(10.dp)
     val base = TextStyle(fontSize = 13.sp)
     Box(
-        Modifier.fillMaxWidth().clip(shape).background(c.bg).border(UmbraDimens.borderW, c.borderSoft, shape)
+        Modifier.fillMaxWidth().clip(shape).background(c.bg).border(QuetailDimens.borderW, c.borderSoft, shape)
             .padding(horizontal = 11.dp, vertical = 8.dp),
     ) {
         when (change) {
@@ -196,7 +196,7 @@ internal fun DutyChangeBlock(change: DutyKit.ProposalChange) {
             is DutyKit.ProposalChange.Diff -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(change.label, color = c.muted, style = base, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Text(change.from, color = c.faint, style = base.copy(textDecoration = TextDecoration.LineThrough, fontFeatureSettings = TNUM), maxLines = 1)
-                UmbraIcon(UmbraIconPaths.arrowRight, c.faint, size = 13.dp, strokeWidth = 2f)
+                QuetailIcon(QuetailIconPaths.arrowRight, c.faint, size = 13.dp, strokeWidth = 2f)
                 Text(change.to, color = c.text, style = base.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = TNUM), maxLines = 1)
             }
             is DutyKit.ProposalChange.Nodes -> FlowRow(
@@ -205,15 +205,15 @@ internal fun DutyChangeBlock(change: DutyKit.ProposalChange) {
             ) {
                 change.nodes.forEachIndexed { i, n ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (i > 0) UmbraIcon(UmbraIconPaths.arrowRight, c.faint, size = 12.dp, strokeWidth = 2f)
+                        if (i > 0) QuetailIcon(QuetailIconPaths.arrowRight, c.faint, size = 12.dp, strokeWidth = 2f)
                         val pill = RoundedCornerShape(50)
                         Row(
-                            Modifier.clip(pill).background(c.card).border(UmbraDimens.borderW, c.border, pill)
+                            Modifier.clip(pill).background(c.card).border(QuetailDimens.borderW, c.border, pill)
                                 .padding(horizontal = 10.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            if (n.added) UmbraIcon(UmbraIconPaths.plus, c.text, size = 11.dp, strokeWidth = 2.4f)
+                            if (n.added) QuetailIcon(QuetailIconPaths.plus, c.text, size = 11.dp, strokeWidth = 2.4f)
                             Text(n.label, color = c.text, style = base.copy(fontWeight = if (n.added) FontWeight.SemiBold else FontWeight.Normal))
                         }
                     }
@@ -231,10 +231,10 @@ internal fun DutyChangeBlock(change: DutyKit.ProposalChange) {
  */
 @Composable
 internal fun DutyPillButton(title: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(10.dp)
     Box(
-        modifier.heightIn(min = UmbraDimens.tapMin).padding(vertical = 0.dp).clickable(role = Role.Button, onClick = onClick),
+        modifier.heightIn(min = QuetailDimens.tapMin).padding(vertical = 0.dp).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -254,7 +254,7 @@ internal fun DutyPillButton(title: String, primary: Boolean, modifier: Modifier 
 /** 提议种类的小标（新条目 / 调整 / 静默时段 / 早报 / 做成例程 / 关注）。批次 261 §二 1：中性 —— chip 底 + muted 字，不用橙。 */
 @Composable
 internal fun DutyKindTag(text: String, modifier: Modifier = Modifier) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Text(
         text, color = c.muted, style = TextStyle(fontSize = 12.sp), maxLines = 1,
         modifier = modifier.clip(RoundedCornerShape(50)).background(c.chip).padding(horizontal = 8.dp, vertical = 1.dp),

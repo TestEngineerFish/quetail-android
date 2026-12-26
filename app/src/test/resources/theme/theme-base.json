@@ -1,5 +1,5 @@
 {
-  "$comment": "内置默认主题「默认」（暖灰 + 橙）浅 / 深两套 20 键完整值 —— 规格 v1.1 下它既是默认主题的正本，也是以后新增 optional 键的回落值。逐个取自设计侧 umbra-tokens.json › themeKit.themes.default（3.48.0，批次 267）；2026-11-12 起 bg / titlebar / card / rail / hover 五个值按「灰底托白面」改（批次 350 + 352 深色 hover 白 4.7%）；与 UmbraPC src/styles/index.css 一致，多出的 inkQuiet 对应 --ink-quiet。注意 muted 浅色 #656B65、accentSoft 深色 #E8590C29（原 rgba(232,89,12,.16)）。锁死色的取值不在这里，在 theme-keys.json 的 lockedValues。",
+  "$comment": "内置默认主题「默认」（暖灰 + 橙）浅 / 深两套 20 键完整值 —— 规格 v1.1 下它既是默认主题的正本，也是以后新增 optional 键的回落值。逐个取自设计侧 quetail-tokens.json › themeKit.themes.default（3.48.0，批次 267）；2026-11-12 起 bg / titlebar / card / rail / hover 五个值按「灰底托白面」改（批次 350 + 352 深色 hover 白 4.7%）；与 QuetailPC src/styles/index.css 一致，多出的 inkQuiet 对应 --ink-quiet。注意 muted 浅色 #656B65、accentSoft 深色 #E8590C29（原 rgba(232,89,12,.16)）。锁死色的取值不在这里，在 theme-keys.json 的 lockedValues。",
   "light": {
     "bg": "#F1EEE9",
     "card": "#FFFFFF",

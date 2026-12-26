@@ -120,7 +120,7 @@ class LocaleCopyTest {
         val atts = file("src/main/java/com/geek/quetail/feature/reminder/ReminderAtts.kt").readText()
         assertTrue("同步失败卡标题仍写死", !reminder.contains("\"同步不上提醒\""))
         assertTrue("提醒详情标题仍写死", !reminder.contains("\"提醒详情\""))
-        assertTrue("详情页编辑按钮仍写死", !reminder.contains("UmbraTopBarText(\"编辑\""))
+        assertTrue("详情页编辑按钮仍写死", !reminder.contains("QuetailTopBarText(\"编辑\""))
         assertTrue("附件上限仍写死", !atts.contains("\"最多 \${Reminder.maxAtts} 张\"") && !atts.contains("\"最多 4 张\""))
     }
 
@@ -170,11 +170,11 @@ class LocaleCopyTest {
         "com/geek/quetail/feature/money/MoneySeedNames.kt" to 57,
         "com/geek/quetail/feature/vault/VaultSeedNames.kt" to 19,
         "com/geek/quetail/app/Brand.kt" to 2,
-        "com/geek/quetail/designsystem/UmbraPickers.kt" to 12,
+        "com/geek/quetail/designsystem/QuetailPickers.kt" to 12,
         "com/geek/quetail/feature/account/CreditsRules.kt" to 3,
         "com/geek/quetail/feature/account/ShopViews.kt" to 3,
         "com/geek/quetail/feature/account/StorageRules.kt" to 1,
-        "com/geek/quetail/feature/autofill/UmbraAutofillService.kt" to 6,
+        "com/geek/quetail/feature/autofill/QuetailAutofillService.kt" to 6,
         "com/geek/quetail/feature/bot/BotStore.kt" to 12,
         "com/geek/quetail/feature/chat/ChatStore.kt" to 21,
         "com/geek/quetail/feature/chat/ChatThreadView.kt" to 2,
@@ -183,7 +183,7 @@ class LocaleCopyTest {
         "com/geek/quetail/feature/convert/ConvertRules.kt" to 1,
         "com/geek/quetail/feature/engine/EngineRules.kt" to 1,
         "com/geek/quetail/feature/engine/EngineStore.kt" to 10,
-        "com/geek/quetail/feature/money/MoneyExportKit.kt" to 11,
+        "com/geek/quetail/feature/money/MoneyExportKit.kt" to 10,
         "com/geek/quetail/feature/money/MoneyFormat.kt" to 4,
         "com/geek/quetail/feature/money/MoneyListView.kt" to 1,
         "com/geek/quetail/feature/money/MoneyLocalRules.kt" to 65,
@@ -209,7 +209,7 @@ class LocaleCopyTest {
         "com/geek/quetail/feature/widget/ReminderWidget.kt" to 1,
         "com/geek/quetail/feature/widget/WidgetTheme.kt" to 1,
         "com/geek/quetail/net/AuthModels.kt" to 1,
-        "com/geek/quetail/net/UmbraImages.kt" to 1,
+        "com/geek/quetail/net/QuetailImages.kt" to 1,
         "com/geek/quetail/net/Uploads.kt" to 21,
     )
 
@@ -307,7 +307,8 @@ class LocaleCopyTest {
         // 436 = 360（第三轮封板）+ 76（第四至七轮种子显示翻译层的判定对照表：MoneySeedNames 57 / VaultSeedNames 19。
         // 这 68 条不是界面文案而是「存储值是否还是种子原文」的比对键 —— 没有它们翻译层无法工作；
         // 它们与种子源的一致性由 SeedNamesTest 逐字钉住，种子源一改这里必须同步，否则那边先红）。
-        assertTrue("白名单条目数 436 只许减不许增，现在 $total", total <= 436)
+        // 旧版记账导出文件前缀已退役，再扣除这一条。
+        assertTrue("白名单条目数 435 只许减不许增，现在 $total", total <= 435)
     }
 
     // MARK: - 英文资源完整性：界面走了资源但英文缺失，Android 会静默回落中文——这正是 #26 的复发形态。

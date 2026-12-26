@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 输入输出照抄 iOS Tools/swifttests/LiveActivityRulesTests.swift（umbra-ios#22 / #23）。 */
+/** 输入输出照抄 iOS Tools/swifttests/LiveActivityRulesTests.swift（quetail-ios#22 / #23）。 */
 class LiveActivityRulesTest {
     private val R = LiveActivityRules
 

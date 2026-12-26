@@ -60,20 +60,20 @@ import androidx.core.content.FileProvider
 import coil3.compose.SubcomposeAsyncImage
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraAttGonePlaceholder
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraErrorStrip
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraFixedColors
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailAttGonePlaceholder
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailErrorStrip
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailFixedColors
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.navigation.QuetailAlert
+import com.geek.quetail.navigation.QuetailSheet
 import com.geek.quetail.net.AttLimit
 import com.geek.quetail.net.AttachFailCopy
 import com.geek.quetail.net.AttachSubject
@@ -82,7 +82,7 @@ import com.geek.quetail.net.ImageQuality
 import com.geek.quetail.net.ImageTier
 import com.geek.quetail.net.PreparedImage
 import com.geek.quetail.net.ServerSettings
-import com.geek.quetail.net.UmbraImages
+import com.geek.quetail.net.QuetailImages
 import com.geek.quetail.net.UploadError
 import com.geek.quetail.net.Uploads
 import kotlinx.coroutines.Dispatchers
@@ -133,14 +133,14 @@ object ReminderAttUploader {
 /** 服务端上的一张图：加载中 chip 底 + 图标；失败（服务端已经没有这张）画「附件已删除」。 */
 @Composable
 internal fun ReminderRemoteImage(fileId: String, size: Dp, radius: Dp, modifier: Modifier = Modifier) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(radius)
     SubcomposeAsyncImage(
-        model = UmbraImages.fileUrl(fileId), imageLoader = UmbraImages.loader, contentDescription = null,
+        model = QuetailImages.fileUrl(fileId), imageLoader = QuetailImages.loader, contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier.size(size).clip(shape).border(UmbraDimens.borderW, c.border, shape),
-        loading = { Box(Modifier.fillMaxSize().background(c.chip), contentAlignment = Alignment.Center) { UmbraIcon(UmbraIconPaths.image, c.faint, size = 18.dp, strokeWidth = 1.8f) } },
-        error = { UmbraAttGonePlaceholder() },
+        modifier = modifier.size(size).clip(shape).border(QuetailDimens.borderW, c.border, shape),
+        loading = { Box(Modifier.fillMaxSize().background(c.chip), contentAlignment = Alignment.Center) { QuetailIcon(QuetailIconPaths.image, c.faint, size = 18.dp, strokeWidth = 1.8f) } },
+        error = { QuetailAttGonePlaceholder() },
     )
 }
 
@@ -161,7 +161,7 @@ fun ReminderAttsSection(
     landed: Boolean,
     onRetry: (ReminderPendingImage, ImageTier?) -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val router = AppGraph.router
@@ -199,10 +199,10 @@ fun ReminderAttsSection(
     fun askAdd() {
         if (!AttLimit.showsAddTile(count)) return
         val subtitle = str(R.string.reminder_att_add_subtitle, Reminder.maxAtts)
-        router.present(UmbraSheet("rem-add-att") { dismiss ->
-            Column(Modifier.fillMaxWidth().padding(horizontal = UmbraDimens.pagePadX, vertical = 8.dp)) {
-                Text(ctx.getString(R.string.reminder_atts_add), color = c.text, style = UmbraType.sectionTitle)
-                Text(subtitle, color = c.muted, style = UmbraType.rowSub, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+        router.present(QuetailSheet("rem-add-att") { dismiss ->
+            Column(Modifier.fillMaxWidth().padding(horizontal = QuetailDimens.pagePadX, vertical = 8.dp)) {
+                Text(ctx.getString(R.string.reminder_atts_add), color = c.text, style = QuetailType.sectionTitle)
+                Text(subtitle, color = c.muted, style = QuetailType.rowSub, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
                 SheetItem(ctx.getString(R.string.reminder_atts_fromLibrary)) {
                     dismiss(); photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
@@ -249,9 +249,9 @@ fun ReminderAttsSection(
         else -> stringResource(R.string.reminder_atts_applyOnSave)
     }
 
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.borderSoft), shape).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.borderSoft), shape).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -267,7 +267,7 @@ fun ReminderAttsSection(
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             atts.forEach { a ->
                 Thumb(label = a.label.ifEmpty { str(R.string.reminder_image) }, removeLabel = str(R.string.reminder_remove_att), onRemove = {
-                    router.confirm(UmbraAlert(
+                    router.confirm(QuetailAlert(
                         title = str(R.string.reminder_remove_att_title), message = str(R.string.reminder_remove_att_body),
                         confirmLabel = str(R.string.me_remove_action), destructive = true,
                     ) { onAtts(atts.filter { it.fileId != a.fileId }) })
@@ -278,32 +278,32 @@ fun ReminderAttsSection(
                 Thumb(label = str(R.string.reminder_pending_upload, p.label), removeLabel = str(R.string.reminder_remove_pending), onRemove = { drop(p.id) }, failed = failed) {
                     val bmp = remember(p.id) { runCatching { BitmapFactory.decodeByteArray(p.data, 0, p.data.size)?.asImageBitmap() }.getOrNull() }
                     val s = RoundedCornerShape(13.dp)
-                    Box(Modifier.size(78.dp).clip(s).background(c.chip).border(if (failed) 2.dp else UmbraDimens.borderW, if (failed) c.danger else c.border, s), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(78.dp).clip(s).background(c.chip).border(if (failed) 2.dp else QuetailDimens.borderW, if (failed) c.danger else c.border, s), contentAlignment = Alignment.Center) {
                         if (bmp != null) Image(bmp, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                        else UmbraIcon(UmbraIconPaths.image, c.faint, size = 18.dp, strokeWidth = 1.8f)
+                        else QuetailIcon(QuetailIconPaths.image, c.faint, size = 18.dp, strokeWidth = 1.8f)
                     }
                 }
             }
             if (AttLimit.showsAddTile(count)) {
                 Box(
-                    Modifier.size(78.dp).clip(RoundedCornerShape(13.dp)).border(UmbraDimens.borderW, c.border, RoundedCornerShape(13.dp))
+                    Modifier.size(78.dp).clip(RoundedCornerShape(13.dp)).border(QuetailDimens.borderW, c.border, RoundedCornerShape(13.dp))
                         .clickable(role = Role.Button) { askAdd() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        UmbraIcon(UmbraIconPaths.image, c.muted, size = 18.dp)
+                        QuetailIcon(QuetailIconPaths.image, c.muted, size = 18.dp)
                         Text(stringResource(R.string.reminder_atts_add), color = c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }
         }
         // 满额常驻 strip（设计侧 220 §三2，与记一笔同形）：满 4 张出现、删到 3 张消失、不给钮。
-        if (AttLimit.shown(count)) UmbraErrorStrip(AttLimit.REMINDER_TEXT, Modifier.clip(RoundedCornerShape(UmbraDimens.radiusControl)))
+        if (AttLimit.shown(count)) QuetailErrorStrip(AttLimit.REMINDER_TEXT, Modifier.clip(RoundedCornerShape(QuetailDimens.radiusControl)))
         AttachFailCopy.worst(fails) { it.err }?.let { f ->
-            UmbraErrorCard(
+            QuetailErrorCard(
                 title = AttachFailCopy.title(subject, fails.size, f.err, f.mb),
                 body = AttachFailCopy.reason(subject, f.err, ServerSettings.imageTiers.value[ImageTier.Clear.wire]),
-                tone = UmbraTone.Danger,
+                tone = QuetailTone.Danger,
                 actions = listOf(AttachFailCopy.actionLabel(subject, f.err, savedOnce) to { act(f) }),
             )
         }
@@ -316,7 +316,7 @@ private fun Spacer8() = Box(Modifier.width(8.dp))
 
 @Composable
 private fun SheetItem(label: String, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 14.dp)) {
         Text(label, color = c.text, style = TextStyle(fontSize = 16.sp))
     }
@@ -325,7 +325,7 @@ private fun SheetItem(label: String, onClick: () -> Unit) {
 /** 78 的缩略格：右上角移除钮（编辑态不给点开预览，× 是唯一动作）、下方一行来源标签；失败的左上角一颗红点感叹号。 */
 @Composable
 private fun Thumb(label: String, removeLabel: String, onRemove: () -> Unit, failed: Boolean = false, image: @Composable () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.width(78.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
             image()
@@ -338,8 +338,8 @@ private fun Thumb(label: String, removeLabel: String, onRemove: () -> Unit, fail
                 Modifier.align(Alignment.TopEnd).size(28.dp).clickable(role = Role.Button, onClick = onRemove).semantics { contentDescription = removeLabel },
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(20.dp).clip(CircleShape).background(UmbraTheme.colors.toastGlass), contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.x, Color.White, size = 12.dp, strokeWidth = 2.4f)
+                Box(Modifier.size(20.dp).clip(CircleShape).background(QuetailTheme.colors.toastGlass), contentAlignment = Alignment.Center) {
+                    QuetailIcon(QuetailIconPaths.x, Color.White, size = 12.dp, strokeWidth = 2.4f)
                 }
             }
         }
@@ -352,11 +352,11 @@ private fun Thumb(label: String, removeLabel: String, onRemove: () -> Unit, fail
  */
 @Composable
 fun ReminderAttsPreviewRow(atts: List<ReminderAtt>) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var viewing by remember { mutableStateOf<ReminderAtt?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraFieldLabel(str(R.string.reminder_field_atts))
+            QuetailFieldLabel(str(R.string.reminder_field_atts))
             Spacer8()
             Text(AppGraph.context.resources.getQuantityString(R.plurals.reminder_att_count, atts.size, atts.size), color = c.faint, style = TextStyle(fontSize = 11.sp))
         }
@@ -368,9 +368,9 @@ fun ReminderAttsPreviewRow(atts: List<ReminderAtt>) {
     }
     viewing?.let { a ->
         Dialog(onDismissRequest = { viewing = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Box(Modifier.fillMaxSize().background(UmbraFixedColors.viewerBg).clickable { viewing = null }, contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(QuetailFixedColors.viewerBg).clickable { viewing = null }, contentAlignment = Alignment.Center) {
                 SubcomposeAsyncImage(
-                    model = UmbraImages.fileUrl(a.fileId), imageLoader = UmbraImages.loader, contentDescription = a.label.ifEmpty { str(R.string.reminder_image) },
+                    model = QuetailImages.fileUrl(a.fileId), imageLoader = QuetailImages.loader, contentDescription = a.label.ifEmpty { str(R.string.reminder_image) },
                     contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize(),
                     error = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.common_attGone), color = Color.White) } },
                 )

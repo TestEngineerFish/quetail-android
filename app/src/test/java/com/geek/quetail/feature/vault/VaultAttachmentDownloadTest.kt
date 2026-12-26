@@ -19,6 +19,6 @@ class VaultAttachmentDownloadTest {
         val fn = Regex("""suspend fun attachmentBytes\(fileId: String\): ByteArray\? \{([\s\S]*?)(?=\n    suspend fun|\n    // MARK|\n\})""")
             .find(src)?.groupValues?.get(1) ?: ""
         assertTrue("attachmentBytes 没带 followHttpsAway = true（跨源 302 拿不到 OSS 附件）", fn.contains("followHttpsAway = true"))
-        assertTrue("attachmentBytes 拉的是 /files/{fileId} 下载路由", fn.contains("http.bytes(\"/files/\" + UmbraUrl.segment(fileId)"))
+        assertTrue("attachmentBytes 拉的是 /files/{fileId} 下载路由", fn.contains("http.bytes(\"/files/\" + QuetailUrl.segment(fileId)"))
     }
 }

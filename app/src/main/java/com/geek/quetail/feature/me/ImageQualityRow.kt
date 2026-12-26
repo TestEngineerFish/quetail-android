@@ -7,9 +7,9 @@ package com.geek.quetail.feature.me
 
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraSettingRow
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailSettingRow
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.ImagePurpose
 import com.geek.quetail.net.ImageTier
@@ -52,17 +52,17 @@ fun imageQualityRow(
     label: String,
     settings: kotlinx.serialization.json.JsonObject?,
     tiers: Map<String, Int>,
-): UmbraSettingRow {
+): QuetailSettingRow {
     val raw = (settings?.get(purpose.settingKey) as? JsonPrimitive)?.content
     val tier = if (settings == null) null else ImageTier.of(raw)
     if (tier == null) {
-        return UmbraSettingRow(label = label, sub = AppGraph.context.getString(R.string.imgQ_unknown), tint = null, enabled = false)
+        return QuetailSettingRow(label = label, sub = AppGraph.context.getString(R.string.imgQ_unknown), tint = null, enabled = false)
     }
-    return UmbraSettingRow(label = label, sub = tier.hint(tiers), value = tier.label(), chevron = true, action = {
-        UmbraChoice.present(
+    return QuetailSettingRow(label = label, sub = tier.hint(tiers), value = tier.label(), chevron = true, action = {
+        QuetailChoice.present(
             title = label,
             items = ImageTier.entries.map { t ->
-            UmbraChoiceItem(t.label(), checked = t == tier, note = t.hint(tiers)) {
+            QuetailChoiceItem(t.label(), checked = t == tier, note = t.hint(tiers)) {
                 // 已经是这一档就别发请求：一次没有变化的 PUT 看起来像点错了（iOS ImageQualityRow.swift:76）。
                 if (t != tier) AppGraph.scope.launch {
                     val r = ServerSettings.put(mapOf(purpose.settingKey to JsonPrimitive(t.wire)))

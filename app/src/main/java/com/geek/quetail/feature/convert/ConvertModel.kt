@@ -21,7 +21,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.app.Brand
+import com.geek.quetail.net.QuetailJson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -39,7 +40,7 @@ import java.util.UUID
 internal fun convText(id: Int, vararg args: Any): String = AppGraph.context.getString(id, *args)
 
 /**
- * 本机发起过的作业：`filesDir/convert/jobs.json`（iOS 是 App Group 里的 `umbra.convert.jobs`）。
+ * 本机发起过的作业：`filesDir/convert/jobs.json`（iOS 是 App Group 里的 `quetail.convert.jobs`）。
  * Android 的分享 Activity 和主 App 同进程同目录，一份文件两边都读写。读坏了改名 `.corrupt-<时间>` 留底再从空开始（工程约定第 11 条）。
  */
 object ConvertJobLog {
@@ -50,7 +51,7 @@ object ConvertJobLog {
     fun all(): List<ConvertJobRecord> {
         val f = file
         if (!f.exists()) return emptyList()
-        return runCatching { UmbraJson.decodeFromString(ser, f.readText()) }.getOrElse {
+        return runCatching { QuetailJson.decodeFromString(ser, f.readText()) }.getOrElse {
             runCatching { f.renameTo(File(f.parentFile, "jobs.json.corrupt-${System.currentTimeMillis()}")) }
             emptyList()
         }
@@ -60,7 +61,7 @@ object ConvertJobLog {
     private fun save(list: List<ConvertJobRecord>) {
         runCatching {
             val tmp = File(file.parentFile, "jobs.json.tmp")
-            tmp.writeText(UmbraJson.encodeToString(ser, list))
+            tmp.writeText(QuetailJson.encodeToString(ser, list))
             tmp.renameTo(file)
         }
     }
@@ -425,7 +426,7 @@ class ConvertModel(
 }
 
 /**
- * 存相册（Pictures/Umbra 或 Movies/Umbra）。Android 10+ 走 MediaStore 不要权限；9 上写公共目录要存储权限 ——
+ * 存相册（Pictures/Quetail 或 Movies/Quetail）。Android 10+ 走 MediaStore 不要权限；9 上写公共目录要存储权限 ——
  * 没给就存不进，面板如实说「没存进相册」（同聊天存图那一处的做法）。
  */
 internal suspend fun saveToGallery(file: File, kind: ConvertKind): Boolean = withContext(Dispatchers.IO) {
@@ -440,11 +441,11 @@ internal suspend fun saveToGallery(file: File, kind: ConvertKind): Boolean = wit
             put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
             if (Build.VERSION.SDK_INT >= 29) {
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "$dirName/Umbra")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "$dirName/${Brand.productNameEn}")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             } else {
                 @Suppress("DEPRECATION")
-                val d = File(Environment.getExternalStoragePublicDirectory(dirName), "Umbra").apply { mkdirs() }
+                val d = File(Environment.getExternalStoragePublicDirectory(dirName), Brand.productNameEn).apply { mkdirs() }
                 @Suppress("DEPRECATION")
                 put(MediaStore.MediaColumns.DATA, File(d, file.name).absolutePath)
             }

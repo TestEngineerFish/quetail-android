@@ -3,7 +3,7 @@ package com.geek.quetail.feature.share
 import com.geek.quetail.feature.inspiration.InspCreateOutcome
 import com.geek.quetail.feature.inspiration.InspIntentGate
 import com.geek.quetail.feature.inspiration.InspTransportError
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.UploadError
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -18,7 +18,7 @@ import java.io.File
 
 /**
  * 输入输出照抄 iOS Tools/swifttests/ShareInspirationRulesTests.swift。
- * 差异：source_channel 是 UmbraUrl.CLIENT_SRC（iOS 是 "ios"）；URLError 那几条换成 InspTransportError；
+ * 差异：source_channel 是 QuetailUrl.CLIENT_SRC（iOS 是 "ios"）；URLError 那几条换成 InspTransportError；
  * 另加 Android 独有的 isLink 与 UploadError 映射。
  */
 class ShareInspRulesTest {
@@ -66,7 +66,7 @@ class ShareInspRulesTest {
 
     @Test fun body() {
         val plain = R.createBody("r", true, emptyList())
-        assertEquals(UmbraUrl.CLIENT_SRC, (plain["source_channel"] as JsonPrimitive).content)
+        assertEquals(QuetailUrl.CLIENT_SRC, (plain["source_channel"] as JsonPrimitive).content)
         assertEquals(true, (plain["research"] as JsonPrimitive).booleanOrNull)
         assertNull("没图 → 没有 atts 这个键", plain["atts"])
         assertEquals(setOf("raw", "title", "summary", "tags", "research", "source_channel"), plain.keys)

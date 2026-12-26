@@ -1,5 +1,5 @@
 // 经营记账表单那几件的**长相**（设计侧 G2；算术在 BizKit.kt）—— 照抄 iOS Features/Money/BizFields.swift。
-// PC 那一侧的同源文件是 UmbraPC/src/features/money/BizFields.tsx。
+// PC 那一侧的同源文件是 quetail-pc/src/features/money/BizFields.tsx。
 //
 // ## 三层，按「谁填」分，不按「是什么」分（formLayering）
 //
@@ -58,14 +58,14 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
 import com.geek.quetail.designsystem.SelectionCheck
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 import java.util.Locale
 
 /**
@@ -90,7 +90,7 @@ data class BizMark(val kind: BizMarkKind, val text: String, val revertLabel: Str
 
 @Composable
 private fun BizMarkView(m: BizMark) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             m.text,
@@ -104,10 +104,10 @@ private fun BizMarkView(m: BizMark) {
         if (m.onRevert != null && m.revertLabel != null) {
             // 热区撑到 44：它是一颗真的钮，只是字很小（设计侧 171 §五）。
             Box(
-                Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = m.onRevert),
+                Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button, onClick = m.onRevert),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(m.revertLabel, color = c.orangeText, style = TextStyle(fontSize = 10.5.sp, fontWeight = UmbraType.weight560))
+                Text(m.revertLabel, color = c.orangeText, style = TextStyle(fontSize = 10.5.sp, fontWeight = QuetailType.weight560))
             }
         }
     }
@@ -117,7 +117,7 @@ private fun BizMarkView(m: BizMark) {
 @Composable
 fun BizRow(label: String, mark: BizMark? = null, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(label, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560))
+        Text(label, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 11.sp, fontWeight = QuetailType.weight560))
         content()
         if (mark != null) BizMarkView(mark)
     }
@@ -137,10 +137,10 @@ internal fun BizInput(
     fontSize: Float = 12.5f,
     weight: FontWeight = FontWeight.Normal,
     keyboard: KeyboardType = KeyboardType.Text,
-    stroke: Color = UmbraTheme.colors.border,
-    fill: Color = UmbraTheme.colors.bg,
+    stroke: Color = QuetailTheme.colors.border,
+    fill: Color = QuetailTheme.colors.bg,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(8.dp) // iOS BizFields.swift:280 圆角 8
     val style = TextStyle(
         fontSize = fontSize.sp, fontWeight = weight, color = c.text,
@@ -157,7 +157,7 @@ internal fun BizInput(
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().height(32.dp).clip(shape).background(fill)
-                    .border(UmbraDimens.borderW, stroke, shape).padding(horizontal = 11.dp),
+                    .border(QuetailDimens.borderW, stroke, shape).padding(horizontal = 11.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (value.isEmpty()) Text(placeholder, color = c.faint, style = style.copy(color = c.faint))
@@ -178,12 +178,12 @@ private fun BizSmallButton(
     enabled: Boolean = true,
 ) {
     Box(
-        Modifier.heightIn(min = UmbraDimens.tapMin).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        Modifier.heightIn(min = QuetailDimens.tapMin).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         val shape = RoundedCornerShape(7.dp) // iOS BizFields.swift:185 圆角 7
         Box(
-            Modifier.height(height).border(UmbraDimens.borderW, stroke, shape).padding(horizontal = 9.dp),
+            Modifier.height(height).border(QuetailDimens.borderW, stroke, shape).padding(horizontal = 9.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(text, color = color, style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold))
@@ -203,17 +203,17 @@ private fun BizSmallButton(
  */
 @Composable
 fun BizAccountPicker(cats: List<MoneyCatDTO>, direction: String, value: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val rows = cats.filter { it.direction == direction && it.enabled }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Text(uiStr(R.string.mbz_subject), color = c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560))
+        Text(uiStr(R.string.mbz_subject), color = c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = QuetailType.weight560))
         val shape = RoundedCornerShape(11.dp) // iOS BizFields.swift:120 圆角 11
-        Column(Modifier.fillMaxWidth().clip(shape).border(UmbraDimens.borderW, c.border, shape)) {
+        Column(Modifier.fillMaxWidth().clip(shape).border(QuetailDimens.borderW, c.border, shape)) {
             rows.forEachIndexed { i, cat ->
                 val on = value == cat.slug
                 Row(
                     // 整行单选（设计侧 346 / geek-13 11-13 定）：行底不着色，行尾一颗 18 橙底白勾
-                    Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin)
+                    Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin)
                         .background(c.card)
                         .clickable(role = Role.RadioButton) { onPick(cat.slug) }
                         .padding(horizontal = 12.dp),
@@ -221,7 +221,7 @@ fun BizAccountPicker(cats: List<MoneyCatDTO>, direction: String, value: String?,
                 ) {
                     Text(
                         MoneySeedNames.catDisplay(cat.slug, cat.name), color = c.text,
-                        style = TextStyle(fontSize = 13.5.sp, fontWeight = if (on) UmbraType.weight560 else FontWeight.Normal),
+                        style = TextStyle(fontSize = 13.5.sp, fontWeight = if (on) QuetailType.weight560 else FontWeight.Normal),
                     )
                     Spacer(Modifier.width(8.dp).weight(1f))
                     // ⚠️ 每一档旁边那句口径 —— 它由服务端给（deduct_label），端上不许自己按档位键拼：税的口径只许有一个出处。
@@ -270,15 +270,15 @@ fun BizReceiptGroup(
     scanFail: String?,
     onScan: (() -> Unit)?,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var parseOpen by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp) // iOS BizFields.swift:345 圆角 14
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape).padding(13.dp),
+        Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, c.border, shape).padding(13.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(uiStr(R.string.mbz_receipt), color = c.faint, style = TextStyle(fontSize = 11.sp, fontWeight = UmbraType.weight560, letterSpacing = 0.055.em))
+            Text(uiStr(R.string.mbz_receipt), color = c.faint, style = TextStyle(fontSize = 11.sp, fontWeight = QuetailType.weight560, letterSpacing = 0.055.em))
             Spacer(Modifier.weight(1f))
             // ⚠️ 解析中不把这颗钮换成一句话 —— 钮留在原地、禁用、文字换掉。位置一变，人会以为自己点错了地方。
             if (onScan != null) {
@@ -338,8 +338,8 @@ fun BizReceiptGroup(
 
         BizRow(uiStr(R.string.mbz_status)) {
             val all = ReceiptState.entries
-            UmbraSegmentedControl(
-                segments = all.map { UmbraSegment(it.displayLabel) },
+            QuetailSegmentedControl(
+                segments = all.map { QuetailSegment(it.displayLabel) },
                 selected = all.indexOf(state).coerceAtLeast(0),
                 onSelect = { onState(all[it]) },
             )
@@ -390,7 +390,7 @@ fun BizReceiptGroup(
  */
 @Composable
 fun BizRateField(bp: Int, onBp: (Int) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var text by remember { mutableStateOf(MoneyBiz.rateText(bp)) }
     LaunchedEffect(bp) { MoneyBiz.rateTextResync(text, bp)?.let { text = it } }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -407,7 +407,7 @@ fun BizRateField(bp: Int, onBp: (Int) -> Unit) {
     }
 }
 
-// MARK: - 「Umbra 算的」那一条（computedNotCollapsed + directionShapesTheForm ②）
+// MARK: - 「Quetail 算的」那一条（computedNotCollapsed + directionShapesTheForm ②）
 
 /**
  * **收入侧一格**（不含税金额）；**支出侧两格**（扣除比例、固定资产）。iOS: BizFields.swift:410
@@ -437,7 +437,7 @@ fun BizComputedRow(
             // ⚠️ 它是算出来的，由科目决定 —— 服务端对一个相反的值直接 400，所以这里不给控件，只报数。
             BizRow(uiStr(R.string.mbz_fixed), BizMark(BizMarkKind.Calc, uiStr(R.string.mbz_follows, accountName.ifEmpty { "—" }))) {
                 Box(Modifier.height(32.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(if (isAsset) uiStr(R.string.mbz_yes) else uiStr(R.string.mbz_no), color = UmbraTheme.colors.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
+                    Text(if (isAsset) uiStr(R.string.mbz_yes) else uiStr(R.string.mbz_no), color = QuetailTheme.colors.text, style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560))
                 }
             }
         }
@@ -447,7 +447,7 @@ fun BizComputedRow(
 /** 收入侧那一格「不含税金额」。读数长相 ↔ 输入件长相（控件的长相就是它的状态）。 */
 @Composable
 private fun BizNetRow(cents: Long?, rateBp: Int, netCents: Long?, netEdited: Boolean, onNet: (Long?, Boolean) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val auto = MoneyBiz.netOf(cents, rateBp)
     var netText by remember { mutableStateOf("") }
     val shown = if (netEdited) netCents else auto
@@ -466,10 +466,10 @@ private fun BizNetRow(cents: Long?, rateBp: Int, netCents: Long?, netEdited: Boo
                 { v ->
                     val cleaned = v.filter { it.isDigit() || it == '.' }
                     netText = cleaned
-                    // ⚠️ 上界判在 Double 上，收在 MoneyBiz.cents(fromDecimalText) 一处（umbra-ios#36）。
+                    // ⚠️ 上界判在 Double 上，收在 MoneyBiz.cents(fromDecimalText) 一处（quetail-ios#36）。
                     onNet(MoneyBiz.cents(cleaned), true)
                 },
-                "0.00", mono = true, fontSize = 15f, weight = UmbraType.weight560,
+                "0.00", mono = true, fontSize = 15f, weight = QuetailType.weight560,
                 keyboard = KeyboardType.Decimal, stroke = c.warning, fill = c.card,
             )
         } else {
@@ -483,7 +483,7 @@ private fun BizNetRow(cents: Long?, rateBp: Int, netCents: Long?, netEdited: Boo
             ) {
                 Text(
                     shown?.let { "¥" + bizYuan(it) } ?: "—", color = c.text,
-                    style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560, fontFamily = FontFamily.Monospace),
+                    style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560, fontFamily = FontFamily.Monospace),
                 )
             }
         }
@@ -493,7 +493,7 @@ private fun BizNetRow(cents: Long?, rateBp: Int, netCents: Long?, netEdited: Boo
 /** 支出侧「扣除比例」：跟着科目的预设走，人手改过就描警示边、记号写「本来是」。iOS: BizFields.swift:490 */
 @Composable
 private fun BizTierRow(tier: DeductTier, onTier: (DeductTier) -> Unit, tierAuto: DeductTier, accountName: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var open by remember { mutableStateOf(false) }
     val mark = if (tier == tierAuto) BizMark(BizMarkKind.Calc, uiStr(R.string.mbz_follows, accountName.ifEmpty { "—" }))
     else BizMark(BizMarkKind.Edited, uiStr(R.string.mbz_auto_tier, tierAuto.displayLabel), uiStr(R.string.mbz_back_auto)) { onTier(tierAuto) }
@@ -502,14 +502,14 @@ private fun BizTierRow(tier: DeductTier, onTier: (DeductTier) -> Unit, tierAuto:
             val shape = RoundedCornerShape(8.dp) // iOS BizFields.swift:506 圆角 8
             Row(
                 Modifier.fillMaxWidth().height(32.dp).clip(shape).background(c.bg)
-                    .border(UmbraDimens.borderW, if (tier == tierAuto) c.border else c.warning, shape)
+                    .border(QuetailDimens.borderW, if (tier == tierAuto) c.border else c.warning, shape)
                     .clickable(role = Role.DropdownList) { open = true }
                     .padding(horizontal = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(tier.displayLabel, color = c.text, style = TextStyle(fontSize = 12.5.sp))
-                UmbraIcon(UmbraIconPaths.chevronDown, c.faint, size = 12.dp, strokeWidth = 1.8f)
+                QuetailIcon(QuetailIconPaths.chevronDown, c.faint, size = 12.dp, strokeWidth = 1.8f)
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                 DeductTier.entries.forEach { k ->

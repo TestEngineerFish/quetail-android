@@ -1,6 +1,6 @@
 // 任务挂起两档（设备离线 / 缺能力）+ 可以接着跑了：全部字面与判据。
 // iOS: Features/Task/TaskSuspendCopy.swift + TaskSuspendRules.swift（设计侧批次 223 §二、224 §二）。
-// 字面两端逐字同源（PC UmbraPC/src/features/tasks/taskSuspendCopy.ts），带参数的保留 `{{…}}` 占位原样。
+// 字面两端逐字同源（PC quetail-pc/src/features/tasks/taskSuspendCopy.ts），带参数的保留 `{{…}}` 占位原样。
 // sam 已拍板：条件满足后**不自动续跑**，问用户、按「接着跑」才续跑。
 // 纯 Kotlin，配 JUnit 用例（TaskSuspendRulesTest.kt + 两端共享夹具 TaskSuspendFixtureTest.kt）。
 package com.geek.quetail.feature.task
@@ -8,7 +8,7 @@ package com.geek.quetail.feature.task
 import com.geek.quetail.app.Brand
 import com.geek.quetail.model.TaskItem
 import com.geek.quetail.model.TaskWaitingDevice
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -63,8 +63,7 @@ object TaskSuspendCopy {
     val copyDetail: String get() = if (english) "Copy details" else "复制详情"
 
     /** 手机上接不了 PC 的程序，所以不出「接入能力」，改说这件事去哪做（iOS 独有那句，Android 同样适用）。 */
-    // 名字两侧不留空格：中文句子里的中文名照中文排版贴着写（与 PC 共用夹具 taskSuspendCases.json 140be97 逐字一致）；
-    // 原来的空格是给拉丁字母「Umbra」留的。
+    // 名字两侧不留空格：中文句子里的中文名照中文排版贴着写（与 PC 共用夹具 taskSuspendCases.json 140be97 逐字一致）。
     val iosCapabilityHint: String get() = if (english) "Open the ${Brand.displayName} Abilities page on your computer to connect it." else "在电脑上打开${Brand.displayName}的「能力」页接上。"
 
     // 可以接着跑了（resume_ready: true，批次 224）
@@ -202,7 +201,7 @@ object TaskSuspendRules {
     const val INTERRUPTED = "interrupted"
 
     /** 发「接着跑」的路径（按一个路径段编码 id）。 */
-    fun resumePath(id: String): String = "/tasks/${UmbraUrl.segment(id)}/resume"
+    fun resumePath(id: String): String = "/tasks/${QuetailUrl.segment(id)}/resume"
 
     /** 哪一档：就绪时先看 ready_reason；挂起原因只有 no_capability 是能力档，其余（含 null、新值）一律设备档。 */
     fun kind(info: TaskSuspendInfo): TaskSuspendKind {

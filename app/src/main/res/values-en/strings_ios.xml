@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 自动生成，请勿手改：tools/gen_strings.py ← UmbraiOS Localizable.xcstrings -->
+<!-- 自动生成，请勿手改：tools/gen_strings.py ← iOS Localizable.xcstrings -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,UnusedResources,Typos">
     <string name="s_f241d895">Changes in %d s</string>
     <string name="account_loginAgain">Sign in / Sign in again</string>
     <string name="account_refreshFailed">Couldn\'t confirm sign-in state just now:</string>
-    <string name="auth_bootstrap_hint">On the server, run journalctl -u umbra | grep 引导码 to see it. Format XXXX-XXXX-XXXX-XXXX; case, hyphens and spaces don\'t count. Valid for this server start only — a restart issues a new code.</string>
+    <string name="auth_bootstrap_hint">On the server, run journalctl -u quetail | grep 引导码 to see it. Format XXXX-XXXX-XXXX-XXXX; case, hyphens and spaces don\'t count. Valid for this server start only — a restart issues a new code.</string>
     <string name="auth_bootstrap_label">First account: enter the bootstrap code from the server\'s startup log</string>
     <string name="auth_bootstrap_wrong">That bootstrap code is wrong. Check the server\'s startup log again — if the service restarted, the code has changed.</string>
     <string name="auth_inviteField_wrong">That invite code isn\'t right.</string>
@@ -1254,9 +1254,6 @@
     <string name="theme_fbLicenseUntil">Its use period ended on %s.</string>
     <string name="theme_fbLicenseWhat">“%s” has expired. Switched back to Default</string>
     <string name="theme_fbLicenseWhyBare">You don\'t have a license for it yet.</string>
-    <string name="theme_fbReinstallAct">Install Now</string>
-    <string name="theme_fbReinstallWhat">Couldn’t install “%s”, so “Default” is in use for now</string>
-    <string name="theme_fbReinstallWhy">“%s” now comes from the Store, and the Store couldn’t be reached. It will be installed automatically when you’re back online.</string>
     <string name="theme_fbSignatureWhat">“%s” failed verification. Switched back to Default</string>
     <string name="theme_fbSignatureWhy">The theme package doesn\'t match the one published in the Store. It may have been modified.</string>
     <string name="theme_fbToast">“%s” can\'t be used. Switched back to Default</string>

@@ -10,9 +10,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 保险箱密码强度（umbra#95）—— 逐条翻译 iOS `Tools/swifttests/PasswordStrengthTests.swift`。
+ * 保险箱密码强度（quetail-server#95）—— 逐条翻译 iOS `Tools/swifttests/PasswordStrengthTests.swift`。
  *
- * 夹具 `vault/pwStrengthCases.json` 是 PC `UmbraPC/tests/fixtures/pwStrengthCases.json` 的逐字节副本（PC / iOS / Android 三端共用），
+ * 夹具 `vault/pwStrengthCases.json` 是 PC `quetail-pc/tests/fixtures/pwStrengthCases.json` 的逐字节副本（PC / iOS / Android 三端共用），
  * 每条比 level / eff / classes / pct；另有 iOS 侧补的拼音 + 生日、码点长度、pct 取整、长串性能几组。
  * ⚠️ PC 改规则、重新生成夹具时，把新夹具拷进 test/resources/vault/，再把 PasswordStrength.kt 改到全过。
  */

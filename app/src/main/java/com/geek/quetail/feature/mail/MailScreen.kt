@@ -17,7 +17,7 @@ import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.designsystem.*
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.*
 import java.text.DateFormat
 import java.util.Date
@@ -56,7 +56,7 @@ fun MailScreen() {
     val exit = { AppGraph.router.back(Route.Mail) }
     val snapshot = state
     if (snapshot == null) {
-        UmbraScreen(uiStr(R.string.mail_title), onBack = exit) {
+        QuetailScreen(uiStr(R.string.mail_title), onBack = exit) {
             if (storageError) item { MailError(MailIssue.Storage, MailStore::load) }
             else item { MailBusy() }
         }
@@ -119,9 +119,9 @@ fun MailScreen() {
             renew = account
             setup = true
         })
-        snapshot.accounts.isEmpty() -> UmbraScreen(uiStr(R.string.mail_title), onBack = exit) {
+        snapshot.accounts.isEmpty() -> QuetailScreen(uiStr(R.string.mail_title), onBack = exit) {
             item {
-                UmbraEmptyState(UmbraIconPaths.send, uiStr(R.string.mail_empty), hint = uiStr(R.string.mail_empty_hint),
+                QuetailEmptyState(QuetailIconPaths.send, uiStr(R.string.mail_empty), hint = uiStr(R.string.mail_empty_hint),
                     action = uiStr(R.string.mail_add), onAction = { setup = true })
             }
         }
@@ -161,18 +161,18 @@ internal fun mailErrorText(issue: MailIssue) = uiStr(when (issue) {
 /** 保留原地重试入口；发送和删除等写入只能由用户明确触发。 */
 @Composable
 internal fun MailError(issue: MailIssue, retry: (() -> Unit)? = null) {
-    UmbraErrorCard(mailErrorText(issue), actions = if (retry == null) emptyList() else listOf(uiStr(R.string.mail_retry) to retry))
+    QuetailErrorCard(mailErrorText(issue), actions = if (retry == null) emptyList() else listOf(uiStr(R.string.mail_retry) to retry))
 }
 
 /** 低强调行文使用主题的辅助文字色。 */
 @Composable
-internal fun MailNote(text: String) = Text(text, style = UmbraType.rowSub, color = UmbraTheme.colors.muted)
+internal fun MailNote(text: String) = Text(text, style = QuetailType.rowSub, color = QuetailTheme.colors.muted)
 
 /** 进度既有图标也有明确文字。 */
 @Composable
 internal fun MailBusy(label: Int = R.string.mail_loading) {
-    Row(horizontalArrangement = Arrangement.spacedBy(UmbraDimens.sp2), verticalAlignment = Alignment.CenterVertically) {
-        UmbraIcon(UmbraIconPaths.clock, UmbraTheme.colors.muted)
+    Row(horizontalArrangement = Arrangement.spacedBy(QuetailDimens.sp2), verticalAlignment = Alignment.CenterVertically) {
+        QuetailIcon(QuetailIconPaths.clock, QuetailTheme.colors.muted)
         MailNote(uiStr(label))
     }
 }
@@ -265,13 +265,13 @@ private fun MailList(
         }
     }
     val title = if (location.account == null) uiStr(R.string.mail_all) else mailFolderName(location.folder)
-    UmbraScreen(title, onBack = back, refreshing = loading, onRefresh = reload, listState = list, actions = {
-        UmbraTopBarIcon(UmbraIconPaths.folder, uiStr(R.string.mail_accounts), menu)
-        UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.mail_compose), compose)
+    QuetailScreen(title, onBack = back, refreshing = loading, onRefresh = reload, listState = list, actions = {
+        QuetailTopBarIcon(QuetailIconPaths.folder, uiStr(R.string.mail_accounts), menu)
+        QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.mail_compose), compose)
     }) {
         if (location.account != null) item { MailNote(selected.first().email) }
         item {
-            UmbraSearchField(search, {
+            QuetailSearchField(search, {
                 if (it.length <= 300) {
                     if (remote.isNotEmpty()) pages = emptyMap()
                     search = it
@@ -281,20 +281,20 @@ private fun MailList(
             }, placeholder = uiStr(R.string.mail_search))
         }
         if (search.isNotBlank() && remote.isBlank()) item {
-            UmbraButton(uiStr(R.string.mail_search_remote), { pages = emptyMap(); remote = search.trim() }, Modifier.fillMaxWidth(),
-                kind = UmbraButtonKind.Secondary)
+            QuetailButton(uiStr(R.string.mail_search_remote), { pages = emptyMap(); remote = search.trim() }, Modifier.fillMaxWidth(),
+                kind = QuetailButtonKind.Secondary)
         }
         if (loading) item { MailBusy(R.string.mail_syncing) }
         val issues = (if (local) errors else loadErrors).filterKeys { it in ids }
         issues.forEach { (id, issue) ->
             item {
                 val account = selected.first { it.id == id }
-                UmbraErrorCard(account.email, body = mailErrorText(issue),
+                QuetailErrorCard(account.email, body = mailErrorText(issue),
                     actions = listOf(uiStr(R.string.mail_retry) to reload, uiStr(R.string.mail_accounts) to menu))
             }
         }
         if (rows.isEmpty() && !loading && issues.isEmpty() && actual.isNotEmpty()) item {
-            UmbraEmptyState(UmbraIconPaths.send, uiStr(if (search.isBlank()) R.string.mail_empty_box else R.string.mail_no_results))
+            QuetailEmptyState(QuetailIconPaths.send, uiStr(if (search.isBlank()) R.string.mail_empty_box else R.string.mail_no_results))
         }
         items(rows, key = { it.ref.account + ":" + it.ref.validity + ":" + it.ref.uid }) { row ->
             val owner = selected.find { it.id == row.ref.account }
@@ -310,8 +310,8 @@ private fun MailList(
             }
         }
         if (actual.values.any { it.more } && !loading && limit < 2000) item {
-            UmbraButton(uiStr(R.string.mail_more), { limit = (limit + MailRules.PAGE).coerceAtMost(2000) },
-                Modifier.fillMaxWidth(), UmbraButtonKind.Secondary)
+            QuetailButton(uiStr(R.string.mail_more), { limit = (limit + MailRules.PAGE).coerceAtMost(2000) },
+                Modifier.fillMaxWidth(), QuetailButtonKind.Secondary)
         }
     }
 }
@@ -319,27 +319,27 @@ private fun MailList(
 /** 未读用中性圆点和字重；星标、附件只用线性图标。 */
 @Composable
 private fun MailRow(row: MailHeader, account: String?, open: () -> Unit, change: (Boolean) -> Unit) {
-    val c = UmbraTheme.colors
-    val weight = if (row.read) FontWeight.Normal else UmbraType.weight650
-    UmbraCard(onClick = open) {
-        Row(horizontalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp1)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                    if (!row.read) Box(Modifier.size(UmbraDimens.statusDot).background(c.text, CircleShape))
-                    Text(row.sender.ifBlank { uiStr(R.string.mail_unknown) }, style = UmbraType.rowTitle, color = c.text,
+    val c = QuetailTheme.colors
+    val weight = if (row.read) FontWeight.Normal else QuetailType.weight650
+    QuetailCard(onClick = open) {
+        Row(horizontalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp1)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                    if (!row.read) Box(Modifier.size(QuetailDimens.statusDot).background(c.text, CircleShape))
+                    Text(row.sender.ifBlank { uiStr(R.string.mail_unknown) }, style = QuetailType.rowTitle, color = c.text,
                         fontWeight = weight, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    if (row.attached) UmbraIcon(UmbraIconPaths.paperclip, c.muted, contentDescription = uiStr(R.string.mail_attached))
-                    if (row.star) UmbraIcon(UmbraIconPaths.star, c.warning, contentDescription = uiStr(R.string.mail_star))
+                    if (row.attached) QuetailIcon(QuetailIconPaths.paperclip, c.muted, contentDescription = uiStr(R.string.mail_attached))
+                    if (row.star) QuetailIcon(QuetailIconPaths.star, c.warning, contentDescription = uiStr(R.string.mail_star))
                 }
-                Text(mailSubject(row.subject), color = c.text, style = UmbraType.body, fontWeight = weight,
+                Text(mailSubject(row.subject), color = c.text, style = QuetailType.body, fontWeight = weight,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (row.snippet.isNotBlank()) Text(row.snippet, style = UmbraType.rowSub, color = c.muted,
+                if (row.snippet.isNotBlank()) Text(row.snippet, style = QuetailType.rowSub, color = c.muted,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 MailNote(listOfNotNull(account, mailDate(row.date)).joinToString(" · "))
             }
-            UmbraMoreMenu(listOf(
-                UmbraMenuItem(uiStr(if (row.read) R.string.mail_mark_unread else R.string.mail_mark_read)) { change(false) },
-                UmbraMenuItem(uiStr(if (row.star) R.string.mail_unstar else R.string.mail_star)) { change(true) },
+            QuetailMoreMenu(listOf(
+                QuetailMenuItem(uiStr(if (row.read) R.string.mail_mark_unread else R.string.mail_mark_read)) { change(false) },
+                QuetailMenuItem(uiStr(if (row.star) R.string.mail_unstar else R.string.mail_star)) { change(true) },
             ))
         }
     }
@@ -349,18 +349,18 @@ private fun MailRow(row: MailHeader, account: String?, open: () -> Unit, change:
 @Composable
 private fun MailDrafts(items: List<MailDraft>, back: () -> Unit, edit: (MailDraft) -> Unit) {
     val scope = rememberCoroutineScope()
-    UmbraScreen(uiStr(R.string.mail_local_drafts), onBack = back) {
-        if (items.isEmpty()) item { UmbraEmptyState(UmbraIconPaths.file, uiStr(R.string.mail_empty_drafts)) }
+    QuetailScreen(uiStr(R.string.mail_local_drafts), onBack = back) {
+        if (items.isEmpty()) item { QuetailEmptyState(QuetailIconPaths.file, uiStr(R.string.mail_empty_drafts)) }
         items(items) { draft ->
-            UmbraCard(onClick = { edit(draft) }) {
+            QuetailCard(onClick = { edit(draft) }) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(mailSubject(draft.subject), style = UmbraType.rowTitle, color = UmbraTheme.colors.text)
+                            Text(mailSubject(draft.subject), style = QuetailType.rowTitle, color = QuetailTheme.colors.text)
                             MailNote(draft.to)
                         }
-                        UmbraMoreMenu(listOf(UmbraMenuItem(uiStr(R.string.mail_delete_draft), true) {
-                            AppGraph.router.confirm(UmbraAlert(uiStr(R.string.mail_delete_draft), uiStr(R.string.mail_delete_draft_hint),
+                        QuetailMoreMenu(listOf(QuetailMenuItem(uiStr(R.string.mail_delete_draft), true) {
+                            AppGraph.router.confirm(QuetailAlert(uiStr(R.string.mail_delete_draft), uiStr(R.string.mail_delete_draft_hint),
                                 confirmLabel = uiStr(R.string.mail_delete), destructive = true) {
                                 scope.launch {
                                     try { MailStore.discard(draft) }

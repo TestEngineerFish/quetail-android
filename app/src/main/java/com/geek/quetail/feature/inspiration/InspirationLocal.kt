@@ -17,17 +17,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.navigation.QuetailSheet
 import com.geek.quetail.net.AccountSwitchChoice
 import com.geek.quetail.net.AccountSwitchPlan
 import com.geek.quetail.net.AccountSwitchRules
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.BackgroundWork
-import com.geek.quetail.net.UmbraJson
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailJson
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.isOk
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -80,7 +80,7 @@ object InspirationLocal {
         val f = File(dir, name)
         if (!f.exists()) return null
         val text = runCatching { f.readText() }.getOrNull() ?: return null
-        return runCatching { UmbraJson.decodeFromString(ser, text) }.getOrElse {
+        return runCatching { QuetailJson.decodeFromString(ser, text) }.getOrElse {
             runCatching { f.renameTo(File(dir, "$name.corrupt-${now() / 1000}")) }
             null
         }
@@ -91,7 +91,7 @@ object InspirationLocal {
         runCatching {
             dir.mkdirs()
             val tmp = File(dir, "$name.tmp")
-            tmp.writeText(UmbraJson.encodeToString(ser, v))
+            tmp.writeText(QuetailJson.encodeToString(ser, v))
             tmp.renameTo(File(dir, name))
         }
     }
@@ -226,7 +226,7 @@ object InspirationLocal {
     private suspend fun syncOnce() {
         val server = AppGraph.prefs.serverUrl
         val user = whoami() ?: return
-        // 换了账号（§5.5.2，umbra-ios#89）：必须在推墓碑 / 推 dirty 之前。
+        // 换了账号（§5.5.2，quetail-ios#89）：必须在推墓碑 / 推 dirty 之前。
         when (AccountSwitchRules.plan(meta.lastSyncUser, meta.lastSyncServer, user, server, pendingCount)) {
             AccountSwitchPlan.Adopt, AccountSwitchPlan.Same -> Unit
             AccountSwitchPlan.Replace -> rebaseForAccount(false, server, user)
@@ -256,10 +256,10 @@ object InspirationLocal {
                 put("tags", buildJsonArray { r.tags.forEach { add(JsonPrimitive(it)) } })
                 put("status", r.status)
                 // iOS 写 "ios"；Android 报自己的端标识（服务端认不认见 docs/Android开发文档.md §六）
-                put("source_channel", UmbraUrl.CLIENT_SRC)
+                put("source_channel", QuetailUrl.CLIENT_SRC)
                 put("updated_at_ms", r.updated_at_ms ?: 0)
             }
-            val put = (AppGraph.http.send<InspPutDTO>("PUT", "/inspirations/by-uid/${UmbraUrl.segment(r.key)}", body) as? ApiResult.Ok)?.value ?: continue
+            val put = (AppGraph.http.send<InspPutDTO>("PUT", "/inspirations/by-uid/${QuetailUrl.segment(r.key)}", body) as? ApiResult.Ok)?.value ?: continue
             val i = _items.value.indexOfFirst { it.key == r.key }
             if (i < 0 || _items.value[i].updated_at_ms != r.updated_at_ms) continue
             val next = if (put.written ?: true) _items.value[i].copy(dirty = null, id = if (put.item.id > 0) put.item.id else _items.value[i].id)

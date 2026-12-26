@@ -4,7 +4,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.geek.quetail.app.AppForeground
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
@@ -37,7 +37,7 @@ internal object MailStore {
     /** 三端使用同一份预设，变更由跨仓测试提示。 */
     val providers by lazy {
         val raw = AppGraph.context.assets.open("mail/providers.json").bufferedReader().use { it.readText() }
-        UmbraJson.decodeFromString<List<MailProvider>>(raw)
+        QuetailJson.decodeFromString<List<MailProvider>>(raw)
     }
 
     /** 整个模块只在进程初始化时注册一次，不申请后台常驻。 */

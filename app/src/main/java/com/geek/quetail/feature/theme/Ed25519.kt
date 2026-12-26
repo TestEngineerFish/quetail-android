@@ -3,7 +3,7 @@
 // 为什么手写：minSdk 28。Android 系统的 `Signature.getInstance("Ed25519")` 要到较新的版本才有（Conscrypt 里），28～32 上直接抛
 // NoSuchAlgorithmException；为一处验签引 BouncyCastle（几 MB，还要配 R8 规则）不划算。iOS 用 CryptoKit、PC 用 node:crypto，都是现成的。
 // 写法照 RFC 8032 附带的 Python 参考实现（扩展坐标、BigInteger），慢但够用：一次验签两次标量乘，手机上几十毫秒，主题装包 / 启动重验各一两次。
-// 正确性由 `ThemeRulesTest` 钉：umbra-plugins 的测试向量（临时钥匙签的包）、JDK 自带 Ed25519 签的随机消息、改一个字节必须验不过。
+// 正确性由 `ThemeRulesTest` 钉：quetail-plugins 的测试向量（临时钥匙签的包）、JDK 自带 Ed25519 签的随机消息、改一个字节必须验不过。
 //
 // ⚠️ 只许用 JVM 标准库，不许 import android.*：JUnit 直接跑它。
 package com.geek.quetail.feature.theme

@@ -47,30 +47,30 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraPhaseFailedCard
-import com.geek.quetail.designsystem.UmbraProgressBar
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraScreenPhase
-import com.geek.quetail.designsystem.UmbraSkeleton
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarIcon
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailPhaseFailedCard
+import com.geek.quetail.designsystem.QuetailProgressBar
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailScreenPhase
+import com.geek.quetail.designsystem.QuetailSkeleton
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarIcon
 import com.geek.quetail.feature.knowledge.KbNet
 import com.geek.quetail.feature.knowledge.KbOutcome
 import com.geek.quetail.feature.knowledge.KnowledgeRules
 import com.geek.quetail.feature.knowledge.kbFailText
 import com.geek.quetail.feature.me.MeNote
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.ApiResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -98,7 +98,7 @@ private class StorageFace(s: StorageDTO) {
 /** 「used / limit · 档位 · N%」+ 用量条 +（可选）四类两列 + 保险箱整句 + 状态行（StorageView.swift:48）。 */
 @Composable
 fun StorageUsageHeader(storage: StorageDTO, showKinds: Boolean = true) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val s = storage
     val face = StorageFace(s)
     // 条色是**填充**，不是前景字，所以用实心那支。
@@ -125,7 +125,7 @@ fun StorageUsageHeader(storage: StorageDTO, showKinds: Boolean = true) {
             Spacer(Modifier.weight(1f))
             Text(StorageRules.pctText(s.pct), color = c.muted, style = TextStyle(fontSize = 13.sp))
         }
-        UmbraProgressBar(
+        QuetailProgressBar(
             StorageRules.barFraction(s.pct, s.used).toFloat(), fill, height = 6.dp,
             modifier = Modifier.semantics { contentDescription = uiStr(R.string.sv_used, StorageRules.fmt(s.used), StorageRules.fmt(s.limit)) },
         )
@@ -157,12 +157,12 @@ fun StorageUsageHeader(storage: StorageDTO, showKinds: Boolean = true) {
         StorageRules.statusLine(face.warn, s.tier, s.pct, s.limit, face.overLimit)?.let { (kind, text) ->
             // 状态行的字压在卡底上：warning / danger 用 *Text 那一支，info 用 muted。
             val (icon, color) = when (kind) {
-                StorageRules.LineKind.Warning -> UmbraIconPaths.alertTriangle to c.warningText
-                StorageRules.LineKind.Full -> UmbraIconPaths.xCircle to c.dangerText
-                StorageRules.LineKind.Info -> UmbraIconPaths.info to c.muted
+                StorageRules.LineKind.Warning -> QuetailIconPaths.alertTriangle to c.warningText
+                StorageRules.LineKind.Full -> QuetailIconPaths.xCircle to c.dangerText
+                StorageRules.LineKind.Info -> QuetailIconPaths.info to c.muted
             }
             Row(verticalAlignment = Alignment.Top) {
-                UmbraIcon(icon, color, size = 15.dp, modifier = Modifier.padding(top = 2.dp))
+                QuetailIcon(icon, color, size = 15.dp, modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.width(7.dp))
                 Text(text, color = color, style = TextStyle(fontSize = 14.sp, lineHeight = 23.sp))
             }
@@ -176,22 +176,22 @@ fun StorageUsageHeader(storage: StorageDTO, showKinds: Boolean = true) {
  */
 @Composable
 fun StorageBanner(text: String, actionTitle: String? = null, action: (() -> Unit)? = null, onClose: (() -> Unit)? = null) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(14.dp)
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(c.warningSoft).border(UmbraDimens.borderW, c.warning, shape)
+        Modifier.fillMaxWidth().clip(shape).background(c.warningSoft).border(QuetailDimens.borderW, c.warning, shape)
             .padding(start = 14.dp, end = if (onClose != null) 4.dp else 14.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 16.dp, modifier = Modifier.padding(top = 2.dp))
+        QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 16.dp, modifier = Modifier.padding(top = 2.dp))
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f)) {
             Text(text, color = c.warningText, style = TextStyle(fontSize = 14.sp, lineHeight = 23.sp))
-            if (actionTitle != null && action != null) UmbraStripAction(actionTitle, c.warningText, action)
+            if (actionTitle != null && action != null) QuetailStripAction(actionTitle, c.warningText, action)
         }
         if (onClose != null) {
-            Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.x, c.warningText, size = 15.dp, strokeWidth = 2.2f, contentDescription = uiStr(R.string.common_close))
+            Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
+                QuetailIcon(QuetailIconPaths.x, c.warningText, size = 15.dp, strokeWidth = 2.2f, contentDescription = uiStr(R.string.common_close))
             }
         }
     }
@@ -200,16 +200,16 @@ fun StorageBanner(text: String, actionTitle: String? = null, action: (() -> Unit
 /** 账号页的「存储」分组：用量头（带四类）+「管理存储」+ 免费档「开会员」（235 §三）。画成一张卡：行模板装不下条和两列。 */
 @Composable
 fun StorageSummaryCard(storage: StorageDTO, onManage: () -> Unit, onUpgrade: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column {
-        UmbraFieldLabel(uiStr(R.string.remote_files_save), Modifier.padding(horizontal = 4.dp))
-        Spacer(Modifier.height(UmbraDimens.sp2))
-        UmbraGroupCard {
+        QuetailFieldLabel(uiStr(R.string.remote_files_save), Modifier.padding(horizontal = 4.dp))
+        Spacer(Modifier.height(QuetailDimens.sp2))
+        QuetailGroupCard {
             Box(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 12.dp)) { StorageUsageHeader(storage, showKinds = true) }
-            UmbraRowDivider()
+            QuetailRowDivider()
             CardRow(uiStr(R.string.s_9b910093), c.text, onManage)
             if (StorageRules.showsUpgrade(storage.tier)) {
-                UmbraRowDivider()
+                QuetailRowDivider()
                 CardRow(uiStr(R.string.duty_tier_join), c.orangeText, onUpgrade)
             }
         }
@@ -219,13 +219,13 @@ fun StorageSummaryCard(storage: StorageDTO, onManage: () -> Unit, onUpgrade: () 
 /** 和设置行同一副尺寸（14 / 11 / 48），只是落在自己的卡里。 */
 @Composable
 private fun CardRow(label: String, tint: Color, action: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH).clickable(onClick = action).padding(horizontal = 14.dp, vertical = 11.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH).clickable(onClick = action).padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, color = tint, style = TextStyle(fontSize = 16.sp), modifier = Modifier.weight(1f))
-        UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 15.dp, strokeWidth = 2.2f)
+        QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 15.dp, strokeWidth = 2.2f)
     }
 }
 
@@ -237,7 +237,7 @@ private fun CardRow(label: String, tint: Color, action: () -> Unit) {
  */
 @Composable
 fun StoragePage() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var storage by remember { mutableStateOf<StorageDTO?>(null) }
     var lists by remember { mutableStateOf<Map<String, StorageItemsDTO>>(emptyMap()) }
     var loaded by remember { mutableStateOf(false) }
@@ -287,13 +287,13 @@ fun StoragePage() {
     val trash = lists["trash"]
     val trashCount = trash?.count ?: 0
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.s_9b910093), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; reload(); refreshing = false } },
         actions = {
             var open by remember { mutableStateOf(false) }
             Box {
-                UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { open = true })
+                QuetailTopBarIcon(QuetailExtraIcons.more, uiStr(R.string.common_more), { open = true })
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                     DropdownMenuItem(
                         text = {
@@ -307,7 +307,7 @@ fun StoragePage() {
                             open = false
                             val tr = lists["trash"] ?: return@DropdownMenuItem
                             val copy = StorageRules.clearTrashAlert(tr.count, tr.bytes)
-                            router.confirm(UmbraAlert(copy.title, copy.body, confirmLabel = copy.button, destructive = true) {
+                            router.confirm(QuetailAlert(copy.title, copy.body, confirmLabel = copy.button, destructive = true) {
                                 act {
                                     when (val r = AccountApi.purgeStorageTrash()) {
                                         is ApiResult.Ok -> router.showToast(if (r.value.second > 0) uiStr(R.string.sv_trash_freed, StorageRules.fmt(r.value.second)) else uiStr(R.string.sv_trash_empty))
@@ -323,7 +323,7 @@ fun StoragePage() {
     ) {
         val s = storage
         // 首屏三态走公共判据：拿到过就画；没拿到时，有失败原因 → 错误卡（服务端那句原话、只带「重试」，同 iOS），否则骨架。
-        val phase = UmbraScreenPhase.resolve(hasContent = s != null, loading = failText == null, loadedOnce = false, offline = false)
+        val phase = QuetailScreenPhase.resolve(hasContent = s != null, loading = failText == null, loadedOnce = false, offline = false)
         when {
             s != null -> {
                 val face = StorageFace(s)
@@ -332,7 +332,7 @@ fun StoragePage() {
                 }
                 item("head") {
                     Column {
-                        UmbraGroupCard { Box(Modifier.padding(14.dp)) { StorageUsageHeader(s, showKinds = false) } }
+                        QuetailGroupCard { Box(Modifier.padding(14.dp)) { StorageUsageHeader(s, showKinds = false) } }
                         Spacer(Modifier.height(6.dp))
                         MeNote(uiStr(R.string.s_8aec7d68), size = 12f)
                     }
@@ -342,12 +342,12 @@ fun StoragePage() {
                         StorageGroup(kind, label, s, lists[kind], onDelete = { item, keepDays ->
                             val copy = if (kind == "kb") StorageRules.deleteKbDocAlert(item.name, item.bytes, keepDays)
                             else StorageRules.deleteFileAlert(item.name, item.bytes)
-                            router.confirm(UmbraAlert(copy.title, copy.body, confirmLabel = copy.button, destructive = true) {
+                            router.confirm(QuetailAlert(copy.title, copy.body, confirmLabel = copy.button, destructive = true) {
                                 act { if (kind == "kb") deleteKbDoc(item) else deleteFile(item) }
                             })
                         }, onPurge = { item ->
                             val copy = StorageRules.purgeAlert(item.name, item.bytes)
-                            router.confirm(UmbraAlert(copy.title, copy.body, confirmLabel = copy.button, destructive = true) {
+                            router.confirm(QuetailAlert(copy.title, copy.body, confirmLabel = copy.button, destructive = true) {
                                 act {
                                     val ok = AccountApi.purgeKbDoc(item.id)
                                     router.showToast(if (ok) uiStr(R.string.sv_purged, item.name) else uiStr(R.string.sv_purge_fail, item.name))
@@ -369,11 +369,11 @@ fun StoragePage() {
                     }
                 }
             }
-            phase is UmbraScreenPhase.Failed -> item("fail") {
-                UmbraPhaseFailedCard(phase.offline, { scope.launch { reload() } }, title = uiStr(R.string.sv_load_fail), checkServer = false, body = failText)
+            phase is QuetailScreenPhase.Failed -> item("fail") {
+                QuetailPhaseFailedCard(phase.offline, { scope.launch { reload() } }, title = uiStr(R.string.sv_load_fail), checkServer = false, body = failText)
             }
             // 首屏用骨架（设计系统 states.skeleton：「首屏加载用骨架」）；从前这里是一行「正在读取…」。
-            else -> item("loading") { UmbraSkeleton() }
+            else -> item("loading") { QuetailSkeleton() }
         }
     }
 }
@@ -384,34 +384,34 @@ private fun StorageGroup(
     kind: String, label: String, s: StorageDTO, list: StorageItemsDTO?,
     onDelete: (StorageItemDTO, Int?) -> Unit, onPurge: (StorageItemDTO) -> Unit, onRestore: (StorageItemDTO) -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val vaultBytes = s.by_kind.vault ?: 0
     val total = if (kind == "vault") vaultBytes else (list?.bytes ?: 0)
     val count = if (kind == "vault") 0 else (list?.count ?: 0)
     Column {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            UmbraFieldLabel(label)
+            QuetailFieldLabel(label)
             Spacer(Modifier.weight(1f))
             StorageRules.groupMeta(total, count)?.let { Text(it, color = c.muted, style = TextStyle(fontSize = 12.sp)) }
         }
         Spacer(Modifier.height(6.dp))
-        UmbraGroupCard {
+        QuetailGroupCard {
             when {
                 // 保险箱列不出（listable = false）：只画一行，没有条目、没有左滑（235 §二）。
                 kind == "vault" -> PlainLine(StorageRules.vaultRow(s.tier, vaultBytes))
                 list != null && list.items.isNotEmpty() -> {
                     StorageRules.sorted(list.items).forEachIndexed { i, item ->
-                        if (i > 0) UmbraRowDivider(Modifier.padding(start = 14.dp))
+                        if (i > 0) QuetailRowDivider(Modifier.padding(start = 14.dp))
                         val actions = if (kind == "trash") listOf(
                             // 破坏性动作不滑到底执行，点了还要过确认弹窗。
-                            UmbraSwipeAction(uiStr(R.string.sv_purge), UmbraIconPaths.trash, c.danger, c.onDanger) { onPurge(item) },
-                            UmbraSwipeAction(uiStr(R.string.s_dace87c2), UmbraExtraIcons.undo, c.muted) { onRestore(item) },
-                        ) else listOf(UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { onDelete(item, list.keep_days) })
-                        UmbraRevealSwipeRow(trailing = actions) { ItemRow(kind, item) }
+                            QuetailSwipeAction(uiStr(R.string.sv_purge), QuetailIconPaths.trash, c.danger, c.onDanger) { onPurge(item) },
+                            QuetailSwipeAction(uiStr(R.string.s_dace87c2), QuetailExtraIcons.undo, c.muted) { onRestore(item) },
+                        ) else listOf(QuetailSwipeAction(uiStr(R.string.chat_menu_delete), QuetailIconPaths.trash, c.danger, c.onDanger) { onDelete(item, list.keep_days) })
+                        QuetailRevealSwipeRow(trailing = actions) { ItemRow(kind, item) }
                     }
                     StorageRules.restLine(list.rest)?.let { (text, size) ->
                         // 这一行不能操作（234 §六）：它说的是「列表之外还有」，不是一条条目。
-                        UmbraRowDivider(Modifier.padding(start = 14.dp))
+                        QuetailRowDivider(Modifier.padding(start = 14.dp))
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) {
                             Text(text, color = c.muted, style = TextStyle(fontSize = 13.sp), modifier = Modifier.weight(1f))
                             Text(size, color = c.muted, style = TextStyle(fontSize = 13.sp))
@@ -426,15 +426,15 @@ private fun StorageGroup(
 
 @Composable
 private fun PlainLine(text: String) {
-    Text(text, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp),
+    Text(text, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp))
 }
 
 /** 一行：名字 / 副行 / 大小。 */
 @Composable
 private fun ItemRow(kind: String, item: StorageItemDTO) {
-    val c = UmbraTheme.colors
-    Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinHSub).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    val c = QuetailTheme.colors
+    Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinHSub).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(item.name, color = c.text, style = TextStyle(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))

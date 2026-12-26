@@ -4,12 +4,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * 保险箱自动上锁（umbra-ios#70）—— 逐条翻译 iOS `Tools/swifttests/VaultAutoLockTests.swift`。
+ * 保险箱自动上锁（quetail-ios#70）—— 逐条翻译 iOS `Tools/swifttests/VaultAutoLockTests.swift`。
  *
  * #70 的失败形状是「什么都没发生」：停在记录页 10 分钟没锁。这里拿假时间逐秒推演。
  * Android 时间一律毫秒：iOS 的 `t0 + s 秒` 换成 `t0Ms + s × 1000`。
  */
 class VaultAutoLockTest {
+    @Test fun initialTimeout() {
+        assertEquals(10, VaultAutoLockRules.initialMinutes(hasVault = false))
+        assertEquals(1, VaultAutoLockRules.initialMinutes(hasVault = true))
+    }
+
     private val t0 = 1_800_000_000_000L
     private fun at(s: Long) = t0 + s * 1000
 

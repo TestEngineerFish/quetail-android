@@ -16,18 +16,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailTheme
 
 @Composable
 internal fun DutyLogView() {
     val st by DutyStore.state.collectAsState()
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val locale = LocalConfiguration.current.locales[0]
     /** 只看哪一条（null = 全部）。 */
     var dutyId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -36,16 +36,16 @@ internal fun DutyLogView() {
     LaunchedEffect(dutyId, tick) { DutyStore.loadFullLog(dutyId) }
 
     val filterName = dutyId?.let { id -> st.list?.items?.firstOrNull { it.id == id }?.name } ?: ctx.getString(R.string.duty_log_filterAll)
-    UmbraScreen(
-        title = ctx.getString(R.string.duty_log), onBack = { AppGraph.router.back() }, spacing = UmbraDimens.sp6,
-        contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp5, bottom = 28.dp),
+    QuetailScreen(
+        title = ctx.getString(R.string.duty_log), onBack = { AppGraph.router.back() }, spacing = QuetailDimens.sp6,
+        contentPadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp5, bottom = 28.dp),
     ) {
         dutySection(DutySection(
             "filter", footer = ctx.getString(R.string.duty_log_help),
             rows = listOf(DutyRow(ctx.getString(R.string.duty_log_filter), value = filterName, chevron = true) {
-                val items = listOf(UmbraChoiceItem(ctx.getString(R.string.duty_log_filterAll), checked = dutyId == null) { dutyId = null; tick++ }) +
-                    (st.list?.items ?: emptyList()).map { it -> UmbraChoiceItem(it.name, checked = dutyId == it.id) { dutyId = it.id; tick++ } }
-                UmbraChoice.present(title = ctx.getString(R.string.duty_log_filter), items = items, key = "duty-log-filter")
+                val items = listOf(QuetailChoiceItem(ctx.getString(R.string.duty_log_filterAll), checked = dutyId == null) { dutyId = null; tick++ }) +
+                    (st.list?.items ?: emptyList()).map { it -> QuetailChoiceItem(it.name, checked = dutyId == it.id) { dutyId = it.id; tick++ } }
+                QuetailChoice.present(title = ctx.getString(R.string.duty_log_filter), items = items, key = "duty-log-filter")
             }),
         ))
         val groups = DutyRules.groupByDay(st.fullLog)

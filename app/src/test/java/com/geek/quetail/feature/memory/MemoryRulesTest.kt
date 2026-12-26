@@ -82,7 +82,7 @@ class MemoryRulesTest {
     }
 
     @Test fun loadAndSession() {
-        // umbra-ios#86：读失败不抹掉手里那份，但失败标记一律亮；读到就换上。
+        // quetail-ios#86：读失败不抹掉手里那份，但失败标记一律亮；读到就换上。
         val old = listOf(m("preferences", "preferences"))
         val fresh = listOf(m("profile", "profile"))
         assertEquals(old, MemoryRules.afterLoad(null, old).first)

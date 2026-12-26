@@ -8,8 +8,8 @@
 // 按住说话 → SpeechRecognizer（见 ChatVoice.kt）。
 package com.geek.quetail.feature.chat
 
-import com.geek.quetail.designsystem.UmbraTagPill
-import com.geek.quetail.designsystem.UmbraDateText
+import com.geek.quetail.designsystem.QuetailTagPill
+import com.geek.quetail.designsystem.QuetailDateText
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -95,16 +95,16 @@ import com.geek.quetail.app.Brand
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraMenuItem
-import com.geek.quetail.designsystem.UmbraMoreMenu
-import com.geek.quetail.designsystem.UmbraPlainScreen
-import com.geek.quetail.designsystem.UmbraSpinningIcon
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailMenuItem
+import com.geek.quetail.designsystem.QuetailMoreMenu
+import com.geek.quetail.designsystem.QuetailPlainScreen
+import com.geek.quetail.designsystem.QuetailSpinningIcon
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.feature.duty.DutyBriefCard
 import com.geek.quetail.feature.duty.DutyChatApi
 import com.geek.quetail.feature.duty.DutyNoticeAction
@@ -112,11 +112,11 @@ import com.geek.quetail.feature.phrases.PhrasesApi
 import com.geek.quetail.feature.remote.RemoteDeviceMenu
 import com.geek.quetail.feature.remote.RemoteLauncher
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.navigation.QuetailAlert
+import com.geek.quetail.navigation.QuetailSheet
 import com.geek.quetail.net.ImageTier
 import com.geek.quetail.net.Prefs
-import com.geek.quetail.net.UmbraImages
+import com.geek.quetail.net.QuetailImages
 import com.geek.quetail.net.UploadError
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -130,7 +130,7 @@ private val NO_SPEECH: String get() = uiStr(R.string.chat_no_speech)
 
 @Composable
 fun ChatThreadPage(conv: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     val router = AppGraph.router
     val scope = rememberCoroutineScope()
@@ -212,15 +212,15 @@ fun ChatThreadPage(conv: String) {
     val storagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val act = afterStorageGrant
         afterStorageGrant = null
-        // iOS 那句指向「设置 › Umbra › 照片」，Android 的入口不同，这里换成 Android 的路径说法
+        // iOS 那句指向「设置 › Quetail › 照片」，Android 的入口不同，这里换成 Android 的路径说法
         if (granted) act?.invoke() else router.showToast(uiStr(R.string.chat_storage_perm, Brand.displayName))
     }
 
     // 「+」：相册 / 拍照 / 文件三个入口
     fun askAddImage() {
         if (pending.size >= ChatImageMetric.MAX_COUNT) { router.showToast(ctx.getString(R.string.chat_img_tooMany)); return }
-        router.present(UmbraSheet("chat-add-image") { dismiss ->
-            Column(Modifier.fillMaxWidth().padding(horizontal = UmbraDimens.pagePadX).padding(bottom = 24.dp)) {
+        router.present(QuetailSheet("chat-add-image") { dismiss ->
+            Column(Modifier.fillMaxWidth().padding(horizontal = QuetailDimens.pagePadX).padding(bottom = 24.dp)) {
                 Text(stringResource(R.string.chat_img_sheetTitle), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.chat_img_sheetSub), color = c.muted, style = TextStyle(fontSize = 13.sp))
@@ -234,7 +234,7 @@ fun ChatThreadPage(conv: String) {
                     },
                     stringResource(R.string.chat_attach_file) to { pickFiles.launch(arrayOf("image/*")) },
                 ).forEach { (label, act) ->
-                    Box(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.rowMinH).clickable { dismiss(); act() }, contentAlignment = Alignment.CenterStart) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = QuetailDimens.rowMinH).clickable { dismiss(); act() }, contentAlignment = Alignment.CenterStart) {
                         Text(label, color = c.text, style = TextStyle(fontSize = 16.sp))
                     }
                 }
@@ -269,7 +269,7 @@ fun ChatThreadPage(conv: String) {
         // 有超限的就整条拦下（图和文都不发），并点名是第几张
         val bad = pending.indexOfFirst { it.oversize }
         if (bad >= 0) {
-            router.showToast(ctx.getString(R.string.chat_img_oversize, bad + 1, umbraMB(pending[bad].bytes), umbraMB(ChatImageMetric.MAX_BYTES)))
+            router.showToast(ctx.getString(R.string.chat_img_oversize, bad + 1, quetailMB(pending[bad].bytes), quetailMB(ChatImageMetric.MAX_BYTES)))
             return false
         }
         if (pending.isNotEmpty()) {
@@ -388,7 +388,7 @@ fun ChatThreadPage(conv: String) {
         serverId == null && settling -> ChatMenuItem(ctx.getString(R.string.chat_menu_delete), danger = true) { router.showToast(ctx.getString(R.string.chat_msgSettling)) }
         serverId == null -> null
         else -> ChatMenuItem(ctx.getString(R.string.chat_menu_delete), danger = true) {
-            router.confirm(UmbraAlert(title = ctx.getString(R.string.chat_delMsgTitle), message = ctx.getString(R.string.chat_delMsgBody), confirmLabel = ctx.getString(R.string.chat_menu_delete), destructive = true) {
+            router.confirm(QuetailAlert(title = ctx.getString(R.string.chat_delMsgTitle), message = ctx.getString(R.string.chat_delMsgBody), confirmLabel = ctx.getString(R.string.chat_menu_delete), destructive = true) {
                 // 本地不抢着删：服务端广播 message_deleted 会回来
                 router.showToast(ctx.getString(if (ChatStore.deleteMessage(serverId)) R.string.chat_deleted else R.string.chat_notConnected))
             })
@@ -406,14 +406,14 @@ fun ChatThreadPage(conv: String) {
     fun cardMenu(summary: String) = listOf(ChatMenuItem(ctx.getString(R.string.chat_menu_copySummary)) { ChatFiles.copyText(summary); router.showToast(ctx.getString(R.string.chat_copied)) })
 
     fun openImage(img: ChatBlock.Image, at: Int) {
-        val items = img.atts.mapIndexed { j, fid -> UmbraImages.fileUrl(fid) to ctx.getString(R.string.chat_img_nth, j + 1) }
+        val items = img.atts.mapIndexed { j, fid -> QuetailImages.fileUrl(fid) to ctx.getString(R.string.chat_img_nth, j + 1) }
         if (items.isEmpty()) return
         viewer = ViewerGroup(items, minOf(at, items.size - 1))
     }
     fun copyImage(img: ChatBlock.Image) {
         val done = ctx.getString(if (img.count > 1) R.string.chat_img_copiedFirst else R.string.chat_img_copied)
         scope.launch {
-            val bytes = img.data.firstOrNull() ?: img.atts.firstOrNull()?.let { UmbraImages.download(UmbraImages.fileUrl(it)) }
+            val bytes = img.data.firstOrNull() ?: img.atts.firstOrNull()?.let { QuetailImages.download(QuetailImages.fileUrl(it)) }
             router.showToast(if (bytes != null && ChatFiles.copyImage(bytes)) done else ctx.getString(R.string.chat_img_copyFailed))
         }
     }
@@ -422,7 +422,7 @@ fun ChatThreadPage(conv: String) {
             scope.launch {
                 var ok = 0
                 img.atts.forEachIndexed { j, fid ->
-                    val bytes = img.data.getOrNull(j) ?: UmbraImages.download(UmbraImages.fileUrl(fid))
+                    val bytes = img.data.getOrNull(j) ?: QuetailImages.download(QuetailImages.fileUrl(fid))
                     if (bytes != null && ChatFiles.saveToAlbum(bytes)) ok++
                 }
                 router.showToast(if (ok > 0) ctx.getString(R.string.chat_img_saved, ok) else ctx.getString(R.string.chat_img_saveFailed))
@@ -469,18 +469,18 @@ fun ChatThreadPage(conv: String) {
         }
     }.joinToString("\n\n")
 
-    val contentW = (screenW.dp - UmbraDimens.pagePadX * 2)
+    val contentW = (screenW.dp - QuetailDimens.pagePadX * 2)
 
     // MARK: 页面
     Box(Modifier.fillMaxSize()) {
-        UmbraPlainScreen(
+        QuetailPlainScreen(
             title = title,
             onBack = { router.back() },
             titleContent = {
                 // 标题带 26 头像：秘书=橙色圆 + 机器人，设备=圆角方块 + 显示器
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(26.dp).clip(RoundedCornerShape(if (isAssistant || isBot) 13.dp else 8.dp)).background(if (isAssistant) c.orange else c.chip), contentAlignment = Alignment.Center) {
-                        UmbraIcon(if (isAssistant || isBot) UmbraIconPaths.robot else UmbraIconPaths.monitor, if (isAssistant) c.onAccent else c.muted, size = 14.dp)
+                        QuetailIcon(if (isAssistant || isBot) QuetailIconPaths.robot else QuetailIconPaths.monitor, if (isAssistant) c.onAccent else c.muted, size = 14.dp)
                     }
                     Spacer(Modifier.width(7.dp))
                     Column {
@@ -495,13 +495,13 @@ fun ChatThreadPage(conv: String) {
             },
             actions = {
                 if (isAssistant) {
-                    UmbraMoreMenu(listOf(
-                        UmbraMenuItem(uiStr(R.string.me_settings)) { router.go(Route.MeEngines) },
+                    QuetailMoreMenu(listOf(
+                        QuetailMenuItem(uiStr(R.string.me_settings)) { router.go(Route.MeEngines) },
                         // 离线时 /new 出不去，本地历史也就不该清
-                        UmbraMenuItem(uiStr(R.string.s_db44360c)) { router.showToast(if (ChatStore.newSession()) uiStr(R.string.chat_new_conv) else notConnected) },
-                        UmbraMenuItem(uiStr(R.string.s_11a96e40)) { ChatFiles.copyText(transcript()); router.showToast(uiStr(R.string.chat_copied)) },
-                        UmbraMenuItem(uiStr(R.string.chat_clear_title), danger = true) {
-                            router.confirm(UmbraAlert(
+                        QuetailMenuItem(uiStr(R.string.s_db44360c)) { router.showToast(if (ChatStore.newSession()) uiStr(R.string.chat_new_conv) else notConnected) },
+                        QuetailMenuItem(uiStr(R.string.s_11a96e40)) { ChatFiles.copyText(transcript()); router.showToast(uiStr(R.string.chat_copied)) },
+                        QuetailMenuItem(uiStr(R.string.chat_clear_title), danger = true) {
+                            router.confirm(QuetailAlert(
                                 title = uiStr(R.string.chat_clear_title2),
                                 // 这一端的回收站没有聊天那一类：句子带上路（说清在哪儿找），设计侧 227 §一1
                                 message = uiStr(R.string.chat_clear_body2),
@@ -510,14 +510,14 @@ fun ChatThreadPage(conv: String) {
                         },
                     ))
                 } else if (bot != null) {
-                    UmbraMoreMenu(listOf(
-                        UmbraMenuItem(uiStr(R.string.me_settings)) {
+                    QuetailMoreMenu(listOf(
+                        QuetailMenuItem(uiStr(R.string.me_settings)) {
                             com.geek.quetail.feature.bot.BotDraft.start(bot)
                             router.go(Route.BotEdit(bot.id))
                         },
                     ))
                 } else if (device != null) {
-                    UmbraTopBarText(uiStr(R.string.s_050563c4), { router.go(Route.DeviceDetail(device.device_id)) })
+                    QuetailTopBarText(uiStr(R.string.s_050563c4), { router.go(Route.DeviceDetail(device.device_id)) })
                     RemoteDeviceMenu(device)
                 }
             },
@@ -525,18 +525,18 @@ fun ChatThreadPage(conv: String) {
             Column(Modifier.fillMaxSize().imePadding()) {
                 bot?.let { com.geek.quetail.feature.bot.BotRules.offlineBanner(it) }?.let { text ->
                     // S15：离线是中性提示不是错误——chip 底 + muted 字 + 时钟，不用琥珀
-                    Row(Modifier.fillMaxWidth().background(c.chip).padding(horizontal = UmbraDimens.pagePadX, vertical = UmbraDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
-                        UmbraIcon(UmbraIconPaths.clock, c.muted, size = 15.dp, strokeWidth = 2f)
+                    Row(Modifier.fillMaxWidth().background(c.chip).padding(horizontal = QuetailDimens.pagePadX, vertical = QuetailDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
+                        QuetailIcon(QuetailIconPaths.clock, c.muted, size = 15.dp, strokeWidth = 2f)
                         Spacer(Modifier.width(8.dp))
-                        Text(text, color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560), modifier = Modifier.weight(1f))
+                        Text(text, color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560), modifier = Modifier.weight(1f))
                     }
                 }
                 if (device != null && !device.online) {
                     // 设备离线横幅：warning-soft 底 + warning 字 + 三角图标 —— 状态不只靠颜色
-                    Row(Modifier.fillMaxWidth().background(c.warningSoft).padding(horizontal = UmbraDimens.pagePadX, vertical = UmbraDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
-                        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f)
+                    Row(Modifier.fillMaxWidth().background(c.warningSoft).padding(horizontal = QuetailDimens.pagePadX, vertical = QuetailDimens.sp3), verticalAlignment = Alignment.CenterVertically) {
+                        QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f)
                         Spacer(Modifier.width(8.dp))
-                        Text(uiStr(R.string.chat_device_offlineHint), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560))
+                        Text(uiStr(R.string.chat_device_offlineHint), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560))
                     }
                 }
                 // 对话一块白面（342）：灰底托白面；输入栏也落在面里
@@ -544,8 +544,8 @@ fun ChatThreadPage(conv: String) {
                     LazyColumn(
                         Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) },
                         state = listState,
-                        contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp5, bottom = UmbraDimens.sp6),
-                        verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp4),
+                        contentPadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp5, bottom = QuetailDimens.sp6),
+                        verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp4),
                     ) {
                         if (history.show) item(key = "__history") { HistoryRow(history) }
                         // 首屏没拉到时不画空态：上面那一行的「加载失败 · 重试」才是这时该说的话
@@ -616,12 +616,12 @@ fun ChatThreadPage(conv: String) {
 /** 翻页那一行的四档：可点「查看更早的消息」/ 转圈「正在取更早的消息…」/ 不可点「没有更早的消息了」（不撤）/ 可点「加载失败 · 重试」。 */
 @Composable
 private fun HistoryRow(h: HistoryRowState) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val scope = rememberCoroutineScope()
-    Box(Modifier.fillMaxWidth().padding(vertical = UmbraDimens.sp3), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().padding(vertical = QuetailDimens.sp3), contentAlignment = Alignment.Center) {
         when {
             h.loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                UmbraSpinningIcon(UmbraIconPaths.spinnerArc, c.faint, 12.dp)
+                QuetailSpinningIcon(QuetailIconPaths.spinnerArc, c.faint, 12.dp)
                 Spacer(Modifier.width(6.dp))
                 Text(uiStr(R.string.s_b11c6ca5), color = c.faint, style = TextStyle(fontSize = 12.5.sp))
             }
@@ -629,11 +629,11 @@ private fun HistoryRow(h: HistoryRowState) {
             else -> {
                 val label = if (h.failed) uiStr(R.string.s_dadbf4c4) else uiStr(R.string.s_fe03ef9f)
                 // 胶囊仍 28，热区撑到 44 而不改行高
-                Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) {
+                Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) {
                     if (h.failed) ChatStore.retryHistory() else scope.launch { ChatStore.loadOlderHistory() }
                 }, contentAlignment = Alignment.Center) {
-                    Text(label, color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560),
-                        modifier = Modifier.height(28.dp).clip(RoundedCornerShape(50)).background(c.bg).border(UmbraDimens.borderW, c.border, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp))
+                    Text(label, color = c.muted, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560),
+                        modifier = Modifier.height(28.dp).clip(RoundedCornerShape(50)).background(c.bg).border(QuetailDimens.borderW, c.border, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp))
                 }
             }
         }
@@ -648,8 +648,8 @@ private fun HistoryRow(h: HistoryRowState) {
  */
 @Composable
 private fun EmptyState(isAssistant: Boolean, title: String, onChip: (String) -> Unit) {
-    val c = UmbraTheme.colors
-    val en = UmbraDateText.english
+    val c = QuetailTheme.colors
+    val en = QuetailDateText.english
     Column(Modifier.fillMaxWidth().padding(vertical = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 250.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val head = when {
@@ -662,15 +662,15 @@ private fun EmptyState(isAssistant: Boolean, title: String, onChip: (String) -> 
                 en -> "Say it in a sentence and ${Brand.displayNameEn} will take it from there."
                 else -> uiStr(R.string.s_17a0a0f3)
             }
-            Text(head, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560), textAlign = TextAlign.Center)
+            Text(head, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560), textAlign = TextAlign.Center)
             Text(sub, color = c.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.8.sp), textAlign = TextAlign.Center)
         }
         if (isAssistant) {
-            Spacer(Modifier.height(UmbraDimens.sp4))
+            Spacer(Modifier.height(QuetailDimens.sp4))
             val chips = if (en) listOf("Tidy up this week's meeting notes", "Jot something down") else listOf("整理这周的会议纪要", "记一句话")
             // 英文那两句长，一行放不下就折行。
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (t in chips) UmbraTagPill(t, false, { onChip(t) })
+                for (t in chips) QuetailTagPill(t, false, { onChip(t) })
             }
         }
     }
@@ -678,15 +678,15 @@ private fun EmptyState(isAssistant: Boolean, title: String, onChip: (String) -> 
 
 /** 刚跳到的那条闪一圈 orangeSoft（不闪的话滚过去了也不知道是哪一条）。 */
 @Composable
-private fun Modifier.halo(on: Boolean, mine: Boolean): Modifier = if (on) this.border(2.dp, UmbraTheme.colors.orangeSoft, bubbleShape(mine)) else this
+private fun Modifier.halo(on: Boolean, mine: Boolean): Modifier = if (on) this.border(2.dp, QuetailTheme.colors.orangeSoft, bubbleShape(mine)) else this
 
 @Composable
 private fun SenderHeader(icon: String, name: String, tint: Color) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
-        UmbraIcon(icon, tint, size = 12.dp)
+        QuetailIcon(icon, tint, size = 12.dp)
         Spacer(Modifier.width(5.dp))
-        Text(name, color = c.faint, style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
+        Text(name, color = c.faint, style = TextStyle(fontSize = 11.5.sp, fontWeight = QuetailType.weight560))
     }
 }
 
@@ -705,7 +705,7 @@ private fun BlockRow(
     onViewSingle: (String, String) -> Unit,
     onTakeover: (ChatBlock.Locate) -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     val notConnected = stringResource(R.string.chat_notConnected)
     fun offlineToast(sent: Boolean) { if (!sent) AppGraph.router.showToast(notConnected) }
@@ -713,7 +713,7 @@ private fun BlockRow(
         is ChatBlock.User -> UserBubble(b, contentW, flash, myMenu(b), onJump, isAssistant, title, queuedNote = if (b.queueState == "queued") queuedNote else null)
         is ChatBlock.Assistant -> Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             // 设备会话里左侧会同时出现秘书和设备两方的话，秘书这边也要标明身份
-            if (!isAssistant && com.geek.quetail.feature.bot.BotRules.botId(conv) == null && (b.text.isNotEmpty() || b.streaming)) SenderHeader(UmbraIconPaths.robot, uiStr(R.string.chat_conv_secretary), c.orange)
+            if (!isAssistant && com.geek.quetail.feature.bot.BotRules.botId(conv) == null && (b.text.isNotEmpty() || b.streaming)) SenderHeader(QuetailIconPaths.robot, uiStr(R.string.chat_conv_secretary), c.orange)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (b.trace.isNotEmpty()) TraceCard(b)
                 val duty = b.duty
@@ -752,7 +752,7 @@ private fun BlockRow(
                 }
                 // 停在半截的那条：气泡下一行小字（不在正文里加「（已中断）」）
                 if (b.interrupted && b.text.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
-                    UmbraIcon(UmbraIconPaths.stopSquare, c.faint, size = 12.dp, strokeWidth = 2f)
+                    QuetailIcon(QuetailIconPaths.stopSquare, c.faint, size = 12.dp, strokeWidth = 2f)
                     Spacer(Modifier.width(5.dp))
                     Text(stringResource(R.string.chat_interruptedNote), color = c.faint, style = TextStyle(fontSize = 11.5.sp))
                 }
@@ -761,19 +761,19 @@ private fun BlockRow(
                 if (b.citations.isNotEmpty() && !b.streaming) KbCitationChips(b.citations)
             }
         }
-        is ChatBlock.Image -> Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(start = UmbraDimens.sp5)) {
+        is ChatBlock.Image -> Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(start = QuetailDimens.sp5)) {
             // 上传中不挂菜单：它自带「取消上传」
             val menu = if (b.state != ImageState.Uploading && b.state != ImageState.AwaitingReceipt) imageMenu(b) else emptyList()
             ChatMenuBox(menu, Modifier.halo(flash, true)) { ImageBubble(b) { onOpenImage(b, it) } }
             when (b.state) {
-                ImageState.Uploading -> Row(Modifier.defaultMinSize(minHeight = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.chat_uploading, umbraMB(b.sentBytes), umbraMB(b.totalBytes)), color = c.faint, style = TextStyle(fontSize = 11.5.sp))
+                ImageState.Uploading -> Row(Modifier.defaultMinSize(minHeight = QuetailDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.chat_uploading, quetailMB(b.sentBytes), quetailMB(b.totalBytes)), color = c.faint, style = TextStyle(fontSize = 11.5.sp))
                     FailedAction(stringResource(R.string.chat_img_cancelUpload), FontWeight.Normal, c.muted) { onDropImages(b) }
                 }
                 // 送出去了、在等回执：这一档不给「取消上传」
                 ImageState.AwaitingReceipt -> Text(stringResource(R.string.chat_img_sending), color = c.faint, style = TextStyle(fontSize = 11.5.sp))
-                ImageState.Failed -> Row(Modifier.defaultMinSize(minHeight = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
-                    UmbraIcon(UmbraIconPaths.alertOctagon, c.dangerText, size = 14.dp, strokeWidth = 2f)
+                ImageState.Failed -> Row(Modifier.defaultMinSize(minHeight = QuetailDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
+                    QuetailIcon(QuetailIconPaths.alertOctagon, c.dangerText, size = 14.dp, strokeWidth = 2f)
                     Spacer(Modifier.width(6.dp))
                     Text(b.failReason.ifEmpty { stringResource(R.string.chat_uploadFailed) }, color = c.dangerText, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.weight(1f, fill = false))
                     // 钮跟着成因走：401 / 会话失效重发必然再失败 → 重新登录；存储满 → 去清理；其余重新发送
@@ -787,7 +787,7 @@ private fun BlockRow(
             }
         }
         is ChatBlock.Device -> Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            SenderHeader(UmbraIconPaths.monitor, title, c.faint)
+            SenderHeader(QuetailIconPaths.monitor, title, c.faint)
             PlainLeftBubble(b.text, c.deviceBubble, contentW, flash, botMenu(b.text, null, "device"))
         }
         is ChatBlock.Task -> ChatMenuBox(cardMenu("${b.goal}（${b.pct}%，${taskStatus(b.status).label}）${b.message}")) { TaskCard(b, conv) }
@@ -809,16 +809,16 @@ private fun BlockRow(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(c.chip)
                     .then(if (flash) Modifier.border(2.dp, c.orangeSoft, RoundedCornerShape(50)) else Modifier)
-                    .padding(horizontal = UmbraDimens.sp4, vertical = 6.dp),
+                    .padding(horizontal = QuetailDimens.sp4, vertical = 6.dp),
             ) {
                 Text(
-                    sw?.let { com.geek.quetail.feature.engine.EngineRules.switchCopy(it.reasonKind, it.fromLabel, it.toLabel, UmbraDateText.english) } ?: b.text,
+                    sw?.let { com.geek.quetail.feature.engine.EngineRules.switchCopy(it.reasonKind, it.fromLabel, it.toLabel, QuetailDateText.english) } ?: b.text,
                     color = c.faint, style = TextStyle(fontSize = 11.5.sp), textAlign = TextAlign.Center,
                 )
                 if (sw != null) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (UmbraDateText.english) "Switch log" else uiStr(R.string.chat_switch_record), color = c.muted,
+                        if (QuetailDateText.english) "Switch log" else uiStr(R.string.chat_switch_record), color = c.muted,
                         style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.defaultMinSize(minHeight = 44.dp).clickable(role = Role.Button) {
                             AppGraph.router.go(com.geek.quetail.navigation.Route.EngineSwitches(sw.id))
@@ -840,7 +840,7 @@ private fun BlockRow(
 /** 失败行里的行内文字动作：定尺 44 高（撑热区只能向留白借，不能向可点的东西借）。 */
 @Composable
 private fun FailedAction(title: String, weight: FontWeight, tint: Color, act: () -> Unit) {
-    Box(Modifier.height(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = act).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.height(QuetailDimens.tapMin).clickable(role = Role.Button, onClick = act).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
         Text(title, color = tint, style = TextStyle(fontSize = 12.5.sp, fontWeight = weight))
     }
 }
@@ -848,7 +848,7 @@ private fun FailedAction(title: String, weight: FontWeight, tint: Color, act: ()
 /** 我方气泡：宽度随内容，对侧留白 56；引用块进气泡顶部；发失败压到 .72，下面一行原因 + 动作。 */
 @Composable
 private fun UserBubble(u: ChatBlock.User, contentW: Dp, flash: Boolean, menu: List<ChatMenuItem>, onJump: (Long) -> Unit, isAssistant: Boolean, title: String, queuedNote: String? = null) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     val shape = bubbleShape(true)
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(start = BUBBLE_GUTTER)) {
@@ -859,13 +859,13 @@ private fun UserBubble(u: ChatBlock.User, contentW: Dp, flash: Boolean, menu: Li
             }
         }
         if (queuedNote != null && !u.failed) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp, end = 2.dp)) {
-            UmbraIcon(UmbraIconPaths.clock, c.faint, size = 12.dp, strokeWidth = 2f)
+            QuetailIcon(QuetailIconPaths.clock, c.faint, size = 12.dp, strokeWidth = 2f)
             Spacer(Modifier.width(4.dp))
             Text(queuedNote, color = c.faint, style = TextStyle(fontSize = 11.5.sp))
         }
-        if (u.failed) Row(Modifier.defaultMinSize(minHeight = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
+        if (u.failed) Row(Modifier.defaultMinSize(minHeight = QuetailDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
             // 原因照实分档，动作跟着分档：没连上给「重新发送 + 检查服务端」，服务端拒了只给重新发送
-            UmbraIcon(UmbraIconPaths.alertOctagon, c.dangerText, size = 14.dp, strokeWidth = 2f)
+            QuetailIcon(QuetailIconPaths.alertOctagon, c.dangerText, size = 14.dp, strokeWidth = 2f)
             Spacer(Modifier.width(6.dp))
             Text(stringResource(if (u.failure == SendFailure.Rejected) R.string.chat_sendFailed_rejected else R.string.chat_sendFailed_offline), color = c.dangerText, style = TextStyle(fontSize = 12.5.sp))
             FailedAction(ctx.getString(R.string.chat_menu_resend), FontWeight.SemiBold, c.danger) { ChatStore.resendFailed(u.id) }
@@ -877,7 +877,7 @@ private fun UserBubble(u: ChatBlock.User, contentW: Dp, flash: Boolean, menu: Li
 /** 气泡顶部的被引用块：chip 底 + 左 2 橙条，两行截断，点它回到原消息（没有 id 的不给点）。 */
 @Composable
 private fun QuotedBlock(q: ChatQuote, isAssistant: Boolean, title: String, onJump: (Long) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     val who = when (q.role) {
         "user" -> ctx.getString(R.string.chat_quoteMe)
@@ -901,7 +901,7 @@ private fun QuotedBlock(q: ChatQuote, isAssistant: Boolean, title: String, onJum
 /** 秘书气泡：三点 / Markdown 正文 / 流式光标；常显 32 停止钮（从对侧留白里扣，气泡可用宽度不变）。带表的消息让出留白。 */
 @Composable
 private fun AiBubble(a: ChatBlock.Assistant, contentW: Dp, flash: Boolean, menu: List<ChatMenuItem>) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     // 没有气泡了，正文占满整行；只有流式那颗停止钮需要从右侧留出位置
     val gutter = if (a.streaming) maxOf(0.dp, BUBBLE_GUTTER - STOP_D - 8.dp) else 0.dp
@@ -923,12 +923,12 @@ private fun AiBubble(a: ChatBlock.Assistant, contentW: Dp, flash: Boolean, menu:
         if (a.streaming) {
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.size(STOP_D, UmbraDimens.tapMin).clickable(role = Role.Button) { if (!ChatStore.cancelReply()) AppGraph.router.showToast(ctx.getString(R.string.chat_notConnected)) }
+                Modifier.size(STOP_D, QuetailDimens.tapMin).clickable(role = Role.Button) { if (!ChatStore.cancelReply()) AppGraph.router.showToast(ctx.getString(R.string.chat_notConnected)) }
                     .semantics { contentDescription = ctx.getString(R.string.chat_stopReply) },
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(STOP_D).clip(CircleShape).background(c.card).border(UmbraDimens.borderW, c.border, CircleShape), contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraIconPaths.stopSquare, c.muted, size = 13.dp, strokeWidth = 2f)
+                Box(Modifier.size(STOP_D).clip(CircleShape).background(c.card).border(QuetailDimens.borderW, c.border, CircleShape), contentAlignment = Alignment.Center) {
+                    QuetailIcon(QuetailIconPaths.stopSquare, c.muted, size = 13.dp, strokeWidth = 2f)
                 }
             }
         }
@@ -938,7 +938,7 @@ private fun AiBubble(a: ChatBlock.Assistant, contentW: Dp, flash: Boolean, menu:
 /** 设备气泡：fill 区分说话人（秘书和设备都在左侧，不换色分不出哪句是谁说的）。 */
 @Composable
 private fun PlainLeftBubble(text: String, fill: Color, contentW: Dp, flash: Boolean, menu: List<ChatMenuItem>) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val hasTable = remember(text) { ChatTableRules.hasTable(text) }
     val release = if (hasTable) BUBBLE_GUTTER else 0.dp
     val shape = bubbleShape(false)
@@ -951,17 +951,17 @@ private fun PlainLeftBubble(text: String, fill: Color, contentW: Dp, flash: Bool
 /** 只读态的底栏：直接说明原因并给一个「去打开」的真实入口（不是把输入框置灰）。 */
 @Composable
 private fun ReadOnlyBar(deviceId: String?) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     // 输入栏落在对话那块白面里（342），顶上一条细线跟正文分开
     Column(Modifier.fillMaxWidth().background(c.card)) {
-        Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(c.borderSoft))
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp4, bottom = UmbraDimens.sp5), verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(UmbraIconPaths.lock, c.faint, size = 16.dp)
+        Box(Modifier.fillMaxWidth().height(QuetailDimens.hairline).background(c.borderSoft))
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp4, bottom = QuetailDimens.sp5), verticalAlignment = Alignment.CenterVertically) {
+            QuetailIcon(QuetailIconPaths.lock, c.faint, size = 16.dp)
             Spacer(Modifier.width(10.dp))
             Text(uiStr(R.string.s_69a57ea8), color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 19.4.sp), modifier = Modifier.weight(1f))
             Spacer(Modifier.width(10.dp))
-            Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { deviceId?.let { AppGraph.router.go(Route.DeviceDetail(it)) } }, contentAlignment = Alignment.Center) {
-                Text(uiStr(R.string.s_93daa7df), color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+            Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { deviceId?.let { AppGraph.router.go(Route.DeviceDetail(it)) } }, contentAlignment = Alignment.Center) {
+                Text(uiStr(R.string.s_93daa7df), color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = QuetailType.weight560))
             }
         }
     }
@@ -980,19 +980,19 @@ private fun Composer(
     onFocusChanged: (Boolean) -> Unit, onVoiceMode: (Boolean) -> Unit, onQuickVoice: (Boolean) -> Unit,
     canRecord: () -> Boolean, zoneAt: (Offset) -> HoldRecorder.Zone, finish: (HoldRecorder.Result) -> Unit, sendPending: () -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     val focusManager = LocalFocusManager.current
     // 输入栏落在对话那块白面里（342），顶上一条细线跟正文分开
     Column(Modifier.fillMaxWidth().background(c.card)) {
-        Box(Modifier.fillMaxWidth().height(UmbraDimens.hairline).background(c.borderSoft))
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = UmbraDimens.sp4, end = UmbraDimens.sp4, top = 8.dp, bottom = 10.dp)) {
+        Box(Modifier.fillMaxWidth().height(QuetailDimens.hairline).background(c.borderSoft))
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = QuetailDimens.sp4, end = QuetailDimens.sp4, top = 8.dp, bottom = 10.dp)) {
             ideaBanner?.let { banner ->
                 Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(10.dp)).background(c.orangeSoft).padding(horizontal = 11.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    UmbraIcon(UmbraIconPaths.bulb, c.orangeText, size = 14.dp)
+                    QuetailIcon(QuetailIconPaths.bulb, c.orangeText, size = 14.dp)
                     Spacer(Modifier.width(8.dp))
                     Text(banner, color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp), modifier = Modifier.weight(1f))
-                    Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { ChatStore.ideaBanner.value = null }.padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { ChatStore.ideaBanner.value = null }.padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
                         Text(uiStr(R.string.kb_reject_ok), color = c.orangeText, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold))
                     }
                 }
@@ -1001,9 +1001,9 @@ private fun Composer(
             if (pending.isNotEmpty()) PendingStrip(pending, onPending, pendingTier, onTier, pendingOrigin, onOrigin, onAdd)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // 「+」：36 圆钮，热区 44（透明外框底对齐撑触达区）
-                Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onAdd).semantics { contentDescription = ctx.getString(R.string.chat_attach_add) }, contentAlignment = Alignment.BottomCenter) {
-                    Box(Modifier.size(36.dp).clip(CircleShape).background(c.card).border(UmbraDimens.borderW, c.border, CircleShape), contentAlignment = Alignment.Center) {
-                        UmbraIcon(UmbraIconPaths.plus, c.muted, size = 19.dp)
+                Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onAdd).semantics { contentDescription = ctx.getString(R.string.chat_attach_add) }, contentAlignment = Alignment.BottomCenter) {
+                    Box(Modifier.size(36.dp).clip(CircleShape).background(c.card).border(QuetailDimens.borderW, c.border, CircleShape), contentAlignment = Alignment.Center) {
+                        QuetailIcon(QuetailIconPaths.plus, c.muted, size = 19.dp)
                     }
                 }
                 Box(Modifier.weight(1f).padding(bottom = 4.dp)) {
@@ -1058,11 +1058,11 @@ private fun Composer(
 /** 输入框上方的引用条：左 2 橙竖条 +「引用 我 / 秘书」+ 摘要两行截断 + ×（22 宽 × 44 高热区）。 */
 @Composable
 private fun QuoteBar(q: ChatQuote, quoteWho: (String) -> String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     val shape = RoundedCornerShape(11.dp)
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 2.dp).padding(bottom = 8.dp).clip(shape).background(c.card).border(UmbraDimens.borderW, c.borderSoft, shape)
+        Modifier.fillMaxWidth().padding(horizontal = 2.dp).padding(bottom = 8.dp).clip(shape).background(c.card).border(QuetailDimens.borderW, c.borderSoft, shape)
             .height(androidx.compose.foundation.layout.IntrinsicSize.Min),
     ) {
         Box(Modifier.width(2.dp).fillMaxHeight().background(c.orange))
@@ -1072,8 +1072,8 @@ private fun QuoteBar(q: ChatQuote, quoteWho: (String) -> String) {
                 Text(q.text, color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.75.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(9.dp))
-            Box(Modifier.size(22.dp, UmbraDimens.tapMin).clickable(role = Role.Button) { ChatStore.quote.value = null }.semantics { contentDescription = ctx.getString(R.string.chat_quoteClear) }, contentAlignment = Alignment.TopCenter) {
-                Box(Modifier.size(22.dp).clip(CircleShape).background(c.chip), contentAlignment = Alignment.Center) { UmbraIcon(UmbraIconPaths.x, c.muted, size = 11.dp, strokeWidth = 2.4f) }
+            Box(Modifier.size(22.dp, QuetailDimens.tapMin).clickable(role = Role.Button) { ChatStore.quote.value = null }.semantics { contentDescription = ctx.getString(R.string.chat_quoteClear) }, contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.size(22.dp).clip(CircleShape).background(c.chip), contentAlignment = Alignment.Center) { QuetailIcon(QuetailIconPaths.x, c.muted, size = 11.dp, strokeWidth = 2.4f) }
             }
         }
     }
@@ -1082,12 +1082,12 @@ private fun QuoteBar(q: ChatQuote, quoteWho: (String) -> String) {
 /** 文字输入框：芯片 + 1–4 行。没有「发送」键盘动作 —— 多行输入框里回车是换行，发送统一走右边那颗钮。 */
 @Composable
 private fun InputField(isAssistant: Boolean, title: String, draft: String, chip: SlashAction?, focus: FocusRequester, onFocusChanged: (Boolean) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(18.dp)
     val placeholder = chip?.params ?: if (isAssistant) uiStr(R.string.chat_input_hint) else uiStr(R.string.chat_input_hint_title, title)
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 36.dp).clip(shape).background(c.card).border(UmbraDimens.borderW, c.border, shape)
-            .padding(start = UmbraDimens.sp4, end = 6.dp, top = 5.dp, bottom = 5.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 36.dp).clip(shape).background(c.card).border(QuetailDimens.borderW, c.border, shape)
+            .padding(start = QuetailDimens.sp4, end = 6.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         chip?.let { SlashChip(it) { ChatStore.chipAction.value = null }; Spacer(Modifier.width(7.dp)) }
@@ -1109,13 +1109,13 @@ private fun InputField(isAssistant: Boolean, title: String, draft: String, chip:
 /** 「按住 说话」：按下开录，拖动时按落区换提示，松手按落区收尾。没麦克风权限先要权限。 */
 @Composable
 private fun HoldBar(rec: HoldRecorder, speechOk: Boolean, canRecord: () -> Boolean, zoneAt: (Offset) -> HoldRecorder.Zone, finish: (HoldRecorder.Result) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(18.dp)
     var coords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val fg = if (rec.active) c.orangeText else if (speechOk) c.muted else c.faint
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 36.dp).clip(shape).background(if (rec.active) c.orangeSoft else c.card)
-            .border(UmbraDimens.borderW, if (rec.active) c.orange else c.border, shape)
+            .border(QuetailDimens.borderW, if (rec.active) c.orange else c.border, shape)
             .onGloballyPositioned { coords = it }
             .pointerInput(speechOk) {
                 awaitEachGesture {
@@ -1138,24 +1138,24 @@ private fun HoldBar(rec: HoldRecorder, speechOk: Boolean, canRecord: () -> Boole
             },
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
-        UmbraIcon(UmbraIconPaths.mic, fg, size = 16.dp)
+        QuetailIcon(QuetailIconPaths.mic, fg, size = 16.dp)
         Spacer(Modifier.width(7.dp))
-        Text(if (rec.active) uiStr(R.string.s_87daa4d1) else if (speechOk) uiStr(R.string.s_087e83cf) else NO_SPEECH, color = fg, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560))
+        Text(if (rec.active) uiStr(R.string.s_87daa4d1) else if (speechOk) uiStr(R.string.s_087e83cf) else NO_SPEECH, color = fg, style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560))
     }
 }
 
 /** 右侧按钮三态：语音态 = 键盘；有草稿或待发的图 = 发送；都没有 = 麦克风（没有系统语音识别服务时置灰）。 */
 @Composable
 private fun RightButton(voiceMode: Boolean, hasDraft: Boolean, speechOk: Boolean, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
-    val icon = if (voiceMode) UmbraIconPaths.keyboard else if (hasDraft) UmbraIconPaths.send else UmbraIconPaths.mic
+    val c = QuetailTheme.colors
+    val icon = if (voiceMode) QuetailIconPaths.keyboard else if (hasDraft) QuetailIconPaths.send else QuetailIconPaths.mic
     val bg = if (voiceMode) c.orangeSoft else if (hasDraft) c.orange else c.chip
     val fg = if (voiceMode) c.orangeText else if (hasDraft) c.onAccent else if (speechOk) c.muted else c.faint
     val bc = if (voiceMode || hasDraft) c.orange else c.border
     val label = if (voiceMode) uiStr(R.string.s_d397f1ad) else if (hasDraft) uiStr(R.string.operate_locate_sendFeedback) else uiStr(R.string.chat_attach_voice)
-    Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.size(36.dp).clip(CircleShape).background(bg).border(UmbraDimens.borderW, bc, CircleShape), contentAlignment = Alignment.Center) {
-            UmbraIcon(icon, fg, size = 19.dp, strokeWidth = if (hasDraft && !voiceMode) 2.4f else 1.9f)
+    Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(bg).border(QuetailDimens.borderW, bc, CircleShape), contentAlignment = Alignment.Center) {
+            QuetailIcon(icon, fg, size = 19.dp, strokeWidth = if (hasDraft && !voiceMode) 2.4f else 1.9f)
         }
     }
 }

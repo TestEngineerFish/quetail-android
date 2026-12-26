@@ -1,4 +1,4 @@
-// 保险箱 · 记录编辑（iOS VaultViews.swift:1565 `UmbraVaultEditView` + VaultNodeViews.swift `VaultNodeEditor`）。
+// 保险箱 · 记录编辑（iOS VaultViews.swift:1565 `QuetailVaultEditView` + VaultNodeViews.swift `VaultNodeEditor`）。
 //
 // ⒠ 自动保存：停手 900ms 落一笔，离开前把没落的那笔落掉；左上是返回箭头不是「取消」——
 // 自动保存与「取消」不能共存（一颗撤不回任何东西的「取消」比没有它更糟）。
@@ -48,18 +48,18 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSwitch
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSwitch
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -91,7 +91,7 @@ internal fun VaultEditContent(id: String?) {
     val st by VaultStore.state.collectAsState()
     if (st.tree != null) { VaultTreeEditContent(id); return }
     val router = AppGraph.router
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val d = remember(id) { EditDraft(id) }
     val existing = (id ?: d.newId.takeIf { d.savedAt != null })?.let { rid -> st.items.firstOrNull { it.id == rid } }
 
@@ -146,11 +146,11 @@ internal fun VaultEditContent(id: String?) {
         }
     }
 
-    UmbraScreen(
+    QuetailScreen(
         title = if (id == null) uiStr(R.string.s_aad72177) else uiStr(R.string.s_a9c73c0a),
         onBack = { router.back() },
         // 「保存」留着但降为次级（字重 400）：返回本身就是一次写入，这颗只是「现在就存」。
-        actions = { UmbraTopBarText(uiStr(R.string.common_save), { AppGraph.scope.launch { flush() } }) },
+        actions = { QuetailTopBarText(uiStr(R.string.common_save), { AppGraph.scope.launch { flush() } }) },
     ) {
         item("title") {
             // 标题是**一行大标题，不是一个字段**：19/650、无边框、占位「未命名记录」。
@@ -166,9 +166,9 @@ internal fun VaultEditContent(id: String?) {
         item("slot") { AutosaveSlot(d.sv, d.savedAt) { AppGraph.scope.launch { flush() } } }
         if (d.canvas) {
             item("fav") {
-                Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
                     Text(uiStr(R.string.s_d07cee78), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
-                    UmbraSwitch(d.favorite, { d.favorite = it; touchDraft() })
+                    QuetailSwitch(d.favorite, { d.favorite = it; touchDraft() })
                 }
             }
             d.nodes.forEachIndexed { i, n ->
@@ -181,12 +181,12 @@ internal fun VaultEditContent(id: String?) {
         } else {
             item("group") {
                 VaultRowsCard(rows = listOf {
-                    Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.rowMinH).clickable { pickGroup(d.typeId) { d.typeId = it; touchDraft() } }.padding(horizontal = 14.dp),
+                    Row(Modifier.fillMaxWidth().heightIn(min = QuetailDimens.rowMinH).clickable { pickGroup(d.typeId) { d.typeId = it; touchDraft() } }.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(uiStr(R.string.vault_groups_title), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
                         Text(st.types.firstOrNull { it.id == d.typeId }?.let { VaultSeedNames.typeDisplay(it.name) } ?: uiStr(R.string.vaulth_ungrouped), color = c.muted, style = TextStyle(fontSize = 14.sp))
                         Spacer(Modifier.width(6.dp))
-                        UmbraIcon(com.geek.quetail.designsystem.UmbraIconPaths.chevronRight, c.faint, size = 16.dp)
+                        QuetailIcon(com.geek.quetail.designsystem.QuetailIconPaths.chevronRight, c.faint, size = 16.dp)
                     }
                 })
             }
@@ -201,15 +201,15 @@ internal fun VaultEditContent(id: String?) {
             item("add") {
                 val shape = RoundedCornerShape(11.dp)
                 Box(Modifier.fillMaxWidth().height(48.dp).clip(shape).border(1.dp, c.border, shape).clickable {
-                    UmbraChoice.present(
+                    QuetailChoice.present(
                         title = uiStr(R.string.s_4e9017ca),
                         items = VaultBlockKind.all.map { (t, n) ->
-                        UmbraChoiceItem(n) { d.blocks = d.blocks + VaultBlockKind.make(t); touchDraft() }
+                        QuetailChoiceItem(n) { d.blocks = d.blocks + VaultBlockKind.make(t); touchDraft() }
                     },
                         subtitle = uiStr(R.string.vedit_att_note),
                     )
                 }, contentAlignment = Alignment.Center) {
-                    Text(uiStr(R.string.s_4e9017ca), color = c.orangeText, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560))
+                    Text(uiStr(R.string.s_4e9017ca), color = c.orangeText, style = TextStyle(fontSize = 15.5.sp, fontWeight = QuetailType.weight560))
                 }
             }
             item("attNote") { VaultNote(uiStr(R.string.s_90af0e69)) }
@@ -218,8 +218,8 @@ internal fun VaultEditContent(id: String?) {
         if (existing != null) {
             item("delete") {
                 val shape = RoundedCornerShape(11.dp)
-                Box(Modifier.fillMaxWidth().height(48.dp).clip(shape).border(UmbraDimens.borderW, c.danger, shape).clickable {
-                    router.confirm(UmbraAlert(
+                Box(Modifier.fillMaxWidth().height(48.dp).clip(shape).border(QuetailDimens.borderW, c.danger, shape).clickable {
+                    router.confirm(QuetailAlert(
                         title = uiStr(R.string.vedit_delete_title, existing.title), message = VaultRecordCopy.DELETE_BODY,
                         confirmLabel = VaultRecordCopy.DELETE_LABEL, destructive = true,
                     ) {
@@ -229,7 +229,7 @@ internal fun VaultEditContent(id: String?) {
                         router.showToast(uiStr(R.string.reminder_moved_to_trash))
                     })
                 }, contentAlignment = Alignment.Center) {
-                    Text(VaultRecordCopy.DELETE_LABEL, color = c.dangerText, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560))
+                    Text(VaultRecordCopy.DELETE_LABEL, color = c.dangerText, style = TextStyle(fontSize = 15.5.sp, fontWeight = QuetailType.weight560))
                 }
             }
         }
@@ -237,13 +237,13 @@ internal fun VaultEditContent(id: String?) {
 }
 
 private fun pickGroup(cur: String, onPick: (String) -> Unit) {
-    UmbraChoice.present(title = uiStr(R.string.vault_groups_title), items = VaultStore.s.types.map { t -> UmbraChoiceItem(VaultSeedNames.typeDisplay(t.name), checked = t.id == cur) { onPick(t.id) } })
+    QuetailChoice.present(title = uiStr(R.string.vault_groups_title), items = VaultStore.s.types.map { t -> QuetailChoiceItem(VaultSeedNames.typeDisplay(t.name), checked = t.id == cur) { onPick(t.id) } })
 }
 
 /** ⒠ 那一个槽：四态共用这一格；「现在就存」/「重试」只在真有未写入的改动（或没存上）时出现。 */
 @Composable
 internal fun AutosaveSlot(sv: VaultSaveState, savedAt: Long?, onAction: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     // 「刚刚」要自己会老：每 30 秒重算一次相对时间。
     LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() } }
@@ -254,10 +254,10 @@ internal fun AutosaveSlot(sv: VaultSaveState, savedAt: Long?, onAction: () -> Un
         val act = slot.action
         if (act != null) {
             Spacer(Modifier.width(7.dp))
-            Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onAction), contentAlignment = Alignment.Center) {
+            Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onAction), contentAlignment = Alignment.Center) {
                 val shape = RoundedCornerShape(7.dp)
                 Text(act.label, color = if (act.danger) c.dangerText else c.muted, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
-                    modifier = Modifier.border(UmbraDimens.borderW, if (act.danger) c.danger else c.border, shape).padding(horizontal = 9.dp, vertical = 3.dp))
+                    modifier = Modifier.border(QuetailDimens.borderW, if (act.danger) c.danger else c.border, shape).padding(horizontal = 9.dp, vertical = 3.dp))
             }
         }
     }
@@ -266,8 +266,8 @@ internal fun AutosaveSlot(sv: VaultSaveState, savedAt: Long?, onAction: () -> Un
 /** 一个可编辑的字段：标签 + 输入框（单行可带「生成」，多行最小高 88）。 */
 @Composable
 internal fun EditField(label: String, value: String, mono: Boolean = false, secure: Boolean = false, multiline: Boolean = false, onChange: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-        UmbraFieldLabel(label)
+    Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+        QuetailFieldLabel(label)
         // 密码用明文输入框：编辑时看不见自己在打什么最容易出错（真正要遮的是详情页的展示）。长按复制由外框改道走敏感剪贴板。
         if (multiline) VaultInput(value, onChange, mono = mono, onCard = false, singleLine = false, height = 88.dp)
         else VaultInput(value, onChange, mono = mono, onCard = false, height = 44.dp,
@@ -278,18 +278,18 @@ internal fun EditField(label: String, value: String, mono: Boolean = false, secu
 /** 旧记录的一个控件块编辑器。卡头一颗「⋯」，三项与 PC 逐字同源（上移 / 下移 / 删除这个控件，后者不过二次确认）。 */
 @Composable
 private fun BlockEditor(b: VBlock, idx: Int, count: Int, onChange: (VBlock) -> Unit, onMove: (Int) -> Unit, onRemove: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var menu by remember { mutableStateOf(false) }
     fun str(k: String) = b.data[k].vString
     fun setStr(k: String, v: String) = onChange(b.copy(data = b.data + (k to js(v))))
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(VaultBlockKind.icon(b.type), c.faint, size = 14.dp)
+            QuetailIcon(VaultBlockKind.icon(b.type), c.faint, size = 14.dp)
             Spacer(Modifier.width(7.dp))
-            UmbraFieldLabel(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: VaultBlockKind.name(b.type), Modifier.weight(1f))
+            QuetailFieldLabel(b.label?.let { VaultSeedNames.blockLabelDisplay(b.type, it) } ?: VaultBlockKind.name(b.type), Modifier.weight(1f))
             Box {
-                Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { menu = true }, contentAlignment = Alignment.Center) {
-                    UmbraIcon(UmbraExtraIcons.more, c.faint, size = 18.dp, contentDescription = uiStr(R.string.common_more))
+                Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { menu = true }, contentAlignment = Alignment.Center) {
+                    QuetailIcon(QuetailExtraIcons.more, c.faint, size = 18.dp, contentDescription = uiStr(R.string.common_more))
                 }
                 DropdownMenu(menu, { menu = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                     DropdownMenuItem({ Text(VaultRecordCopy.BLOCK_MENU[0], color = if (idx > 0) c.text else c.faint) }, { menu = false; onMove(-1) }, enabled = idx > 0)
@@ -305,9 +305,9 @@ private fun BlockEditor(b: VBlock, idx: Int, count: Int, onChange: (VBlock) -> U
                         EditField(uiStr(R.string.s_90138491), str("username"), mono = true) { setStr("username", it) }
                         EditField(uiStr(R.string.s_c839a8ff), str("password"), mono = true, secure = true) { setStr("password", it) }
                         EditField(uiStr(R.string.s_33fa921b), str("url"), mono = true) { setStr("url", it) }
-                        Row(Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin), verticalAlignment = Alignment.CenterVertically) {
                             Text(uiStr(R.string.s_2b08e656), color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
-                            UmbraSwitch(b.data["otp"].vBool, { onChange(b.copy(data = b.data + ("otp" to jb(it)))) })
+                            QuetailSwitch(b.data["otp"].vBool, { onChange(b.copy(data = b.data + ("otp" to jb(it)))) })
                         }
                     }
                     "images", "files" -> {
@@ -325,7 +325,7 @@ private fun BlockEditor(b: VBlock, idx: Int, count: Int, onChange: (VBlock) -> U
 /** 一个节点的输入：只改值（text 正文、acct 五个字段、table 单元格）；img / file 只说一句「在电脑上管理」。 */
 @Composable
 internal fun NodeEditor(node: VNode, onChange: (VNode) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     fun str(k: String) = node.data[k].vString
     fun setStr(k: String, v: String) = onChange(node.copy(data = node.data + (k to js(v))))
     NodeShell(node, null) {
@@ -356,11 +356,11 @@ internal fun NodeEditor(node: VNode, onChange: (VNode) -> Unit) {
 
 @Composable
 private fun MentionLocked(label: String, raw: String) {
-    val c = UmbraTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-        UmbraFieldLabel(label)
+    val c = QuetailTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+        QuetailFieldLabel(label)
         Text(VaultMentionRules.plainTextOffline(raw), color = c.muted, style = TextStyle(fontSize = 15.sp),
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(c.bg).padding(10.dp))
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(QuetailDimens.radiusControl)).background(c.bg).padding(10.dp))
         Text(uiStr(R.string.s_d49bd24b), color = c.faint, style = TextStyle(fontSize = 12.sp))
     }
 }
@@ -368,7 +368,7 @@ private fun MentionLocked(label: String, raw: String) {
 /** 表格编辑：行按列数补齐；带 @ 引用的格子只读；行列增删在电脑上。 */
 @Composable
 internal fun TableEditor(node: VNode, onChange: (VNode) -> Unit, focusCell: Pair<Int, Int>? = null) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val cols = node.data["cols"].vStrings
     if (cols.isEmpty()) { Text(uiStr(R.string.s_76ffb3d9), color = c.muted, style = TextStyle(fontSize = 13.sp)); return }
     val rows = VaultInlineEditRules.paddedRows((node.data["rows"].vArray ?: emptyList()).map { it.vStrings }, cols.size)
@@ -376,21 +376,21 @@ internal fun TableEditor(node: VNode, onChange: (VNode) -> Unit, focusCell: Pair
     // 原来 chip 底 + 右上 9 的锁太弱，chip 叠在输入框上看不出来）。锁放在输入框的 trailing 槽里，文字自然让出锁的位置。这里只改格子的字，set 原样带回。
     val mask = VaultTableMask.of(node)
     val lock: @Composable () -> Unit = {
-        UmbraIcon(com.geek.quetail.designsystem.UmbraIconPaths.lock, c.muted, size = 12.dp, strokeWidth = 2f,
+        QuetailIcon(com.geek.quetail.designsystem.QuetailIconPaths.lock, c.muted, size = 12.dp, strokeWidth = 2f,
             modifier = Modifier.padding(start = 6.dp), contentDescription = uiStr(R.string.vedit_secret_cell))
     }
     // 查看态双击哪一格进来，焦点就落在哪一格；从卡头小笔进来时不抢焦。
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(focusCell) { if (focusCell != null) runCatching { focusRequester.requestFocus() } }
     Column(Modifier.horizontalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (col in cols) UmbraFieldLabel(VaultSeedNames.tableColDisplay(col), Modifier.width(140.dp)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (col in cols) QuetailFieldLabel(VaultSeedNames.tableColDisplay(col), Modifier.width(140.dp)) }
         rows.forEachIndexed { ri, row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { ci, v ->
                     val secret = mask.secret(ri, ci)
                     Box(Modifier.width(140.dp)) {
                         if (!VaultInlineEditRules.canEditCell(v)) {
-                            Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(if (secret) c.track else c.bg).padding(10.dp),
+                            Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(QuetailDimens.radiusControl)).background(if (secret) c.track else c.bg).padding(10.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Text(VaultMentionRules.plainTextOffline(v), color = c.muted, style = TextStyle(fontSize = 14.sp), maxLines = 1, modifier = Modifier.weight(1f))
                                 if (secret) lock()

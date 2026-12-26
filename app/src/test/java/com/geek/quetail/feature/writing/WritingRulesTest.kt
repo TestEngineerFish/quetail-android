@@ -4,7 +4,7 @@ import com.geek.quetail.navigation.Route
 import com.geek.quetail.navigation.Tab
 import com.geek.quetail.navigation.needsLogin
 import com.geek.quetail.navigation.tab
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -120,7 +120,7 @@ class WritingRulesTest {
 
     /** 只有真的产出文章才开放阅读，阶段未知不能伪报完成。 */
     @Test fun jobAndDecoding() {
-        val result = UmbraJson.decodeFromString<WritingJobs>(
+        val result = QuetailJson.decodeFromString<WritingJobs>(
             """{"items":[{"task_id":"id","topic":"主题","stage":"review","article_id":"","revision":0,"online":false}]}""")
         val job = result.items.single()
         assertTrue(job.running)

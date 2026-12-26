@@ -38,26 +38,26 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDropdown
-import com.geek.quetail.designsystem.UmbraDropdownItem
-import com.geek.quetail.designsystem.UmbraErrorStrip
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraSettingRow
-import com.geek.quetail.designsystem.UmbraSettingRowView
-import com.geek.quetail.designsystem.UmbraTextField
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDropdown
+import com.geek.quetail.designsystem.QuetailDropdownItem
+import com.geek.quetail.designsystem.QuetailErrorStrip
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailSettingRow
+import com.geek.quetail.designsystem.QuetailSettingRowView
+import com.geek.quetail.designsystem.QuetailTextField
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
 import com.geek.quetail.feature.engine.EngineSummary
 import com.geek.quetail.feature.me.DevicesStore
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.ApiResult
 import kotlinx.coroutines.launch
 
@@ -100,14 +100,14 @@ object BotDraft {
 /** 状态点：在线绿 / 离线灰。状态不只靠颜色——旁边一定有「在线 / 离线」文字（S15）。 */
 @Composable
 fun StatusDot(online: Boolean, modifier: Modifier = Modifier) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Box(modifier.size(8.dp).clip(CircleShape).background(if (online) c.success else c.faint))
 }
 
 /** S15 列表第二行：状态点 + 在线 / 离线（离线后接排队数）。Bot 管理列表与聊天列表共用。 */
 @Composable
 fun BotStatusLine(bot: Bot) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         StatusDot(BotRules.online(bot))
         Spacer(Modifier.width(5.dp))
@@ -118,19 +118,19 @@ fun BotStatusLine(bot: Bot) {
 /** S12：Bot 管理列表。第二行是在线状态（S15），不再报三档异常。 */
 @Composable
 fun BotListScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val bots by BotStore.bots.collectAsState()
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { BotStore.load() }
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.bot_title), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; BotStore.load(); refreshing = false } },
-        actions = { com.geek.quetail.designsystem.UmbraTopBarText(uiStr(R.string.common_new), { BotDraft.start(null); router.go(Route.BotEdit(null)) }, strong = true) },
+        actions = { com.geek.quetail.designsystem.QuetailTopBarText(uiStr(R.string.common_new), { BotDraft.start(null); router.go(Route.BotEdit(null)) }, strong = true) },
     ) {
         item(key = "list") {
             Column {
-                UmbraGroupCard {
+                QuetailGroupCard {
                     val rows = bots.orEmpty()
                     if (rows.isEmpty()) Text(uiStr(R.string.bot_empty), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     rows.forEachIndexed { i, bot ->
@@ -168,7 +168,7 @@ fun BotListScreen() {
 
 /** 删除 Bot 的二次确认（删记录不能撤销）；聊天列表与 Bot 管理共用这一份，避免两处口径漂移。 */
 internal fun confirmDeleteBot(bot: Bot) {
-    router.confirm(UmbraAlert(
+    router.confirm(QuetailAlert(
         title = uiStr(R.string.bot_delete_q, bot.name),
         message = uiStr(R.string.bot_delete_body),
         confirmLabel = uiStr(R.string.chat_menu_delete), cancelLabel = uiStr(R.string.common_cancel), destructive = true,
@@ -179,16 +179,16 @@ internal fun confirmDeleteBot(bot: Bot) {
     })
 }
 
-/** 行尾「⋯」小菜单（表单行 / 列表行用；顶栏的 UmbraMoreMenu 是顶栏件，行内用这个）。 */
+/** 行尾「⋯」小菜单（表单行 / 列表行用；顶栏的 QuetailMoreMenu 是顶栏件，行内用这个）。 */
 @Composable
 private fun RowMenu(items: List<Pair<String, () -> Unit>>, danger: Pair<String, () -> Unit>? = null) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var open by remember { mutableStateOf(false) }
     Box {
         Text("⋯", color = c.muted, style = TextStyle(fontSize = 18.sp), modifier = Modifier.clickable { open = true }.padding(horizontal = 8.dp, vertical = 2.dp))
-        UmbraDropdown(expanded = open, onDismiss = { open = false }) {
-            items.forEach { (label, act) -> UmbraDropdownItem(label) { open = false; act() } }
-            danger?.let { (label, act) -> UmbraDropdownItem(label, danger = true) { open = false; act() } }
+        QuetailDropdown(expanded = open, onDismiss = { open = false }) {
+            items.forEach { (label, act) -> QuetailDropdownItem(label) { open = false; act() } }
+            danger?.let { (label, act) -> QuetailDropdownItem(label, danger = true) { open = false; act() } }
         }
     }
 }
@@ -196,7 +196,7 @@ private fun RowMenu(items: List<Pair<String, () -> Unit>>, danger: Pair<String, 
 /** S14：新建与设置共用一张表单，三组图 + 底部创建 / 保存钮（缺项在钮上方 RowHint，不弹窗）。 */
 @Composable
 fun BotEditScreen(id: String?) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val bots by BotStore.bots.collectAsState()
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
@@ -220,27 +220,27 @@ fun BotEditScreen(id: String?) {
             }
         }
     }
-    UmbraScreen(
+    QuetailScreen(
         title = if (id == null) uiStr(R.string.bot_new) else uiStr(R.string.bot_settings_title), onBack = { BotDraft.resetIfLeaving(); router.back() },
     ) {
-        error?.let { item(key = "err") { UmbraErrorStrip(it, tone = UmbraTone.Warning) } }
+        error?.let { item(key = "err") { QuetailErrorStrip(it, tone = QuetailTone.Warning) } }
         // ── 基本 ──
         item(key = "base") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column {
-                    UmbraSectionLabel(uiStr(R.string.bot_basic))
+                    QuetailSectionLabel(uiStr(R.string.bot_basic))
                     Spacer(Modifier.height(6.dp))
-                    UmbraGroupCard {
+                    QuetailGroupCard {
                         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                             Text(uiStr(R.string.reminder_place_name), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
                             Spacer(Modifier.height(4.dp))
-                            UmbraTextField(BotDraft.name, { BotDraft.name = it }, placeholder = uiStr(R.string.bot_name_eg))
+                            QuetailTextField(BotDraft.name, { BotDraft.name = it }, placeholder = uiStr(R.string.bot_name_eg))
                         }
                         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                             Text(uiStr(R.string.bot_job), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
                             Spacer(Modifier.height(4.dp))
-                            UmbraTextField(BotDraft.roleDesc, { BotDraft.roleDesc = it }, placeholder = uiStr(R.string.bot_job_hint), singleLine = false, minHeight = 76.dp)
+                            QuetailTextField(BotDraft.roleDesc, { BotDraft.roleDesc = it }, placeholder = uiStr(R.string.bot_job_hint), singleLine = false, minHeight = 76.dp)
                         }
                     }
                 }
@@ -249,12 +249,12 @@ fun BotEditScreen(id: String?) {
         // ── 在哪干活 ──
         item(key = "where") {
             Column {
-                UmbraSectionLabel(uiStr(R.string.bot_where))
+                QuetailSectionLabel(uiStr(R.string.bot_where))
                 Spacer(Modifier.height(6.dp))
-                UmbraGroupCard {
+                QuetailGroupCard {
                     // 电脑：新建可选（只列在线的）；建后不可改——PATCH 不收 device_id
                     if (id == null) {
-                        UmbraSettingRowView(UmbraSettingRow(
+                        QuetailSettingRowView(QuetailSettingRow(
                             uiStr(R.string.bot_device), sub = BotDraft.deviceName.ifEmpty { uiStr(R.string.bot_pick_device) }, chevron = true,
                             action = { DevicesStore.load(); router.go(Route.BotDevicePicker) },
                         ))
@@ -267,7 +267,7 @@ fun BotEditScreen(id: String?) {
                     Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
                     // 工作目录：手机上只读——「只能在那台电脑上改」；新建时从它已有的工作区里选一个
                     if (id == null) {
-                        UmbraSettingRowView(UmbraSettingRow(
+                        QuetailSettingRowView(QuetailSettingRow(
                             uiStr(R.string.bot_workdir),
                             sub = BotDraft.workspaceName.ifEmpty { if (BotDraft.deviceId == null) uiStr(R.string.bot_pick_first) else uiStr(R.string.bot_pick_ws) },
                             chevron = BotDraft.deviceId != null,
@@ -290,9 +290,9 @@ fun BotEditScreen(id: String?) {
         // ── 用哪些模型 ──
         item(key = "models") {
             Column {
-                UmbraSectionLabel(uiStr(R.string.bot_models))
+                QuetailSectionLabel(uiStr(R.string.bot_models))
                 Spacer(Modifier.height(6.dp))
-                UmbraGroupCard {
+                QuetailGroupCard {
                     if (BotDraft.chain.isEmpty()) Text(uiStr(R.string.bot_no_models), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     BotDraft.chain.forEachIndexed { i, e ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
@@ -302,7 +302,7 @@ fun BotEditScreen(id: String?) {
                                 Text(BotRules.chainItemLabel(e), color = c.text, style = TextStyle(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (!e.available && e.unavailableReason.isNotEmpty()) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 12.dp)
+                                        QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 12.dp)
                                         Spacer(Modifier.width(4.dp))
                                         Text(e.unavailableReason, color = c.warningText, style = TextStyle(fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
@@ -323,7 +323,7 @@ fun BotEditScreen(id: String?) {
                             if (BotDraft.deviceId == null) router.showToast(uiStr(R.string.bot_pick_device_first))
                             else router.go(Route.EnginePicker(BotDraft.chain.size, "bot", true))
                         }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            UmbraIcon(UmbraIconPaths.plus, if (BotDraft.deviceId != null) c.muted else c.faint, size = 16.dp); Spacer(Modifier.width(8.dp))
+                            QuetailIcon(QuetailIconPaths.plus, if (BotDraft.deviceId != null) c.muted else c.faint, size = 16.dp); Spacer(Modifier.width(8.dp))
                             Text(uiStr(R.string.bot_add_model), color = if (BotDraft.deviceId != null) c.text else c.faint, style = TextStyle(fontSize = 15.sp))
                         }
                     }
@@ -337,14 +337,14 @@ fun BotEditScreen(id: String?) {
                 if (missing.isNotEmpty()) {
                     Text(BotRules.missingLine(missing), color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.padding(bottom = 6.dp, start = 4.dp))
                 }
-                UmbraButton(if (saving) uiStr(R.string.reminder_btn_saving) else if (id == null) uiStr(R.string.bot_create) else uiStr(R.string.common_save), { save() }, enabled = canSave)
+                QuetailButton(if (saving) uiStr(R.string.reminder_btn_saving) else if (id == null) uiStr(R.string.bot_create) else uiStr(R.string.common_save), { save() }, enabled = canSave)
                 if (id != null) {
                     Spacer(Modifier.height(14.dp))
-                    UmbraSectionLabel(uiStr(R.string.bot_danger))
+                    QuetailSectionLabel(uiStr(R.string.bot_danger))
                     Spacer(Modifier.height(6.dp))
-                    UmbraButton(uiStr(R.string.bot_delete), {
+                    QuetailButton(uiStr(R.string.bot_delete), {
                         existing?.let { confirmDeleteBot(it) }
-                    }, kind = UmbraButtonKind.Secondary)
+                    }, kind = QuetailButtonKind.Secondary)
                 }
                 Spacer(Modifier.height(20.dp))
             }
@@ -355,13 +355,13 @@ fun BotEditScreen(id: String?) {
 /** 「在哪干活 › 电脑」：只列在线的电脑（S14 手机版：先选一台在线的电脑）。不在线的灰着留原因。 */
 @Composable
 fun BotDevicePickerScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val devices by DevicesStore.devices.collectAsState()
     LaunchedEffect(Unit) { DevicesStore.load(background = true) }
-    UmbraScreen(title = uiStr(R.string.bot_pick_title), onBack = { router.back() }) {
+    QuetailScreen(title = uiStr(R.string.bot_pick_title), onBack = { router.back() }) {
         item(key = "devices") {
             Column {
-                UmbraGroupCard {
+                QuetailGroupCard {
                     if (devices.isEmpty()) Text(uiStr(R.string.bot_no_online), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     devices.forEachIndexed { i, d ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.borderSoft))
@@ -378,7 +378,7 @@ fun BotDevicePickerScreen() {
                                 Text(d.device_name, color = if (d.online) c.text else c.faint, style = TextStyle(fontSize = 15.sp))
                                 if (!d.online) Text(uiStr(R.string.bot_offline), color = c.muted, style = TextStyle(fontSize = 12.sp))
                             }
-                            if (BotDraft.deviceId == d.device_id) UmbraIcon(UmbraIconPaths.check, c.orangeText, size = 17.dp)
+                            if (BotDraft.deviceId == d.device_id) QuetailIcon(QuetailIconPaths.check, c.orangeText, size = 17.dp)
                         }
                     }
                 }
@@ -392,14 +392,14 @@ fun BotDevicePickerScreen() {
 /** 「在哪干活 › 工作目录」：只列所选电脑已有的工作区（手机上不能新建目录，也不能手填路径）。 */
 @Composable
 fun BotWorkspacePickerScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val rows by BotStore.workspaces.collectAsState()
     val deviceId = BotDraft.deviceId
     LaunchedEffect(Unit) { BotStore.loadWorkspaces() }
-    UmbraScreen(title = uiStr(R.string.bot_workdir), onBack = { router.back() }) {
+    QuetailScreen(title = uiStr(R.string.bot_workdir), onBack = { router.back() }) {
         item(key = "list") {
             Column {
-                UmbraGroupCard {
+                QuetailGroupCard {
                     val mine = rows.filter { deviceId == null || it.deviceId == deviceId }
                     if (deviceId == null) Text(uiStr(R.string.bot_back_pick), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
                     else if (mine.isEmpty()) Text(uiStr(R.string.bot_no_ws), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(14.dp))
@@ -415,7 +415,7 @@ fun BotWorkspacePickerScreen() {
                                 Text(ws.name, color = c.text, style = TextStyle(fontSize = 15.sp))
                                 Text(ws.dir ?: ws.description ?: "", color = c.muted, style = TextStyle(fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            if (BotDraft.workspaceId == ws.id) UmbraIcon(UmbraIconPaths.check, c.orangeText, size = 17.dp)
+                            if (BotDraft.workspaceId == ws.id) QuetailIcon(QuetailIconPaths.check, c.orangeText, size = 17.dp)
                         }
                     }
                 }

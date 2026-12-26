@@ -2,7 +2,7 @@ package com.geek.quetail.feature.task
 
 import com.geek.quetail.feature.chat.ChatBlock
 import com.geek.quetail.feature.chat.ChatEchoRules
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,7 +12,7 @@ import org.junit.Test
 
 // 看门狗提醒（服务端 #182 字段，设计侧 326 b 那张表；geek-7f 11-12 单子第三、四节）。
 class TaskWatchdogRulesTest {
-    private fun meta(s: String) = UmbraJson.parseToJsonElement(s) as JsonObject
+    private fun meta(s: String) = QuetailJson.parseToJsonElement(s) as JsonObject
     private val clock = { _: Long -> "14:05" }
 
     @Test fun parsesAndIgnoresLegacyAction() {

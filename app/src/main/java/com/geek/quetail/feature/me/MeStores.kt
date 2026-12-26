@@ -4,7 +4,7 @@ import com.geek.quetail.app.AppGraph
 import com.geek.quetail.model.Capability
 import com.geek.quetail.model.KnownDevice
 import com.geek.quetail.net.BackgroundWork
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.isOk
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +38,7 @@ object DevicesStore {
      */
     fun forget(id: String) {
         AppGraph.scope.launch {
-            if (AppGraph.http.call("DELETE", "/devices/${UmbraUrl.value(id)}").isOk) {
+            if (AppGraph.http.call("DELETE", "/devices/${QuetailUrl.value(id)}").isOk) {
                 _devices.value = _devices.value.filterNot { it.device_id == id }
             }
         }

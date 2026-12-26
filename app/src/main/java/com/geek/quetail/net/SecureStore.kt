@@ -20,7 +20,7 @@ import javax.crypto.spec.GCMParameterSpec
  * 密钥丢失（用户清了凭据 / 系统升级坏了 Keystore）时读出 null，等于「没登录」，不崩。
  */
 class SecureStore(context: Context) {
-    private val sp = context.getSharedPreferences("umbra_secure", Context.MODE_PRIVATE)
+    private val sp = context.getSharedPreferences("quetail_secure", Context.MODE_PRIVATE)
 
     fun get(account: String): String? {
         val raw = sp.getString(account, null) ?: return null
@@ -58,7 +58,7 @@ class SecureStore(context: Context) {
     }
 
     companion object {
-        private const val ALIAS = "umbra.secure.v1"
+        private const val ALIAS = "quetail.secure.v1"
         private const val TRANSFORM = "AES/GCM/NoPadding"
         const val SESSION_TOKEN = "session-token"
         const val OIDC_REFRESH = "oidc-refresh-token"
@@ -66,7 +66,7 @@ class SecureStore(context: Context) {
     }
 }
 
-/** 会话令牌三件套。清会话令牌时刷新令牌与 IdP 配置一起清（iOS umbra-ios#90）。 */
+/** 会话令牌三件套。清会话令牌时刷新令牌与 IdP 配置一起清（iOS quetail-ios#90）。 */
 class SessionStore(private val secure: SecureStore) {
     var token: String
         get() = secure.get(SecureStore.SESSION_TOKEN).orEmpty()

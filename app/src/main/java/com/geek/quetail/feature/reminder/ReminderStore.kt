@@ -14,12 +14,12 @@ import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.navigation.Tab
 import com.geek.quetail.navigation.TabBadges
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.BackgroundWork
 import com.geek.quetail.net.HttpResult
-import com.geek.quetail.net.UmbraHttp
-import com.geek.quetail.net.UmbraJson
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailHttp
+import com.geek.quetail.net.QuetailJson
+import com.geek.quetail.net.QuetailUrl
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,11 +43,11 @@ import java.util.Locale
 // MARK: - 本机文件
 
 /**
- * `filesDir/reminder/` 下的 JSON 文件。原子写（先写临时文件再改名）：写到一半被杀，盘上要么旧要么新，不会半截。
+ * `filesDir/quetail-reminder/` 下的 JSON 文件。原子写（先写临时文件再改名）：写到一半被杀，盘上要么旧要么新，不会半截。
  * 读坏的文件改名 `.corrupt-<时间>` 留底（只留第一份：主文件下一次保存会被覆盖成「剩下的」，底稿是唯一能捞回来的地方）。
  */
 internal object ReminderFiles {
-    private val dir: File get() = File(AppGraph.context.filesDir, "reminder").also { it.mkdirs() }
+    private val dir: File get() = File(AppGraph.context.filesDir, "quetail-reminder").also { it.mkdirs() }
 
     fun file(name: String) = File(dir, name)
 
@@ -85,7 +85,7 @@ internal object ReminderCache {
 
     private fun loadMeta(): JsonObject {
         val raw = ReminderFiles.read(META) ?: return JsonObject(emptyMap())
-        return runCatching { UmbraJson.parseToJsonElement(raw) as JsonObject }.getOrElse {
+        return runCatching { QuetailJson.parseToJsonElement(raw) as JsonObject }.getOrElse {
             ReminderFiles.backupOnce(META, raw); JsonObject(emptyMap())
         }
     }
@@ -98,7 +98,7 @@ internal object ReminderCache {
     /** 读缓存：逐条解、丢坏留好；读不全时把原文留底（台账 `reminder-cache-decode-swallowed`）。 */
     fun load(): List<Reminder> {
         val raw = ReminderFiles.read(ITEMS) ?: return emptyList()
-        val root = runCatching { UmbraJson.parseToJsonElement(raw) }.getOrNull()
+        val root = runCatching { QuetailJson.parseToJsonElement(raw) }.getOrNull()
         val got = ReminderCodec.decodeList(root)
         if (got == null) { ReminderFiles.backupOnce(ITEMS, raw); return emptyList() }
         if (got.second > 0) ReminderFiles.backupOnce(ITEMS, raw)
@@ -152,11 +152,11 @@ internal object ReminderCache {
 }
 
 /**
- * 节假日表的本机那份（umbra#93）：同步时拉当年 + 次年、原子写盘、按服务端隔离、30 分钟节流。iOS HolidayCalendarStore.swift。
+ * 节假日表的本机那份（quetail-server#93）：同步时拉当年 + 次年、原子写盘、按服务端隔离、30 分钟节流。iOS HolidayCalendarStore.swift。
  * 落盘是因为冷启动的推进在任何网络请求之前就要用它。
  */
 internal object HolidayCalendarStore {
-    private const val FILE = "umbra-cn-holidays.json"
+    private const val FILE = "quetail-cn-holidays.json"
     private var file: HolidayCacheFile? = ReminderFiles.read(FILE)?.let { HolidayRules.decode(it) }
     /** 每清一次加一：在途期间登出的话，回来的结果不许再写回去。 */
     private var generation = 0
@@ -239,7 +239,7 @@ object ReminderStore {
     private val server: String get() = AppGraph.prefs.serverUrl
 
     /**
-     * 冷启动：读缓存 → 推进过点的重复提醒（缺表的工作日先放着，umbra-ios#72）→ 重排闹钟 → 角标 → 起一次同步。
+     * 冷启动：读缓存 → 推进过点的重复提醒（缺表的工作日先放着，quetail-ios#72）→ 重排闹钟 → 角标 → 起一次同步。
      * 由 ReminderModule.register 在 App 启动时调；广播接收器冷启动拉起进程时也经这里。幂等。
      */
     fun start() {
@@ -321,7 +321,7 @@ object ReminderStore {
             ReminderCache.adoptServer(target)
         }
         if (_serverSwitchAsk.value != null) _serverSwitchAsk.value = null
-        // ⓪ 节假日表必须在第一次推进之前拉（umbra-ios#72）。
+        // ⓪ 节假日表必须在第一次推进之前拉（quetail-ios#72）。
         if (HolidayCalendarStore.refresh(server)) rescheduleAll()
         // ⓪½ 过点的重复提醒先推进，推出来的这一轮跟着推上去。
         if (advanceDue()) applyMerged(_items.value)
@@ -418,9 +418,9 @@ object ReminderStore {
     }
 
     private suspend fun putRemote(dto: ReminderDTO): ReminderPushResult<ReminderPutDTO> {
-        val body = dto.toJson().toString().toRequestBody(UmbraHttp.JSON)
-        return when (val r = AppGraph.http.raw("PUT", "/reminders/${UmbraUrl.value(dto.id)}", body = body)) {
-            is HttpResult.Ok -> runCatching { ReminderPushResult.Ok(UmbraJson.decodeFromString(ReminderPutDTO.serializer(), r.body)) }
+        val body = dto.toJson().toString().toRequestBody(QuetailHttp.JSON)
+        return when (val r = AppGraph.http.raw("PUT", "/reminders/${QuetailUrl.value(dto.id)}", body = body)) {
+            is HttpResult.Ok -> runCatching { ReminderPushResult.Ok(QuetailJson.decodeFromString(ReminderPutDTO.serializer(), r.body)) }
                 .getOrElse { ReminderPushResult.RetryLater }
             is HttpResult.Fail -> if (r.status >= 400) ReminderPushFail.failure(r.status, r.body) else ReminderPushResult.RetryLater
             else -> ReminderPushResult.RetryLater
@@ -428,7 +428,7 @@ object ReminderStore {
     }
 
     private suspend fun deleteRemote(id: String, ms: Long): ReminderPushResult<ReminderDeleteReceipt> =
-        when (val r = AppGraph.http.raw("DELETE", "/reminders/${UmbraUrl.value(id)}", mapOf("at_ms" to ms))) {
+        when (val r = AppGraph.http.raw("DELETE", "/reminders/${QuetailUrl.value(id)}", mapOf("at_ms" to ms))) {
             is HttpResult.Ok -> ReminderTombPush.receipt(r.status, r.body)?.let { ReminderPushResult.Ok(it) } ?: ReminderPushResult.RetryLater
             is HttpResult.Fail -> ReminderTombPush.receipt(r.status, r.body)?.let { ReminderPushResult.Ok(it) } ?: ReminderPushFail.failure(r.status, r.body)
             else -> ReminderPushResult.RetryLater
@@ -517,7 +517,7 @@ object ReminderStore {
             snapshotFlow { AppGraph.router.alert == null }.first { it }
             val ask = _serverSwitchAsk.value ?: return@launch
             if (AppGraph.auth.revokeNotice.value) return@launch
-            AppGraph.router.confirm(UmbraAlert(
+            AppGraph.router.confirm(QuetailAlert(
                 title = uiStr(R.string.reminder_server_switch_title, ask.count),
                 message = uiStr(R.string.reminder_server_switch_body, ask.count),
                 cancelLabel = uiStr(R.string.reminder_server_switch_carry), confirmLabel = uiStr(R.string.reminder_server_switch_discard), destructive = true,

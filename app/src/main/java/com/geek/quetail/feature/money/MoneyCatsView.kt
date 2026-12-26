@@ -19,10 +19,10 @@
 //   · iOS 的 List.onMove 是「长按整行拖」。Compose 没有现成的可拖 LazyColumn，这里每个方向的分组画成
 //     一张卡（一个 LazyColumn item），行尾放一个把手，`detectDragGesturesAfterLongPress` 记偏移自己排 ——
 //     整行长按留给系统的点击 / 左滑，不和它抢。
-//   · iOS 的 alert 里能放 TextField；Android 的 UmbraAlert 只有两颗钮，所以起名 / 改名走底部弹层（moneyAskText）。
-//   · iOS 的 UmbraSheet(items:) / UmbraSheet(icons:) 在 Android 地基里没有现成件（Router 的 UmbraSheet 只有
+//   · iOS 的 alert 里能放 TextField；Android 的 QuetailAlert 只有两颗钮，所以起名 / 改名走底部弹层（moneyAskText）。
+//   · iOS 的 QuetailSheet(items:) / QuetailSheet(icons:) 在 Android 地基里没有现成件（Router 的 QuetailSheet 只有
 //     自画内容），这里先写成 internal 的 moneyPresentList / moneyPresentIcons，周期与设置页共用；
-//     地基补上通用件后整份替换。左滑行已换成 designsystem 的 UmbraRevealSwipeRow。
+//     地基补上通用件后整份替换。左滑行已换成 designsystem 的 QuetailRevealSwipeRow。
 package com.geek.quetail.feature.money
 
 import androidx.compose.foundation.background
@@ -76,30 +76,30 @@ import androidx.compose.ui.zIndex
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraPrompt
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraSelectableCard
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.umbraPhaseTop
-import com.geek.quetail.designsystem.umbraScreenPhase
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailPrompt
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailSelectableCard
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.quetailPhaseTop
+import com.geek.quetail.designsystem.quetailScreenPhase
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.navigation.QuetailAlert
+import com.geek.quetail.navigation.QuetailSheet
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -119,10 +119,10 @@ private val SAVE_FAIL: String get() = uiStr(R.string.mc_save_fail)
 
 // MARK: - 分类管理（money.cats）
 
-/** 分类管理页。iOS: MoneyCatsView.swift:35 UmbraMoneyCatsView */
+/** 分类管理页。iOS: MoneyCatsView.swift:35 QuetailMoneyCatsView */
 @Composable
 fun MoneyCatsView() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val cats by MoneyStore.cats.watch()
     val entries by MoneyStore.entries.watch()
     val storePhase by MoneyStore.phase.watch()
@@ -134,7 +134,7 @@ fun MoneyCatsView() {
 
     // 生活账本是本机账本、不看登录；经营账本未登录时不画页面（请求会被请求闸拦成离线，看着像「这里没东西」）。
     if (locked && !MoneyStore.isLocal(ledger)) {
-        UmbraScreen(uiStr(R.string.s_3c0e2d88), onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
+        QuetailScreen(uiStr(R.string.s_3c0e2d88), onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
         return
     }
 
@@ -168,7 +168,7 @@ fun MoneyCatsView() {
 
     fun confirmDisable(cat: MoneyCatDTO) {
         AppGraph.router.confirm(
-            UmbraAlert(
+            QuetailAlert(
                 title = DisableCatCopy.title(MoneySeedNames.catDisplay(cat.slug, cat.name)),
                 message = DisableCatCopy.body(usedThisMonth(cat.slug)),
                 confirmLabel = uiStr(R.string.s_d989e551),
@@ -178,7 +178,7 @@ fun MoneyCatsView() {
     }
 
     fun startRename(cat: MoneyCatDTO) {
-        UmbraPrompt.present(
+        QuetailPrompt.present(
             key = "money-cat-rename", title = uiStr(R.string.mc_rename, MoneySeedNames.catDisplay(cat.slug, cat.name)), message = uiStr(R.string.s_60ae3872),
             placeholder = uiStr(R.string.s_c10bbf5d), initial = cat.name, confirmLabel = uiStr(R.string.common_save), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
@@ -195,7 +195,7 @@ fun MoneyCatsView() {
 
     /** 新增分类的第二步：起名字。重名先在本地拦（**跨方向查** —— 两个「宠物」会让流水列表没法读）；服务端还有一道。 */
     fun askName(dir: String) {
-        UmbraPrompt.present(
+        QuetailPrompt.present(
             key = "money-cat-add-name", title = uiStr(R.string.mc_new_cat, if (dir == "income") uiStr(R.string.s_aaaf7ca1) else uiStr(R.string.s_eb515982)),
             // 批次 006 拍板：新建**不加图标步**，这句副文案要把「没丢东西，只是挪了地方」说出来。
             message = uiStr(R.string.s_875d2f0d),
@@ -213,11 +213,11 @@ fun MoneyCatsView() {
 
     /** 稿的两步：先选边，再起名。 */
     fun askAdd() {
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = uiStr(R.string.mc_new),
             items = listOf(
-                UmbraChoiceItem(uiStr(R.string.mc_expense)) { askName("expense") },
-                UmbraChoiceItem(uiStr(R.string.mc_income)) { askName("income") },
+                QuetailChoiceItem(uiStr(R.string.mc_expense)) { askName("expense") },
+                QuetailChoiceItem(uiStr(R.string.mc_income)) { askName("income") },
             ),
             subtitle = uiStr(R.string.mc_pick_side),
             key = "money-cat-add",
@@ -242,15 +242,15 @@ fun MoneyCatsView() {
     /** 这次提示挂在哪个分类上（拿它的 direction 决定提示行插在哪个分组后面）。 */
     val hintCat = slotHint?.let { h -> cats.firstOrNull { it.slug == h.first } }
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.s_3c0e2d88),
         onBack = { AppGraph.router.back() },
-        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.common_new), { askAdd() }, tint = c.orange) },
+        actions = { QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.common_new), { askAdd() }, tint = c.orange) },
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; MoneyStore.refresh(); refreshing = false } },
-        topContent = umbraPhaseTop(phase, live = true) { MoneyStore.launch { MoneyStore.retry() } },
+        topContent = quetailPhaseTop(phase, live = true) { MoneyStore.launch { MoneyStore.retry() } },
     ) {
-        umbraScreenPhase(phase, { MoneyStore.launch { MoneyStore.retry() } }, uiStr(R.string.mc_load_fail)) {
+        quetailScreenPhase(phase, { MoneyStore.launch { MoneyStore.retry() } }, uiStr(R.string.mc_load_fail)) {
             for ((title, dir) in listOf(uiStr(R.string.s_eb515982) to "expense", uiStr(R.string.s_aaaf7ca1) to "income")) {
                 item(key = "sec-$dir") {
                     CatSection(
@@ -290,11 +290,11 @@ fun MoneyCatsView() {
             if (hidden.isNotEmpty()) {
                 item(key = "sec-disabled") {
                     Column {
-                        UmbraSectionLabel(uiStr(R.string.s_6c7dcbb7))
+                        QuetailSectionLabel(uiStr(R.string.s_6c7dcbb7))
                         Spacer(Modifier.height(6.dp))
-                        UmbraGroupCard {
+                        QuetailGroupCard {
                             hidden.forEachIndexed { i, cat ->
-                                if (i > 0) UmbraRowDivider()
+                                if (i > 0) QuetailRowDivider()
                                 DisabledRow(cat) {
                                     run(uiStr(R.string.mc_enabled, MoneySeedNames.catDisplay(cat.slug, cat.name))) {
                                         // 启用有**第三种结果**：成了，但它原来的槽已经被别人拿走，服务端给它重新分了一个
@@ -356,9 +356,9 @@ private fun CatSection(
     }
 
     Column {
-        UmbraSectionLabel(title)
+        QuetailSectionLabel(title)
         Spacer(Modifier.height(6.dp))
-        UmbraGroupCard {
+        QuetailGroupCard {
             val t = target()
             rows.forEachIndexed { i, cat ->
                 key(cat.slug) {
@@ -374,16 +374,16 @@ private fun CatSection(
                             .graphicsLayer { translationY = shift }
                             .onSizeChanged { if (it.height > 0) rowH = it.height.toFloat() },
                     ) {
-                        if (i > 0) UmbraRowDivider()
+                        if (i > 0) QuetailRowDivider()
                         // 左滑按钮顺序照 iOS swipeActions（声明顺序 = 从最外侧往里），这里按屏幕左→右排。
                         // 兜底分类没有停用键 —— 没有键比「有键但点了报错」诚实。
-                        val c = UmbraTheme.colors
+                        val c = QuetailTheme.colors
                         val actions = buildList {
-                            add(UmbraSwipeAction(uiStr(R.string.s_4d913176), UmbraExtraIcons.edit, c.warning, c.onWarning) { onRename(cat) })
-                            add(UmbraSwipeAction(uiStr(R.string.s_31fdc4af), UmbraExtraIcons.shapes, c.orange, c.onAccent) { onIcon(cat) })
-                            if (!cat.locked) add(UmbraSwipeAction(uiStr(R.string.s_d989e551), UmbraIconPaths.ban, c.danger, c.onDanger) { onDisable(cat) })
+                            add(QuetailSwipeAction(uiStr(R.string.s_4d913176), QuetailExtraIcons.edit, c.warning, c.onWarning) { onRename(cat) })
+                            add(QuetailSwipeAction(uiStr(R.string.s_31fdc4af), QuetailExtraIcons.shapes, c.orange, c.onAccent) { onIcon(cat) })
+                            if (!cat.locked) add(QuetailSwipeAction(uiStr(R.string.s_d989e551), QuetailIconPaths.ban, c.danger, c.onDanger) { onDisable(cat) })
                         }
-                        UmbraRevealSwipeRow(trailing = actions, openRow = openRow, rowKey = cat.slug) {
+                        QuetailRevealSwipeRow(trailing = actions, openRow = openRow, rowKey = cat.slug) {
                             CatRow(
                                 cat = cat, meta = meta(cat), dragging = i == dragIdx,
                                 handle = Modifier.pointerInput(cat.slug) {
@@ -414,23 +414,23 @@ private fun CatSection(
 /** 一级行：**点进 money.cat**（稿 mcVM 的 open）。色块 = 同色 tint 底 + 色槽色描边图标（批次 003）。iOS: MoneyCatsView.swift:208 */
 @Composable
 private fun CatRow(cat: MoneyCatDTO, meta: String, dragging: Boolean, handle: Modifier) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
         // hover 是半透明叠色（theme-base / 主题包都是），先铺白面再叠，不然拖起来那一行会透出底下的灰底
         Modifier.fillMaxWidth().background(c.card).background(if (dragging) c.hover else androidx.compose.ui.graphics.Color.Transparent)
             .clickable { AppGraph.router.go(Route.MoneyCat(cat.slug)) }
             // 带副文（「N 个子类 · 这个月 N 笔」），走 60 那一档。
-            .defaultMinSize(minHeight = UmbraDimens.rowMinHSub)
+            .defaultMinSize(minHeight = QuetailDimens.rowMinHSub)
             .padding(start = 14.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // iOS 34 色块、圆角 10、图标 18（MoneyCatsView.swift:212）。
-        MoneyCatBlock(cat.slot, MoneyCatArt.icon(cat.slug, cat.icon), block = 34.dp, iconSize = 18.dp, corner = UmbraDimens.radiusControl)
+        MoneyCatBlock(cat.slot, MoneyCatArt.icon(cat.slug, cat.icon), block = 34.dp, iconSize = 18.dp, corner = QuetailDimens.radiusControl)
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    MoneySeedNames.catDisplay(cat.slug, cat.name), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560),
+                    MoneySeedNames.catDisplay(cat.slug, cat.name), color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 if (cat.locked) {
@@ -444,10 +444,10 @@ private fun CatRow(cat: MoneyCatDTO, meta: String, dragging: Boolean, handle: Mo
             Text(meta, color = c.muted, style = TextStyle(fontSize = 12.sp))
         }
         Spacer(Modifier.width(6.dp))
-        UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 15.dp, strokeWidth = 2.2f)
+        QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 15.dp, strokeWidth = 2.2f)
         // 拖动把手（Android 补的，见文件头）：热区 44，长按起拖。
-        Box(handle.size(UmbraDimens.tapMin), contentAlignment = Alignment.Center) {
-            UmbraIcon(UmbraExtraIcons.grip, c.faint, size = 18.dp, contentDescription = uiStr(R.string.mc_drag))
+        Box(handle.size(QuetailDimens.tapMin), contentAlignment = Alignment.Center) {
+            QuetailIcon(QuetailExtraIcons.grip, c.faint, size = 18.dp, contentDescription = uiStr(R.string.mc_drag))
         }
     }
 }
@@ -458,10 +458,10 @@ private fun CatRow(cat: MoneyCatDTO, meta: String, dragging: Boolean, handle: Mo
  */
 @Composable
 private fun SlotHintCard(name: String, takerName: String, onSwap: () -> Unit, onDismiss: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(Modifier.moneyCard().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Row(verticalAlignment = Alignment.Top) {
-            UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, modifier = Modifier.padding(top = 1.dp))
+            QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 15.dp, modifier = Modifier.padding(top = 1.dp))
             Spacer(Modifier.width(9.dp))
             Text(
                 uiStr(R.string.mc_color_taken, name, takerName),
@@ -469,8 +469,8 @@ private fun SlotHintCard(name: String, takerName: String, onSwap: () -> Unit, on
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            UmbraButton(uiStr(R.string.mc_swap_slot), onSwap, Modifier.width(84.dp), kind = UmbraButtonKind.Secondary, height = 36.dp)
-            UmbraButton(uiStr(R.string.kb_reject_ok), onDismiss, Modifier.width(84.dp), kind = UmbraButtonKind.Secondary, height = 36.dp)
+            QuetailButton(uiStr(R.string.mc_swap_slot), onSwap, Modifier.width(84.dp), kind = QuetailButtonKind.Secondary, height = 36.dp)
+            QuetailButton(uiStr(R.string.kb_reject_ok), onDismiss, Modifier.width(84.dp), kind = QuetailButtonKind.Secondary, height = 36.dp)
         }
     }
 }
@@ -478,19 +478,19 @@ private fun SlotHintCard(name: String, takerName: String, onSwap: () -> Unit, on
 /** 已停用的一行：ban 图标（只表示停用，不表示失败）+ 名字 + 「启用」。iOS: MoneyCatsView.swift:265 */
 @Composable
 private fun DisabledRow(cat: MoneyCatDTO, onEnable: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH).padding(horizontal = 14.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH).padding(horizontal = 14.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // iOS 30 方块、圆角 9（MoneyCatsView.swift:273）。
         // 白面上的图标方块一律 track（设计侧 344 四.3）
         Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(c.track), contentAlignment = Alignment.Center) {
-            UmbraIcon(UmbraIconPaths.ban, c.faint, size = 15.dp)
+            QuetailIcon(QuetailIconPaths.ban, c.faint, size = 15.dp)
         }
         Spacer(Modifier.width(11.dp))
         Text(MoneySeedNames.catDisplay(cat.slug, cat.name), color = c.muted, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
-        UmbraButton(uiStr(R.string.mc_enable), onEnable, Modifier.width(72.dp), kind = UmbraButtonKind.Secondary, height = 32.dp)
+        QuetailButton(uiStr(R.string.mc_enable), onEnable, Modifier.width(72.dp), kind = QuetailButtonKind.Secondary, height = 32.dp)
     }
 }
 
@@ -498,11 +498,11 @@ private fun DisabledRow(cat: MoneyCatDTO, onEnable: () -> Unit) {
 
 /**
  * 子类的看 / 加 / 改名 / 删（照稿 mcdVM）。右上角菜单里是分类级操作 —— 和列表页左滑**共用同一对语义**，只是入口不同。
- * iOS: MoneyCatsView.swift:379 UmbraMoneyCatDetailView
+ * iOS: MoneyCatsView.swift:379 QuetailMoneyCatDetailView
  */
 @Composable
 fun MoneyCatDetailView(slug: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val cats by MoneyStore.cats.watch()
     val entries by MoneyStore.entries.watch()
     val slotPool by MoneyStore.slotPool.watch()
@@ -514,7 +514,7 @@ fun MoneyCatDetailView(slug: String) {
     val title = cat?.let { MoneySeedNames.catDisplay(it.slug, it.name) } ?: uiStr(R.string.s_435c5259)
 
     if (locked && !MoneyStore.isLocal(ledger)) {
-        UmbraScreen(title, onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
+        QuetailScreen(title, onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
         return
     }
 
@@ -575,7 +575,7 @@ fun MoneyCatDetailView(slug: String) {
     // MARK: 子类操作（文案照稿 mcdVM 逐句）
 
     fun askAddSub() {
-        UmbraPrompt.present(
+        QuetailPrompt.present(
             key = "money-sub-add", title = uiStr(R.string.s_3a5fb928), message = uiStr(R.string.mc_add_sub_body, cat?.let { MoneySeedNames.catDisplay(it.slug, it.name) } ?: ""),
             placeholder = uiStr(R.string.s_f7d1e1bd), initial = "", confirmLabel = uiStr(R.string.duty_pr_yes_add), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
@@ -587,7 +587,7 @@ fun MoneyCatDetailView(slug: String) {
     }
 
     fun askRenameSub(old: String) {
-        UmbraPrompt.present(
+        QuetailPrompt.present(
             key = "money-sub-rename", title = uiStr(R.string.s_691cbaa6), message = uiStr(R.string.mc_sub_rename_hint, MoneySeedNames.subDisplay(old)),
             placeholder = uiStr(R.string.s_c548306a), initial = old, confirmLabel = uiStr(R.string.s_4d913176), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
@@ -602,7 +602,7 @@ fun MoneyCatDetailView(slug: String) {
     fun confirmDeleteSub(s: String) {
         val n = used[s] ?: 0
         AppGraph.router.confirm(
-            UmbraAlert(
+            QuetailAlert(
                 title = uiStr(R.string.mc_sub_del_q, MoneySeedNames.subDisplay(s)),
                 message = if (n > 0) uiStr(R.string.mc_sub_del_body, n) else uiStr(R.string.mc_sub_del_body2),
                 confirmLabel = uiStr(R.string.chat_menu_delete),
@@ -614,7 +614,7 @@ fun MoneyCatDetailView(slug: String) {
     // MARK: 分类级操作（右上角菜单，语义同列表页左滑）
 
     fun askRenameCat(me: MoneyCatDTO) {
-        UmbraPrompt.present(
+        QuetailPrompt.present(
             key = "money-cat-rename", title = uiStr(R.string.s_4eb75736), message = uiStr(R.string.s_60ae3872),
             placeholder = uiStr(R.string.s_c10bbf5d), initial = me.name, confirmLabel = uiStr(R.string.common_save), cancelLabel = uiStr(R.string.common_cancel),
         ) { text ->
@@ -652,8 +652,8 @@ fun MoneyCatDetailView(slug: String) {
             uiStr(R.string.mc_merge_body2, MoneySeedNames.catDisplay(me.slug, me.name), MoneySeedNames.catDisplay(into.slug, into.name))
         }
         AppGraph.router.confirm(
-            UmbraAlert(title = uiStr(R.string.mc_merge_q, MoneySeedNames.catDisplay(me.slug, me.name), MoneySeedNames.catDisplay(into.slug, into.name)), message = text, confirmLabel = uiStr(R.string.mc_merge), destructive = true) {
-                if (busy) return@UmbraAlert
+            QuetailAlert(title = uiStr(R.string.mc_merge_q, MoneySeedNames.catDisplay(me.slug, me.name), MoneySeedNames.catDisplay(into.slug, into.name)), message = text, confirmLabel = uiStr(R.string.mc_merge), destructive = true) {
+                if (busy) return@QuetailAlert
                 busy = true
                 MoneyStore.launch {
                     when (val r = MoneyStore.mergeCat(me.slug, into.slug)) {
@@ -685,9 +685,9 @@ fun MoneyCatDetailView(slug: String) {
             AppGraph.router.showToast(uiStr(R.string.mc_merge_none))
             return
         }
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = uiStr(R.string.mc_merge_pick, MoneySeedNames.catDisplay(me.slug, me.name)),
-            items = targets.map { t -> UmbraChoiceItem(MoneySeedNames.catDisplay(t.slug, t.name), note = if (t.locked) uiStr(R.string.s_fbd40653) else null) { confirmMerge(me, t) } },
+            items = targets.map { t -> QuetailChoiceItem(MoneySeedNames.catDisplay(t.slug, t.name), note = if (t.locked) uiStr(R.string.s_fbd40653) else null) { confirmMerge(me, t) } },
             subtitle = uiStr(R.string.mc_merge_hint),
             key = "money-cat-merge",
         )
@@ -696,12 +696,12 @@ fun MoneyCatDetailView(slug: String) {
     /** 删除：端上只在「没账没子类没规则」时才画得出这颗钮，但仍然过一道确认 —— 破坏性操作一律要挡一道。 */
     fun confirmDeleteCat(me: MoneyCatDTO) {
         AppGraph.router.confirm(
-            UmbraAlert(
+            QuetailAlert(
                 title = uiStr(R.string.mc_del_q, MoneySeedNames.catDisplay(me.slug, me.name)),
                 message = uiStr(R.string.mc_del_body),
                 confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true,
             ) {
-                if (busy) return@UmbraAlert
+                if (busy) return@QuetailAlert
                 busy = true
                 MoneyStore.launch {
                     val why = MoneyStore.deleteCat(me.slug)
@@ -718,7 +718,7 @@ fun MoneyCatDetailView(slug: String) {
     fun confirmDisableCat(me: MoneyCatDTO) {
         val n = MoneyStore.entries.value.count { it.cat == me.slug }
         AppGraph.router.confirm(
-            UmbraAlert(title = DisableCatCopy.title(MoneySeedNames.catDisplay(me.slug, me.name)), message = DisableCatCopy.body(n), confirmLabel = uiStr(R.string.s_d989e551), destructive = true) {
+            QuetailAlert(title = DisableCatCopy.title(MoneySeedNames.catDisplay(me.slug, me.name)), message = DisableCatCopy.body(n), confirmLabel = uiStr(R.string.s_d989e551), destructive = true) {
                 run(uiStr(R.string.mc_disabled2, MoneySeedNames.catDisplay(me.slug, me.name))) {
                     val ok = MoneyStore.updateCat(me.slug, enabled = false)
                     // 稿 mCatDisable(back:true)：停用的分类不该继续停在它自己的编辑页上。
@@ -732,35 +732,35 @@ fun MoneyCatDetailView(slug: String) {
     fun openMenu() {
         val me = MoneyStore.cats.value.firstOrNull { it.slug == slug } ?: return
         val items = mutableListOf(
-            UmbraChoiceItem(uiStr(R.string.s_4eb75736), note = uiStr(R.string.mc_no_hist)) { askRenameCat(me) },
-            UmbraChoiceItem(uiStr(R.string.s_31fdc4af), note = uiStr(R.string.mc_swap_hint)) {
+            QuetailChoiceItem(uiStr(R.string.s_4eb75736), note = uiStr(R.string.mc_no_hist)) { askRenameCat(me) },
+            QuetailChoiceItem(uiStr(R.string.s_31fdc4af), note = uiStr(R.string.mc_swap_hint)) {
                 moneyPresentIcons(me.icon ?: "") { p -> run(uiStr(R.string.mc_swapped, MoneyCatArt.pickLabel(p.k))) { MoneyStore.updateCat(slug, icon = p.k) } }
             },
             // 换槽（批次 020 §二）：面板就地展开在这一页上，不再开一层。
-            UmbraChoiceItem(uiStr(R.string.mc_color_slot), note = uiStr(R.string.mc_color_swap_hint)) { swapPick = me.slot; swapping = true },
+            QuetailChoiceItem(uiStr(R.string.mc_color_slot), note = uiStr(R.string.mc_color_swap_hint)) { swapPick = me.slot; swapping = true },
         )
         if (!me.locked) {
-            items += UmbraChoiceItem(uiStr(R.string.mc_disable), note = uiStr(R.string.mc_disable_hint), destructive = true) { confirmDisableCat(me) }
+            items += QuetailChoiceItem(uiStr(R.string.mc_disable), note = uiStr(R.string.mc_disable_hint), destructive = true) { confirmDisableCat(me) }
             // 批次 020 §四：这一格是**二选一**。没账没子类没规则的才给「删除」，否则给「合并到…」。
             // **拿不到用量时按「有账」处理**：最坏是把「删除」藏起来，反过来会给出一颗按下去必然报错的删除钮。
             if (MoneyStore.catUsage.value[slug]?.isEmpty == true) {
-                items += UmbraChoiceItem(uiStr(R.string.mc_delete), note = uiStr(R.string.mc_delete_hint), destructive = true) { confirmDeleteCat(me) }
+                items += QuetailChoiceItem(uiStr(R.string.mc_delete), note = uiStr(R.string.mc_delete_hint), destructive = true) { confirmDeleteCat(me) }
             } else {
-                items += UmbraChoiceItem(uiStr(R.string.mc_merge_to), note = uiStr(R.string.mc_merge_warn), destructive = true) { askMergeTarget(me) }
+                items += QuetailChoiceItem(uiStr(R.string.mc_merge_to), note = uiStr(R.string.mc_merge_warn), destructive = true) { askMergeTarget(me) }
             }
         }
-        UmbraChoice.present(title = MoneySeedNames.catDisplay(me.slug, me.name), items = items, key = "money-cat-menu")
+        QuetailChoice.present(title = MoneySeedNames.catDisplay(me.slug, me.name), items = items, key = "money-cat-menu")
     }
 
     val footN = entries.count { it.cat == slug }
 
-    UmbraScreen(
+    QuetailScreen(
         title = title,
         onBack = { AppGraph.router.back() },
         actions = {
             // 顺序照 iosShell.toolbar.right：主动作「＋」在左，⋯ 贴最右。
-            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.common_new), { askAddSub() }, tint = c.orange)
-            UmbraTopBarIcon(UmbraExtraIcons.more, uiStr(R.string.common_more), { openMenu() }, tint = c.muted)
+            QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.common_new), { askAddSub() }, tint = c.orange)
+            QuetailTopBarIcon(QuetailExtraIcons.more, uiStr(R.string.common_more), { openMenu() }, tint = c.muted)
         },
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; MoneyStore.refresh(); loadUsed(); refreshing = false } },
@@ -791,19 +791,19 @@ fun MoneyCatDetailView(slug: String) {
             }
         } else {
             item(key = "subs") {
-                UmbraGroupCard {
+                QuetailGroupCard {
                     subs.forEachIndexed { i, s ->
                         key(s) {
-                            if (i > 0) UmbraRowDivider()
-                            UmbraRevealSwipeRow(
+                            if (i > 0) QuetailRowDivider()
+                            QuetailRevealSwipeRow(
                                 trailing = listOf(
-                                    UmbraSwipeAction(uiStr(R.string.s_4d913176), UmbraExtraIcons.edit, c.warning, c.onWarning) { askRenameSub(s) },
-                                    UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { confirmDeleteSub(s) },
+                                    QuetailSwipeAction(uiStr(R.string.s_4d913176), QuetailExtraIcons.edit, c.warning, c.onWarning) { askRenameSub(s) },
+                                    QuetailSwipeAction(uiStr(R.string.chat_menu_delete), QuetailIconPaths.trash, c.danger, c.onDanger) { confirmDeleteSub(s) },
                                 ),
                                 openRow = openRow, rowKey = s,
                             ) {
                                 Row(
-                                    Modifier.fillMaxWidth().background(c.card).defaultMinSize(minHeight = UmbraDimens.rowMinH)
+                                    Modifier.fillMaxWidth().background(c.card).defaultMinSize(minHeight = QuetailDimens.rowMinH)
                                         .padding(horizontal = 14.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -845,9 +845,9 @@ private fun SwapPanel(
     onPick: (Int) -> Unit,
     onCommit: () -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column {
-        UmbraSectionLabel(uiStr(R.string.mc_slot_for, MoneySeedNames.catDisplay(cat.slug, cat.name)))
+        QuetailSectionLabel(uiStr(R.string.mc_slot_for, MoneySeedNames.catDisplay(cat.slug, cat.name)))
         Spacer(Modifier.height(6.dp))
         Column(Modifier.moneyCard().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -863,7 +863,7 @@ private fun SwapPanel(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(c.warningSoft).padding(11.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, modifier = Modifier.padding(top = 1.dp))
+                    QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 15.dp, modifier = Modifier.padding(top = 1.dp))
                     Spacer(Modifier.width(9.dp))
                     Text(
                         uiStr(R.string.mc_slot_body, MoneySeedNames.catDisplay(taken.slug, taken.name), MoneySeedNames.catDisplay(taken.slug, taken.name)),
@@ -872,7 +872,7 @@ private fun SwapPanel(
                 }
             }
             // 选中性槽时不能说「换成这个颜色」—— 中性灰不是一种颜色，那句话是假的。
-            UmbraButton(
+            QuetailButton(
                 if (pick == neutralSlot) uiStr(R.string.mc_neutral) else uiStr(R.string.mc_use_color), onCommit, Modifier.fillMaxWidth(),
                 enabled = pick != cat.slot, height = 44.dp,
             )
@@ -893,17 +893,17 @@ private fun SwapPanel(
  */
 @Composable
 private fun SlotCell(n: Int, cat: MoneyCatDTO, pick: Int, neutralSlot: Int, owner: (Int) -> MoneyCatDTO?, onPick: (Int) -> Unit, modifier: Modifier) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val holder = owner(n)
     val other = if (holder?.slug == cat.slug) null else holder
     val mine = other == null && cat.slot == n
     val on = pick == n
     val label = other?.let { MoneySeedNames.catDisplay(it.slug, it.name) } ?: if (mine) uiStr(R.string.duty_ctx_now) else if (n == neutralSlot) uiStr(R.string.mc_neutral_name) else uiStr(R.string.mc_blank)
-    val shape = RoundedCornerShape(UmbraDimens.radiusControl)
+    val shape = RoundedCornerShape(QuetailDimens.radiusControl)
     // 色块类控件（346，同 PC / iOS）：分类色点保持本色，选中只加橙边 + 橙字，不出勾
     Column(
-        modifier.heightIn(min = UmbraDimens.tapMin).clip(shape).background(c.card)
-            .border(if (on) 1.5.dp else UmbraDimens.borderW, if (on) c.orange else c.border, shape)
+        modifier.heightIn(min = QuetailDimens.tapMin).clip(shape).background(c.card)
+            .border(if (on) 1.5.dp else QuetailDimens.borderW, if (on) c.orange else c.border, shape)
             .clickable(role = Role.Button) { onPick(n) }.padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
@@ -927,7 +927,7 @@ private fun SlotCell(n: Int, cat: MoneyCatDTO, pick: Int, neutralSlot: Int, owne
  */
 @Composable
 fun MoneyAccountsView() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val cats by MoneyStore.cats.watch()
     val storePhase by MoneyStore.phase.watch()
     val catsLoaded by MoneyStore.catsLoadedOnce.watch()
@@ -936,7 +936,7 @@ fun MoneyAccountsView() {
     val ledger by MoneyStore.ledger.watch()
 
     if (locked && !MoneyStore.isLocal(ledger)) {
-        UmbraScreen(uiStr(R.string.s_88c729a6), onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
+        QuetailScreen(uiStr(R.string.s_88c729a6), onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
         return
     }
 
@@ -944,8 +944,8 @@ fun MoneyAccountsView() {
     // 判据同分类管理：用 catsScreenPhase，统计挂了但科目好着时这一屏能用。
     val phase = remember(storePhase, catsLoaded, cats, offline) { MoneyStore.catsScreenPhase(offline) }
 
-    UmbraScreen(title = uiStr(R.string.s_88c729a6), onBack = { AppGraph.router.back() }, topContent = umbraPhaseTop(phase, live = true) { MoneyStore.launch { MoneyStore.reload() } }) {
-        umbraScreenPhase(phase, { MoneyStore.launch { MoneyStore.reload() } }, uiStr(R.string.mc_biz_load_fail)) {
+    QuetailScreen(title = uiStr(R.string.s_88c729a6), onBack = { AppGraph.router.back() }, topContent = quetailPhaseTop(phase, live = true) { MoneyStore.launch { MoneyStore.reload() } }) {
+        quetailScreenPhase(phase, { MoneyStore.launch { MoneyStore.reload() } }, uiStr(R.string.mc_biz_load_fail)) {
             item(key = "note") {
                 // ⒞ 那句代价放在表**上面**，不是挂在某个禁用控件上。⚠️ 不写方位词（positionWordsDontMove）。
                 Text(
@@ -960,19 +960,19 @@ fun MoneyAccountsView() {
                 if (rows.isEmpty()) continue
                 item(key = "acc-$dir") {
                     Column {
-                        UmbraSectionLabel(title)
+                        QuetailSectionLabel(title)
                         Spacer(Modifier.height(6.dp))
-                        UmbraGroupCard {
+                        QuetailGroupCard {
                             rows.forEachIndexed { i, a ->
-                                if (i > 0) UmbraRowDivider()
+                                if (i > 0) QuetailRowDivider()
                                 // ⚠️ 没有点击、没有左滑、没有拖动 —— 这三样正是生活那一屏上改名 / 停用 / 子类 / 调序的入口。
                                 Row(
-                                    Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH)
+                                    Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH)
                                         .padding(horizontal = 14.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(MoneySeedNames.catDisplay(a.slug, a.name), color = c.text, style = TextStyle(fontSize = 14.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Spacer(Modifier.width(UmbraDimens.sp3).weight(1f))
+                                    Spacer(Modifier.width(QuetailDimens.sp3).weight(1f))
                                     // ⚠️ 念的是**服务端给的那句**，不是端上按档位键拼的 —— 它是税口径，抄一份就是第二份真相。
                                     // 服务端没给（老服务端）就空着：空着是「这一版没有这句话」，端上自己编是「这一版说错了」。
                                     Text(
@@ -993,12 +993,12 @@ fun MoneyAccountsView() {
 // MARK: - 记账几屏共用的浮层与左滑（Android 地基缺件，见文件头）
 
 /**
- * 「换图标」sheet（批次 006 稿，iOS `UmbraSheet(icons:)`）：八格网格（一行四格），当前项橙描边；选中即换、就地生效。
+ * 「换图标」sheet（批次 006 稿，iOS `QuetailSheet(icons:)`）：八格网格（一行四格），当前项橙描边；选中即换、就地生效。
  * 列表页左滑和 money.cat 右上菜单共用这一张。
  */
 internal fun moneyPresentIcons(current: String, onPick: (MoneyCatArt.Pick) -> Unit) {
-    AppGraph.router.present(UmbraSheet("money-cat-icon") { dismiss ->
-        val c = UmbraTheme.colors
+    AppGraph.router.present(QuetailSheet("money-cat-icon") { dismiss ->
+        val c = QuetailTheme.colors
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -1013,21 +1013,21 @@ internal fun moneyPresentIcons(current: String, onPick: (MoneyCatArt.Pick) -> Un
                         val on = p.k == current
                         val shape = RoundedCornerShape(14.dp)
                         // 卡片类单选（设计侧 346）：2px 橙环 + 右上角勾，卡底不着色
-                        UmbraSelectableCard(selected = on, modifier = Modifier.weight(1f), shape = shape, onClick = { dismiss(); onPick(p) }) {
+                        QuetailSelectableCard(selected = on, modifier = Modifier.weight(1f), shape = shape, onClick = { dismiss(); onPick(p) }) {
                         Column(
                             Modifier.fillMaxWidth().padding(vertical = 12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            UmbraIcon(p.d, if (on) c.orange else c.text, size = 22.dp)
-                            Text(MoneyCatArt.pickLabel(p.k), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = UmbraType.weight560))
+                            QuetailIcon(p.d, if (on) c.orange else c.text, size = 22.dp)
+                            Text(MoneyCatArt.pickLabel(p.k), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = QuetailType.weight560))
                         }
                         }
                     }
                     repeat(4 - line.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            UmbraButton(uiStr(R.string.common_cancel), dismiss, Modifier.fillMaxWidth(), kind = UmbraButtonKind.Secondary)
+            QuetailButton(uiStr(R.string.common_cancel), dismiss, Modifier.fillMaxWidth(), kind = QuetailButtonKind.Secondary)
         }
     })
 }

@@ -9,7 +9,7 @@
 package com.geek.quetail.feature.presence
 
 import androidx.compose.foundation.layout.widthIn
-import com.geek.quetail.designsystem.UmbraDimens
+import com.geek.quetail.designsystem.QuetailDimens
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,19 +53,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraNotice
-import com.geek.quetail.designsystem.UmbraPresenceHeat
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailNotice
+import com.geek.quetail.designsystem.QuetailPresenceHeat
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.HttpResult
 import com.geek.quetail.net.ServerSettings
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import com.geek.quetail.net.isOk
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -86,7 +86,7 @@ private sealed interface PresenceLoad<out T> {
 /** GET 并解码；失败时把服务端 detail 交回来（iOS sendJSONEither 那一档）。 */
 private suspend fun <T> fetch(path: String, ser: KSerializer<T>, query: Map<String, Any?> = emptyMap()): PresenceLoad<T> =
     when (val r = AppGraph.http.raw("GET", path, query)) {
-        is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString(ser, r.body) }.getOrNull()?.let { PresenceLoad.Ok(it) } ?: PresenceLoad.Failed("")
+        is HttpResult.Ok -> runCatching { QuetailJson.decodeFromString(ser, r.body) }.getOrNull()?.let { PresenceLoad.Ok(it) } ?: PresenceLoad.Failed("")
         is HttpResult.Fail -> PresenceLoad.Failed(r.detail ?: "")
         else -> PresenceLoad.Failed("")
     }
@@ -210,7 +210,7 @@ fun PresenceRecordSection() {
 
 @Composable
 private fun Header(model: PresenceRecordModel) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var yearOpen by remember { mutableStateOf(false) }
     var moreOpen by remember { mutableStateOf(false) }
     val learn = model.calendar?.learn ?: true
@@ -228,15 +228,15 @@ private fun Header(model: PresenceRecordModel) {
     val cancel = stringResource(R.string.duty_cancel)
 
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        UmbraFieldLabel(stringResource(R.string.presence_title), Modifier.weight(1f))
+        QuetailFieldLabel(stringResource(R.string.presence_title), Modifier.weight(1f))
         // 年份切换：默认「过去一年」，往前是有数据的年份（服务端 years）。
         Box {
             Row(
-                Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { yearOpen = true }.padding(horizontal = 4.dp),
+                Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { yearOpen = true }.padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                Text(yearLabel(model.year), color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
-                UmbraIcon(UmbraIconPaths.chevronDown, c.orangeText, size = 12.dp, contentDescription = stringResource(R.string.presence_yearPick))
+                Text(yearLabel(model.year), color = c.orangeText, style = TextStyle(fontSize = 13.sp, fontWeight = QuetailType.weight560))
+                QuetailIcon(QuetailIconPaths.chevronDown, c.orangeText, size = 12.dp, contentDescription = stringResource(R.string.presence_yearPick))
             }
             DropdownMenu(expanded = yearOpen, onDismissRequest = { yearOpen = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                 PresenceKit.yearOptions(model.calendar?.years ?: emptyList()).forEach { y ->
@@ -249,14 +249,14 @@ private fun Header(model: PresenceRecordModel) {
         }
         // 右上「⋯」：关于 / 停止·继续统计 / 清空。
         Box {
-            Box(Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) { moreOpen = true }, contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraExtraIcons.more, c.muted, size = 18.dp, contentDescription = stringResource(R.string.presence_more))
+            Box(Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) { moreOpen = true }, contentAlignment = Alignment.Center) {
+                QuetailIcon(QuetailExtraIcons.more, c.muted, size = 18.dp, contentDescription = stringResource(R.string.presence_more))
             }
             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                 DropdownMenuItem(text = { Text(aboutTitle, color = c.text) }, onClick = {
                     moreOpen = false
                     // 只有一颗「知道了」：系统弹窗那一档总带「取消」，这里用底部弹层。
-                    UmbraNotice.present(aboutTitle, aboutBody, ok, key = "presence-about")
+                    QuetailNotice.present(aboutTitle, aboutBody, ok, key = "presence-about")
                 })
                 DropdownMenuItem(text = { Text(stringResource(if (learn) R.string.presence_stop else R.string.presence_resume), color = c.text) }, onClick = {
                     moreOpen = false
@@ -264,7 +264,7 @@ private fun Header(model: PresenceRecordModel) {
                 })
                 DropdownMenuItem(text = { Text(stringResource(R.string.presence_clear), color = c.dangerText) }, onClick = {
                     moreOpen = false
-                    AppGraph.router.confirm(UmbraAlert(title = clearTitle, message = clearBody, confirmLabel = clearOk, cancelLabel = cancel, destructive = true) {
+                    AppGraph.router.confirm(QuetailAlert(title = clearTitle, message = clearBody, confirmLabel = clearOk, cancelLabel = cancel, destructive = true) {
                         AppGraph.scope.launch { AppGraph.router.showToast(if (model.clear()) cleared else writeFailed) }
                     })
                 })
@@ -275,7 +275,7 @@ private fun Header(model: PresenceRecordModel) {
 
 @Composable
 private fun CalendarCard(model: PresenceRecordModel, locale: Locale) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(CardShape).background(c.card).border(1.dp, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), CardShape).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -287,7 +287,7 @@ private fun CalendarCard(model: PresenceRecordModel, locale: Locale) {
             cal != null && g != null -> {
                 val summary = model.year?.let { stringResource(R.string.presence_summaryYear, it, cal.total_days, cal.total_actions) }
                     ?: stringResource(R.string.presence_summary, cal.total_days, cal.total_actions)
-                Text(summary, color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560))
+                Text(summary, color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = QuetailType.weight560))
                 if (!cal.learn) Text(stringResource(R.string.presence_stopped), color = c.warningText, style = TextStyle(fontSize = 12.sp))
                 // 方格对读屏是一整块：念那句汇总；一天一天念 371 格没有意义。
                 Box(Modifier.clearAndSetSemantics { contentDescription = summary }) { GridView(model, g, locale) }
@@ -296,8 +296,8 @@ private fun CalendarCard(model: PresenceRecordModel, locale: Locale) {
             }
             err != null -> {
                 Text(err.ifEmpty { stringResource(R.string.presence_loadFailed) }, color = c.dangerText, style = TextStyle(fontSize = 13.sp))
-                Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { AppGraph.scope.launch { model.loadCalendar() } }, contentAlignment = Alignment.CenterStart) {
-                    Text(stringResource(R.string.presence_retry), color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560))
+                Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { AppGraph.scope.launch { model.loadCalendar() } }, contentAlignment = Alignment.CenterStart) {
+                    Text(stringResource(R.string.presence_retry), color = c.orangeText, style = TextStyle(fontSize = 14.sp, fontWeight = QuetailType.weight560))
                 }
             }
             else -> Text(stringResource(R.string.presence_loading), color = c.muted, style = TextStyle(fontSize = 13.sp))
@@ -307,7 +307,7 @@ private fun CalendarCard(model: PresenceRecordModel, locale: Locale) {
 
 @Composable
 private fun GridView(model: PresenceRecordModel, g: PresenceKit.Grid, locale: Locale) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val zh = locale.language == "zh"
     // 2026-10-12 是周一：加 row 天就是那一行的星期。中文「一 / 三 / 五」，英文 Mon / Wed / Fri。
     val weekdayFmt = remember(locale) { DateTimeFormatter.ofPattern(if (zh) "EEEEE" else "EEE", locale) }
@@ -348,11 +348,11 @@ private fun GridView(model: PresenceRecordModel, g: PresenceKit.Grid, locale: Lo
 @Composable
 private fun CellView(model: PresenceRecordModel, cell: PresenceKit.Cell) {
     if (!cell.inRange) { Spacer(Modifier.size(CELL)); return }
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val shape = RoundedCornerShape(2.5.dp)
     val sel = model.selected?.day == cell.day
     Box(
-        Modifier.size(CELL).clip(shape).background(UmbraPresenceHeat.color(cell.level))
+        Modifier.size(CELL).clip(shape).background(QuetailPresenceHeat.color(cell.level))
             .border(1.2.dp, if (sel) c.text else Color.Transparent, shape)
             // 点一格出那天的一句（手机上没有悬停；长按也落在同一处 —— 点就够了，不用等）。
             .clickable { model.selected = if (sel) null else cell },
@@ -362,7 +362,7 @@ private fun CellView(model: PresenceRecordModel, cell: PresenceKit.Cell) {
 /** 点中那一格的一句：「10月16日 · 活跃约 2 小时 15 分 · 操作 42 次」；没点时是提示。 */
 @Composable
 private fun DetailLine(model: PresenceRecordModel, locale: Locale) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val cell = model.selected
     if (cell == null) {
         Text(stringResource(R.string.presence_tapHint), color = c.muted, style = TextStyle(fontSize = 12.5.sp))
@@ -384,24 +384,24 @@ private fun DetailLine(model: PresenceRecordModel, locale: Locale) {
 
 @Composable
 private fun Legend() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.presence_less), color = c.faint, style = TextStyle(fontSize = 10.5.sp))
-        for (lv in 0..4) Box(Modifier.size(CELL).clip(RoundedCornerShape(2.5.dp)).background(UmbraPresenceHeat.color(lv)))
+        for (lv in 0..4) Box(Modifier.size(CELL).clip(RoundedCornerShape(2.5.dp)).background(QuetailPresenceHeat.color(lv)))
         Text(stringResource(R.string.presence_more_legend), color = c.faint, style = TextStyle(fontSize = 10.5.sp))
     }
 }
 
 @Composable
 private fun ActivityCard(model: PresenceRecordModel, locale: Locale) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val monthTitleFmt = remember(locale) { fmt(locale, "yyyyMMMM") }
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(CardShape).background(c.card).border(1.dp, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), CardShape).padding(bottom = 6.dp)) {
-        Text(stringResource(R.string.presence_activity), color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560),
+        Text(stringResource(R.string.presence_activity), color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = QuetailType.weight560),
             modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp))
         model.months.forEach { m ->
             val title = PresenceKit.yearMonth(m.month)?.let { (y, mo) -> LocalDate.of(y, mo, 1).format(monthTitleFmt) } ?: m.month
-            Text(title, color = c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = UmbraType.weight560), modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 2.dp))
+            Text(title, color = c.muted, style = TextStyle(fontSize = 12.sp, fontWeight = QuetailType.weight560), modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 2.dp))
             if (m.items.isEmpty()) {
                 Box(Modifier.padding(horizontal = 14.dp).heightIn(min = 40.dp), contentAlignment = Alignment.CenterStart) {
                     Text(stringResource(R.string.presence_monthEmpty), color = c.faint, style = TextStyle(fontSize = 14.sp))
@@ -421,13 +421,13 @@ private fun ActivityCard(model: PresenceRecordModel, locale: Locale) {
             Text(stringResource(R.string.presence_loading), color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
         } else if (model.months.lastOrNull()?.prev != null || model.monthError) {
             Box(
-                Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) {
+                Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) {
                     AppGraph.scope.launch { if (model.months.isEmpty()) model.loadFirstMonth() else model.loadMore() }
                 },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(stringResource(if (model.monthError) R.string.presence_retry else R.string.presence_showMore), color = c.orangeText,
-                    style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560))
+                    style = TextStyle(fontSize = 14.5.sp, fontWeight = QuetailType.weight560))
             }
         }
     }
@@ -439,12 +439,12 @@ private fun ActivityCard(model: PresenceRecordModel, locale: Locale) {
  */
 @Composable
 private fun PresenceProfileCard(profile: PresenceProfileDTO) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(CardShape).background(c.card).border(1.dp, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), CardShape).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(stringResource(R.string.presence_profile_title), color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560))
+        Text(stringResource(R.string.presence_profile_title), color = c.text, style = TextStyle(fontSize = 14.sp, fontWeight = QuetailType.weight560))
         if (profile.ready) {
             Strip(stringResource(R.string.presence_profile_workday), profile.workday)
             Strip(stringResource(R.string.presence_profile_restday), profile.restday)
@@ -461,7 +461,7 @@ private fun PresenceProfileCard(profile: PresenceProfileDTO) {
 
 @Composable
 private fun Strip(label: String, part: PresenceProfileDTO.Part) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val (key, args) = PresenceKit.profileLine(part)
     val text = if (key == "presence.profile.range") stringResource(R.string.presence_profile_range, args[0], args[1])
     else stringResource(R.string.presence_profile_unknown)
@@ -470,7 +470,7 @@ private fun Strip(label: String, part: PresenceProfileDTO.Part) {
         // 48 格平分一行宽：一格 = 半小时。格子之间不留缝，浓淡连成一条（它是一天的形状，不是 48 件事）。
         Row(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(3.dp))) {
             PresenceKit.normalizedSlots(part.slots).forEach { v ->
-                Box(Modifier.weight(1f).height(12.dp).background(UmbraPresenceHeat.color(PresenceKit.profileLevel(v))))
+                Box(Modifier.weight(1f).height(12.dp).background(QuetailPresenceHeat.color(PresenceKit.profileLevel(v))))
             }
         }
     }

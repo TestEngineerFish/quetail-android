@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFieldLabel
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFieldLabel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -161,7 +161,7 @@ internal fun InlineTextBodyEditor(
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        UmbraFieldLabel(label)
+        QuetailFieldLabel(label)
         VaultInput(
             raw,
             { next -> saver.edit(node.copy(data = node.data + ("body" to js(next)))) },
@@ -179,7 +179,7 @@ internal fun InlineTextBodyEditor(
 /** 表格编辑态嵌进详情卡：仍只改格子，行列增删和带 @ 的格子沿用编辑页那套限制。 */
 @Composable
 internal fun InlineTableEditor(saver: InlineVNodeSaver, focusCell: Pair<Int, Int>?) {
-    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
+    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
         TableEditor(saver.draft, { updated -> saver.edit(updated) }, focusCell)
         AutosaveSlot(saver.sv, saver.savedAt) { saver.flushSoon() }
     }

@@ -15,6 +15,7 @@
 // 写盘在回调线程上顺序做（见 [receiveChunk]），只把进度贴回主线程 —— 64 KB 一块在主线程写盘会掉帧。
 package com.geek.quetail.feature.remote
 
+import com.geek.quetail.app.Brand
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
@@ -40,9 +41,9 @@ import com.geek.quetail.app.AppForeground
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.net.HttpResult
 import com.geek.quetail.net.SocketState
-import com.geek.quetail.net.UmbraHttp
-import com.geek.quetail.net.UmbraJson
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailHttp
+import com.geek.quetail.net.QuetailJson
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.dataOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -284,7 +285,7 @@ class RemoteClient(val launch: RemoteLaunch) {
     /** 这次无人值守会话要人核对短码（§14.4）：记住的电脑侧指纹对不上 / 没记过。 */
     var askVerifyCode by mutableStateOf(false)
     /**
-     * 这次会话短码已核过（人点了「一致」，或记住的电脑侧指纹对上了）。没核过不发 PIN（refs umbra-ios#95，[RemoteUnattended]）。
+     * 这次会话短码已核过（人点了「一致」，或记住的电脑侧指纹对上了）。没核过不发 PIN（refs quetail-ios#95，[RemoteUnattended]）。
      */
     var codeVerified by mutableStateOf(false); private set
     /** 这次要核的短码是「指纹变了」那一档（标题念「要重新核对」，不念「第一次连」）。 */
@@ -542,7 +543,7 @@ class RemoteClient(val launch: RemoteLaunch) {
 
     /**
      * 本机认证过了、指纹也算出来了：记住的电脑侧指纹对上就算核过，对不上（或没记过）就请人核对短码（§14.4）。
-     * 在 PIN 之前（refs umbra-ios#95）：`needPin` 先到也只记下，界面停在短码那一道。
+     * 在 PIN 之前（refs quetail-ios#95）：`needPin` 先到也只记下，界面停在短码那一道。
      */
     private fun maybeAskVerify() {
         if (!unattended || !localAuthPassed || codeVerified) return
@@ -553,23 +554,20 @@ class RemoteClient(val launch: RemoteLaunch) {
     }
 
     /** 模块自己的 SharedPreferences（小开关，不进 DataStore 那张共享表）。 */
-    private fun verifyPrefs() = ctx.getSharedPreferences("umbra.remote", Context.MODE_PRIVATE)
+    private fun verifyPrefs() = ctx.getSharedPreferences("quetail.remote", Context.MODE_PRIVATE)
 
     /** 按 deviceId 记电脑那一侧的指纹（不记短码本身：短码由两端指纹派生、每次会话都会变）。 */
-    private val fingerprintKey: String get() = "umbra.remote.hostFingerprint." + launch.deviceId
+    private val fingerprintKey: String get() = "quetail.remote.hostFingerprint." + launch.deviceId
 
-    /** 人说「一致」：记下这次的电脑侧指纹（下次对得上就不再问），放行 PIN。顺手清掉已废的 codeChecked 布尔键。 */
+    /** 人说「一致」：记下这次的电脑侧指纹（下次对得上就不再问），放行 PIN。 */
     fun confirmCode() {
         val fp = hostFingerprint
-        verifyPrefs().edit().apply {
-            if (fp != null) putString(fingerprintKey, fp)
-            remove("umbra.remote.codeChecked." + launch.deviceId)
-        }.apply()
+        if (fp != null) verifyPrefs().edit().putString(fingerprintKey, fp).apply()
         askVerifyCode = false
         codeVerified = true
     }
 
-    /** 送 PIN（DTLS 建立之后才发，走 DataChannel，不过服务端 —— RC-11.4）。短码没核过不发（refs umbra-ios#95）。 */
+    /** 送 PIN（DTLS 建立之后才发，走 DataChannel，不过服务端 —— RC-11.4）。短码没核过不发（refs quetail-ios#95）。 */
     fun submitPin(pin: String) {
         if (!RemoteCommand.validPin(pin)) {
             pinError = str(R.string.remote_pin_invalid)
@@ -608,11 +606,11 @@ class RemoteClient(val launch: RemoteLaunch) {
         val sid = sessionId ?: return
         val body = buildJsonObject { if (displays.isNotEmpty()) put("display", currentDisplay) }
         val r = AppGraph.http.raw(
-            "POST", "/remote/sessions/${UmbraUrl.segment(sid)}/snapshot",
-            body = body.toString().toRequestBody(UmbraHttp.JSON), timeoutMs = 20_000,
+            "POST", "/remote/sessions/${QuetailUrl.segment(sid)}/snapshot",
+            body = body.toString().toRequestBody(QuetailHttp.JSON), timeoutMs = 20_000,
         )
         val snap: RemoteSnapshot? = when (r) {
-            is HttpResult.Ok -> runCatching { UmbraJson.parseToJsonElement(r.body).jsonObject }.getOrNull()?.let(RemoteSnapshot::parse)
+            is HttpResult.Ok -> runCatching { QuetailJson.parseToJsonElement(r.body).jsonObject }.getOrNull()?.let(RemoteSnapshot::parse)
             is HttpResult.Fail -> { snapshotFailure = r.detail?.takeIf { it.isNotBlank() } ?: str(R.string.remote_snapshot_failed); return }
             else -> null
         }
@@ -884,7 +882,7 @@ class RemoteClient(val launch: RemoteLaunch) {
             RemoteHostMessage.ConcealedClip -> toast = str(R.string.remote_clip_concealed)
             is RemoteHostMessage.Clip -> {
                 val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                val copied = runCatching { cm.setPrimaryClip(android.content.ClipData.newPlainText("Umbra", m.text)) }.isSuccess
+                val copied = runCatching { cm.setPrimaryClip(android.content.ClipData.newPlainText(Brand.productNameEn, m.text)) }.isSuccess
                 toast = str(if (copied) R.string.remote_clip_got else R.string.remote_clip_write_failed)
             }
             is RemoteHostMessage.Pong -> {

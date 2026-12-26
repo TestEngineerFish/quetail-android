@@ -32,17 +32,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.net.Ledger
 
 /**
  * 账本的图标：生活 = 钱包 / 经营 = 公文包（`switcherLayer` 定的两枚）。
  * ⚠️ 不长在 Ledger 上（那在 net 层，不该认识 designsystem）。iOS: MoneyLedgerSwitch.swift:7
  */
-fun ledgerIconPath(v: Ledger): String = if (v == Ledger.Business) UmbraIconPaths.briefcase else UmbraIconPaths.wallet
+fun ledgerIconPath(v: Ledger): String = if (v == Ledger.Business) QuetailIconPaths.briefcase else QuetailIconPaths.wallet
 
 /**
  * 记一笔那一屏金额卡标签行上的那枚账本胶囊（`whereAmI`）。chip 底、faint 字、11/600、内距 2-9，前置 12 同族图标。
@@ -51,13 +51,13 @@ fun ledgerIconPath(v: Ledger): String = if (v == Ledger.Business) UmbraIconPaths
  */
 @Composable
 fun LedgerChip(value: Ledger, modifier: Modifier = Modifier) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
         modifier.clip(RoundedCornerShape(50)).background(c.chip).padding(horizontal = 9.dp, vertical = 2.dp)
             .semantics { contentDescription = uiStr(R.string.mls_current, value.displayName) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        UmbraIcon(ledgerIconPath(value), c.faint, size = 12.dp, strokeWidth = 1.8f)
+        QuetailIcon(ledgerIconPath(value), c.faint, size = 12.dp, strokeWidth = 1.8f)
         Spacer(Modifier.width(5.dp))
         Text(value.displayName, color = c.faint, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
     }
@@ -73,22 +73,22 @@ fun LedgerChip(value: Ledger, modifier: Modifier = Modifier) {
  */
 @Composable
 fun MoneyLedgerSwitch(modifier: Modifier = Modifier) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ledger by MoneyStore.ledger.watch()
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         Row(
-            Modifier.heightIn(min = UmbraDimens.tapMin)
+            Modifier.heightIn(min = QuetailDimens.tapMin)
                 .clickable(role = Role.Button) { open = true }
                 .padding(horizontal = 6.dp)
                 .semantics { contentDescription = uiStr(R.string.mls_switch, ledger.displayName) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            UmbraIcon(ledgerIconPath(ledger), c.text, size = 15.dp, strokeWidth = 1.8f)
+            QuetailIcon(ledgerIconPath(ledger), c.text, size = 15.dp, strokeWidth = 1.8f)
             Spacer(Modifier.width(6.dp))
             Text(ledger.displayName, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
             Spacer(Modifier.width(6.dp))
-            UmbraIcon(UmbraIconPaths.chevronDown, c.muted, size = 12.dp, strokeWidth = 1.9f)
+            QuetailIcon(QuetailIconPaths.chevronDown, c.muted, size = 12.dp, strokeWidth = 1.9f)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
             Ledger.entries.forEach { v ->
@@ -96,7 +96,7 @@ fun MoneyLedgerSwitch(modifier: Modifier = Modifier) {
                     text = { Text(v.displayName, color = c.text) },
                     // iOS 菜单项的勾画在当前那一项上；没勾的那一项留同宽空位，两行字才对得齐。
                     leadingIcon = {
-                        if (v == ledger) UmbraIcon(UmbraIconPaths.check, c.orange, size = 16.dp)
+                        if (v == ledger) QuetailIcon(QuetailIconPaths.check, c.orange, size = 16.dp)
                         else Spacer(Modifier.size(16.dp))
                     },
                     onClick = {

@@ -26,27 +26,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraSwitch
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailSwitch
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.navigation.Route
 
 @Composable
 internal fun DutyItemsCard(items: List<DutyItem>, st: DutyState, onNew: () -> Unit, onToggle: (DutyItem) -> Unit) {
     val ctx = LocalContext.current
     val tr = rememberDutyTr()
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column {
-        UmbraSectionLabel(ctx.getString(R.string.duty_items), trailing = if (items.isEmpty()) null else items.size.toString())
-        Spacer(Modifier.height(UmbraDimens.sp2))
-        UmbraGroupCard {
+        QuetailSectionLabel(ctx.getString(R.string.duty_items), trailing = if (items.isEmpty()) null else items.size.toString())
+        Spacer(Modifier.height(QuetailDimens.sp2))
+        QuetailGroupCard {
             for (item in items) {
                 Row(
-                    Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH).padding(horizontal = 14.dp, vertical = 11.dp),
+                    Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH).padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(11.dp),
                 ) {
@@ -63,19 +63,19 @@ internal fun DutyItemsCard(items: List<DutyItem>, st: DutyState, onNew: () -> Un
                         }
                         item.last?.let { LastLine(it, tr) }
                     }
-                    UmbraSwitch(item.enabled, { onToggle(item) })
+                    QuetailSwitch(item.enabled, { onToggle(item) })
                 }
-                UmbraRowDivider()
+                QuetailRowDivider()
             }
             Box(
-                Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH).clickable(role = Role.Button, onClick = onNew)
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH).clickable(role = Role.Button, onClick = onNew)
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(ctx.getString(R.string.duty_new), color = c.orangeText, style = TextStyle(fontSize = 16.sp))
             }
         }
-        Spacer(Modifier.height(UmbraDimens.sp2))
+        Spacer(Modifier.height(QuetailDimens.sp2))
         DutyFooter(ctx.getString(R.string.duty_items_help))
     }
 }
@@ -88,11 +88,11 @@ internal fun DutyItemsCard(items: List<DutyItem>, st: DutyState, onNew: () -> Un
  */
 @Composable
 private fun LastLine(s: DutyShift, tr: DutyTr) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val l = DutyKit.lastLine(s, System.currentTimeMillis(), tr)
     val tint = if (l.failed) c.dangerText else c.muted
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        dutyOutcomeIconPath(s)?.let { UmbraIcon(it, tint, size = 12.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 3.dp)) }
+        dutyOutcomeIconPath(s)?.let { QuetailIcon(it, tint, size = 12.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 3.dp)) }
         Text(l.text, color = tint, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp))
     }
 }

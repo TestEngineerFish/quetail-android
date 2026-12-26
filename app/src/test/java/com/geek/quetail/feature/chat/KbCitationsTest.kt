@@ -1,12 +1,12 @@
 package com.geek.quetail.feature.chat
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** 照抄 iOS Tools/swifttests/KnowledgeRulesTests.swift 的 citation / label / pageTrap / historyDecode 几组。 */
 class KbCitationsTest {
-    private fun p(json: String) = KbCitations.parse(UmbraJson.parseToJsonElement(json))
+    private fun p(json: String) = KbCitations.parse(QuetailJson.parseToJsonElement(json))
     private val good = """{"kb_id":"k1","path":"合同/采购.pdf","title":"采购合同","heading_path":"采购合同 › 第四条 付款","page":3}"""
 
     @Test fun citations() {

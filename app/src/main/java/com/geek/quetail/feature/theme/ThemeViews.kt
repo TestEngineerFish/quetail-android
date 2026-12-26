@@ -66,23 +66,23 @@ import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.designsystem.Appearance
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraSettingRow
-import com.geek.quetail.designsystem.UmbraStripAction
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailSettingRow
+import com.geek.quetail.designsystem.QuetailStripAction
 import com.geek.quetail.designsystem.SelectionBadge
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.designsystem.settingSection
 import com.geek.quetail.designsystem.themeColor
 import com.geek.quetail.feature.me.MeNote
 import com.geek.quetail.feature.me.label
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import com.geek.quetail.net.LoginState
 import com.geek.quetail.net.Prefs
 import kotlinx.coroutines.CompletableDeferred
@@ -147,7 +147,7 @@ fun thumbPalette(preview: Map<String, Map<String, String>>): ThemePalette = Them
  */
 @Composable
 fun ThemeTrialBar() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val t by ThemeStore.trial.collectAsState()
     val applied by ThemeStore.applied.collectAsState()
     val trial = t ?: return
@@ -185,8 +185,8 @@ fun ThemeTrialBar() {
 /** 横幅上的两颗：视觉 32、热区 48。主钮强调实底 + onAccent（≥ 600 字重）；次钮描边。 */
 @Composable
 private fun TrialPill(title: String, primary: Boolean, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
-    Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    val c = QuetailTheme.colors
+    Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Box(
             Modifier.height(32.dp).clip(CircleShape)
                 .background(if (primary) c.orange else Color.Transparent)
@@ -213,7 +213,7 @@ fun themeMonthDay(i: Instant): String {
  */
 @Composable
 fun ThemeFallbackCard(f: ThemeStore.Fallback) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf(false) }
     val name = ThemeStore.shownName(f.id, f.name)
@@ -240,13 +240,13 @@ fun ThemeFallbackCard(f: ThemeStore.Fallback) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.warningSoft).padding(start = 16.dp, end = 0.dp, top = 14.dp, bottom = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 18.dp, strokeWidth = 2.1f, modifier = Modifier.padding(top = 2.dp))
+        QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 18.dp, strokeWidth = 2.1f, modifier = Modifier.padding(top = 2.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(what, color = c.warningText, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp))
             Text(why, color = c.text, style = TextStyle(fontSize = 14.sp, lineHeight = 23.sp))
             Box(
-                Modifier.heightIn(min = UmbraDimens.tapMin).clickable {
+                Modifier.heightIn(min = QuetailDimens.tapMin).clickable {
                     when (f.fail.kind) {
                         ThemeFailKind.Broken, ThemeFailKind.Signature -> {
                             if (working) return@clickable
@@ -264,9 +264,9 @@ fun ThemeFallbackCard(f: ThemeStore.Fallback) {
         }
         val close = stringResource(R.string.theme_close)
         Box(
-            Modifier.size(UmbraDimens.tapMin).clickable { ThemeStore.dismissFallback() }.semantics { contentDescription = close },
+            Modifier.size(QuetailDimens.tapMin).clickable { ThemeStore.dismissFallback() }.semantics { contentDescription = close },
             contentAlignment = Alignment.Center,
-        ) { UmbraIcon(UmbraIconPaths.x, c.warningText, size = 14.dp, strokeWidth = 2.3f) }
+        ) { QuetailIcon(QuetailIconPaths.x, c.warningText, size = 14.dp, strokeWidth = 2.3f) }
     }
 }
 
@@ -287,7 +287,7 @@ private data class ThemeCard(
 /** 「我 › 设置 › 外观」：回落卡（有时）→ 外观三档 → 主题两列 → 页尾那句 →「去商城看更多主题」。本机偏好，不要登录。 */
 @Composable
 fun AppearancePage() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val prefs by AppGraph.prefs.snapshot.collectAsState()
     val fallback by ThemeStore.fallback.collectAsState()
     val installed by ThemeStore.installed.collectAsState()
@@ -295,7 +295,7 @@ fun AppearancePage() {
     val trial by ThemeStore.trial.collectAsState()
     val grants by ThemeStore.grants.collectAsState()
     val current = Appearance.of(prefs[Prefs.K.appearance])
-    val dark = UmbraTheme.colors.isDark
+    val dark = QuetailTheme.colors.isDark
     LaunchedEffect(Unit) {
         if (grants == null && AppGraph.auth.login.value is LoginState.SignedIn) ThemeStore.refreshLicense()
     }
@@ -309,21 +309,21 @@ fun AppearancePage() {
         }
     }
     val mode = if (dark) ThemeMode.Dark else ThemeMode.Light
-    UmbraScreen(title = stringResource(R.string.theme_appearance), onBack = { router.back() }, topContent = { ThemeTrialBar() }) {
+    QuetailScreen(title = stringResource(R.string.theme_appearance), onBack = { router.back() }, topContent = { ThemeTrialBar() }) {
         fallback?.let { f -> item(key = "fallback") { ThemeFallbackCard(f) } }
         // 三档勾选行，「跟随系统」排第一（它是默认）：三选一、选完即生效。
         settingSection("appearance", str(R.string.theme_appearance), listOf(Appearance.System, Appearance.Light, Appearance.Dark).map { a ->
-            UmbraSettingRow(a.label(), valueIcon = if (current == a) UmbraIconPaths.check else null, valueTint = c.orange, action = {
+            QuetailSettingRow(a.label(), valueIcon = if (current == a) QuetailIconPaths.check else null, valueTint = c.orange, action = {
                 AppGraph.prefs.set(Prefs.K.appearance, a.wire)
             })
         })
         item(key = "themes") {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                UmbraSectionLabel(stringResource(R.string.theme_themes))
+                QuetailSectionLabel(stringResource(R.string.theme_themes))
                 cards.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { card ->
-                            AppearanceCard(card, mode, inUse = PluginId.same(applied.id, card.id) && trial == null, trying = trial?.theme?.id?.let { PluginId.same(it, card.id) } == true, Modifier.weight(1f))
+                            AppearanceCard(card, mode, inUse = applied.id == card.id && trial == null, trying = trial?.theme?.id == card.id, Modifier.weight(1f))
                         }
                         if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
@@ -332,7 +332,7 @@ fun AppearancePage() {
         }
         item(key = "foot") { MeNote(stringResource(R.string.theme_pageFoot), size = 13f, modifier = Modifier.padding(horizontal = 4.dp)) }
         settingSection("shop", null, listOf(
-            UmbraSettingRow(str(R.string.theme_toShop), tint = c.orangeText, chevron = true, action = { router.go(Route.SetShop) }),
+            QuetailSettingRow(str(R.string.theme_toShop), tint = c.orangeText, chevron = true, action = { router.go(Route.SetShop) }),
         ))
     }
 }
@@ -340,7 +340,7 @@ fun AppearancePage() {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppearanceCard(card: ThemeCard, mode: ThemeMode, inUse: Boolean, trying: Boolean, modifier: Modifier) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
@@ -390,9 +390,9 @@ private fun AppearanceCard(card: ThemeCard, mode: ThemeMode, inUse: Boolean, try
 private fun tap(card: ThemeCard) {
     val applied = ThemeStore.applied.value
     val trial = ThemeStore.trial.value
-    if (PluginId.same(applied.id, card.id) && trial == null) return
+    if (applied.id == card.id && trial == null) return
     if (!card.usable) { router.showToast(str(R.string.theme_unusableWhy, card.why.orEmpty())); return }
-    if (PluginId.same(applied.id, card.id)) { AppGraph.scope.launch { ThemeStore.endTrial(keep = false) }; return }
+    if (applied.id == card.id) { AppGraph.scope.launch { ThemeStore.endTrial(keep = false) }; return }
     when (val r = ThemeStore.resolve(card.id)) {
         is ThemeStore.Resolution.Ok -> ThemeStore.startTrial(r.theme)
         is ThemeStore.Resolution.Fail -> router.showToast(str(R.string.theme_unusableWhy, r.fallback.fail.why))
@@ -401,8 +401,8 @@ private fun tap(card: ThemeCard) {
 
 /** 卸载确认，字面与 PC 同一套（appearancePage.uninstall）：正在用它时在后面再加一句。卸载不进回收站，不套删除统一文案。 */
 private fun askUninstall(card: ThemeCard, onConfirm: () -> Unit) {
-    val using = PluginId.same(ThemeStore.applied.value.id, card.id)
-    router.confirm(UmbraAlert(
+    val using = ThemeStore.applied.value.id == card.id
+    router.confirm(QuetailAlert(
         title = str(R.string.theme_uninstallTitle, card.name),
         message = str(R.string.theme_uninstallBody) + (if (using) str(R.string.theme_uninstallUsing) else ""),
         confirmLabel = str(R.string.theme_uninstall),
@@ -437,8 +437,8 @@ private fun priceText(e: ThemeCatalogEntry): String = when {
 
 /** 状态字：未装不写；已装 muted；在用 orangeText。 */
 private fun statusOf(e: ThemeCatalogEntry, applied: ThemeStore.Resolved, trial: ThemeStore.Trial?, installed: List<InstalledTheme>): kotlin.Pair<String, Boolean>? {
-    if (PluginId.same(applied.id, e.id) && trial == null) return str(R.string.theme_inUse) to true
-    if (ThemeStore.isBuiltin(e.id) || installed.any { PluginId.same(it.id, e.id) && it.failure == null }) return str(R.string.theme_installed) to false
+    if (applied.id == e.id && trial == null) return str(R.string.theme_inUse) to true
+    if (ThemeStore.isBuiltin(e.id) || installed.any { it.id == e.id && it.failure == null }) return str(R.string.theme_installed) to false
     return null
 }
 
@@ -449,7 +449,7 @@ fun LazyListScope.shopThemesSection() {
 
 @Composable
 private fun ShopThemesBody() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val catalog by ThemeStore.catalog.collectAsState()
     val failed by ThemeStore.catalogFailed.collectAsState()
     val installed by ThemeStore.installed.collectAsState()
@@ -464,10 +464,10 @@ private fun ShopThemesBody() {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.card).padding(start = 14.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 16.dp, strokeWidth = 2.1f)
+                QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 16.dp, strokeWidth = 2.1f)
                 Spacer(Modifier.width(10.dp))
                 Text(stringResource(R.string.theme_shopFailed), color = c.text, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp), modifier = Modifier.weight(1f))
-                UmbraStripAction(stringResource(R.string.theme_retry), c.orangeText, { scope.launch { ThemeStore.loadCatalog() } })
+                QuetailStripAction(stringResource(R.string.theme_retry), c.orangeText, { scope.launch { ThemeStore.loadCatalog() } })
             }
         }
         val list = catalog
@@ -492,15 +492,15 @@ private fun ShopThemesBody() {
 /** 目录版本比本机已装的大 → 返回新版本号（可更新）；内置 / 没装好 / 格式不合法都不提示。 */
 private fun updateOf(e: ThemeCatalogEntry, installed: List<InstalledTheme>): String? {
     if (ThemeStore.isBuiltin(e.id)) return null
-    val mine = installed.firstOrNull { PluginId.same(it.id, e.id) && it.failure == null } ?: return null
+    val mine = installed.firstOrNull { it.id == e.id && it.failure == null } ?: return null
     return ThemeVersion.newer(e.version, mine.version)
 }
 
 /** 一张卡：上半浅 / 深两片并排（同 PC 商城），名字、一句「浅色 + 深色两套，只换颜色」、价格 + 状态字（卡太窄，不画图标）。 */
 @Composable
 private fun ShopThemeCard(e: ThemeCatalogEntry, st: kotlin.Pair<String, Boolean>?, installed: List<InstalledTheme>, update: String?, modifier: Modifier) {
-    val c = UmbraTheme.colors
-    val pal = installed.firstOrNull { PluginId.same(it.id, e.id) }?.palette ?: thumbPalette(e.preview)
+    val c = QuetailTheme.colors
+    val pal = installed.firstOrNull { it.id == e.id }?.palette ?: thumbPalette(e.preview)
     // 使用中的那张：2px 橙环 + 右上角勾（设计侧 346；商城卡点开是「查看详情」，不是选中态，两种状态不混）
     val inUse = st?.second == true
     val shape = RoundedCornerShape(14.dp)
@@ -524,7 +524,7 @@ private fun ShopThemeCard(e: ThemeCatalogEntry, st: kotlin.Pair<String, Boolean>
                             Modifier.clip(CircleShape).background(c.orangeSoft).padding(horizontal = 8.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            UmbraIcon(UmbraIconPaths.chevronUp, c.orangeText, size = 10.dp, strokeWidth = 2.4f)
+                            QuetailIcon(QuetailIconPaths.chevronUp, c.orangeText, size = 10.dp, strokeWidth = 2.4f)
                             Spacer(Modifier.width(3.dp))
                             Text(uiStr(R.string.th_updatable), color = c.orangeText, style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
                         }
@@ -542,7 +542,7 @@ private fun ShopThemeCard(e: ThemeCatalogEntry, st: kotlin.Pair<String, Boolean>
 /** 商城里一个主题的详情：浅 / 深两张大预览、名字、简介、规格三行、随会员那句，底部两颗钮（与 PC 一致）。数据在服务端，要登录（同商城）。 */
 @Composable
 fun ShopThemePage(id: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val catalog by ThemeStore.catalog.collectAsState()
     val installed by ThemeStore.installed.collectAsState()
     val applied by ThemeStore.applied.collectAsState()
@@ -552,32 +552,32 @@ fun ShopThemePage(id: String) {
     val scope = rememberCoroutineScope()
     var trying by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (ThemeStore.catalog.value == null) ThemeStore.loadCatalog() }
-    val e = catalog?.firstOrNull { PluginId.same(it.id, id) }
+    val e = catalog?.firstOrNull { it.id == id }
     if (e == null) {
-        UmbraScreen(title = "", onBack = { router.back() }, topContent = { ThemeTrialBar() }) {
+        QuetailScreen(title = "", onBack = { router.back() }, topContent = { ThemeTrialBar() }) {
             item(key = "gone") { MeNote(stringResource(if (catalog == null) R.string.theme_loading else R.string.theme_shopGone), size = 14f) }
         }
         return
     }
-    val pal = installed.firstOrNull { PluginId.same(it.id, e.id) }?.palette ?: thumbPalette(e.preview)
-    val isInstalled = ThemeStore.isBuiltin(e.id) || installed.any { PluginId.same(it.id, e.id) && it.failure == null }
+    val pal = installed.firstOrNull { it.id == e.id }?.palette ?: thumbPalette(e.preview)
+    val isInstalled = ThemeStore.isBuiltin(e.id) || installed.any { it.id == e.id && it.failure == null }
     val update = updateOf(e, installed)
     val member = isMemberTheme(e)
     val (memberOn, memberUntil) = memberActive(e, grants)
-    UmbraScreen(
+    QuetailScreen(
         title = "", onBack = { router.back() }, topContent = { ThemeTrialBar() },
         bottomBar = {
             Row(
-                Modifier.fillMaxWidth().background(c.bg).padding(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = 10.dp, bottom = 12.dp).navigationBarsPadding(),
+                Modifier.fillMaxWidth().background(c.bg).padding(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = 10.dp, bottom = 12.dp).navigationBarsPadding(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 // 钮与 PC 一致：未装［试用］［获取］；已装［试用］［用这个］；在用整颗灰「在用」；
                 // 有可更新版本时主钮换成橙的「更新到 x.y.z」（在用也照常可更新，试用保留）。随会员而没会员：「获取」灰着。
-                if (PluginId.same(applied.id, e.id) && trial == null && update == null) {
-                    UmbraButton(stringResource(R.string.theme_inUse), {}, Modifier.weight(1f), enabled = false, height = 50.dp)
+                if (applied.id == e.id && trial == null && update == null) {
+                    QuetailButton(stringResource(R.string.theme_inUse), {}, Modifier.weight(1f), enabled = false, height = 50.dp)
                 } else {
-                    UmbraButton(stringResource(if (trying) R.string.theme_downloading else R.string.theme_trial), {
-                        if (trying) return@UmbraButton
+                    QuetailButton(stringResource(if (trying) R.string.theme_downloading else R.string.theme_trial), {
+                        if (trying) return@QuetailButton
                         trying = true
                         scope.launch {
                             ThemeStore.trialFromShop(e) { keepFromTrial(e) }?.let {
@@ -585,17 +585,17 @@ fun ShopThemePage(id: String) {
                             }
                             trying = false
                         }
-                    }, Modifier.weight(1f), kind = UmbraButtonKind.Secondary, height = 50.dp)
+                    }, Modifier.weight(1f), kind = QuetailButtonKind.Secondary, height = 50.dp)
                     if (update != null) {
-                        UmbraButton(
+                        QuetailButton(
                             if (busy == e.id) uiStr(R.string.th_updating) else uiStr(R.string.th_update_to, update),
                             { updateTheme(e) }, Modifier.weight(1f), enabled = busy != e.id, height = 50.dp,
                         )
                     } else if (isInstalled) {
-                        UmbraButton(stringResource(R.string.theme_use), { ThemeStore.use(e.id) }, Modifier.weight(1f), height = 50.dp)
+                        QuetailButton(stringResource(R.string.theme_use), { ThemeStore.use(e.id) }, Modifier.weight(1f), height = 50.dp)
                     } else {
                         val blocked = member && !memberOn
-                        UmbraButton(
+                        QuetailButton(
                             stringResource(if (busy == e.id) R.string.theme_getting else R.string.theme_get),
                             { if (!blocked) get(e) }, Modifier.weight(1f), enabled = busy != e.id && !blocked, height = 50.dp,
                         )
@@ -619,10 +619,10 @@ fun ShopThemePage(id: String) {
             }
         }
         settingSection("spec", null, listOf(
-            UmbraSettingRow(str(R.string.theme_specBy), value = e.author.ifEmpty { str(R.string.brand_name) }),
-            UmbraSettingRow(str(R.string.theme_specHas), value = str(R.string.theme_specModes)),
-            UmbraSettingRow(str(R.string.theme_specPrice), value = priceText(e)),
-        ) + (update?.let { v -> listOf(UmbraSettingRow(uiStr(R.string.th_version), value = v + (installed.firstOrNull { PluginId.same(it.id, e.id) }?.version?.let { uiStr(R.string.th_local_ver, it) } ?: ""))) } ?: emptyList()))
+            QuetailSettingRow(str(R.string.theme_specBy), value = e.author.ifEmpty { str(R.string.brand_name) }),
+            QuetailSettingRow(str(R.string.theme_specHas), value = str(R.string.theme_specModes)),
+            QuetailSettingRow(str(R.string.theme_specPrice), value = priceText(e)),
+        ) + (update?.let { v -> listOf(QuetailSettingRow(uiStr(R.string.th_version), value = v + (installed.firstOrNull { it.id == e.id }?.version?.let { uiStr(R.string.th_local_ver, it) } ?: ""))) } ?: emptyList()))
         if (member) {
             // 随会员那一句：有会员「它随会员提供，你的会员 10-12 到期。」，没会员只写「它随会员提供。」（不给开会员的入口，同 193 的口径）
             val line = if (memberOn && memberUntil != null) str(R.string.theme_memberUntil, themeMonthDay(memberUntil)) else str(R.string.theme_memberOnly)
@@ -660,7 +660,7 @@ private fun updateTheme(e: ThemeCatalogEntry) {
     }
 }
 
-private fun buyAlert(e: ThemeCatalogEntry, onCancel: (() -> Unit)? = null, onConfirm: () -> Unit) = UmbraAlert(
+private fun buyAlert(e: ThemeCatalogEntry, onCancel: (() -> Unit)? = null, onConfirm: () -> Unit) = QuetailAlert(
     title = str(R.string.android_theme_buyTitle, ThemeStore.shownName(e.id, e.name)),
     message = str(R.string.android_theme_buyBody, e.price),
     confirmLabel = str(R.string.android_theme_buyBtn, e.price),

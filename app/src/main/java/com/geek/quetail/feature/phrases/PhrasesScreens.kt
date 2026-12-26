@@ -59,25 +59,25 @@ import androidx.compose.ui.zIndex
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
+import com.geek.quetail.designsystem.QuetailDimens
 import com.geek.quetail.designsystem.cardEdge
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSpinningIcon
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTagPill
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSpinningIcon
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTagPill
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -100,26 +100,26 @@ fun PhrasesScreen() {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { store.sync() }
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.s_a45eeaf5),
         onBack = { router.back() },
-        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.common_new), { router.go(Route.MePhraseEdit(null)) }, tint = UmbraTheme.colors.orange) },
+        actions = { QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.common_new), { router.go(Route.MePhraseEdit(null)) }, tint = QuetailTheme.colors.orange) },
         refreshing = refreshing,
         // 下拉是真同步，不是重读本地（本地数据改完界面自己就更新了）。
         onRefresh = if (items.isEmpty()) null else ({ scope.launch { refreshing = true; store.sync(); refreshing = false } }),
     ) {
         if (items.isEmpty()) {
             item("empty") {
-                UmbraEmptyState(
-                    UmbraIconPaths.messageText, uiStr(R.string.ph_empty),
+                QuetailEmptyState(
+                    QuetailIconPaths.messageText, uiStr(R.string.ph_empty),
                     hint = uiStr(R.string.ph_empty_hint),
                     action = uiStr(R.string.ph_new), onAction = { router.go(Route.MePhraseEdit(null)) },
                 )
             }
-            return@UmbraScreen
+            return@QuetailScreen
         }
         item("header") {
-            val c = UmbraTheme.colors
+            val c = QuetailTheme.colors
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(start = 4.dp)) {
                     Text(uiStr(R.string.ph_count, items.size), color = c.muted, style = TextStyle(fontSize = 13.sp))
@@ -131,15 +131,15 @@ fun PhrasesScreen() {
         }
         item("list") { ReorderableList(items) }
         item("footer") {
-            val c = UmbraTheme.colors
-            Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp3)) {
+            val c = QuetailTheme.colors
+            Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp3)) {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(c.warningSoft).padding(horizontal = UmbraDimens.sp4, vertical = 11.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(c.warningSoft).padding(horizontal = QuetailDimens.sp4, vertical = 11.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
+                    QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 15.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 1.dp))
                     Spacer(Modifier.width(9.dp))
-                    Text(uiStr(R.string.s_3457b52f), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = UmbraType.weight560, lineHeight = 19.sp))
+                    Text(uiStr(R.string.s_3457b52f), color = c.warningText, style = TextStyle(fontSize = 12.5.sp, fontWeight = QuetailType.weight560, lineHeight = 19.sp))
                 }
                 Text(uiStr(R.string.s_470d336f), color = c.muted, style = TextStyle(fontSize = 12.sp), modifier = Modifier.padding(horizontal = 2.dp))
             }
@@ -150,17 +150,17 @@ fun PhrasesScreen() {
 /** 同步按钮三态：同步中（橙、转圈）/ 刚刚同步 / 立即同步。 */
 @Composable
 private fun SyncButton(syncing: Boolean, note: String) {
-    val c = UmbraTheme.colors
-    Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(enabled = !syncing, role = Role.Button) { PhraseStore.syncNow() }, contentAlignment = Alignment.Center) {
+    val c = QuetailTheme.colors
+    Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(enabled = !syncing, role = Role.Button) { PhraseStore.syncNow() }, contentAlignment = Alignment.Center) {
         Row(
             Modifier.height(34.dp).clip(RoundedCornerShape(50)).background(if (syncing) c.orangeSoft else c.card)
-                .border(UmbraDimens.borderW, if (syncing) c.orange else c.border, RoundedCornerShape(50)).padding(horizontal = 13.dp),
+                .border(QuetailDimens.borderW, if (syncing) c.orange else c.border, RoundedCornerShape(50)).padding(horizontal = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (syncing) { UmbraSpinningIcon(UmbraIconPaths.spinnerArc, c.orangeText, 13.dp); Spacer(Modifier.width(6.dp)) }
+            if (syncing) { QuetailSpinningIcon(QuetailIconPaths.spinnerArc, c.orangeText, 13.dp); Spacer(Modifier.width(6.dp)) }
             Text(
                 if (syncing) uiStr(R.string.s_915d375a) else if (note == uiStr(R.string.s_be24bcd5)) uiStr(R.string.s_be24bcd5) else uiStr(R.string.s_098d06ec),
-                color = if (syncing) c.orangeText else c.text, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560),
+                color = if (syncing) c.orangeText else c.text, style = TextStyle(fontSize = 13.sp, fontWeight = QuetailType.weight560),
             )
         }
     }
@@ -172,7 +172,7 @@ private fun SyncButton(syncing: Boolean, note: String) {
  */
 @Composable
 private fun ReorderableList(items: List<Phrase>) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val order = remember { mutableStateListOf<String>() }
     var dragging by remember { mutableStateOf<String?>(null) }
     var dragY by remember { mutableFloatStateOf(0f) }
@@ -181,11 +181,11 @@ private fun ReorderableList(items: List<Phrase>) {
     val latest by rememberUpdatedState(items)
     val shown = if (dragging == null) items.map { it.id } else order.toList()
     val byId = items.associateBy { it.id }
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
-    Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, c.cardEdge, shape)) {
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
+    Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, c.cardEdge, shape)) {
         shown.forEachIndexed { i, id ->
             val p = byId[id] ?: return@forEachIndexed
-            if (i > 0) UmbraRowDivider()
+            if (i > 0) QuetailRowDivider()
             val me = dragging == id
             Box(
                 Modifier.zIndex(if (me) 1f else 0f)
@@ -219,29 +219,29 @@ private fun ReorderableList(items: List<Phrase>) {
 /** 一行：点标题区进编辑，点右侧图标复制全文（两块热区分开）；左滑「删除 / 编辑」。 */
 @Composable
 private fun PhraseRow(p: Phrase) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val router = AppGraph.router
     val ctx = LocalContext.current
     var copied by remember { mutableStateOf(false) }
     var resetJob by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
-    UmbraRevealSwipeRow(
+    QuetailRevealSwipeRow(
         trailing = listOf(
-            UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger) {
+            QuetailSwipeAction(uiStr(R.string.chat_menu_delete), QuetailIconPaths.trash, c.danger) {
                 // 推的是墓碑，服务端留 30 天（回收站里找得回来）—— 跟 PC phrases.deleteBody 逐字对齐。
-                router.confirm(UmbraAlert(
+                router.confirm(QuetailAlert(
                     title = uiStr(R.string.ph_del_q, p.name), message = uiStr(R.string.ph_del_body),
                     confirmLabel = uiStr(R.string.chat_menu_delete), destructive = true,
                 ) { PhraseStore.delete(p.id); router.showToast(uiStr(R.string.ph_deleted, p.name)) })
             },
-            UmbraSwipeAction(uiStr(R.string.insp_edit), UmbraExtraIcons.edit, c.muted) { router.go(Route.MePhraseEdit(p.id)) },
+            QuetailSwipeAction(uiStr(R.string.insp_edit), QuetailExtraIcons.edit, c.muted) { router.go(Route.MePhraseEdit(p.id)) },
         ),
         resetKey = p,
     ) {
-        Row(Modifier.fillMaxWidth().background(c.card).defaultMinSize(minHeight = UmbraDimens.rowMinH).padding(start = 14.dp, end = 4.dp, top = 11.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().background(c.card).defaultMinSize(minHeight = QuetailDimens.rowMinH).padding(start = 14.dp, end = 4.dp, top = 11.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).clickable { router.go(Route.MePhraseEdit(p.id)) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(p.name, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560), modifier = Modifier.weight(1f, fill = false))
+                    Text(p.name, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontSize = 15.5.sp, fontWeight = QuetailType.weight560), modifier = Modifier.weight(1f, fill = false))
                     p.keyword?.takeIf { it.isNotEmpty() }?.let { k ->
                         Spacer(Modifier.width(7.dp))
                         Text(k, color = c.muted, style = TextStyle(fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
@@ -253,7 +253,7 @@ private fun PhraseRow(p: Phrase) {
             }
             // 44×44 复制钮：成功后换勾 +「已复制」两秒复位。内容是明文，不做 60 秒清剪贴板（那条只管保险箱）。
             Column(
-                Modifier.size(UmbraDimens.tapMin).clickable(role = Role.Button) {
+                Modifier.size(QuetailDimens.tapMin).clickable(role = Role.Button) {
                     val clip = PhraseHandout.copy(ctx, p)
                     copied = true
                     router.showToast(when (clip) {
@@ -266,8 +266,8 @@ private fun PhraseRow(p: Phrase) {
                 }.semantics { contentDescription = uiStr(R.string.ph_copy, p.name) },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
-                UmbraIcon(if (copied) UmbraIconPaths.check else UmbraIconPaths.copy, if (copied) c.success else c.muted, size = 19.dp)
-                if (copied) Text(uiStr(R.string.chat_copied), color = c.success, style = TextStyle(fontSize = 9.5.sp, fontWeight = UmbraType.weight560))
+                QuetailIcon(if (copied) QuetailIconPaths.check else QuetailIconPaths.copy, if (copied) c.success else c.muted, size = 19.dp)
+                if (copied) Text(uiStr(R.string.chat_copied), color = c.success, style = TextStyle(fontSize = 9.5.sp, fontWeight = QuetailType.weight560))
             }
         }
     }
@@ -306,12 +306,12 @@ fun PhraseEditScreen(id: String?) {
         router.back()
     }
 
-    UmbraScreen(
+    QuetailScreen(
         title = if (id == null) uiStr(R.string.s_77ba9d7e) else uiStr(R.string.s_81b753ce),
         onBack = { router.back() },
-        leading = { UmbraTopBarText(uiStr(R.string.common_cancel), { router.back() }) },
-        actions = { UmbraTopBarText(uiStr(R.string.common_save), { save() }, strong = valid) },
-        spacing = UmbraDimens.sp5,
+        leading = { QuetailTopBarText(uiStr(R.string.common_cancel), { router.back() }) },
+        actions = { QuetailTopBarText(uiStr(R.string.common_save), { save() }, strong = valid) },
+        spacing = QuetailDimens.sp5,
     ) {
         item("name") { Field(uiStr(R.string.reminder_place_name)) { Input(name, { name = it }, uiStr(R.string.s_a1da1f83), single = true) } }
         item("kw") {
@@ -319,7 +319,7 @@ fun PhraseEditScreen(id: String?) {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     if (existing.isNotEmpty()) {
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            existing.take(10).forEach { k -> UmbraTagPill(k, keyword == k, { keyword = if (keyword == k) "" else k }) }
+                            existing.take(10).forEach { k -> QuetailTagPill(k, keyword == k, { keyword = if (keyword == k) "" else k }) }
                         }
                     }
                     Input(keyword, { keyword = it }, uiStr(R.string.s_605d4069), single = true)
@@ -327,20 +327,20 @@ fun PhraseEditScreen(id: String?) {
             }
         }
         item("content") { Field(uiStr(R.string.intent_insp_content)) { Input(content, { content = it }, uiStr(R.string.s_c1083ade), single = false) } }
-        item("note") { Text(uiStr(R.string.s_8cd1d075), color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 20.sp)) }
+        item("note") { Text(uiStr(R.string.s_8cd1d075), color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 12.sp, lineHeight = 20.sp)) }
     }
 }
 
 @Composable
 private fun Field(label: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { UmbraFieldLabel(label); content() }
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { QuetailFieldLabel(label); content() }
 }
 
 /** 输入框：card 底、圆角 12、borderSoft；单行高 48，多行最小高 180。 */
 @Composable
 private fun Input(value: String, onChange: (String) -> Unit, placeholder: String, single: Boolean) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusInput)
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusInput)
     val size = if (single) 16.sp else 15.5.sp
     BasicTextField(
         value = value, onValueChange = onChange, singleLine = single,
@@ -350,7 +350,7 @@ private fun Input(value: String, onChange: (String) -> Unit, placeholder: String
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().heightIn(min = if (single) 48.dp else 180.dp).clip(shape).background(c.card)
-                    .border(UmbraDimens.borderW, c.borderSoft, shape).padding(horizontal = 14.dp, vertical = if (single) 0.dp else 14.dp),
+                    .border(QuetailDimens.borderW, c.borderSoft, shape).padding(horizontal = 14.dp, vertical = if (single) 0.dp else 14.dp),
                 contentAlignment = if (single) Alignment.CenterStart else Alignment.TopStart,
             ) {
                 if (value.isEmpty()) Text(placeholder, color = c.faint, style = TextStyle(fontSize = size))

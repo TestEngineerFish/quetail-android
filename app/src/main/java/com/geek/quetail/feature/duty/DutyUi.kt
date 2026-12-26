@@ -1,8 +1,8 @@
-// 执勤几页共用的画法：设置式分组 / 行（iOS UmbraSettingsKit 的 UmbraSettingSection / UmbraSettingRow）、底部选择器、
+// 执勤几页共用的画法：设置式分组 / 行（iOS QuetailSettingsKit 的 QuetailSettingSection / QuetailSettingRow）、底部选择器、
 // 填一格文字的弹层、只有「知道了」的说明框、时间面板、通知被拒的展示态。
 //
-// 为什么不直接用 designsystem 的 UmbraSettingRow / settingSection：
-//   ① iOS 的行「有开关就只认开关」（整行不可点，防误触，UmbraSettingsKit.swift:298），Android 那一版整行点击 = 切换；
+// 为什么不直接用 designsystem 的 QuetailSettingRow / settingSection：
+//   ① iOS 的行「有开关就只认开关」（整行不可点，防误触，QuetailSettingsKit.swift:298），Android 那一版整行点击 = 切换；
 //   ② iOS 的 `subWarn` 是一段带三角的警示文字（再接 sub），Android 那一版是布尔（把 sub 染成警示色）；
 //   ③ 组脚 danger 档 iOS 是圆叉 + dangerText。
 // 不改地基（不许改已有 designsystem 文件），在本包里照 iOS 写一份；尺寸、颜色全取 token。
@@ -36,14 +36,14 @@ import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.NotificationPermission
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraSwitch
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailSwitch
+import com.geek.quetail.designsystem.QuetailTheme
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -58,7 +58,7 @@ import java.util.TimeZone
 
 // MARK: - 分组 / 行
 
-/** 一行（iOS UmbraSettingRow 的执勤用子集，字段名照抄）。 */
+/** 一行（iOS QuetailSettingRow 的执勤用子集，字段名照抄）。 */
 internal data class DutyRow(
     val label: String,
     /** 主文下面的一行小字（muted）。 */
@@ -82,7 +82,7 @@ internal data class DutyRow(
 
 internal enum class DutyFooterTone { Warning, Danger }
 
-/** 一组（iOS UmbraSettingSection）。 */
+/** 一组（iOS QuetailSettingSection）。 */
 internal data class DutySection(
     val key: String,
     val header: String? = null,
@@ -97,19 +97,19 @@ internal data class DutySection(
 internal fun DutySectionView(sec: DutySection) {
     Column {
         if (sec.header != null) {
-            UmbraSectionLabel(sec.header, trailing = sec.headerCount?.toString())
-            Spacer(Modifier.height(UmbraDimens.sp2))
+            QuetailSectionLabel(sec.header, trailing = sec.headerCount?.toString())
+            Spacer(Modifier.height(QuetailDimens.sp2))
         }
         if (sec.rows.isNotEmpty()) {
-            UmbraGroupCard {
+            QuetailGroupCard {
                 sec.rows.forEachIndexed { i, r ->
-                    if (i > 0) UmbraRowDivider(Modifier.padding(start = 14.dp))
+                    if (i > 0) QuetailRowDivider(Modifier.padding(start = 14.dp))
                     DutyRowView(r)
                 }
             }
         }
         if (sec.footer != null) {
-            Spacer(Modifier.height(UmbraDimens.sp2))
+            Spacer(Modifier.height(QuetailDimens.sp2))
             DutyFooter(sec.footer, sec.footerTone)
         }
     }
@@ -118,11 +118,11 @@ internal fun DutySectionView(sec: DutySection) {
 /** 组脚：说明 12 muted；warning 档三角 + warningText；danger 档圆叉 + dangerText。 */
 @Composable
 internal fun DutyFooter(text: String, tone: DutyFooterTone? = null) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.Top) {
         if (tone != null) {
-            UmbraIcon(
-                if (tone == DutyFooterTone.Danger) UmbraIconPaths.xCircle else UmbraIconPaths.alertTriangle,
+            QuetailIcon(
+                if (tone == DutyFooterTone.Danger) QuetailIconPaths.xCircle else QuetailIconPaths.alertTriangle,
                 if (tone == DutyFooterTone.Danger) c.dangerText else c.warningText, size = 13.dp, modifier = Modifier.padding(top = 2.dp),
             )
             Spacer(Modifier.width(5.dp))
@@ -138,11 +138,11 @@ internal fun DutyFooter(text: String, tone: DutyFooterTone? = null) {
 /** 一行：左右 14、上下 11、最小高 48；主文 16 + 副行 12.5；值 14.5（等宽 13.5）最大宽 150；开关 / chevron。 */
 @Composable
 internal fun DutyRowView(row: DutyRow) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     // 有开关的行，点击区归开关（否则点标签也会切，容易误触）；其它有动作的行整行可点。
     val click = if (row.toggle == null) row.action else null
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH)
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH)
             .then(if (click != null) Modifier.clickable(role = Role.Button, onClick = click) else Modifier)
             .padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -157,7 +157,7 @@ internal fun DutyRowView(row: DutyRow) {
             if (row.subWarn != null || row.sub != null) {
                 Row(verticalAlignment = Alignment.Top) {
                     if (row.subWarn != null) {
-                        UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 2.dp))
+                        QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 2.dp))
                         Spacer(Modifier.width(4.dp))
                     }
                     // 警示那半句与 sub 同一行接着读；两段颜色不同，用 AnnotatedString 拼
@@ -181,7 +181,7 @@ internal fun DutyRowView(row: DutyRow) {
         }
         if (row.value != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (row.valueIcon != null) UmbraIcon(row.valueIcon, row.valueTint ?: c.muted, size = 13.dp, strokeWidth = 2f)
+                if (row.valueIcon != null) QuetailIcon(row.valueIcon, row.valueTint ?: c.muted, size = 13.dp, strokeWidth = 2f)
                 Text(
                     row.value, color = row.valueTint ?: c.muted,
                     style = TextStyle(fontSize = if (row.mono) 13.5.sp else 14.5.sp, fontFamily = if (row.mono) FontFamily.Monospace else FontFamily.Default),
@@ -190,8 +190,8 @@ internal fun DutyRowView(row: DutyRow) {
                 )
             }
         }
-        if (row.toggle != null) UmbraSwitch(row.toggle, { row.action?.invoke() })
-        if (row.chevron) UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 15.dp, strokeWidth = 2.2f)
+        if (row.toggle != null) QuetailSwitch(row.toggle, { row.action?.invoke() })
+        if (row.chevron) QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 15.dp, strokeWidth = 2.2f)
     }
 }
 
@@ -200,11 +200,11 @@ internal fun LazyListScope.dutySection(sec: DutySection) {
     item(key = "duty-sec-${sec.key}") { DutySectionView(sec) }
 }
 
-/** 页首说明（iOS UmbraSettingsPage.intro）：12.5 muted。 */
+/** 页首说明（iOS QuetailSettingsPage.intro）：12.5 muted。 */
 @Composable
 internal fun DutyIntro(text: String) {
     Text(
-        text, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 21.sp),
+        text, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 21.sp),
         modifier = Modifier.padding(horizontal = 4.dp),
     )
 }
@@ -229,7 +229,7 @@ internal fun parseHHMM(raw: String, fallback: LocalTime): LocalTime {
 internal fun LocalTime.hhmm(): String = String.format(Locale.ROOT, "%02d:%02d", hour, minute)
 
 /**
- * 时分选择（iOS `.umbraTimePicker`）—— 走共用的 UmbraDateTimePanel 时分滚轮（设计侧 199 答复第 8 条：Android 也用它，
+ * 时分选择（iOS `.quetailTimePicker`）—— 走共用的 QuetailDateTimePanel 时分滚轮（设计侧 199 答复第 8 条：Android 也用它，
  * 不用 M3 原生选择器）。弹层由 Router 托管，弹出去之后立刻 onDismiss 放下「要弹」的旗子；取消就是什么都不回。
  */
 @Composable
@@ -237,7 +237,7 @@ internal fun DutyTimePickerDialog(title: String, initial: LocalTime, onDismiss: 
     androidx.compose.runtime.LaunchedEffect(Unit) {
         val zone = java.time.ZoneId.systemDefault()
         val ms = java.time.LocalDate.now(zone).atTime(initial).atZone(zone).toInstant().toEpochMilli()
-        com.geek.quetail.designsystem.UmbraPickers.presentTime(title, ms) { picked ->
+        com.geek.quetail.designsystem.QuetailPickers.presentTime(title, ms) { picked ->
             onPick(java.time.Instant.ofEpochMilli(picked).atZone(zone).toLocalTime().withSecond(0).withNano(0))
         }
         onDismiss()
@@ -245,13 +245,13 @@ internal fun DutyTimePickerDialog(title: String, initial: LocalTime, onDismiss: 
 }
 
 /**
- * 日期 + 时刻（iOS `.umbraWhenPicker`，一次性触发「哪个时刻」）—— 走共用的 UmbraDateTimePanel when 变体：
+ * 日期 + 时刻（iOS `.quetailWhenPicker`，一次性触发「哪个时刻」）—— 走共用的 QuetailDateTimePanel when 变体：
  * 一个瞬间一个值、同一个面板两段切（同提醒 / 记账）。按本机时区选；显示仍按上海（DutyRules.monthDayTime）。
  */
 @Composable
 internal fun DutyWhenPickerDialog(title: String, initialMs: Long, onDismiss: () -> Unit, onPick: (Long) -> Unit) {
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        com.geek.quetail.designsystem.UmbraPickers.presentWhen(title, initialMs, com.geek.quetail.designsystem.UmbraWhenTab.Date, onPick)
+        com.geek.quetail.designsystem.QuetailPickers.presentWhen(title, initialMs, com.geek.quetail.designsystem.QuetailWhenTab.Date, onPick)
         onDismiss()
     }
 }

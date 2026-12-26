@@ -1,6 +1,6 @@
 package com.geek.quetail.feature.reminder
 
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -15,7 +15,7 @@ import java.time.ZoneId
 
 /**
  * 重复提醒「点完成」只完成这一次：**三端 + 服务端共用夹具**（sam 11-12 定的统一方案）。
- * 夹具 = UmbraPC/tests/fixtures/reminderCompleteCases.json 的拷贝（PC 69f8e6d，期望值由 PC completeOnce 生成）；PC 改了要重新拷一份。
+ * 夹具 = quetail-pc/tests/fixtures/reminderCompleteCases.json 的拷贝（PC 69f8e6d，期望值由 PC completeOnce 生成）；PC 改了要重新拷一份。
  * 用例里的规则 / 单位是线上的英文值，换成本端的显示值再喂给 [ReminderAdvance.completed]；不带节假日表。
  */
 class ReminderCompleteFixtureTest {
@@ -24,7 +24,7 @@ class ReminderCompleteFixtureTest {
 
     @Test fun fixture() {
         val text = javaClass.classLoader!!.getResource("reminderCompleteCases.json")!!.readText()
-        val cases = ((UmbraJson.parseToJsonElement(text) as JsonObject)["cases"] as JsonArray).map { it as JsonObject }
+        val cases = ((QuetailJson.parseToJsonElement(text) as JsonObject)["cases"] as JsonArray).map { it as JsonObject }
         // 读错文件 / 夹具被清空时先红：一条都没比也算「全过」。
         assertTrue("夹具条数", cases.size >= 22)
         for (c in cases) {

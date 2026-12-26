@@ -1,4 +1,4 @@
-// 分享面板「记到 Umbra 灵感」的纯判据 —— 照抄 iOS ShareExtension/ShareInspirationRules.swift（idea umbra-ios#24 第二步）。
+// 分享面板「记到 Quetail 灵感」的纯判据 —— 照抄 iOS ShareExtension/ShareInspirationRules.swift（idea quetail-ios#24 第二步）。
 // 纯 Kotlin，配 JUnit 用例 ShareInspRulesTest.kt（照抄 Tools/swifttests/ShareInspirationRulesTests.swift）。
 // 文案只给 key（"share.insp.x" ↔ R.string.share_insp_x，见 res/values/strings_share.xml）。
 //
@@ -136,7 +136,7 @@ object ShareInspRules {
 
     /**
      * 结果 → 成没成 + 那一句。**只有 Saved 是 ok**，面板据此决定关不关。
-     * [hostCanRenew]：iOS 扩展是独立进程，401 时令牌可能留给主 App 去续（umbra-ios#92）。Android 的分享 Activity
+     * [hostCanRenew]：iOS 扩展是独立进程，401 时令牌可能留给主 App 去续（quetail-ios#92）。Android 的分享 Activity
      * 和主 App 同进程、同一个 AuthService，没有这一档 —— 参数留着只为用例与 iOS 对齐，调用处恒传 false。
      */
     fun reply(outcome: ShareSaveOutcome, hostCanRenew: Boolean = false): InspIntentReply {

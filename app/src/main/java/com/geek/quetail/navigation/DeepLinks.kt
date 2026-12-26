@@ -25,7 +25,7 @@ internal class LinkDispatcher(
     /** 确认回调可能晚于下一次点击，即使目标相同也要区分。 */
     private var sequence = 0L
     /** 只撤销上一条跳转自己的确认，不撤销用户主动发起的操作。 */
-    private var question: UmbraAlert? = null
+    private var question: QuetailAlert? = null
 
     /** 本机邮件、提醒可在离线启动时立刻展示。联网入口等本轮登录结果，登出后不补跳。 */
     fun receive(

@@ -26,8 +26,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import com.geek.quetail.designsystem.UmbraFixedColors
-import com.geek.quetail.designsystem.UmbraRemoteColors
+import com.geek.quetail.designsystem.QuetailFixedColors
+import com.geek.quetail.designsystem.QuetailRemoteColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,21 +66,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.geek.quetail.designsystem.UmbraRemoteDimens
+import com.geek.quetail.designsystem.QuetailRemoteDimens
 import androidx.core.content.FileProvider
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraProgressBar
-import com.geek.quetail.designsystem.UmbraRemoteType
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
-import com.geek.quetail.designsystem.UmbraTheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailProgressBar
+import com.geek.quetail.designsystem.QuetailRemoteType
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
+import com.geek.quetail.designsystem.QuetailTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -95,7 +95,7 @@ import java.io.File
  */
 @Composable
 internal fun RemoteFilesView(client: RemoteClient, onDone: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     var dir by remember { mutableStateOf("downloads") }
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -105,17 +105,17 @@ internal fun RemoteFilesView(client: RemoteClient, onDone: () -> Unit) {
 
     Column(Modifier.fillMaxWidth().fillMaxHeight(0.9f)) {
         // 头（iOS 稿 06）：「X 的文件」17/600 + 完成。
-        Row(Modifier.fillMaxWidth().padding(start = UmbraDimens.pagePadX, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.remote_files_titleOf, client.hostName), color = c.text, style = UmbraRemoteType.panelTitle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Box(Modifier.defaultMinSize(UmbraDimens.tapMin, UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onDone).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.remote_files_done), color = c.orangeText, style = UmbraRemoteType.panelDone)
+        Row(Modifier.fillMaxWidth().padding(start = QuetailDimens.pagePadX, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.remote_files_titleOf, client.hostName), color = c.text, style = QuetailRemoteType.panelTitle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Box(Modifier.defaultMinSize(QuetailDimens.tapMin, QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onDone).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.remote_files_done), color = c.orangeText, style = QuetailRemoteType.panelDone)
             }
         }
-        UmbraSegmentedControl(
-            listOf(UmbraSegment(stringResource(R.string.remote_files_downloads)), UmbraSegment(stringResource(R.string.remote_files_desktop))),
+        QuetailSegmentedControl(
+            listOf(QuetailSegment(stringResource(R.string.remote_files_downloads)), QuetailSegment(stringResource(R.string.remote_files_desktop))),
             if (dir == "desktop") 1 else 0,
             { dir = if (it == 1) "desktop" else "downloads" },
-            Modifier.padding(horizontal = UmbraDimens.pagePadX).padding(bottom = 10.dp),
+            Modifier.padding(horizontal = QuetailDimens.pagePadX).padding(bottom = 10.dp),
         )
         PullToRefreshBox(
             isRefreshing = refreshing,
@@ -129,18 +129,18 @@ internal fun RemoteFilesView(client: RemoteClient, onDone: () -> Unit) {
         ) {
             LazyColumn(
                 Modifier.fillMaxWidth(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = UmbraDimens.pagePadX, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(UmbraDimens.groupGap),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = QuetailDimens.pagePadX, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(QuetailDimens.groupGap),
             ) {
                 item(key = "files-$dir") { FileCard(client, dir) { picker.launch(arrayOf("*/*")) } }
                 item(key = "transfers") {
                     Column {
                         if (client.transfers.isNotEmpty()) {
-                            UmbraSectionLabel(stringResource(R.string.remote_files_transfers))
+                            QuetailSectionLabel(stringResource(R.string.remote_files_transfers))
                             Spacer(Modifier.height(6.dp))
-                            UmbraGroupCard {
+                            QuetailGroupCard {
                                 client.transfers.forEachIndexed { i, t ->
-                                    if (i > 0) UmbraRowDivider(Modifier.padding(start = 14.dp))
+                                    if (i > 0) QuetailRowDivider(Modifier.padding(start = 14.dp))
                                     TransferRow(client, t)
                                 }
                             }
@@ -149,7 +149,7 @@ internal fun RemoteFilesView(client: RemoteClient, onDone: () -> Unit) {
                         // 组脚：中继时 warning 色说会计入流量（单个最多 100 MB），直连 muted。
                         Text(
                             stringResource(if (client.relayPath) R.string.remote_files_relayNote else R.string.remote_files_directNote),
-                            color = if (client.relayPath) c.warningText else c.muted, style = UmbraRemoteType.filesNote,
+                            color = if (client.relayPath) c.warningText else c.muted, style = QuetailRemoteType.filesNote,
                             modifier = Modifier.padding(horizontal = 4.dp),
                         )
                     }
@@ -167,19 +167,19 @@ private fun SaveFailStrip(f: SaveFailure) {
     LaunchedEffect(f) { delay(6_000); if (saveFailure === f) saveFailure = null }
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(UmbraTheme.colors.toastGlass).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            Modifier.clip(RoundedCornerShape(50)).background(QuetailTheme.colors.toastGlass).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(uiStr(R.string.rf_save_fail, f.reason), color = UmbraRemoteColors.fg, style = UmbraRemoteType.toast, modifier = Modifier.weight(1f, fill = false))
+            Text(uiStr(R.string.rf_save_fail, f.reason), color = QuetailRemoteColors.fg, style = QuetailRemoteType.toast, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.width(10.dp))
             Box(
-                Modifier.defaultMinSize(minHeight = UmbraDimens.tapMin).clickable(role = Role.Button) { saveFailure = null; share(ctx, f.file) },
+                Modifier.defaultMinSize(minHeight = QuetailDimens.tapMin).clickable(role = Role.Button) { saveFailure = null; share(ctx, f.file) },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    Modifier.height(30.dp).clip(RoundedCornerShape(50)).border(1.dp, UmbraRemoteColors.fg.copy(alpha = 0.25f), RoundedCornerShape(50)).padding(horizontal = 12.dp),
+                    Modifier.height(30.dp).clip(RoundedCornerShape(50)).border(1.dp, QuetailRemoteColors.fg.copy(alpha = 0.25f), RoundedCornerShape(50)).padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text(uiStr(R.string.rf_share_instead), color = UmbraRemoteColors.fg, style = UmbraRemoteType.toast.copy(fontWeight = FontWeight.SemiBold)) }
+                ) { Text(uiStr(R.string.rf_share_instead), color = QuetailRemoteColors.fg, style = QuetailRemoteType.toast.copy(fontWeight = FontWeight.SemiBold)) }
             }
         }
     }
@@ -188,39 +188,39 @@ private fun SaveFailStrip(f: SaveFailure) {
 /** 这个目录的文件（行尾下载钮）+ 末行「从手机推一个过去 · 推到对方「下载」」。 */
 @Composable
 private fun FileCard(client: RemoteClient, dir: String, onPush: () -> Unit) {
-    val c = UmbraTheme.colors
-    UmbraGroupCard {
+    val c = QuetailTheme.colors
+    QuetailGroupCard {
         val items = client.fileLists[dir]
         if (items == null) {
-            Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(color = c.muted, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.remote_files_loading), color = c.muted, style = UmbraRemoteType.filesEmpty)
+                Text(stringResource(R.string.remote_files_loading), color = c.muted, style = QuetailRemoteType.filesEmpty)
             }
         } else {
             if (items.isEmpty()) {
-                Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(stringResource(R.string.remote_files_empty), color = c.muted, style = UmbraRemoteType.filesEmpty)
+                Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
+                    Text(stringResource(R.string.remote_files_empty), color = c.muted, style = QuetailRemoteType.filesEmpty)
                 }
             }
             items.forEachIndexed { i, f ->
-                if (i > 0) UmbraRowDivider(Modifier.padding(start = 14.dp))
+                if (i > 0) QuetailRowDivider(Modifier.padding(start = 14.dp))
                 FileRow(client, f, dir)
             }
         }
-        UmbraRowDivider(Modifier.padding(start = 14.dp))
+        QuetailRowDivider(Modifier.padding(start = 14.dp))
         Row(
-            Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH).clickable(role = Role.Button, onClick = onPush)
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH).clickable(role = Role.Button, onClick = onPush)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            UmbraIcon(RemoteIcons.upload, c.orangeText, size = 16.dp)
+            QuetailIcon(RemoteIcons.upload, c.orangeText, size = 16.dp)
             Spacer(Modifier.width(8.dp))
             // iOS 写「从 iPhone 推一个过去」：Android 换成「手机」（res/values/strings_remote_android.xml）。
-            Text(stringResource(R.string.remote_android_files_push), color = c.orangeText, style = UmbraRemoteType.pushLabel, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.remote_android_files_push), color = c.orangeText, style = QuetailRemoteType.pushLabel, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(6.dp))
             // 推过去的固定落在对方「下载」（被控端只收这一个目录）：不跟着分段切到「桌面」就改口（批次 265）。
-            Text(stringResource(R.string.remote_files_pushTo), color = c.muted, style = UmbraRemoteType.pushTo)
+            Text(stringResource(R.string.remote_files_pushTo), color = c.muted, style = QuetailRemoteType.pushTo)
         }
     }
 }
@@ -228,23 +228,23 @@ private fun FileCard(client: RemoteClient, dir: String, onPush: () -> Unit) {
 /** 一个文件：名字 + 「今天 13:52 · 412 KB」；超过这条路的上限时副行写为什么拉不了、下载钮置灰（iOS: RemoteFilesView.swift:128）。 */
 @Composable
 private fun FileRow(client: RemoteClient, f: RemoteFileItem, dir: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val tooBig = f.size > RemoteFileCodec.limit(client.relayPath)
     val a11y = stringResource(R.string.remote_files_pullA11y, f.name)
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraRemoteDimens.fileRowMinH).padding(start = 14.dp, end = 4.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailRemoteDimens.fileRowMinH).padding(start = 14.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(f.name, color = c.text, style = UmbraRemoteType.fileName, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-            Text(fileMeta(client, f, tooBig), color = c.muted, style = UmbraRemoteType.fileMeta)
+            Text(f.name, color = c.text, style = QuetailRemoteType.fileName, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+            Text(fileMeta(client, f, tooBig), color = c.muted, style = QuetailRemoteType.fileMeta)
         }
         Spacer(Modifier.width(11.dp))
         Box(
-            Modifier.size(UmbraDimens.tapMin).clickable(enabled = !tooBig, role = Role.Button) { client.pull(f, dir) }
+            Modifier.size(QuetailDimens.tapMin).clickable(enabled = !tooBig, role = Role.Button) { client.pull(f, dir) }
                 .semantics { contentDescription = a11y },
             contentAlignment = Alignment.Center,
-        ) { UmbraIcon(RemoteIcons.downloadLine, if (tooBig) c.faint else c.orangeText, size = 18.dp) }
+        ) { QuetailIcon(RemoteIcons.downloadLine, if (tooBig) c.faint else c.orangeText, size = 18.dp) }
     }
 }
 
@@ -278,31 +278,31 @@ private val savedToDownloads = mutableStateMapOf<String, Boolean>()
  */
 @Composable
 private fun TransferRow(client: RemoteClient, t: RemoteTransfer) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraRemoteDimens.fileRowMinH).padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailRemoteDimens.fileRowMinH).padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(t.name, color = c.text, style = UmbraRemoteType.fileName, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(t.name, color = c.text, style = QuetailRemoteType.fileName, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!RemoteFilePush.rejectedWhileControlled(t.failure)) StatusLine(t)
             }
             Spacer(Modifier.width(8.dp))
             when {
-                t.running -> Text(percent(t), color = c.muted, style = UmbraRemoteType.transferPercent, modifier = Modifier.padding(end = 10.dp))
+                t.running -> Text(percent(t), color = c.muted, style = QuetailRemoteType.transferPercent, modifier = Modifier.padding(end = 10.dp))
                 t.finished -> {
                     val file = t.localFile
                     if (t.pull && file != null) {
                         if (savedToDownloads[client.id + "/" + t.id] == true) {
                             // 状态要图标 + 文字（批次 202 ①）：12 对勾、stroke 2、同 muted。
                             Row(Modifier.padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                UmbraIcon(UmbraIconPaths.check, c.muted, size = 12.dp, strokeWidth = 2f)
+                                QuetailIcon(QuetailIconPaths.check, c.muted, size = 12.dp, strokeWidth = 2f)
                                 Spacer(Modifier.width(4.dp))
-                                Text(uiStr(R.string.rf_saved), color = c.muted, style = UmbraRemoteType.small)
+                                Text(uiStr(R.string.rf_saved), color = c.muted, style = QuetailRemoteType.small)
                             }
                         } else Box {
                             // 9 及以下菜单只剩「分享…」一项，不弹，直接分享（批次 202 ②）。走分享之后行尾仍是［存储］—— 拿不到对方 App 存没存。
@@ -310,13 +310,13 @@ private fun TransferRow(client: RemoteClient, t: RemoteTransfer) {
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.ctl, modifier = Modifier.widthIn(min = 180.dp)) {
                                 DropdownMenuItem(
                                     text = { Text(uiStr(R.string.rf_share), color = c.text) },
-                                    leadingIcon = { UmbraIcon(UmbraIconPaths.shareUp, c.text, size = 18.dp) },
+                                    leadingIcon = { QuetailIcon(QuetailIconPaths.shareUp, c.text, size = 18.dp) },
                                     onClick = { menu = false; share(ctx, file) },
                                 )
                                 if (Build.VERSION.SDK_INT >= 29) {
                                     DropdownMenuItem(
                                         text = { Text(uiStr(R.string.rf_save), color = c.text) },
-                                        leadingIcon = { UmbraIcon(RemoteIcons.download, c.text, size = 18.dp) },
+                                        leadingIcon = { QuetailIcon(RemoteIcons.download, c.text, size = 18.dp) },
                                         onClick = {
                                             menu = false
                                             scope.launch {
@@ -335,15 +335,15 @@ private fun TransferRow(client: RemoteClient, t: RemoteTransfer) {
                 t.pull -> RowAction(stringResource(R.string.remote_files_resume)) { client.pull(RemoteFileItem(t.name, t.size, 0), t.remoteDir, t) }
             }
         }
-        if (t.running) Box(Modifier.padding(end = 10.dp)) { UmbraProgressBar(fraction(t), c.orange) }
+        if (t.running) Box(Modifier.padding(end = 10.dp)) { QuetailProgressBar(fraction(t), c.orange) }
         // 控制中推文件被拒（remote_active）：三段式，不印码（批次 290 §六 3）。为什么不排队见 RemoteFilePush。
         if (RemoteFilePush.rejectedWhileControlled(t.failure)) Column(Modifier.padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.Top) {
-                UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2.2f, modifier = Modifier.padding(top = 2.dp))
+                QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2.2f, modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.remote_files_blockedTitle, client.hostName), color = c.warningText, style = UmbraRemoteType.transferStatus)
+                Text(stringResource(R.string.remote_files_blockedTitle, client.hostName), color = c.warningText, style = QuetailRemoteType.transferStatus)
             }
-            Text(stringResource(R.string.remote_files_blockedBody), color = c.muted, style = UmbraRemoteType.transferStatus)
+            Text(stringResource(R.string.remote_files_blockedBody), color = c.muted, style = QuetailRemoteType.transferStatus)
             Row { Spacer(Modifier.weight(1f)); RowAction(stringResource(R.string.remote_files_blockedOk)) { client.dismissTransfer(t.id) } }
         }
     }
@@ -352,20 +352,20 @@ private fun TransferRow(client: RemoteClient, t: RemoteTransfer) {
 /** 传输行的第二行：拉下来了 / 推过去了（成功绿 + 对勾）、断了（warning + 三角，写传到几成、原因）。在传的不写（进度条就是它）。 */
 @Composable
 private fun StatusLine(t: RemoteTransfer) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val failure = t.failure
     when {
         t.finished -> Row(verticalAlignment = Alignment.CenterVertically) {
-            UmbraIcon(UmbraIconPaths.check, c.success, size = 12.dp, strokeWidth = 2.4f)
+            QuetailIcon(QuetailIconPaths.check, c.success, size = 12.dp, strokeWidth = 2.4f)
             Spacer(Modifier.width(4.dp))
-            Text(stringResource(if (t.pull) R.string.remote_files_pulled else R.string.remote_files_sent), color = c.success, style = UmbraRemoteType.transferStatus)
+            Text(stringResource(if (t.pull) R.string.remote_files_pulled else R.string.remote_files_sent), color = c.success, style = QuetailRemoteType.transferStatus)
         }
         failure != null -> Row(verticalAlignment = Alignment.Top) {
-            UmbraIcon(UmbraIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2.2f, modifier = Modifier.padding(top = 2.dp))
+            QuetailIcon(QuetailIconPaths.alertTriangle, c.warningText, size = 12.dp, strokeWidth = 2.2f, modifier = Modifier.padding(top = 2.dp))
             Spacer(Modifier.width(4.dp))
             Text(
                 stringResource(R.string.remote_files_brokeAt, (fraction(t) * 100).toInt().toString(), failure),
-                color = c.warningText, style = UmbraRemoteType.transferStatus, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                color = c.warningText, style = QuetailRemoteType.transferStatus, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -375,9 +375,9 @@ private fun StatusLine(t: RemoteTransfer) {
 @Composable
 private fun RowAction(title: String, onClick: () -> Unit) {
     Box(
-        Modifier.defaultMinSize(minHeight = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp),
+        Modifier.defaultMinSize(minHeight = QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(title, color = UmbraTheme.colors.orangeText, style = UmbraRemoteType.rowAction) }
+    ) { Text(title, color = QuetailTheme.colors.orangeText, style = QuetailRemoteType.rowAction) }
 }
 
 private fun fraction(t: RemoteTransfer): Float =

@@ -1,4 +1,4 @@
-// 保险箱会话：两级锁、自动锁定、生物识别解锁的状态机 —— 照抄 iOS VaultKit.swift `UmbraVaultSession`，
+// 保险箱会话：两级锁、自动锁定、生物识别解锁的状态机 —— 照抄 iOS VaultKit.swift `QuetailVaultSession`，
 // 外加 iOS VaultShellGuards.swift 那两道外壳守卫（自动上锁驱动 + 后台遮罩）。
 //
 // 两级锁定：软锁 —— 界面锁住，AUK 还在内存里（自动锁定走这一档，刷一下生物识别即可）；
@@ -51,19 +51,28 @@ data class VaultSessionState(
     val maskEnabled: Boolean = true,
     val lockNoteSilenced: Boolean = false,
     /** 设置里的「用生物识别解锁」。**只读**——要改走 enableBiometry / disableBiometry。 */
-    val faceIDEnabled: Boolean = true,
+    val faceIDEnabled: Boolean = false,
     val hasBiometricCredential: Boolean = false,
 )
 
 object VaultSession {
     private val sp get() = VaultPrefs.sp
 
+    private fun lockMinutes(): Int {
+        if (sp.contains(VaultPrefs.LOCK_MIN)) return sp.getInt(VaultPrefs.LOCK_MIN, 1)
+        val minutes = VaultAutoLockRules.initialMinutes(VaultKeychain.hasValue || VaultBiometricStore.hasCredential)
+        // 首装时确定一次，创建保险箱后重启仍沿用用户看到的时长。
+        sp.edit().putInt(VaultPrefs.LOCK_MIN, minutes).apply()
+        return minutes
+    }
+
     private val _state = MutableStateFlow(
         VaultSessionState(
-            autoLockMinutes = sp.getInt(VaultPrefs.LOCK_MIN, 10),
+            autoLockMinutes = lockMinutes(),
             maskEnabled = sp.getBoolean(VaultPrefs.MASK, true),
             lockNoteSilenced = sp.getBoolean(VaultPrefs.LOCK_NOTE_SILENCED, false),
-            faceIDEnabled = sp.getBoolean(VaultPrefs.FACE_ID, true),
+            // 关闭生物识别会清除凭据。缺偏好时只延续已明确授权且仍持有凭据的解锁方式。
+            faceIDEnabled = sp.getBoolean(VaultPrefs.FACE_ID, VaultBiometricStore.hasCredential),
             hasBiometricCredential = VaultBiometricStore.hasCredential,
         ),
     )
@@ -74,7 +83,7 @@ object VaultSession {
     /** 本次进入解锁页是否已经自动发起过。只在离开页面时清，防止重组反复弹窗。 */
     private var autoTriedThisVisit = false
 
-    /** 自动上锁的表（umbra-ios#70）。 */
+    /** 自动上锁的表（quetail-ios#70）。 */
     private val clock = VaultIdleClock(System.currentTimeMillis())
     /** 5 秒一跳的巡检。**只在保险箱开着时在走**，不随任何页面。 */
     private var ticker: Job? = null

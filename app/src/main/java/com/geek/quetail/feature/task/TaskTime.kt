@@ -1,4 +1,4 @@
-// 服务端时间串的解析与显示（iOS: TaskViews.swift:1146 `UmbraTime` + Utils/WidgetShared.swift:134 `parseServerDate`）。
+// 服务端时间串的解析与显示（iOS: TaskViews.swift:1146 `QuetailTime` + Utils/WidgetShared.swift:134 `parseServerDate`）。
 // 纯 Kotlin（java.time，minSdk 28 自带），任务和灵感共用。
 package com.geek.quetail.feature.task
 

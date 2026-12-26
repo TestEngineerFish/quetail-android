@@ -13,8 +13,8 @@ import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.Brand
-import com.geek.quetail.designsystem.UmbraDateText
-import com.geek.quetail.designsystem.UmbraEmptyState
+import com.geek.quetail.designsystem.QuetailDateText
+import com.geek.quetail.designsystem.QuetailEmptyState
 import com.geek.quetail.model.TrashList
 import com.geek.quetail.navigation.Route
 
@@ -59,9 +59,9 @@ fun TrashGoneState(
         val trash = if (AppGraph.auth.signedIn) runCatching { VaultStore.fetchTrash() }.getOrNull() else null
         expired = TrashGoneRules.expired(trash, kind, id, pendingLocalDelete)
     }
-    val en = UmbraDateText.english
+    val en = QuetailDateText.english
     val back = stringResource(backRes)
-    UmbraEmptyState(
+    QuetailEmptyState(
         icon, TrashGoneCopy.title(noun, nounEn, en), hint = if (expired) TrashGoneCopy.expiredHint(en) else stringResource(bodyRes),
         action = if (expired) back else TrashGoneCopy.openTrash(en),
         onAction = if (expired) onBack else ({ AppGraph.router.jump(Route.VaultTrash) }),

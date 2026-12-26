@@ -108,10 +108,10 @@ enum class RouteArea { Chat, Reminder, Tool, Vault, VaultTrash, Me }
 
 /** 四个 Tab。iOS 的「聊天 / 提醒 / 工具 / 我」。 */
 enum class Tab(val labelRes: Int, val icon: String, val root: Route) {
-    Chat(com.geek.quetail.R.string.nav_tab_chat, com.geek.quetail.designsystem.UmbraIconPaths.chat, Route.ChatContacts),
-    Rem(com.geek.quetail.R.string.nav_tab_reminder, com.geek.quetail.designsystem.UmbraIconPaths.bell, Route.RemList),
-    Tool(com.geek.quetail.R.string.nav_tab_tool, com.geek.quetail.designsystem.UmbraIconPaths.wrench, Route.ToolHome),
-    Me(com.geek.quetail.R.string.nav_tab_me, com.geek.quetail.designsystem.UmbraIconPaths.userCircle, Route.MeHome);
+    Chat(com.geek.quetail.R.string.nav_tab_chat, com.geek.quetail.designsystem.QuetailIconPaths.chat, Route.ChatContacts),
+    Rem(com.geek.quetail.R.string.nav_tab_reminder, com.geek.quetail.designsystem.QuetailIconPaths.bell, Route.RemList),
+    Tool(com.geek.quetail.R.string.nav_tab_tool, com.geek.quetail.designsystem.QuetailIconPaths.wrench, Route.ToolHome),
+    Me(com.geek.quetail.R.string.nav_tab_me, com.geek.quetail.designsystem.QuetailIconPaths.userCircle, Route.MeHome);
 
     companion object {
         /** 单机模式默认落提醒 Tab：聊天的根页是联网页，单机打开就是一张「要登录」卡。 */
@@ -202,7 +202,7 @@ val Route.isEditor: Boolean
 enum class JumpPlan { Reveal, Replace, AskFirst }
 
 /**
- * 跨 Tab 跳转三档（iOS UmbraJumpRules）：目标就在眼前只切 Tab；目标 Tab 栈里有编辑页先问；其余清栈再推。
+ * 跨 Tab 跳转三档（iOS QuetailJumpRules）：目标就在眼前只切 Tab；目标 Tab 栈里有编辑页先问；其余清栈再推。
  * [stack] 不含根页（与 iOS 的 path 同义：根页不在数组里）。
  */
 object JumpRules {
@@ -213,16 +213,13 @@ object JumpRules {
     }
 }
 
-/** 深链 `quetail://`（新标识）与旧 `umbra://`。id 只认 `[A-Za-z0-9_-]{1,64}`；认不出的一律不跳（返回 null）。 */
+/** 只开放长尾雀的深链，参数不合法时回列表页。 */
 object DeepLinkRules {
-    /** 认的 scheme：新 `quetail` + 旧 `umbra` 并存（大小写不敏感）。旧的不许删 —— 旧版通知 / 快捷方式 / 已发出去的链接还在写 umbra://。 */
-    val SCHEMES = setOf("quetail", "umbra")
     private val idRe = Regex("^[A-Za-z0-9_-]{1,64}$")
 
     fun route(uri: String): Route? {
         val u = runCatching { java.net.URI(uri) }.getOrNull() ?: return null
-        val scheme = u.scheme?.lowercase() ?: return null
-        if (scheme !in SCHEMES) return null
+        if (!u.scheme.equals("quetail", ignoreCase = true)) return null
         val host = u.host?.lowercase() ?: return null
         val seg = (u.path ?: "").trim('/').split('/').filter { it.isNotEmpty() }
         return when (host) {

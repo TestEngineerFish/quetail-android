@@ -50,24 +50,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** 顶栏右侧「⋯」菜单里的一项。`danger` 画红字 —— 但**永远不是最终执行**，调用方必须再过确认弹窗。 */
-data class UmbraMenuItem(val label: String, val danger: Boolean = false, val onClick: () -> Unit)
+data class QuetailMenuItem(val label: String, val danger: Boolean = false, val onClick: () -> Unit)
 
 /** 纯图标的顶栏按钮。读屏名称必填 —— 纯图标按钮没有文字可读（iOS swiftcheck「读屏名称」那一件）。 */
 @Composable
-fun UmbraTopBarIcon(
-    icon: String, contentDescription: String, onClick: () -> Unit, tint: Color = UmbraTheme.colors.text, enabled: Boolean = true,
+fun QuetailTopBarIcon(
+    icon: String, contentDescription: String, onClick: () -> Unit, tint: Color = QuetailTheme.colors.text, enabled: Boolean = true,
     size: androidx.compose.ui.unit.Dp = 20.dp, strokeWidth: Float = 1.9f,
 ) {
     Box(
-        Modifier.size(UmbraDimens.tapMin).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        Modifier.size(QuetailDimens.tapMin).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { UmbraIcon(icon, if (enabled) tint else UmbraTheme.colors.faint, size = size, strokeWidth = strokeWidth, contentDescription = contentDescription) }
+    ) { QuetailIcon(icon, if (enabled) tint else QuetailTheme.colors.faint, size = size, strokeWidth = strokeWidth, contentDescription = contentDescription) }
 }
 
 /** 推入页的返回钮：Lucide arrow-left、22、stroke 2、热区 48（设计侧 199 答复第 3 条）。 */
 @Composable
-fun UmbraBackButton(onClick: () -> Unit) =
-    UmbraTopBarIcon(UmbraExtraIcons.arrowLeft, com.geek.quetail.app.uiStr(R.string.common_back), onClick, size = 22.dp, strokeWidth = 2f)
+fun QuetailBackButton(onClick: () -> Unit) =
+    QuetailTopBarIcon(QuetailExtraIcons.arrowLeft, com.geek.quetail.app.uiStr(R.string.common_back), onClick, size = 22.dp, strokeWidth = 2f)
 
 /**
  * 顶栏。设计侧 199 答复第 2 条：
@@ -77,7 +77,7 @@ fun UmbraBackButton(onClick: () -> Unit) =
  * 不用 M3 LargeTopAppBar：它的折叠观感和设计稿差得更远。
  */
 @Composable
-private fun UmbraTopBar(
+private fun QuetailTopBar(
     title: String,
     progress: Float,
     root: Boolean,
@@ -87,7 +87,7 @@ private fun UmbraTopBar(
     line: Float = progress,
     actions: @Composable RowScope.() -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     // 顶栏和窗口底同色（设计侧 344 四.5）：不再是白面那一档，深色下不会多出一条亮带；内容滚到顶栏下面时底部出一根 0.5 细线。
     Column(Modifier.fillMaxWidth().background(c.bg.copy(alpha = progress)).statusBarsPadding()) {
         Row(
@@ -96,7 +96,7 @@ private fun UmbraTopBar(
         ) {
             when {
                 leading != null -> leading()
-                onBack != null -> UmbraBackButton(onBack)
+                onBack != null -> QuetailBackButton(onBack)
                 else -> Spacer(Modifier.width(12.dp))
             }
             Box(Modifier.weight(1f)) {
@@ -117,15 +117,15 @@ private fun UmbraTopBar(
 
 /** 顶栏文字按钮（「保存」「取消」）。 */
 @Composable
-fun UmbraTopBarText(text: String, onClick: () -> Unit, enabled: Boolean = true, strong: Boolean = false) {
-    val c = UmbraTheme.colors
+fun QuetailTopBarText(text: String, onClick: () -> Unit, enabled: Boolean = true, strong: Boolean = false) {
+    val c = QuetailTheme.colors
     Box(
-        Modifier.height(UmbraDimens.tapMin).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 10.dp),
+        Modifier.height(QuetailDimens.tapMin).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text, color = if (!enabled) c.faint else if (strong) c.orangeText else c.text,
-            style = TextStyle(fontSize = 16.sp, fontWeight = if (strong) FontWeight.SemiBold else UmbraType.weight560),
+            style = TextStyle(fontSize = 16.sp, fontWeight = if (strong) FontWeight.SemiBold else QuetailType.weight560),
         )
     }
 }
@@ -135,11 +135,11 @@ fun UmbraTopBarText(text: String, onClick: () -> Unit, enabled: Boolean = true, 
  * 删除类项用 dangerText（但它永远不是最终执行，点了还要过确认弹窗）。各模块的长按 / ⋯ 菜单都用这一对。
  */
 @Composable
-fun UmbraDropdown(expanded: Boolean, onDismiss: () -> Unit, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+fun QuetailDropdown(expanded: Boolean, onDismiss: () -> Unit, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     DropdownMenu(
         expanded = expanded, onDismissRequest = onDismiss,
         // 菜单浮在白面上：控件那一档的底（深色比白面亮一档，338 `--ctl`）
-        containerColor = UmbraTheme.colors.ctl,
+        containerColor = QuetailTheme.colors.ctl,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
         shadowElevation = 8.dp, tonalElevation = 0.dp,
         modifier = Modifier.widthIn(min = 180.dp),
@@ -148,9 +148,9 @@ fun UmbraDropdown(expanded: Boolean, onDismiss: () -> Unit, content: @Composable
 }
 
 @Composable
-fun UmbraDropdownItem(label: String, danger: Boolean = false, onClick: () -> Unit) {
+fun QuetailDropdownItem(label: String, danger: Boolean = false, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(label, color = if (danger) UmbraTheme.colors.dangerText else UmbraTheme.colors.text, style = TextStyle(fontSize = 15.sp)) },
+        text = { Text(label, color = if (danger) QuetailTheme.colors.dangerText else QuetailTheme.colors.text, style = TextStyle(fontSize = 15.sp)) },
         onClick = onClick,
         modifier = Modifier.heightIn(min = 48.dp),
     )
@@ -158,32 +158,32 @@ fun UmbraDropdownItem(label: String, danger: Boolean = false, onClick: () -> Uni
 
 /** 「⋯」菜单。 */
 @Composable
-fun UmbraMoreMenu(items: List<UmbraMenuItem>) {
+fun QuetailMoreMenu(items: List<QuetailMenuItem>) {
     if (items.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     Box {
-        UmbraTopBarIcon(UmbraExtraIcons.more, com.geek.quetail.app.uiStr(R.string.common_more), { open = true })
-        UmbraDropdown(expanded = open, onDismiss = { open = false }) {
+        QuetailTopBarIcon(QuetailExtraIcons.more, com.geek.quetail.app.uiStr(R.string.common_more), { open = true })
+        QuetailDropdown(expanded = open, onDismiss = { open = false }) {
             items.forEach { item ->
-                UmbraDropdownItem(item.label, danger = item.danger) { open = false; item.onClick() }
+                QuetailDropdownItem(item.label, danger = item.danger) { open = false; item.onClick() }
             }
         }
     }
 }
 
 /**
- * 页面骨架 —— 所有页面（根页、推入页）一律用它，对应 iOS 的 UmbraScreen。管五件事：
+ * 页面骨架 —— 所有页面（根页、推入页）一律用它，对应 iOS 的 QuetailScreen。管五件事：
  * 顶栏（推入页带返回）、可滚内容、下拉刷新、底部动作条、点空白收键盘。
  *
  * 根页（[onBack] 为 null）在内容最上方画 27/650 的大标题，推入页把标题放进顶栏 ——
  * 对应 iOS 的「根页原生大标题、推入页小标题」。Android 没有大标题折叠的系统件，这里不做渐显，
  * 交 Claude Design 裁定（见 docs/design 交办单）。
  *
- * 内容是 LazyColumn：Umbra 的页面绝大多数是列表，统一用懒加载，长列表不会一次性组合。
+ * 内容是 LazyColumn：Quetail 的页面绝大多数是列表，统一用懒加载，长列表不会一次性组合。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UmbraScreen(
+fun QuetailScreen(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
@@ -192,13 +192,13 @@ fun UmbraScreen(
     refreshing: Boolean = false,
     onRefresh: (() -> Unit)? = null,
     listState: LazyListState = rememberLazyListState(),
-    contentPadding: PaddingValues = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = 4.dp, bottom = 24.dp),
-    spacing: androidx.compose.ui.unit.Dp = UmbraDimens.groupGap,
+    contentPadding: PaddingValues = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = 4.dp, bottom = 24.dp),
+    spacing: androidx.compose.ui.unit.Dp = QuetailDimens.groupGap,
     topContent: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val focus = LocalFocusManager.current
     val root = onBack == null && leading == null
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -216,7 +216,7 @@ fun UmbraScreen(
     ) {
         // 推入页的细线：内容滚动过才出（根页跟着渐显进度走）
         val scrolled by remember(listState) { androidx.compose.runtime.derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
-        UmbraTopBar(title, progress, root, leading, onBack, line = if (root) progress else if (scrolled) 1f else 0f, actions = actions)
+        QuetailTopBar(title, progress, root, leading, onBack, line = if (root) progress else if (scrolled) 1f else 0f, actions = actions)
         topContent?.invoke()
         val list: @Composable () -> Unit = {
             LazyColumn(
@@ -224,21 +224,21 @@ fun UmbraScreen(
                 verticalArrangement = Arrangement.spacedBy(spacing),
             ) {
                 if (root) {
-                    item(key = "__title") { UmbraPageTitle(title, Modifier.padding(start = 0.dp, bottom = 4.dp)) }
+                    item(key = "__title") { QuetailPageTitle(title, Modifier.padding(start = 0.dp, bottom = 4.dp)) }
                 }
                 content()
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (onRefresh != null) {
-                // 下拉的转圈用强调色、托底用控件那一档（默认是 Material 的灰紫，和 Umbra 的色不在一套里，342 视觉清单第 5 条）
+                // 下拉的转圈用强调色、托底用控件那一档（默认是 Material 的灰紫，和 Quetail 的色不在一套里，342 视觉清单第 5 条）
                 val pull = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
                 PullToRefreshBox(
                     isRefreshing = refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize(), state = pull,
                     indicator = {
                         androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
                             state = pull, isRefreshing = refreshing, modifier = Modifier.align(Alignment.TopCenter),
-                            containerColor = UmbraTheme.colors.ctl, color = UmbraTheme.colors.orange,
+                            containerColor = QuetailTheme.colors.ctl, color = QuetailTheme.colors.orange,
                         )
                     },
                 ) { list() }
@@ -252,7 +252,7 @@ fun UmbraScreen(
 
 /** 非列表形态的页面骨架（聊天页、全屏编辑器）：只管顶栏与底色，内容自己排。 */
 @Composable
-fun UmbraPlainScreen(
+fun QuetailPlainScreen(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
@@ -261,10 +261,10 @@ fun UmbraPlainScreen(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(modifier.fillMaxSize().background(c.bg)) {
         // 自排版的页（聊天、全屏编辑器）都是推入页形态：顶栏一开始就是实底
-        UmbraTopBar(title, 1f, root = false, leading = leading, onBack = onBack, titleContent = titleContent, actions = actions)
+        QuetailTopBar(title, 1f, root = false, leading = leading, onBack = onBack, titleContent = titleContent, actions = actions)
         Box(Modifier.weight(1f).fillMaxWidth()) { content() }
     }
 }

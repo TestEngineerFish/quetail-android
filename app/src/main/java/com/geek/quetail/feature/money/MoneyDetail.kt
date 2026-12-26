@@ -57,19 +57,19 @@ import coil3.compose.SubcomposeAsyncImage
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraAttGonePlaceholder
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraButtonKind
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFixedColors
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraSectionLabel
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarIcon
+import com.geek.quetail.designsystem.QuetailAttGonePlaceholder
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailButtonKind
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFixedColors
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailSectionLabel
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarIcon
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraSheet
-import com.geek.quetail.net.UmbraImages
+import com.geek.quetail.navigation.QuetailSheet
+import com.geek.quetail.net.QuetailImages
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -83,7 +83,7 @@ fun showMoneyEntryDetail(e: MoneyEntryDTO) {
     val name = MoneyStore.catName(e.cat)
     val slot = MoneyStore.catSlot(e.cat)
     val art = MoneyStore.catArt(e.cat)
-    router.present(UmbraSheet("money-detail-${e.id}") { dismiss ->
+    router.present(QuetailSheet("money-detail-${e.id}") { dismiss ->
         MoneyEntryDetail(
             entry = e, catName = name, catSlot = slot, catArt = art,
             onClose = dismiss,
@@ -108,7 +108,7 @@ fun MoneyEntryDetail(
     /** 点开的那一张的下标（null = 没开）。整组一起喂给看图器，在里面能左右翻。 */
     var viewer by remember { mutableStateOf<Int?>(null) }
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = UmbraDimens.pagePadX).padding(top = 14.dp, bottom = UmbraDimens.sp3).navigationBarsPadding(),
+        Modifier.fillMaxWidth().padding(horizontal = QuetailDimens.pagePadX).padding(top = 14.dp, bottom = QuetailDimens.sp3).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         DetailHeader(entry, catName, catSlot, catArt)
@@ -122,8 +122,8 @@ fun MoneyEntryDetail(
             AttsBlock(atts) { viewer = it }
         }
         Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            UmbraButton(uiStr(R.string.md_close), onClose, Modifier.weight(1f), kind = UmbraButtonKind.Secondary)
-            UmbraButton(uiStr(R.string.md_edit), onEdit, Modifier.weight(1f))
+            QuetailButton(uiStr(R.string.md_close), onClose, Modifier.weight(1f), kind = QuetailButtonKind.Secondary)
+            QuetailButton(uiStr(R.string.md_edit), onEdit, Modifier.weight(1f))
         }
     }
     viewer?.let { start -> MoneyImageViewer(atts, start) { viewer = null } }
@@ -132,9 +132,9 @@ fun MoneyEntryDetail(
 /** 头：分类图块用回流水行那一颗，让人一眼认出自己点开的是刚才那一行（弹层升起时列表被盖住了）。iOS: MoneyDetailView.swift:73 */
 @Composable
 private fun DetailHeader(entry: MoneyEntryDTO, catName: String, catSlot: Int, catArt: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
-        MoneyCatBlock(catSlot, catArt, block = UmbraDimens.iconBlockMD, iconSize = 17.dp, corner = UmbraDimens.radiusControl)
+        MoneyCatBlock(catSlot, catArt, block = QuetailDimens.iconBlockMD, iconSize = 17.dp, corner = QuetailDimens.radiusControl)
         Spacer(Modifier.width(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(uiStr(R.string.md_this), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
@@ -149,11 +149,11 @@ private fun DetailHeader(entry: MoneyEntryDTO, catName: String, catSlot: Int, ca
 /** 金额带（这一屏的主角，和「记一笔」同一个形制：30 / 等宽）。iOS: MoneyDetailView.swift:97（圆角 11 写死） */
 @Composable
 private fun AmountBand(entry: MoneyEntryDTO) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val income = entry.income
     val shape = RoundedCornerShape(11.dp)
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(c.bg).border(UmbraDimens.borderW, c.border, shape)
+        Modifier.fillMaxWidth().clip(shape).background(c.bg).border(QuetailDimens.borderW, c.border, shape)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -174,7 +174,7 @@ private fun AmountBand(entry: MoneyEntryDTO) {
 /** 字段区。iOS: MoneyDetailView.swift:122 */
 @Composable
 private fun DetailFields(entry: MoneyEntryDTO, catName: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val v = TextStyle(fontSize = 12.5.sp, color = c.text)
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         FieldRow(uiStr(R.string.md_cat)) { Text(catName + (if (entry.sub.isEmpty()) "" else " · ${MoneySeedNames.subDisplay(entry.sub)}"), style = v) }
@@ -208,7 +208,7 @@ private fun DetailFields(entry: MoneyEntryDTO, catName: String) {
 /** 一行字段：左边定宽 62 的字段名 + 右边的值。定宽是为了几行的值能对齐成一列。iOS: MoneyDetailView.swift:171 */
 @Composable
 private fun FieldRow(label: String, value: @Composable () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(label, color = c.faint, style = TextStyle(fontSize = 11.5.sp), modifier = Modifier.width(62.dp).padding(top = 1.dp))
         Box(Modifier.weight(1f)) { value() }
@@ -218,9 +218,9 @@ private fun FieldRow(label: String, value: @Composable () -> Unit) {
 /** 附件区：没有图时一句话（空的图片区看起来像加载失败）；有图横排缩略图。iOS: MoneyDetailView.swift:185 */
 @Composable
 private fun AttsBlock(atts: List<MoneyAttDTO>, onOpen: (Int) -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        UmbraSectionLabel(uiStr(R.string.md_atts))
+        QuetailSectionLabel(uiStr(R.string.md_atts))
         if (atts.isEmpty()) {
             Text(uiStr(R.string.md_no_atts), color = c.faint, style = TextStyle(fontSize = 11.5.sp))
         } else {
@@ -232,7 +232,7 @@ private fun AttsBlock(atts: List<MoneyAttDTO>, onOpen: (Int) -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         val shape = RoundedCornerShape(13.dp)
-                        MoneyAttImage(a.file_id, Modifier.size(78.dp).clip(shape).border(UmbraDimens.borderW, c.border, shape), 13.dp, ContentScale.Crop)
+                        MoneyAttImage(a.file_id, Modifier.size(78.dp).clip(shape).border(QuetailDimens.borderW, c.border, shape), 13.dp, ContentScale.Crop)
                         Text(attName(a), color = c.faint, style = TextStyle(fontSize = 10.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -244,34 +244,34 @@ private fun AttsBlock(atts: List<MoneyAttDTO>, onOpen: (Int) -> Unit) {
 /** 图下那个名字：原图叫「原始截图」，其余用标签，没标签叫「图片」。iOS: MoneyDetailView.swift:229 */
 private fun attName(a: MoneyAttDTO): String = if (a.origin) uiStr(R.string.md_origin) else a.label.ifEmpty { uiStr(R.string.md_image) }
 
-/** 附件图片的加载源：`local:` 开头的是本机暂存（MoneyLocal.fileFor 给文件）；其余是服务端 /files/{id}（[UmbraImages.loader] 带令牌）。iOS: HTTPService.swift:796 moneyFileURL */
+/** 附件图片的加载源：`local:` 开头的是本机暂存（MoneyLocal.fileFor 给文件）；其余是服务端 /files/{id}（[QuetailImages.loader] 带令牌）。iOS: HTTPService.swift:796 moneyFileURL */
 private fun moneyAttModel(fileId: String): Any? =
-    if (MoneyLocalRules.isLocalFileId(fileId)) MoneyLocal.fileFor(fileId) else UmbraImages.fileUrl(fileId)
+    if (MoneyLocalRules.isLocalFileId(fileId)) MoneyLocal.fileFor(fileId) else QuetailImages.fileUrl(fileId)
 
 /**
  * 一张附件图：加载中 = chip 底 + 图片图标；失败 = 「附件已删除」（服务端在「管理存储」里删掉了它，
- * 不画成「还在加载」）。iOS: MoneyDetailView.swift:211 + UmbraAttGone.swift
+ * 不画成「还在加载」）。iOS: MoneyDetailView.swift:211 + QuetailAttGone.swift
  */
 @Composable
 private fun MoneyAttImage(fileId: String, modifier: Modifier, radius: Dp, scale: ContentScale) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     SubcomposeAsyncImage(
         model = moneyAttModel(fileId),
-        imageLoader = UmbraImages.loader,
+        imageLoader = QuetailImages.loader,
         contentDescription = null,
         modifier = modifier,
         contentScale = scale,
         loading = {
             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(radius)).background(c.chip), contentAlignment = Alignment.Center) {
-                UmbraIcon(UmbraIconPaths.image, c.faint, size = 18.dp, strokeWidth = 1.8f)
+                QuetailIcon(QuetailIconPaths.image, c.faint, size = 18.dp, strokeWidth = 1.8f)
             }
         },
-        error = { UmbraAttGonePlaceholder(radius) },
+        error = { QuetailAttGonePlaceholder(radius) },
     )
 }
 
 /**
- * 全屏看图：整组喂进去，左右翻（iOS 复用 UmbraImageViewer；Android 地基还没有看图器，这里做一个简单的全屏弹层）。
+ * 全屏看图：整组喂进去，左右翻（iOS 复用 QuetailImageViewer；Android 地基还没有看图器，这里做一个简单的全屏弹层）。
  * ⚠️ 起始页按**过滤之后**的下标算（这里 atts 已是过滤后的那一份，直接用）。
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -279,7 +279,7 @@ private fun MoneyAttImage(fileId: String, modifier: Modifier, radius: Dp, scale:
 private fun MoneyImageViewer(atts: List<MoneyAttDTO>, start: Int, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val pager = rememberPagerState(initialPage = start.coerceIn(0, (atts.size - 1).coerceAtLeast(0))) { atts.size }
-        Box(Modifier.fillMaxSize().background(UmbraFixedColors.viewerBg)) {
+        Box(Modifier.fillMaxSize().background(QuetailFixedColors.viewerBg)) {
             HorizontalPager(pager, Modifier.fillMaxSize()) { i ->
                 MoneyAttImage(atts[i].file_id, Modifier.fillMaxSize(), 0.dp, ContentScale.Fit)
             }
@@ -287,11 +287,11 @@ private fun MoneyImageViewer(atts: List<MoneyAttDTO>, start: Int, onClose: () ->
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                UmbraTopBarIcon(UmbraIconPaths.x, uiStr(R.string.md_close), onClose, tint = UmbraFixedColors.onNavText)
+                QuetailTopBarIcon(QuetailIconPaths.x, uiStr(R.string.md_close), onClose, tint = QuetailFixedColors.onNavText)
                 Spacer(Modifier.weight(1f))
                 Text(
                     "${attName(atts[pager.currentPage])}  ${pager.currentPage + 1}/${atts.size}",
-                    color = UmbraFixedColors.onNavText, style = TextStyle(fontSize = 13.sp),
+                    color = QuetailFixedColors.onNavText, style = TextStyle(fontSize = 13.sp),
                     modifier = Modifier.widthIn(max = 240.dp).padding(end = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }

@@ -2,7 +2,7 @@
 //
 // 取数失败一律回 null 而不是空值：「拉失败了」和「这个月真的没记账」是两回事，混成一个值的话
 // 断网会被渲染成「这个月还没有记账」（iOS fetchTasks 的同一条教训）。
-// `ledger=` 由统一出口自动补（net/UmbraHttp.url）；**只有同步那几条显式写 ledger=personal** ——
+// `ledger=` 由统一出口自动补（net/QuetailHttp.url）；**只有同步那几条显式写 ledger=personal** ——
 // 本机账本只有生活账本，同步时当前账本选的可能是经营账本（统一出口见到已有 ledger 就不覆盖）。
 package com.geek.quetail.feature.money
 
@@ -10,9 +10,9 @@ import com.geek.quetail.app.AppGraph
 import com.geek.quetail.net.ApiResult
 import com.geek.quetail.net.HttpResult
 import com.geek.quetail.net.Ledger
-import com.geek.quetail.net.UmbraHttp
-import com.geek.quetail.net.UmbraJson
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailHttp
+import com.geek.quetail.net.QuetailJson
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.str
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
@@ -57,7 +57,7 @@ object MoneyApi {
             if (icon != null) put("icon", icon)
             if (slot != null) put("slot", slot)
         }
-        return okOrNull(http.send("PATCH", "/money/categories/${UmbraUrl.segment(slug)}", body, MoneyCatDTO.serializer()))
+        return okOrNull(http.send("PATCH", "/money/categories/${QuetailUrl.segment(slug)}", body, MoneyCatDTO.serializer()))
     }
 
     /** 色槽池。null = 老服务端没这个接口 / 网络挂了，调用方按兜底常量走。 */
@@ -69,11 +69,11 @@ object MoneyApi {
 
     /** 把一个分类并进另一个。**不能撤销**。失败时带回服务端那句拒绝的话。 */
     suspend fun mergeCat(slug: String, into: String): MoneyResult<MoneyMergeDTO> =
-        either(http.send("POST", "/money/categories/${UmbraUrl.segment(slug)}/merge", buildJsonObject { put("into", into) }, MoneyMergeDTO.serializer()))
+        either(http.send("POST", "/money/categories/${QuetailUrl.segment(slug)}/merge", buildJsonObject { put("into", into) }, MoneyMergeDTO.serializer()))
 
     /** 删掉一个分类（只在建错了的情况下）；服务端还有一道同样的闸。 */
     suspend fun deleteCat(slug: String): MoneyResult<List<MoneyCatDTO>> =
-        either(http.send("DELETE", "/money/categories/${UmbraUrl.segment(slug)}", null, ListSerializer(MoneyCatDTO.serializer())))
+        either(http.send("DELETE", "/money/categories/${QuetailUrl.segment(slug)}", null, ListSerializer(MoneyCatDTO.serializer())))
 
     /** 拖拽排序的落点：按给定顺序重排**一个方向**的分类，回全量（含停用的）。 */
     suspend fun reorderCats(direction: String, slugs: List<String>): List<MoneyCatDTO>? {
@@ -86,17 +86,17 @@ object MoneyApi {
         okOrNull(http.send("POST", "/money/categories", buildJsonObject { put("name", name); put("direction", direction) }, MoneyCatDTO.serializer()))
 
     suspend fun addSub(cat: String, label: String): Boolean =
-        http.call("POST", "/money/categories/${UmbraUrl.segment(cat)}/subs", buildJsonObject { put("label", label) }) is ApiResult.Ok
+        http.call("POST", "/money/categories/${QuetailUrl.segment(cat)}/subs", buildJsonObject { put("label", label) }) is ApiResult.Ok
 
     suspend fun renameSub(cat: String, old: String, new: String): Boolean =
-        http.call("PATCH", "/money/categories/${UmbraUrl.segment(cat)}/subs", buildJsonObject { put("old", old); put("new", new) }) is ApiResult.Ok
+        http.call("PATCH", "/money/categories/${QuetailUrl.segment(cat)}/subs", buildJsonObject { put("old", old); put("new", new) }) is ApiResult.Ok
 
     suspend fun deleteSub(cat: String, label: String): Boolean =
-        http.call("POST", "/money/categories/${UmbraUrl.segment(cat)}/subs/delete", buildJsonObject { put("label", label) }) is ApiResult.Ok
+        http.call("POST", "/money/categories/${QuetailUrl.segment(cat)}/subs/delete", buildJsonObject { put("label", label) }) is ApiResult.Ok
 
     /** 某分类的子类 + 「N 笔在用」（全部历史口径）。 */
     suspend fun fetchSubsUsed(cat: String): List<MoneySubUsedDTO>? =
-        http.get("/money/categories/${UmbraUrl.segment(cat)}/subs", MoneySubUsedListDTO.serializer(), mapOf("with_used" to "true"))?.items
+        http.get("/money/categories/${QuetailUrl.segment(cat)}/subs", MoneySubUsedListDTO.serializer(), mapOf("with_used" to "true"))?.items
 
     // MARK: 流水
 
@@ -125,7 +125,7 @@ object MoneyApi {
     suspend fun invoiceNoUsed(no: String, excludeId: String): Result<InvoiceDup?>? {
         val trimmed = no.trim()
         if (trimmed.isEmpty()) return Result.success(null)
-        val dto = http.get("/money/invoice-no/${UmbraUrl.segment(trimmed)}", InvoiceNoUsedDTO.serializer(),
+        val dto = http.get("/money/invoice-no/${QuetailUrl.segment(trimmed)}", InvoiceNoUsedDTO.serializer(),
             if (excludeId.isNotEmpty()) mapOf("exclude" to excludeId) else emptyMap()) ?: return null
         val e = dto.entry
         if (!dto.used || e == null) return Result.success(null)
@@ -134,20 +134,20 @@ object MoneyApi {
 
     /** 把一笔账挪到另一个账本。⚠️ 源账本不在参数里 —— 由统一出口从当前账本补上。 */
     suspend fun moveEntry(id: String, to: Ledger): MoneyResult<MoneyPutDTO> =
-        either(http.send("POST", "/money/entries/${UmbraUrl.segment(id)}/move", buildJsonObject { put("to", to.wire) }, MoneyPutDTO.serializer()))
+        either(http.send("POST", "/money/entries/${QuetailUrl.segment(id)}/move", buildJsonObject { put("to", to.wire) }, MoneyPutDTO.serializer()))
 
     /**
      * 记一笔 / 改一笔。失败**分档**：409 state_conflict + other_ledger 那一档重试永远没用。
-     * 码先看错误头（先 X-Quetail-Error，回退 X-Umbra-Error）、再看体（统一出口已经替我们按这个顺序取好了）。iOS: HTTPService.swift:693
+     * 码先看错误头 X-Quetail-Error、再看体（统一出口已经替我们按这个顺序取好了）。iOS: HTTPService.swift:693
      */
     suspend fun putEntry(dto: MoneyEntryDTO, ledgerOverride: Ledger? = null): Result<MoneyPutDTO> {
-        val body = UmbraJson.encodeToString(MoneyEntryDTO.serializer(), dto).toRequestBody(UmbraHttp.JSON)
+        val body = QuetailJson.encodeToString(MoneyEntryDTO.serializer(), dto).toRequestBody(QuetailHttp.JSON)
         val q: Map<String, Any?> = if (ledgerOverride != null) mapOf("ledger" to ledgerOverride.wire) else emptyMap()
-        return when (val r = http.raw("PUT", "/money/entries/${UmbraUrl.segment(dto.id)}", q, body)) {
-            is HttpResult.Ok -> runCatching { UmbraJson.decodeFromString(MoneyPutDTO.serializer(), r.body) }
+        return when (val r = http.raw("PUT", "/money/entries/${QuetailUrl.segment(dto.id)}", q, body)) {
+            is HttpResult.Ok -> runCatching { QuetailJson.decodeFromString(MoneyPutDTO.serializer(), r.body) }
                 .fold({ Result.success(it) }, { Result.failure(PutFailure(MoneyPutFail.Unreachable)) })
             is HttpResult.Fail -> {
-                val o = runCatching { UmbraJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
+                val o = runCatching { QuetailJson.parseToJsonElement(r.body) as JsonObject }.getOrNull()
                 Result.failure(PutFailure(MoneyPutFail.classify(r.status, r.code, o?.str("state"), o?.str("ledger"))))
             }
             else -> Result.failure(PutFailure(MoneyPutFail.Unreachable))
@@ -173,13 +173,13 @@ object MoneyApi {
 
     /** 摘一张附件。原图（origin）服务端会拒。 */
     suspend fun deleteAtt(entryId: String, fileId: String): Boolean =
-        http.call("POST", "/money/entries/${UmbraUrl.segment(entryId)}/atts/delete", buildJsonObject { put("file_id", fileId) }) is ApiResult.Ok
+        http.call("POST", "/money/entries/${QuetailUrl.segment(entryId)}/atts/delete", buildJsonObject { put("file_id", fileId) }) is ApiResult.Ok
 
     /** 挂一张附件。kind = "invoice" 是发票 PDF（不占那四张、一笔只留一份，再扫一次是替换）。 */
     suspend fun addAtt(entryId: String, fileId: String, label: String, kind: String = "", ledgerOverride: Ledger? = null): Boolean {
         val body = buildJsonObject { put("file_id", fileId); put("label", label); if (kind.isNotEmpty()) put("kind", kind) }
         val q: Map<String, Any?> = if (ledgerOverride != null) mapOf("ledger" to ledgerOverride.wire) else emptyMap()
-        return http.call("POST", "/money/entries/${UmbraUrl.segment(entryId)}/atts", body, q) is ApiResult.Ok
+        return http.call("POST", "/money/entries/${QuetailUrl.segment(entryId)}/atts", body, q) is ApiResult.Ok
     }
 
     /** 读一份已上传的发票 PDF 的文字层。失败一律 null —— 不许拿一个空壳当解析成功。 */
@@ -189,7 +189,7 @@ object MoneyApi {
     }
 
     /** 附件文件的下载地址（GET /files/{id}）。本机暂存的 `local:` 由 MoneyLocal.fileFor 给本机文件。 */
-    fun fileUrl(fileId: String): String = http.server + "/files/" + UmbraUrl.segment(fileId)
+    fun fileUrl(fileId: String): String = http.server + "/files/" + QuetailUrl.segment(fileId)
 
     // MARK: 同步（只给生活账本的本机账本用）
 
@@ -204,14 +204,14 @@ object MoneyApi {
 
     /** 推一条规则：回 (规则, 写没写上)；null = 没问到。老服务端不回 written → 当写上了。 */
     suspend fun putRecurSync(r: MoneyRecurDTO): Pair<MoneyRecurDTO, Boolean>? {
-        val body = UmbraJson.encodeToJsonElement(MoneyRecurDTO.serializer(), r)
-        val got = okOrNull(http.send("PUT", "/money/recur/${UmbraUrl.segment(r.id)}", body, MoneyRecurPutDTO.serializer(), personal)) ?: return null
+        val body = QuetailJson.encodeToJsonElement(MoneyRecurDTO.serializer(), r)
+        val got = okOrNull(http.send("PUT", "/money/recur/${QuetailUrl.segment(r.id)}", body, MoneyRecurPutDTO.serializer(), personal)) ?: return null
         return got.rule to (got.written ?: true)
     }
 
     /** 分类 + 子类全量往返（服务端逐条按戳合并，回全量 + 墓碑）。 */
     suspend fun syncCats(cats: List<MoneyCatDTO>): MoneyCatSyncDTO? {
-        val body = buildJsonObject { put("cats", UmbraJson.encodeToJsonElement(ListSerializer(MoneyCatDTO.serializer()), cats)) }
+        val body = buildJsonObject { put("cats", QuetailJson.encodeToJsonElement(ListSerializer(MoneyCatDTO.serializer()), cats)) }
         return okOrNull(http.send("POST", "/money/categories/sync", body, MoneyCatSyncDTO.serializer(), personal))
     }
 
@@ -221,15 +221,15 @@ object MoneyApi {
 
     /** 建/改一条规则（经营账本那一路）。服务端校验「一笔都记不到」的规则并 400。 */
     suspend fun putRecur(id: String, body: JsonObject): MoneyRecurDTO? =
-        okOrNull(http.send("PUT", "/money/recur/${UmbraUrl.segment(id)}", body, MoneyRecurPutDTO.serializer()))?.rule
+        okOrNull(http.send("PUT", "/money/recur/${QuetailUrl.segment(id)}", body, MoneyRecurPutDTO.serializer()))?.rule
 
     suspend fun pauseRecur(id: String, paused: Boolean): Boolean =
-        http.call("POST", "/money/recur/${UmbraUrl.segment(id)}/pause", buildJsonObject { put("paused", paused) }) is ApiResult.Ok
+        http.call("POST", "/money/recur/${QuetailUrl.segment(id)}/pause", buildJsonObject { put("paused", paused) }) is ApiResult.Ok
 
     /** 删规则。404 也算「送到了」：服务端本来就没有这条，本机墓碑没必要再推。 */
     suspend fun deleteRecur(id: String, ledgerOverride: Ledger? = null): Boolean {
         val q: Map<String, Any?> = if (ledgerOverride != null) mapOf("ledger" to ledgerOverride.wire) else emptyMap()
-        return when (val r = http.raw("DELETE", "/money/recur/${UmbraUrl.segment(id)}", q)) {
+        return when (val r = http.raw("DELETE", "/money/recur/${QuetailUrl.segment(id)}", q)) {
             is HttpResult.Ok -> true
             is HttpResult.Fail -> r.status == 404
             else -> false

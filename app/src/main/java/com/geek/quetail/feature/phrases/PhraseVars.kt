@@ -1,4 +1,4 @@
-// 常用语里的占位（umbra-pc#19 最小集）：复制那一刻展开 —— 对应 iOS Features/Me/PhraseVars.swift。
+// 常用语里的占位（quetail-pc#19 最小集）：复制那一刻展开 —— 对应 iOS Features/Me/PhraseVars.swift。
 //
 //   {date}  {date:格式}   今天，默认 YYYY-MM-DD
 //   {time}  {time:格式}   现在，默认 HH:mm:ss

@@ -1,4 +1,4 @@
-// 「记个灵感」页外入口的纯判据（iOS: Features/Inspiration/InspirationIntentRules.swift，idea umbra-ios#24）：
+// 「记个灵感」页外入口的纯判据（iOS: Features/Inspiration/InspirationIntentRules.swift，idea quetail-ios#24）：
 // 放不放行、请求体里带什么、回包 → 哪一档结果、每一档说哪句、算成功还是失败。
 // iOS 那边是 App Intent（Siri / 快捷指令）；Android 对应的 App Shortcuts / 桌面快捷方式下一波做，判据先移植好。
 // 纯 Kotlin，配 JUnit 用例（InspirationIntentRulesTest.kt）。文案只给 key（"intent.insp.x" ↔ R.string.intent_insp_x）。
@@ -7,7 +7,7 @@
 // 而这条灵感一个字都没存。这件事只有失败时才看得出来，所以写成判据、钉用例。
 package com.geek.quetail.feature.inspiration
 
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailUrl
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -57,10 +57,10 @@ enum class InspTransportError { BadUrl, TimedOut, ConnectionLost, Cancelled, Not
 object InspIntentRules {
     /**
      * 页外入口上行时自报的来源。iOS 报 "ios"（服务端白名单 manual / ios）；Android 报自己的端标识，
-     * 服务端认不认见 docs/Android开发文档.md §六 —— 认不得时改 UmbraUrl.CLIENT_SRC 一处。
+     * 服务端认不认见 docs/Android开发文档.md §六 —— 认不得时改 QuetailUrl.CLIENT_SRC 一处。
      * **只有页外入口报它**：App 内新建不传，服务端照旧落 manual。
      */
-    val sourceChannel: String get() = UmbraUrl.CLIENT_SRC
+    val sourceChannel: String get() = QuetailUrl.CLIENT_SRC
 
     /** 页外入口那一条请求的超时：默认 60 秒太长，人以为卡住、又说一遍，而第一条可能其实已经存上了。 */
     const val TIMEOUT_MS = 15_000L

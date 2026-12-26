@@ -1,5 +1,5 @@
 // 用 PC 端 crypto.ts 原件生成保险箱跨端向量（Android JUnit 用）。
-import * as c from "/Users/sam/Documents/SourceTree/Geek/UmbraPC/electron/core/vault/crypto.ts";
+import * as c from "../../../../../../quetail-pc/electron/core/vault/crypto.ts";
 import * as nc from "node:crypto";
 const salt = Buffer.from("000102030405060708090a0b0c0d0e0f", "hex");
 const out: any = { saltB64: salt.toString("base64") };

@@ -20,8 +20,8 @@ import java.util.Base64
 /**
  * 主题判据与装包（ThemeRules / ThemePackage / Ed25519 / ThemeOfficial）的行为用例 —— 逐条照抄 iOS `Tools/swifttests/ThemeRulesTests.swift`。
  *
- * 夹具在 `app/src/test/resources/theme/`：从 iOS 仓 `Tools/swifttests/fixtures/theme/` 复制（它又是 umbra-plugins 正本的副本）。
- * 两头钉（同 iOS）：umbra-plugins / UmbraPC 仓并排在同一个父目录下时，要求副本与它们**逐字节相同**（umbra-plugins 比 origin/main，不看工作区）；不在就只用副本跑并打一行说明。
+ * 夹具在 `app/src/test/resources/theme/`：从 iOS 仓 `Tools/swifttests/fixtures/theme/` 复制（它又是 quetail-plugins 正本的副本）。
+ * 两头钉（同 iOS）：工作区有 Studio/quetail-plugins 和 App/quetail-pc 时，要求副本与它们**逐字节相同**（quetail-plugins 默认比 origin/main，不看工作区）；不在就只用副本跑并打一行说明。
  * 先自校准（selfTest），再逐条比 26 条跨语言用例的 expect / paths / pairs / warnings，再钉住抄的常量与 theme-keys.json 一致。
  *
  * 写成「一个计数器 + 最后一起断言」而不是一条一个 @Test：和 iOS 读数可以直接比条数（iOS 120 条），一处不过也能看到其余全部。
@@ -52,6 +52,11 @@ class ThemeRulesTest {
     /** 单元测试的工作目录是 `app/`，并排的仓在它上面两层。 */
     private val geek = File("..").canonicalFile.parentFile
 
+    private val configuredPlugins = System.getenv("QUETAIL_PLUGINS_DIR")
+    private val plugins = configuredPlugins?.let { File(it) }
+        ?: File(geek.parentFile, "Studio/quetail-plugins")
+    private val ref = System.getenv("QUETAIL_PLUGINS_REF") ?: "origin/main"
+
     @Test fun all() {
         upstreamCases()
         val spec = json("theme-keys.json").obj()!!
@@ -71,7 +76,6 @@ class ThemeRulesTest {
 
     /** 副本 = 正本（两个仓都在时）。 */
     private fun upstreamCases() {
-        val plugins = File(geek, "umbra-plugins")
         val map = listOf(
             "theme-keys.json" to "sdk/theme-keys.json", "theme-base.json" to "sdk/theme-base.json",
             "cases.json" to "sdk/test-vectors/theme/cases.json",
@@ -81,28 +85,29 @@ class ThemeRulesTest {
             "test-publisher.pub" to "sdk/test-vectors/theme/test-publisher.pub",
             "minimal/manifest.json" to "sdk/test-vectors/theme/minimal/manifest.json",
             "minimal/tokens.json" to "sdk/test-vectors/theme/minimal/tokens.json",
-            "com.example.theme-0.1.0.signed.umbraplugin" to "sdk/test-vectors/theme/com.example.theme-0.1.0.signed.umbraplugin",
-            "com.example.theme-0.1.0.unsigned.umbraplugin" to "sdk/test-vectors/theme/com.example.theme-0.1.0.unsigned.umbraplugin",
-            "official-default.tokens.json" to "themes/com.umbra.theme.default/tokens.json",
-            "official-sea-salt.tokens.json" to "themes/com.umbra.theme.sea-salt/tokens.json",
-            "official-graphite.tokens.json" to "themes/com.umbra.theme.graphite/tokens.json",
+            "com.example.theme-0.1.0.signed.quetailplugin" to "sdk/test-vectors/theme/com.example.theme-0.1.0.signed.quetailplugin",
+            "com.example.theme-0.1.0.unsigned.quetailplugin" to "sdk/test-vectors/theme/com.example.theme-0.1.0.unsigned.quetailplugin",
+            "official-default.tokens.json" to "themes/com.quetail.theme.default/tokens.json",
+            "official-sea-salt.tokens.json" to "themes/com.quetail.theme.sea-salt/tokens.json",
+            "official-graphite.tokens.json" to "themes/com.quetail.theme.graphite/tokens.json",
         )
         // ⚠️ 比的是插件仓的 **origin/main**（`git show`），不是它的工作区（同 iOS b25c154，geek-13 11-12）：那个仓是别的会话干活的地方，
         // 它切到特性分支（2026-11-12 停在 feat/theme-342）时工作区里是还没合的新正本 —— 拿工作区比，这里会因为别人切了分支而变红。
         // 仓在、却取不到 origin/main（没 fetch / 离线 / 路径改了）→ ✗「取不到正本」，不静默算过。
         if (File(plugins, ".git").exists()) {
             for ((mine, theirs) in map) {
-                val up = gitShow(plugins, "origin/main", theirs)
-                if (up == null) { expect(false, true, "取不到正本：umbra-plugins origin/main:$theirs（先 git fetch；离线时这一项没法比）"); continue }
-                expect(up.contentEquals(local(mine)), true, "夹具 $mine 与 umbra-plugins origin/main:$theirs 逐字节相同（正本改了就重新复制）")
+                val up = gitShow(plugins, ref, theirs)
+                if (up == null) { expect(false, true, "取不到正本：quetail-plugins $ref:$theirs（先 git fetch；离线时这一项没法比）"); continue }
+                expect(up.contentEquals(local(mine)), true, "夹具 $mine 与 quetail-plugins $ref:$theirs 逐字节相同（正本改了就重新复制）")
             }
         } else {
+            check(configuredPlugins == null && System.getenv("QUETAIL_REQUIRE_WORKSPACE") == null) { "找不到插件仓 $plugins" }
             map.forEach { local(it.first) }
-            println("• 主题：找不到 umbra-plugins 仓，这次只用本仓副本跑，没和正本比是否漂移")
+            println("• 主题：找不到 quetail-plugins 仓，这次只用本仓副本跑，没和正本比是否漂移")
         }
-        val pcKey = File(geek, "UmbraPC/keys/publisher.pub")
-        if (pcKey.exists()) expect(pcKey.readBytes().contentEquals(local("publisher.pub")), true, "夹具 publisher.pub 与 UmbraPC keys/publisher.pub 逐字节相同")
-        else println("• 主题：找不到 UmbraPC 仓，发布方公钥这次只和本仓副本比")
+        val pcKey = File(geek, "quetail-pc/keys/publisher.pub").takeIf { it.isFile }
+        if (pcKey != null) expect(pcKey.readBytes().contentEquals(local("publisher.pub")), true, "夹具 publisher.pub 与 PC keys/publisher.pub 逐字节相同")
+        else println("• 主题：找不到 PC 发布方公钥，发布方公钥这次只和本仓副本比")
         expect(ThemePublisher.PEM.toByteArray().contentEquals(local("publisher.pub")), true, "内嵌的发布方公钥 = publisher.pub 原文")
     }
 
@@ -190,32 +195,27 @@ class ThemeRulesTest {
         }
         expect(ThemeRules.check(tok("graphite")).palette?.get(ThemeMode.Dark)?.get(ThemeKey.OnAccent), "#1A1A1C", "石墨深色强调实底上是深字")
         expect(ThemeOfficial.BUILTIN_IDS, listOf(ThemeOfficial.DEFAULT_ID), "内置只剩「默认」")
-        // 切标识过渡期（庭宇 11-25）：官方 id 换新前缀 com.quetail.*；旧 com.umbra.* 按别名认作同一套，其它前缀不互认
         expect(ThemeOfficial.DEFAULT_ID, "com.quetail.theme.default", "默认 id 换 com.quetail.*")
         expect(ThemeOfficial.SEA_SALT_ID, "com.quetail.theme.sea-salt", "海盐 id 换 com.quetail.*")
         expect(ThemeOfficial.GRAPHITE_ID, "com.quetail.theme.graphite", "石墨 id 换 com.quetail.*")
-        expect(PluginId.same("com.umbra.theme.default", ThemeOfficial.DEFAULT_ID), true, "旧默认 id 认作同一内置")
-        expect(PluginId.same("com.umbra.theme.sea-salt", ThemeOfficial.SEA_SALT_ID), true, "旧海盐 id 认作同一套")
-        expect(PluginId.same("com.umbra.other.thing", "com.quetail.other.thing"), true, "同一对前缀互换着认")
-        expect(PluginId.same("com.nobody.here", ThemeOfficial.SEA_SALT_ID), false, "非官方前缀不互认")
-        expect(PluginId.same("com.umbra.theme.sea-salt", "com.nobody.here"), false, "别名只在自己那一对前缀之间")
-        expect(ThemeStore.builtinName("com.umbra.theme.default"), "默认", "prefs 里存的旧 id 仍是内置默认")
-        expect(ThemeStore.isBuiltin("com.umbra.theme.sea-salt"), false, "海盐不是内置（id 变了也不算内置）")
-        expect((ThemeStore.resolve("com.umbra.theme.default") as? ThemeStore.Resolution.Ok)?.theme?.name, "默认", "resolve 按别名解析旧 id")
+        expect(ThemeStore.builtinName("com.example.theme.default"), null, "第三方 ID 不指向内置主题")
+        expect(ThemeStore.isBuiltin("com.example.theme.sea-salt"), false, "第三方同名主题不内置")
+        expect(ThemeStore.isBuiltin(ThemeOfficial.DEFAULT_ID), true, "仅现行默认主题内置")
+        expect((ThemeStore.resolve(ThemeOfficial.DEFAULT_ID) as? ThemeStore.Resolution.Ok)?.theme?.name, "默认", "按完整 ID 查找")
         // 英文对照（geek-17 交代的两条，与 iOS ThemeCopy 同字）
         expect(ThemeCopy.name(ThemeOfficial.SEA_SALT_ID, "海盐", english = true), "Sea Salt", "海盐英文名")
         expect(ThemeCopy.brief(ThemeOfficial.GRAPHITE_ID, "x", english = true), "Neutral gray with no tint and a muted mauve accent. The quietest of the set.", "石墨英文简介")
         expect(ThemeCopy.name(ThemeOfficial.SEA_SALT_ID, "海盐", english = false), "海盐", "中文界面用包里的名字")
         expect(ThemeCopy.name("com.x.theme", "别家", english = true), "别家", "表里没有的退回给的名字")
-        expect(ThemeCopy.name("com.umbra.theme.sea-salt", "海盐", english = true), "Sea Salt", "旧 id 也套英文名")
+        expect(ThemeCopy.name("com.example.theme.sea-salt", "海盐", english = true), "海盐", "第三方 ID 不套官方译名")
     }
 
     private fun sha256Hex(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
     private fun packageCases() {
         // gunzip + 保序解析 + canonical：未签名包重算的 canonical 等于精确字节。
-        val unsigned = local("com.example.theme-0.1.0.unsigned.umbraplugin")
-        val signed = local("com.example.theme-0.1.0.signed.umbraplugin")
+        val unsigned = local("com.example.theme-0.1.0.unsigned.quetailplugin")
+        val signed = local("com.example.theme-0.1.0.signed.quetailplugin")
         val bytes = local("canonical.bytes.json")
         val shaHex = String(local("canonical.sha256")).trim()
         expect(ThemeGzip.gunzip(unsigned) != null, true, "gunzip 解得开未签名包")
@@ -234,7 +234,9 @@ class ThemeRulesTest {
         expect(ThemePackage.verify(ps, ThemePublisher.PEM)?.kind, ThemeFailKind.Signature, "测试包用发布方公钥验不过（钥匙不同）")
         val tampered = ps.copy(files = ps.files + ("tokens.json" to ps.files["tokens.json"].orEmpty() + "AA=="))
         expect(ThemePackage.verify(tampered, testPem)?.kind, ThemeFailKind.Signature, "改一个文件验不过")
-        when (val r = ThemePackage.inspectFiles(ps.files)) {
+        val wrongId = ThemePackage.inspect(signed, testPem, "com.other.theme")
+        expect((wrongId as? ThemeResult.Err)?.fail?.kind, ThemeFailKind.Broken, "验签正确但清单 ID 不同，不能借用另一份授权")
+        when (val r = ThemePackage.inspect(signed, testPem, "com.example.theme")) {
             is ThemeResult.Ok -> {
                 val t = r.value
                 expect(t.manifest.id, "com.example.theme", "清单 id")
@@ -271,6 +273,10 @@ class ThemeRulesTest {
             return (ThemePackage.checkManifest(JsonObject(m)) as? ThemeResult.Err)?.fail
         }
         expect(man(emptyMap()), null, "合格清单")
+        expect(man(mapOf("id" to JsonPrimitive("com.umbra.theme.sea-salt"))) != null, true, "旧官方包更换扩展名也拒绝")
+        expect(man(mapOf("id" to JsonPrimitive("com.umbradx.theme.sea-salt"))), null, "相似前缀的第三方清单正常接收")
+        expect(man(mapOf("id" to JsonPrimitive("org.umbra.theme.sea-salt"))), null, "其他厂商使用同名段不受影响")
+        expect(man(mapOf("id" to JsonPrimitive(ThemeOfficial.SEA_SALT_ID))), null, "现行官方主题清单正常接收")
         expect(man(mapOf("permissions" to JsonObject(emptyMap()))) != null, true, "主题包里有 permissions 拒")
         expect(man(mapOf("modes" to JsonArray(listOf(JsonPrimitive("dark"))))) != null, true, "只有一档拒")
         expect(man(mapOf("id" to JsonPrimitive("Bad Id"))) != null, true, "id 形状不对拒")
@@ -313,10 +319,13 @@ class ThemeRulesTest {
         expect(ThemeLicense.entitlement(later, "com.a.theme", now).state, ThemeLicense.State.NotYet, "还没开始")
         val mixed = listOf(ThemeGrant("x.y", null, "2026-01-01", "trial"), ThemeGrant("x.y", null, null, "purchase"))
         expect(ThemeLicense.entitlement(mixed, "x.y", now), ThemeLicense.Entitlement(ThemeLicense.State.Active, null, "purchase"), "买断盖过过期的试用")
-        // 切标识过渡期：许可证里签的旧前缀 id 对新 id 也算授权（别名只在自己那一对前缀之间认）
+        // 授权只按完整 ID 匹配，不能拿其他前缀的清单获得权限。
         val old = listOf(ThemeGrant("com.umbra.theme.sea-salt", null, null, "purchase"))
-        expect(ThemeLicense.entitlement(old, "com.quetail.theme.sea-salt", now).state, ThemeLicense.State.Active, "签给旧 id 的授权新 id 照认")
-        expect(ThemeLicense.entitlement(listOf(ThemeGrant("com.quetail.theme.graphite")), "com.umbra.theme.graphite", now).state, ThemeLicense.State.Active, "签给新 id 的授权旧 id 也认")
+        expect(ThemeLicense.entitlement(old, old[0].plugin, now).state, ThemeLicense.State.Unlicensed, "旧包与旧授权一致也拒绝")
+        val external = listOf(ThemeGrant("com.example.theme.sea-salt", src = "purchase"))
+        expect(ThemeLicense.entitlement(external, external[0].plugin, now).state, ThemeLicense.State.Active, "第三方授权正常生效")
+        expect(ThemeLicense.entitlement(old, "com.quetail.theme.sea-salt", now).state, ThemeLicense.State.Unlicensed, "旧 ID 的授权不能授予现行 ID")
+        expect(ThemeLicense.entitlement(listOf(ThemeGrant("com.quetail.theme.sea-salt")), old[0].plugin, now).state, ThemeLicense.State.Unlicensed, "现行 ID 的授权不能授予旧 ID")
         expect(ThemeLicense.entitlement(old, "com.nobody.here", now).state, ThemeLicense.State.Unlicensed, "非官方前缀不互认")
 
         // 按账号（PC #128 的教训）：许可证签给 sub=7，只有账号 7 能用；没登录 / 别的账号都不能用。
@@ -336,19 +345,20 @@ class ThemeRulesTest {
     }
 
     /**
-     * 商城上架的那两个官方包（umbra-plugins `dist/`，10-21 上架的 1.0.1）：解包 → 清单 → 文件 → 判据，在 Android 上要过、给出整套。
+     * 商城上架的那两个官方包（quetail-plugins `dist/`，当前版 1.1.1）：解包 → 清单 → 文件 → 判据，在 Android 上要过、给出整套。
      * dist 里的是未签名原件（服务端上传时才签），所以这里不验签 —— 真签名只能在真机上从商城装一次看。仓不在就跳过并说一声。
      */
     private fun officialPackageCases() {
-        val dist = File(geek, "umbra-plugins/dist")
-        val names = listOf("com.umbra.theme.sea-salt-1.0.1.umbraplugin" to "海盐", "com.umbra.theme.graphite-1.0.1.umbraplugin" to "石墨")
-        if (!File(dist, names[0].first).exists()) { println("• 主题：找不到 umbra-plugins/dist，这次没跑官方 1.0.1 包"); return }
+        val dist = File(plugins, "dist")
+        val version = "1.1.1"
+        val names = listOf("com.quetail.theme.sea-salt-$version.quetailplugin" to "海盐", "com.quetail.theme.graphite-$version.quetailplugin" to "石墨")
+        if (!File(dist, names[0].first).exists()) { println("• 主题：找不到官方主题包，本次未核对 dist"); return }
         for ((f, n) in names) {
             val pkg = (ThemePackage.decode(File(dist, f).readBytes()) as? ThemeResult.Ok)?.value
-            expect(pkg != null, true, "官方$n 1.0.1 包解得开")
+            expect(pkg != null, true, "官方$n $version 包解得开")
             val r = pkg?.let { ThemePackage.inspectFiles(it.files) }
-            expect((r as? ThemeResult.Ok)?.value?.manifest?.name, n, "官方$n 1.0.1 包过清单与判据，名字是包里的中文")
-            expect((r as? ThemeResult.Ok)?.value?.palette?.get(ThemeMode.Dark)?.size, 20, "官方$n 1.0.1 深色给出 20 键")
+            expect((r as? ThemeResult.Ok)?.value?.manifest?.name, n, "官方$n $version 包过清单与判据，名字是包里的中文")
+            expect((r as? ThemeResult.Ok)?.value?.palette?.get(ThemeMode.Dark)?.size, 20, "官方$n $version 深色给出 20 键")
         }
     }
 
@@ -367,7 +377,7 @@ class ThemeRulesTest {
             }
             expect(ThemeSignature.verify(msg, sig, other.first), false, "$n 字节消息换一把公钥验不过")
         }
-        val msg = "umbra".toByteArray()
+        val msg = "quetail".toByteArray()
         val raw = Base64.getDecoder().decode(sign(msg))
         raw[63] = (raw[63].toInt() or 0x20).toByte()   // s 加大到 ≥ L：必须拒（防延展性）
         expect(ThemeSignature.verify(msg, Base64.getEncoder().encodeToString(raw), pem), false, "s ≥ L 的签名拒")

@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** 一颗滑出来的动作钮：图标 + 文字、实底色（[bg]）。[fg] 不给就是白字；底色浅的（muted 那类）照样白字，要别的前景才传。 */
-data class UmbraSwipeAction(val label: String, val icon: String?, val bg: Color, val fg: Color? = null, val onClick: () -> Unit)
+data class QuetailSwipeAction(val label: String, val icon: String?, val bg: Color, val fg: Color? = null, val onClick: () -> Unit)
 
 /**
  * [leading] 是右滑（从左边露出）那一侧，[trailing] 是左滑（从右边露出）那一侧。空的那一侧不让滑。
@@ -53,9 +53,9 @@ data class UmbraSwipeAction(val label: String, val icon: String?, val bg: Color,
  * 摊开时写进自己的 key，别的行看到不是自己就收起。不传就各行各管。
  */
 @Composable
-fun UmbraRevealSwipeRow(
-    leading: List<UmbraSwipeAction> = emptyList(),
-    trailing: List<UmbraSwipeAction> = emptyList(),
+fun QuetailRevealSwipeRow(
+    leading: List<QuetailSwipeAction> = emptyList(),
+    trailing: List<QuetailSwipeAction> = emptyList(),
     resetKey: Any? = null,
     modifier: Modifier = Modifier,
     openRow: MutableState<Any?>? = null,
@@ -90,7 +90,7 @@ fun UmbraRevealSwipeRow(
                 ) {
                     acts.firstOrNull()?.let { a ->
                         val fg = a.fg ?: Color.White
-                        a.icon?.let { UmbraIcon(it, fg, size = 18.dp); Spacer(Modifier.width(6.dp)) }
+                        a.icon?.let { QuetailIcon(it, fg, size = 18.dp); Spacer(Modifier.width(6.dp)) }
                         Text(a.label, color = fg, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
                     }
                 }
@@ -101,19 +101,19 @@ fun UmbraRevealSwipeRow(
             val acts = if (side == SwipeToDismissBoxValue.StartToEnd) leading else trailing
             // 摊开的动作钮：盖在行上；点行的其余部分收起。
             Row(
-                Modifier.matchParentSize().background(UmbraTheme.colors.card.copy(alpha = 0.92f)).clickable { close() },
+                Modifier.matchParentSize().background(QuetailTheme.colors.card.copy(alpha = 0.92f)).clickable { close() },
                 horizontalArrangement = if (side == SwipeToDismissBoxValue.StartToEnd) Arrangement.Start else Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 acts.forEach { a ->
                     Row(
-                        Modifier.fillMaxHeight().heightIn(min = UmbraDimens.tapMin).padding(vertical = 6.dp, horizontal = 4.dp)
-                            .clip(RoundedCornerShape(UmbraDimens.radiusSwipeRow)).background(a.bg)
+                        Modifier.fillMaxHeight().heightIn(min = QuetailDimens.tapMin).padding(vertical = 6.dp, horizontal = 4.dp)
+                            .clip(RoundedCornerShape(QuetailDimens.radiusSwipeRow)).background(a.bg)
                             .clickable(role = Role.Button) { close(); a.onClick() }.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         val fg = a.fg ?: Color.White
-                        a.icon?.let { UmbraIcon(it, fg, size = 16.dp); Spacer(Modifier.width(5.dp)) }
+                        a.icon?.let { QuetailIcon(it, fg, size = 16.dp); Spacer(Modifier.width(5.dp)) }
                         Text(a.label, color = fg, style = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold), maxLines = 1)
                     }
                 }

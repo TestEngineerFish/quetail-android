@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 输入输出照抄 iOS Tools/swifttests/InspirationWriteRulesTests.swift（umbra-ios#60 / #69）。 */
+/** 输入输出照抄 iOS Tools/swifttests/InspirationWriteRulesTests.swift（quetail-ios#60 / #69）。 */
 class InspirationWriteRulesTest {
     private val W = InspWriteRules
     private fun idea(id: Long, research: String?) = Inspiration(

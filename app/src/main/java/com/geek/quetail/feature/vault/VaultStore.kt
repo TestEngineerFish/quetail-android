@@ -14,8 +14,8 @@ import com.geek.quetail.app.Brand
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.model.TrashList
 import com.geek.quetail.net.HttpResult
-import com.geek.quetail.net.UmbraHttp
-import com.geek.quetail.net.UmbraUrl
+import com.geek.quetail.net.QuetailHttp
+import com.geek.quetail.net.QuetailUrl
 import com.geek.quetail.net.await
 import com.geek.quetail.net.dataOrNull
 import kotlinx.coroutines.Dispatchers
@@ -118,18 +118,18 @@ object VaultStore {
     /** PUT 回过 426 `upgrade_required`（这一轮解锁内有效）。 */
     private var putSaidUpgrade = false
 
-    private val http: UmbraHttp get() = AppGraph.http
+    private val http: QuetailHttp get() = AppGraph.http
 
     // MARK: - 本机缓存（离线可用）
     //
     // 缓存的是**密文** —— 和服务端存的是同一份 blob，没有 AUK 谁也读不懂。trashCount / pending 是两格明文旁注，**不上传**。
     // 目录 filesDir/vault 已在备份规则里排除。
 
-    private const val CACHE_NAME = "umbra-vault-cache.json"
+    private const val CACHE_NAME = "quetail-vault-cache.json"
     private val cacheDir: File get() = File(AppGraph.context.filesDir, "vault").apply { mkdirs() }
     private val cacheFile: File get() = File(cacheDir, CACHE_NAME)
 
-    /** `pending` 必须由调用方**明说**，不给默认值（umbra-ios#28 场景 C）。 */
+    /** `pending` 必须由调用方**明说**，不给默认值（quetail-ios#28 场景 C）。 */
     private fun writeCache(blob: String, rev: Int, pending: Boolean) =
         writeCache(VCache(blob, rev, s.trashCount, pending))
 
@@ -207,7 +207,7 @@ object VaultStore {
     private fun parseSync(body: String): JsonObject? = runCatching { VaultJson.parseToJsonElement(body) as? JsonObject }.getOrNull()
 
     /**
-     * ⚠️ umbra-ios#28：**只给锁着的时候用**（取 salt / verifier / 密文，好让 unlock 有东西可解）。
+     * ⚠️ quetail-ios#28：**只给锁着的时候用**（取 salt / verifier / 密文，好让 unlock 有东西可解）。
      * 解锁态一律转去 [refreshUnlocked]（只走 pullMerge，有待推才推）；锁着时拉到的那份怎么用由 [VaultSyncRules.pullAdopt] 判。
      */
     suspend fun pullRecord() {
@@ -431,7 +431,7 @@ object VaultStore {
         set { it.copy(unlocked = false, syncProblem = "", needsReunlock = false, items = emptyList(), types = emptyList(), tree = null, upgradeRequired = false, migrateFailed = false, snapTick = it.snapTick + 1) }
     }
 
-    /** 「锁定并重新解锁」（umbra-ios#28）：上锁，并**忘掉手上这份旧 record**、记下「以云端为准」。 */
+    /** 「锁定并重新解锁」（quetail-ios#28）：上锁，并**忘掉手上这份旧 record**、记下「以云端为准」。 */
     fun relockForNewKey() {
         lock()
         record = null
@@ -471,13 +471,13 @@ object VaultStore {
     /**
      * 画布版附件：从云端 `GET /files/{fileId}` 拉那份密文、用**当前库**的 VaultKey 解开。拉不到 / 解不开 / 没解锁 → null。
      * ⚠️ 服务端对 OSS 上的文件回 302 到签名 URL（跨源），所以要 `followHttpsAway = true`（只认 https、跳过去时
-     * `UmbraHttp` 自己去掉登录头）—— 不传的话跨源 3xx 当失败，附件永远「暂时看不了」（与 iOS 端同根因）。
+     * `QuetailHttp` 自己去掉登录头）—— 不传的话跨源 3xx 当失败，附件永远「暂时看不了」（与 iOS 端同根因）。
      */
     suspend fun attachmentBytes(fileId: String): ByteArray? {
         attPlain[fileId]?.let { return it }
         if (auk == null || fileId.isEmpty()) return null
         val gen = unlockGen
-        val data = http.bytes("/files/" + UmbraUrl.segment(fileId), followHttpsAway = true).dataOrNull ?: return null
+        val data = http.bytes("/files/" + QuetailUrl.segment(fileId), followHttpsAway = true).dataOrNull ?: return null
         if (gen != unlockGen) return null
         val vk = vaultKeys[s.curVaultId] ?: return null
         val plain = withContext(Dispatchers.Default) { VaultCrypto.aesDecryptBytes(vk, data) } ?: return null
@@ -760,7 +760,7 @@ object VaultStore {
     }
 
     /**
-     * 把云端那份合并进本机。每一条早退都回 Failed(<哪一种>)（umbra-ios#17）。
+     * 把云端那份合并进本机。每一条早退都回 Failed(<哪一种>)（quetail-ios#17）。
      * ⚠️ 这里**只判有没有**，不在 await 之前取 snapshot / auk 留到之后用（审查台账 vault-pullmerge-stale-snapshot）。
      */
     private suspend fun pullMerge(conflictRev: Int? = null, conflictBlob: String? = null, putBaseRev: Int? = null): VaultMergeResult {
@@ -814,7 +814,7 @@ object VaultStore {
             put("blob", blob); put("baseRev", baseRev); put("deviceId", AppGraph.prefs.clientId); put("force", force)
             // 明文的格式版本（方案 §三第 1 条）：服务端只升不降；库里已是 3 而这里不带 / 偏低 → 426。
             if (fmt != null) put("fmt", fmt)
-        }.toString().toRequestBody(UmbraHttp.JSON)
+        }.toString().toRequestBody(QuetailHttp.JSON)
         val text = when (val r = http.raw("PUT", "/vault/sync", body = body)) {
             is HttpResult.Ok -> r.body
             is HttpResult.Fail -> {
@@ -920,7 +920,7 @@ object VaultStore {
             runCatching { android.provider.Settings.Global.getString(AppGraph.context.contentResolver, android.provider.Settings.Global.DEVICE_NAME) }.getOrNull()?.trim().orEmpty()
         }
 
-    /** 服务端版本闸的错误码（错误头，先 `X-Quetail-Error` 回退 `X-Umbra-Error`；HTTP 426）。 */
+    /** 服务端版本闸的错误码（错误头 X-Quetail-Error；HTTP 426）。 */
     private const val UPGRADE_REQUIRED = "upgrade_required"
 
 
@@ -951,7 +951,7 @@ object VaultStore {
         }
         val migrated = next.getOrNull()
         if (migrated == null || !backupFmt2Cache()) {
-            android.util.Log.w("UmbraVault", "fmt 3 迁移没完成：${next.exceptionOrNull()?.message ?: "备份没写成"}")
+            android.util.Log.w("VaultStore", "fmt 3 迁移没完成：${next.exceptionOrNull()?.message ?: "备份没写成"}")
             migrationBlockedGen = unlockGen
             set { it.copy(migrateFailed = true) }
             return false

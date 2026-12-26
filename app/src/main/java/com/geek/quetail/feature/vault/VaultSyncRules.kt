@@ -1,4 +1,4 @@
-// 保险箱同步里几条**不看就会丢数据**的判据（iOS VaultSyncRules.swift，umbra-ios #17 / #18 / #28）。
+// 保险箱同步里几条**不看就会丢数据**的判据（iOS VaultSyncRules.swift，quetail-ios #17 / #18 / #28）。
 // 纯 Kotlin，VaultSyncRulesTest 照抄 iOS Tools/swifttests/VaultSyncRulesTests.swift 的场景（含假服务端的竞态）。
 //
 // 为什么非得是行为用例：`force` 这个字面量在不在，和它什么时候为 true 是两件事；
@@ -65,7 +65,7 @@ sealed interface VaultPushOutcome {
 
 /** `encodeForPush` 为什么没编出来。 */
 enum class VaultEncodeFailure {
-    /** 钥匙和 record 不是一对（umbra-ios#28 场景 B）：要重新解锁。 */
+    /** 钥匙和 record 不是一对（quetail-ios#28 场景 B）：要重新解锁。 */
     KeyMismatch,
     /** 快照编不出来 / AES 加密失败：这一次的改动**没进本机缓存**，只在内存里。 */
     CannotEncode,
@@ -115,7 +115,7 @@ object VaultSyncRules {
         return VaultPushOutcome.GaveUp
     }
 
-    // MARK: 推之前剔掉孤儿附件（umbra-ios#18）
+    // MARK: 推之前剔掉孤儿附件（quetail-ios#18）
 
     /** 一个库的附件字节收敛到「真的被某条记录引用着」的那些。没有孤儿时返回 null（不用动）。 */
     fun prunedAttachments(bytes: Map<String, String>, referencedBy: List<List<String>>): Map<String, String>? {
@@ -157,7 +157,7 @@ object VaultSyncRules {
     /** 读不出来的缓存挪去的备份文件怎么起名、留几份。挪走留着而不是删：读不出来 ≠ 里面没东西。 */
     object CacheBackup {
         const val KEEP = 3
-        const val PREFIX = "umbra-vault-cache.unreadable-"
+        const val PREFIX = "quetail-vault-cache.unreadable-"
         const val SUFFIX = ".json"
         private val fmt = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss.SSS'Z'").withZone(ZoneOffset.UTC)
 
@@ -227,7 +227,7 @@ object VaultSyncRules {
      * 名字带 UTC 时间戳，字典序 = 时间序；和「读不出来的缓存」那组备份（[CacheBackup]）前缀不同，互不清理。
      */
     object Fmt2Backup {
-        const val PREFIX = "umbra-vault-cache.fmt2-"
+        const val PREFIX = "quetail-vault-cache.fmt2-"
         const val SUFFIX = ".bak.json"
         const val KEEP_MS = 90L * 24 * 3600 * 1000
         private val fmt = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss.SSS'Z'").withZone(ZoneOffset.UTC)

@@ -4,7 +4,7 @@
 为什么生成：Android 资源里一句话没法引用另一条资源，manifest 的 label 也不能带 %s，
 所以「启动器名」「系统分享面板里的那一项」这种整句只能在资源里写死 —— 写死的那份由这里按 Brand.kt 出，
 产品名就只有 Brand.kt 一处。界面里能带参数的句子不放这里，用 %1$s 引用 brand_name。
-用法：python3 -I tools/gen_brand.py   （UmbraAndroid 根目录）；gen_strings.py 也按 load() 读同一份值。
+用法：python3 -I tools/gen_brand.py   （quetail-android 根目录）；gen_strings.py 也按 load() 读同一份值。
 """
 import pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -20,14 +20,14 @@ LABELS = {
 }
 
 def load() -> dict:
-    """读 Brand.kt 里的 const val；返回 {productName, productNameEn, displayNameEn, codename, ...}。
+    """读 Brand.kt 里的 const val；返回 {productName, productNameEn, displayNameEn, ...}。
     displayNameEn 写的是另一个常量名（= productNameEn），这里顺着解开。"""
     src = BRAND_KT.read_text()
     vals = dict(re.findall(r'const val (\w+) = "([^"]*)"', src))
     for k, ref in re.findall(r'const val (\w+) = (\w+)\s*$', src, re.M):
         if ref in vals:
             vals[k] = vals[ref]
-    for k in ("productName", "productNameEn", "displayNameEn", "codename"):
+    for k in ("productName", "productNameEn", "displayNameEn"):
         if not vals.get(k):
             sys.exit(f"Brand.kt 里缺 {k}")
     return vals

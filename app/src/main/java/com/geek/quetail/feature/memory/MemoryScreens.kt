@@ -46,28 +46,28 @@ import com.geek.quetail.app.Brand
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraColorScheme
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraErrorCard
-import com.geek.quetail.designsystem.UmbraErrorStrip
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraMenuItem
-import com.geek.quetail.designsystem.UmbraMoreMenu
-import com.geek.quetail.designsystem.UmbraPhaseFailedCard
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraScreenPhase
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
-import com.geek.quetail.designsystem.UmbraSettingRow
-import com.geek.quetail.designsystem.UmbraSkeleton
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTone
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailColorScheme
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailErrorCard
+import com.geek.quetail.designsystem.QuetailErrorStrip
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailMenuItem
+import com.geek.quetail.designsystem.QuetailMoreMenu
+import com.geek.quetail.designsystem.QuetailPhaseFailedCard
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailScreenPhase
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
+import com.geek.quetail.designsystem.QuetailSettingRow
+import com.geek.quetail.designsystem.QuetailSkeleton
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTone
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.designsystem.settingSection
 import com.geek.quetail.feature.me.copyPlainText
 import com.geek.quetail.feature.me.footnoteItem
@@ -75,8 +75,8 @@ import com.geek.quetail.feature.me.meInputShape
 import com.geek.quetail.feature.me.MeRow
 import com.geek.quetail.feature.me.meSection
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
-import com.geek.quetail.navigation.UmbraSheet
+import com.geek.quetail.navigation.QuetailAlert
+import com.geek.quetail.navigation.QuetailSheet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -93,7 +93,7 @@ private fun toastWithJump(msg: String, first: String?) {
 
 @Composable
 fun MemoryScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val items by MemoryStore.items.collectAsState()
     val failed by MemoryStore.loadFailed.collectAsState()
     val switches by MemoryStore.switches.collectAsState()
@@ -106,42 +106,42 @@ fun MemoryScreen() {
     val retry: () -> Unit = { scope.launch { MemoryStore.load() } }
     val offline by AppGraph.http.offline.collectAsState()
     // 首屏三态走公共判据：一份都没读到时，还在读 → 骨架，读失败 → 错误卡；手里有一份就画它（读失败那条另说，见下）。
-    val phase = UmbraScreenPhase.resolve(hasContent = items != null, loading = !failed, loadedOnce = false, offline = offline)
+    val phase = QuetailScreenPhase.resolve(hasContent = items != null, loading = !failed, loadedOnce = false, offline = offline)
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.me_memory), onBack = { router.back() }, refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; MemoryStore.load(); refreshing = false } },
         actions = {
             // 新建走右上「+」（237：列表里不放三行「新建话题 / 领域 / 人物」）；满 200 禁用。
-            UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.s_8b48e7ee), { router.go(Route.MeMemoryEdit(null, "topic")) }, tint = c.orangeText, enabled = count < 200)
-            if (items != null) UmbraMoreMenu(listOf(UmbraMenuItem(uiStr(R.string.mem_clear_all), danger = true) { askClearAll(count) }))
+            QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.s_8b48e7ee), { router.go(Route.MeMemoryEdit(null, "topic")) }, tint = c.orangeText, enabled = count < 200)
+            if (items != null) QuetailMoreMenu(listOf(QuetailMenuItem(uiStr(R.string.mem_clear_all), danger = true) { askClearAll(count) }))
         },
     ) {
         val list = items
         if (list != null && failed) {
-            // 读失败但手里有上次那份：照画，顶上说清楚这不是最新的（umbra-ios#86 ②）。
-            item("stale") { UmbraErrorStrip(uiStr(R.string.mem_stale), tone = UmbraTone.Warning, action = AppGraph.context.getString(R.string.state_retry) to retry) }
+            // 读失败但手里有上次那份：照画，顶上说清楚这不是最新的（quetail-ios#86 ②）。
+            item("stale") { QuetailErrorStrip(uiStr(R.string.mem_stale), tone = QuetailTone.Warning, action = AppGraph.context.getString(R.string.state_retry) to retry) }
         }
         when (phase) {
-            UmbraScreenPhase.Skeleton -> { item("state") { UmbraSkeleton() }; return@UmbraScreen }
-            is UmbraScreenPhase.Failed -> { item("state") { UmbraPhaseFailedCard(phase.offline, retry, title = uiStr(R.string.mem_load_fail)) }; return@UmbraScreen }
-            is UmbraScreenPhase.Content -> Unit
+            QuetailScreenPhase.Skeleton -> { item("state") { QuetailSkeleton() }; return@QuetailScreen }
+            is QuetailScreenPhase.Failed -> { item("state") { QuetailPhaseFailedCard(phase.offline, retry, title = uiStr(R.string.mem_load_fail)) }; return@QuetailScreen }
+            is QuetailScreenPhase.Content -> Unit
         }
-        if (list == null) return@UmbraScreen
+        if (list == null) return@QuetailScreen
         // 第一组：让秘书去改记忆的两件事。
         val first = buildList {
             val t = telling
-            if (t != null) add(UmbraSettingRow(uiStr(R.string.s_5df7401a), sub = "「$t」", value = "", valueIcon = UmbraIconPaths.spinnerArc, valueIconSpins = true, tint = c.muted))
-            else add(UmbraSettingRow(uiStr(R.string.mem_tell), tint = c.orangeText, action = { presentTell() }))
-            add(UmbraSettingRow(uiStr(R.string.mem_import), chevron = true, action = { router.go(Route.MeMemoryEdit(null, "import")) }))
+            if (t != null) add(QuetailSettingRow(uiStr(R.string.s_5df7401a), sub = "「$t」", value = "", valueIcon = QuetailIconPaths.spinnerArc, valueIconSpins = true, tint = c.muted))
+            else add(QuetailSettingRow(uiStr(R.string.mem_tell), tint = c.orangeText, action = { presentTell() }))
+            add(QuetailSettingRow(uiStr(R.string.mem_import), chevron = true, action = { router.go(Route.MeMemoryEdit(null, "import")) }))
         }
         when (val n = MemoryStore.fullNoteShown(list, fullNote)) {
-            FullNote.Tell -> settingSection("first", null, first, footer = MemoryRules.FULL_TEXT, footerTone = UmbraTone.Danger)
-            is FullNote.Imported -> settingSection("first", null, first, footer = MemoryRules.importFullText(n.skipped), footerTone = UmbraTone.Warning)
+            FullNote.Tell -> settingSection("first", null, first, footer = MemoryRules.FULL_TEXT, footerTone = QuetailTone.Danger)
+            is FullNote.Imported -> settingSection("first", null, first, footer = MemoryRules.importFullText(n.skipped), footerTone = QuetailTone.Warning)
             null -> settingSection("first", null, first)
         }
         switches?.let { sw ->
-            fun row(key: String, label: String) = UmbraSettingRow(label, toggle = sw[key] ?: false, onToggle = {
+            fun row(key: String, label: String) = QuetailSettingRow(label, toggle = sw[key] ?: false, onToggle = {
                 AppGraph.scope.launch { if (!MemoryStore.flip(key)) router.showToast(uiStr(R.string.mem_toggle_fail)) }
             })
             settingSection("switches", uiStr(R.string.mem_gen), listOf(
@@ -154,7 +154,7 @@ fun MemoryScreen() {
         MemoryRules.grouped(list).forEach { (label, group) ->
             settingSection("g-$label", label, group.map { m ->
                 val empty = MemoryRules.isEmpty(m)
-                UmbraSettingRow(m.title, sub = if (empty) uiStr(R.string.mem_empty) else m.summary.ifEmpty { null },
+                QuetailSettingRow(m.title, sub = if (empty) uiStr(R.string.mem_empty) else m.summary.ifEmpty { null },
                     value = MemoryRules.updatedText(m.updated_at, now).ifEmpty { null }, chevron = true,
                     action = { router.go(Route.MeMemoryItem(m.id)) })
             }, headerCount = group.size)
@@ -164,7 +164,7 @@ fun MemoryScreen() {
 }
 
 private fun askClearAll(count: Int) {
-    router.confirm(UmbraAlert(
+    router.confirm(QuetailAlert(
         title = uiStr(R.string.mem_clear_title, count),
         message = uiStr(R.string.mem_clear_body),
         confirmLabel = uiStr(R.string.mem_clear_all), destructive = true,
@@ -180,16 +180,16 @@ private fun askClearAll(count: Int) {
 
 /** 「告诉秘书」弹层：取消 / 发送，大输入框自动聚焦；发送后弹层立刻关，结果回列表等。 */
 private fun presentTell() {
-    router.present(UmbraSheet("memory-tell") { dismiss ->
-        val c = UmbraTheme.colors
+    router.present(QuetailSheet("memory-tell") { dismiss ->
+        val c = QuetailTheme.colors
         var text by remember { mutableStateOf("") }
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { delay(120); runCatching { focus.requestFocus() } }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                UmbraTopBarText(uiStr(R.string.common_cancel), dismiss)
+                QuetailTopBarText(uiStr(R.string.common_cancel), dismiss)
                 Text(uiStr(R.string.s_a1aff0a5), color = c.text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f).padding(horizontal = 4.dp))
-                UmbraTopBarText(uiStr(R.string.operate_locate_sendFeedback), {
+                QuetailTopBarText(uiStr(R.string.operate_locate_sendFeedback), {
                     val t = text.trim()
                     dismiss()
                     MemoryStore.tell(t, ::toastWithJump)
@@ -208,43 +208,43 @@ private fun presentTell() {
 
 @Composable
 fun MemoryItemScreen(id: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val items by MemoryStore.items.collectAsState()
     val m = items?.firstOrNull { it.id == id }
-    UmbraScreen(
+    QuetailScreen(
         title = "", onBack = { router.back() },
         actions = {
             if (m != null) {
-                UmbraTopBarText(uiStr(R.string.insp_edit), { router.go(Route.MeMemoryEdit(m.id, m.kind)) }, strong = true)
+                QuetailTopBarText(uiStr(R.string.insp_edit), { router.go(Route.MeMemoryEdit(m.id, m.kind)) }, strong = true)
                 val fixed = MemoryRules.isFixed(m.kind)
-                UmbraMoreMenu(listOf(UmbraMenuItem(if (fixed) uiStr(R.string.mem_clear_one, m.title) else uiStr(R.string.mem_delete_one, m.title), danger = true) { askDelete(m) }))
+                QuetailMoreMenu(listOf(QuetailMenuItem(if (fixed) uiStr(R.string.mem_clear_one, m.title) else uiStr(R.string.mem_delete_one, m.title), danger = true) { askDelete(m) }))
             }
         },
     ) {
         if (m == null) {
             // 被删了 / 列表还没读到：说一句，不画空架子。
             item("gone") { Text(uiStr(R.string.s_fd99ade2), color = c.muted, style = TextStyle(fontSize = 14.sp), modifier = Modifier.padding(horizontal = 4.dp)) }
-            return@UmbraScreen
+            return@QuetailScreen
         }
         item("head") {
             Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(m.title, color = c.text, style = TextStyle(fontSize = 26.sp, fontWeight = UmbraType.weight650, lineHeight = 32.sp))
+                Text(m.title, color = c.text, style = TextStyle(fontSize = 26.sp, fontWeight = QuetailType.weight650, lineHeight = 32.sp))
                 Text(uiStr(R.string.mem_row_sub, MemoryRules.groupLabel(m.kind), MemoryRules.agoText(m.updated_at, Instant.now())), color = c.muted, style = TextStyle(fontSize = 13.sp))
             }
         }
         val lines = MemoryRules.bodyLines(m.body)
         // 一句话一张卡。
-        meSection("summary", null, listOf(MeRow(UmbraSettingRow(m.summary.ifEmpty { uiStr(R.string.mem_empty) }, tint = if (m.summary.isEmpty()) c.faint else null))))
+        meSection("summary", null, listOf(MeRow(QuetailSettingRow(m.summary.ifEmpty { uiStr(R.string.mem_empty) }, tint = if (m.summary.isEmpty()) c.faint else null))))
         // 「详情 · N 条」一条一行（长的折行，不截断）。
         meSection("lines", uiStr(R.string.mem_detail_count, lines.size),
-            if (lines.isEmpty()) listOf(MeRow(UmbraSettingRow(uiStr(R.string.mem_empty_hint), tint = c.muted)))
-            else lines.map { MeRow(UmbraSettingRow(it)) })
+            if (lines.isEmpty()) listOf(MeRow(QuetailSettingRow(uiStr(R.string.mem_empty_hint), tint = c.muted)))
+            else lines.map { MeRow(QuetailSettingRow(it)) })
     }
 }
 
 private fun askDelete(m: MemoryItemDTO) {
     val fixed = MemoryRules.isFixed(m.kind)
-    router.confirm(UmbraAlert(
+    router.confirm(QuetailAlert(
         title = if (fixed) uiStr(R.string.mem_clear_q, m.title) else uiStr(R.string.mem_delete_q, m.title),
         message = if (fixed) uiStr(R.string.mem_clear_one_body) else uiStr(R.string.duty_edit_deleteBody),
         confirmLabel = if (fixed) uiStr(R.string.presence_clearOk) else uiStr(R.string.chat_menu_delete), destructive = true,
@@ -265,7 +265,7 @@ private const val IMPORT_MAX = 20_000
 
 @Composable
 fun MemoryEditScreen(id: String?, kind: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val items by MemoryStore.items.collectAsState()
     val isImport = kind == "import"
     val editing = id?.let { i -> items?.firstOrNull { it.id == i } }
@@ -292,7 +292,7 @@ fun MemoryEditScreen(id: String?, kind: String) {
 
     val fixed = MemoryRules.isFixed(editing?.kind ?: kind)
     val over = isImport && bodyText.length > IMPORT_MAX
-    // 带 id 进来却没灌进那一条（列表被清了 / 换了账号 / 还没读到）：保存等于拿空标题去盖那个 id —— 不给点（umbra-ios#86）。
+    // 带 id 进来却没灌进那一条（列表被清了 / 换了账号 / 还没读到）：保存等于拿空标题去盖那个 id —— 不给点（quetail-ios#86）。
     val canSubmit = when {
         busy -> false
         isImport -> bodyText.isNotBlank() && !over
@@ -333,21 +333,21 @@ fun MemoryEditScreen(id: String?, kind: String) {
         }
     }
 
-    UmbraScreen(
+    QuetailScreen(
         title = navTitle, onBack = { router.back() },
-        actions = { UmbraTopBarText(if (busy) uiStr(R.string.s_5df7401a) else if (isImport) uiStr(R.string.s_60e2bcad) else uiStr(R.string.common_save), { submit() }, enabled = canSubmit, strong = true) },
+        actions = { QuetailTopBarText(if (busy) uiStr(R.string.s_5df7401a) else if (isImport) uiStr(R.string.s_60e2bcad) else uiStr(R.string.common_save), { submit() }, enabled = canSubmit, strong = true) },
     ) {
         item("form") {
-            Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp5)) {
+            Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp5)) {
                 conflict?.let { cur ->
-                    UmbraErrorCard(
+                    QuetailErrorCard(
                         title = uiStr(R.string.mem_conflict),
                         body = MemoryRules.changedText(cur.source, cur.updated_at),
-                        tone = UmbraTone.Warning,
+                        tone = QuetailTone.Warning,
                         actions = listOf(
                             uiStr(R.string.mem_load_new) to { title = cur.title; summary = cur.summary; bodyText = cur.body; base = cur.updated_at; conflict = null },
                             uiStr(R.string.mem_overwrite) to {
-                                router.confirm(UmbraAlert(
+                                router.confirm(QuetailAlert(
                                     title = uiStr(R.string.mem_overwrite_q), message = uiStr(R.string.mem_overwrite_body),
                                     confirmLabel = uiStr(R.string.mem_overwrite_action), destructive = true,
                                 ) { base = cur.updated_at; conflict = null; submit() })
@@ -361,14 +361,14 @@ fun MemoryEditScreen(id: String?, kind: String) {
                         Column(Modifier.meInputShape(c)) {
                             Text(importPrompt ?: uiStr(R.string.mem_loading_prompt), color = if (importPrompt == null) c.faint else c.text,
                                 style = TextStyle(fontSize = 14.sp, lineHeight = 22.sp), modifier = Modifier.fillMaxWidth().padding(14.dp))
-                            UmbraRowDivider()
+                            QuetailRowDivider()
                             Row(
-                                Modifier.fillMaxWidth().heightIn(min = UmbraDimens.tapMin)
+                                Modifier.fillMaxWidth().heightIn(min = QuetailDimens.tapMin)
                                     .clickable(enabled = importPrompt != null, role = Role.Button) { importPrompt?.let { copyPlainText(it); router.showToast(uiStr(R.string.chat_copied)) } },
                                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 val tint = if (importPrompt == null) c.faint else c.orangeText
-                                UmbraIcon(UmbraIconPaths.copy, tint, size = 16.dp)
+                                QuetailIcon(QuetailIconPaths.copy, tint, size = 16.dp)
                                 Spacer(Modifier.width(6.dp))
                                 Text(uiStr(R.string.s_57459c07), color = tint, style = TextStyle(fontSize = 15.sp))
                             }
@@ -388,7 +388,7 @@ fun MemoryEditScreen(id: String?, kind: String) {
                 } else {
                     if (editing == null) {
                         val idx = MemoryRules.freeKinds.indexOfFirst { it.first == newKind }.coerceAtLeast(0)
-                        UmbraSegmentedControl(MemoryRules.freeKinds.map { UmbraSegment(it.second) }, idx, { newKind = MemoryRules.freeKinds[it].first })
+                        QuetailSegmentedControl(MemoryRules.freeKinds.map { QuetailSegment(it.second) }, idx, { newKind = MemoryRules.freeKinds[it].first })
                     }
                     if (fixed) {
                         Field(uiStr(R.string.mem_title_label)) {
@@ -412,19 +412,19 @@ fun MemoryEditScreen(id: String?, kind: String) {
 @Composable
 private fun Field(label: String, body: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        UmbraFieldLabel(label, Modifier.padding(horizontal = 4.dp))
+        QuetailFieldLabel(label, Modifier.padding(horizontal = 4.dp))
         body()
     }
 }
 
 @Composable
 private fun Note(s: String) {
-    Text(s, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp), modifier = Modifier.padding(horizontal = 4.dp))
+    Text(s, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp), modifier = Modifier.padding(horizontal = 4.dp))
 }
 
 /** 单行输入：高 48、圆角 12、card 底 + borderSoft（iOS inputShape）。 */
 @Composable
-private fun MemoryLine(value: String, onChange: (String) -> Unit, placeholder: String, c: UmbraColorScheme) {
+private fun MemoryLine(value: String, onChange: (String) -> Unit, placeholder: String, c: QuetailColorScheme) {
     BasicTextField(
         value, onChange, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = c.text), cursorBrush = SolidColor(c.orange),
         modifier = Modifier.fillMaxWidth(),
@@ -440,7 +440,7 @@ private fun MemoryLine(value: String, onChange: (String) -> Unit, placeholder: S
 /** 多行编辑框：15.5 字、圆角 12、card 底；出错描边换 danger（导入超字数）。 */
 @Composable
 private fun MemoryEditor(
-    value: String, onChange: (String) -> Unit, placeholder: String, c: UmbraColorScheme,
+    value: String, onChange: (String) -> Unit, placeholder: String, c: QuetailColorScheme,
     minHeight: Int, error: Boolean = false, enabled: Boolean = true, modifier: Modifier = Modifier,
 ) {
     BasicTextField(
@@ -449,7 +449,7 @@ private fun MemoryEditor(
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().heightIn(min = minHeight.dp).meInputShape(c)
-                    .then(if (error) Modifier.border(1.dp, c.danger, RoundedCornerShape(UmbraDimens.radiusInput)) else Modifier).padding(horizontal = 14.dp, vertical = 12.dp),
+                    .then(if (error) Modifier.border(1.dp, c.danger, RoundedCornerShape(QuetailDimens.radiusInput)) else Modifier).padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
                 if (value.isEmpty()) Text(placeholder, color = c.faint, style = TextStyle(fontSize = 15.5.sp))
                 inner()

@@ -1,4 +1,4 @@
-// 主 App → 小组件 / 进行中通知的桥 —— 对应 iOS Utils/WidgetBridge.swift（UmbraWidgetBridge）+ WidgetShared.swift 的快照读写。
+// 主 App → 小组件 / 进行中通知的桥 —— 对应 iOS Utils/WidgetBridge.swift（QuetailWidgetBridge）+ WidgetShared.swift 的快照读写。
 //
 // 职责：
 //   1. 任务列表一变就写快照（内存 + filesDir/widget/tasks.json），让任务小组件重画；
@@ -14,7 +14,7 @@ import android.content.Context
 import androidx.glance.appwidget.updateAll
 import com.geek.quetail.app.AppGraph
 import com.geek.quetail.model.TaskItem
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -44,7 +44,7 @@ object WidgetBridge {
 
     /**
      * 「这一帧」的时钟。到点 / 零点 / 数据变了时拨一下：正在跑的 Glance 会话收到就地重算，
-     * 「已过期 / 今天 / 更新于 / 今天完成」都按这一刻现算（umbra-ios#85）。
+     * 「已过期 / 今天 / 更新于 / 今天完成」都按这一刻现算（quetail-ios#85）。
      */
     val tick = MutableStateFlow(System.currentTimeMillis())
 
@@ -73,7 +73,7 @@ object WidgetBridge {
                 val unchanged = prev != null && prev.copy(savedAtMs = 0) == snap.copy(savedAtMs = 0) && snap.savedAtMs - prev.savedAtMs < 60_000
                 if (!unchanged) {
                     _task.value = snap
-                    withContext(Dispatchers.IO) { runCatching { taskFile.writeText(UmbraJson.encodeToString(TaskWidgetSnapshot.serializer(), snap)) } }
+                    withContext(Dispatchers.IO) { runCatching { taskFile.writeText(QuetailJson.encodeToString(TaskWidgetSnapshot.serializer(), snap)) } }
                     redraw(task = true, reminder = false)
                 }
                 // 与小组件同一份列表、同一次调用 —— 同源同 tick。
@@ -105,7 +105,7 @@ object WidgetBridge {
 
     /**
      * 「关」：删掉**任务**那份快照（任务名在里面；任务是联网功能），撤掉进行中通知，再让小组件重画 ——
-     * 任务小组件读到未登录就画「请登录 Umbra」占位。提醒不受影响（本地功能）。iOS: WidgetBridge.swift:251。
+     * 任务小组件读到未登录就画「请登录长尾雀」占位。提醒不受影响（本地功能）。iOS: WidgetBridge.swift:251。
      */
     fun sessionLocked() {
         taskLoaded = true
@@ -125,7 +125,7 @@ object WidgetBridge {
     // MARK: 重画 / 刷新
 
     /**
-     * 主题换了（iOS `UmbraWidgetBridge.themeChanged`）：小组件的颜色在重画时现取当前主题（WTheme 的 getter），重画一遍就跟上。
+     * 主题换了（iOS `QuetailWidgetBridge.themeChanged`）：小组件的颜色在重画时现取当前主题（WTheme 的 getter），重画一遍就跟上。
      * 不问会话守卫：主题是本机偏好，没登录也能换。
      */
     fun themeChanged() = refreshAll()
@@ -150,7 +150,7 @@ object WidgetBridge {
         val f = taskFile
         if (!f.exists()) return null
         val raw = runCatching { f.readText() }.getOrNull() ?: return null
-        return runCatching { UmbraJson.decodeFromString(TaskWidgetSnapshot.serializer(), raw) }.getOrElse {
+        return runCatching { QuetailJson.decodeFromString(TaskWidgetSnapshot.serializer(), raw) }.getOrElse {
             // 读坏的文件改名留底再从空开始（CLAUDE.md 约定 11）。
             runCatching { f.renameTo(File(f.parentFile, "${f.name}.corrupt-${System.currentTimeMillis()}")) }
             null

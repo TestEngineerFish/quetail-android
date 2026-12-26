@@ -35,18 +35,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraNotice
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraType
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailNotice
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailType
 import com.geek.quetail.feature.chat.ChatApi
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 
 /** 早报消息整块：标头 → 卡（右边留气泡的让位）→ 卡底三颗（iOS ChatThreadView.swift:440-469 的那一段）。 */
 @Composable
@@ -54,7 +54,7 @@ internal fun DutyBriefMessage(m: DutyMeta) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         DutyHeaderLine(m)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DutyBriefCardView(m, Modifier.padding(end = UmbraDimens.bubbleGutter))
+            DutyBriefCardView(m, Modifier.padding(end = QuetailDimens.bubbleGutter))
             DutyFooterActions(m)
         }
     }
@@ -64,14 +64,14 @@ internal fun DutyBriefMessage(m: DutyMeta) {
 @Composable
 internal fun DutyHeaderLine(m: DutyMeta) {
     val ctx = LocalContext.current
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val text = (listOf(ctx.getString(R.string.duty_title)) + DutyRules.headerParts(m.name, m.plannedAtMs)).joinToString(" · ")
     Row(
         Modifier.clearAndSetSemantics { contentDescription = text },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        UmbraIcon(UmbraIconPaths.clock, c.orange, size = 12.dp)
-        Text(text, color = c.faint, style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560))
+        QuetailIcon(QuetailIconPaths.clock, c.orange, size = 12.dp)
+        Text(text, color = c.faint, style = TextStyle(fontSize = 11.5.sp, fontWeight = QuetailType.weight560))
         if (m.simple) DutyTag(ctx.getString(R.string.duty_tag_simple), warning = true)
     }
 }
@@ -79,7 +79,7 @@ internal fun DutyHeaderLine(m: DutyMeta) {
 /** 软底小标：「简版」（warningSoft + warningText）、「后续」（orangeSoft + orangeText）。 */
 @Composable
 internal fun DutyTag(text: String, warning: Boolean = false) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Text(
         text, color = if (warning) c.warningText else c.orangeText,
         style = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold),
@@ -92,17 +92,17 @@ internal fun DutyTag(text: String, warning: Boolean = false) {
 @Composable
 internal fun DutyBriefCardView(m: DutyMeta, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val st by DutyStore.state.collectAsState()
-    val shape = RoundedCornerShape(UmbraDimens.radiusCard)
+    val shape = RoundedCornerShape(QuetailDimens.radiusCard)
     Column(
-        modifier.fillMaxWidth().clip(shape).background(c.card).border(UmbraDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape)
+        modifier.fillMaxWidth().clip(shape).background(c.card).border(QuetailDimens.borderW, (if (c.isDark) androidx.compose.ui.graphics.Color.Transparent else c.border), shape)
             .padding(horizontal = 13.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         for (sec in m.sections) {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text(ctx.getString(sectionRes(sec.section)), color = c.orangeText, style = UmbraType.fieldLabel)
+                Text(ctx.getString(sectionRes(sec.section)), color = c.orangeText, style = QuetailType.fieldLabel)
                 for (item in sec.items) BriefItem(m, item, sec.section, st)
             }
         }
@@ -112,14 +112,14 @@ internal fun DutyBriefCardView(m: DutyMeta, modifier: Modifier = Modifier) {
         val tail = DutyKit.forecastTail(m.forecastNote, m.proposalsN)
         if (tail.forecast.isNotEmpty()) {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                UmbraIcon(UmbraIconPaths.info, c.muted, size = 13.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 2.5.dp))
+                QuetailIcon(QuetailIconPaths.info, c.muted, size = 13.dp, strokeWidth = 2f, modifier = Modifier.padding(top = 2.5.dp))
                 Text(tail.forecast, color = c.muted, style = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp))
             }
         }
         tail.proposals?.let { n ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(ctx.getString(R.string.duty_card_forecastMore, "$n"), color = c.muted, style = TextStyle(fontSize = 12.5.sp), modifier = Modifier.weight(1f))
-                UmbraStripAction(ctx.getString(R.string.duty_card_seeProposals), c.orangeText, { AppGraph.router.jump(Route.MeDuty) })
+                QuetailStripAction(ctx.getString(R.string.duty_card_seeProposals), c.orangeText, { AppGraph.router.jump(Route.MeDuty) })
             }
         }
     }
@@ -128,7 +128,7 @@ internal fun DutyBriefCardView(m: DutyMeta, modifier: Modifier = Modifier) {
 @Composable
 private fun BriefItem(m: DutyMeta, item: DutyMeta.Item, section: String, st: DutyState) {
     val ctx = LocalContext.current
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val key = DutyKit.cardKey(m.sourceId, item.id)
     // 点过的「不感兴趣」：这次进程里点的看内存，之前点的看服务端写回 meta 的那一格（重启 / 重拉 /history 之后）。
     val dismissed = key in st.cardNotInterested || item.notInterested
@@ -136,7 +136,7 @@ private fun BriefItem(m: DutyMeta, item: DutyMeta.Item, section: String, st: Dut
         if (item.title.isNotEmpty()) {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (item.isUpdate) Box(Modifier.padding(top = 2.dp)) { DutyTag(ctx.getString(R.string.duty_card_update)) }
-                Text(item.title, color = if (dismissed) c.muted else c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560, lineHeight = 20.sp))
+                Text(item.title, color = if (dismissed) c.muted else c.text, style = TextStyle(fontSize = 14.5.sp, fontWeight = QuetailType.weight560, lineHeight = 20.sp))
             }
         }
         if (item.summary.isNotEmpty()) {
@@ -153,7 +153,7 @@ private fun BriefItem(m: DutyMeta, item: DutyMeta.Item, section: String, st: Dut
 private fun ItemActions(m: DutyMeta, item: DutyMeta.Item, section: String, key: String, dismissed: Boolean, st: DutyState) {
     if (m.sourceId.isEmpty() || item.id.isEmpty()) return
     val ctx = LocalContext.current
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.Center) {
         val fid = item.followId
         if (section == "follow_check" && fid != null) {
@@ -161,20 +161,20 @@ private fun ItemActions(m: DutyMeta, item: DutyMeta.Item, section: String, key: 
             if (answered != null) {
                 DoneText(ctx.getString(if (answered == "ended") R.string.duty_card_followEnded else R.string.duty_card_followKept))
             } else {
-                UmbraStripAction(ctx.getString(R.string.duty_card_keep), c.orangeText, { answer(fid, true) })
-                UmbraStripAction(ctx.getString(R.string.duty_card_end), c.muted, { answer(fid, false) })
+                QuetailStripAction(ctx.getString(R.string.duty_card_keep), c.orangeText, { answer(fid, true) })
+                QuetailStripAction(ctx.getString(R.string.duty_card_end), c.muted, { answer(fid, false) })
             }
         } else {
             val prev = item.prev
             if (item.isUpdate && prev != null) {
                 // 点「后续」回到上一次那条：聊天的定位入口（ChatApi.focus，执勤消息都在秘书会话里）。
-                UmbraStripAction(ctx.getString(R.string.duty_card_prev), c.orangeText, { ChatApi.focus("assistant", prev.messageId) })
+                QuetailStripAction(ctx.getString(R.string.duty_card_prev), c.orangeText, { ChatApi.focus("assistant", prev.messageId) })
             }
             if (item.followId != null || st.cardFollowed[key] != null) {
                 DoneText(ctx.getString(R.string.duty_card_followed))
             } else if (section != "weather") {
                 // 天气不给「关注」：每天本来就说，关注它没有「后续」可言（需求 §14.3.4：天气不进去重）。
-                UmbraStripAction(ctx.getString(R.string.duty_card_follow), c.orangeText, {
+                QuetailStripAction(ctx.getString(R.string.duty_card_follow), c.orangeText, {
                     dutyLaunch {
                         val e = DutyStore.follow(m.sourceId, item.id)
                         if (e != null) dutyReport(e) else AppGraph.router.showToast(ctx.getString(R.string.duty_card_followToast))
@@ -184,7 +184,7 @@ private fun ItemActions(m: DutyMeta, item: DutyMeta.Item, section: String, key: 
             if (dismissed) {
                 DoneText(ctx.getString(R.string.duty_card_notInterestedDone))
             } else {
-                UmbraStripAction(ctx.getString(R.string.duty_card_notInterested), c.muted, {
+                QuetailStripAction(ctx.getString(R.string.duty_card_notInterested), c.muted, {
                     dutyLaunch { dutyReport(DutyStore.notInterested(m.sourceId, item.id)) }
                 })
             }
@@ -195,8 +195,8 @@ private fun ItemActions(m: DutyMeta, item: DutyMeta.Item, section: String, key: 
 /** 点过之后那一句（「已关注」「已记下」）：12.5 muted，占满 44 的行高，和旁边的钮对齐。 */
 @Composable
 private fun DoneText(text: String) {
-    Box(Modifier.heightIn(min = UmbraDimens.tapMin), contentAlignment = Alignment.Center) {
-        Text(text, color = UmbraTheme.colors.muted, style = TextStyle(fontSize = 12.5.sp))
+    Box(Modifier.heightIn(min = QuetailDimens.tapMin), contentAlignment = Alignment.Center) {
+        Text(text, color = QuetailTheme.colors.muted, style = TextStyle(fontSize = 12.5.sp))
     }
 }
 
@@ -227,7 +227,7 @@ private fun sectionRes(s: String): Int = when (s) {
 internal fun DutyFooterActions(m: DutyMeta) {
     if (m.shiftId.isEmpty()) return
     val ctx = LocalContext.current
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val st by DutyStore.state.collectAsState()
     // 给过的反馈：这次进程里刚点的优先（它比消息 meta 新），没有就用服务端写回 meta 的那一格（重启之后）。
     val done = st.shiftFeedback[m.shiftId] ?: m.feedbackVerdict.ifEmpty { null }
@@ -235,26 +235,26 @@ internal fun DutyFooterActions(m: DutyMeta) {
         if (done != null) {
             DoneText(ctx.getString(if (done == "up") R.string.duty_fb_upDone else R.string.duty_fb_muteDone))
         } else {
-            UmbraStripAction(ctx.getString(R.string.duty_fb_up), c.orangeText, { sendFeedback(m, "up", null) })
-            UmbraStripAction(ctx.getString(R.string.duty_fb_mute), c.muted, {
+            QuetailStripAction(ctx.getString(R.string.duty_fb_up), c.orangeText, { sendFeedback(m, "up", null) })
+            QuetailStripAction(ctx.getString(R.string.duty_fb_mute), c.muted, {
                 // 「别发这类了」弹三选一：停掉这一条 / 这周先别发 / 只是这次不需要。
-                UmbraChoice.present(
+                QuetailChoice.present(
                     title = ctx.getString(R.string.duty_fb_mute),
                     items = listOf(
-                    UmbraChoiceItem(ctx.getString(R.string.duty_fb_mute_stop)) { sendFeedback(m, "mute", "stop") },
-                    UmbraChoiceItem(ctx.getString(R.string.duty_fb_mute_week)) { sendFeedback(m, "mute", "week") },
-                    UmbraChoiceItem(ctx.getString(R.string.duty_fb_mute_once)) { sendFeedback(m, "mute", "once") },
+                    QuetailChoiceItem(ctx.getString(R.string.duty_fb_mute_stop)) { sendFeedback(m, "mute", "stop") },
+                    QuetailChoiceItem(ctx.getString(R.string.duty_fb_mute_week)) { sendFeedback(m, "mute", "week") },
+                    QuetailChoiceItem(ctx.getString(R.string.duty_fb_mute_once)) { sendFeedback(m, "mute", "once") },
                 ),
                     subtitle = m.name.ifEmpty { null },
                     key = "duty-mute-${m.shiftId}",
                 )
             })
         }
-        UmbraStripAction(ctx.getString(R.string.duty_fb_why), c.muted, {
+        QuetailStripAction(ctx.getString(R.string.duty_fb_why), c.muted, {
             dutyLaunch {
                 val r = DutyStore.whyLines(m)
                 if (r.failed != null) { AppGraph.router.showToast(r.failed.ifEmpty { ctx.getString(R.string.duty_why_loadFailed) }); return@dutyLaunch }
-                UmbraNotice.present(ctx.getString(R.string.duty_fb_why), r.lines.joinToString("\n"))
+                QuetailNotice.present(ctx.getString(R.string.duty_fb_why), r.lines.joinToString("\n"))
             }
         })
     }
@@ -273,7 +273,7 @@ internal fun DutyNoticeButton(n: DutyNotice) {
     val card = n.resetCard
     if (!n.isQuotaOut || card == null) return
     val ctx = LocalContext.current
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val st by DutyStore.state.collectAsState()
     if (card.itemId in st.usedCards) {
         DoneText(ctx.getString(R.string.duty_notice_used))
@@ -281,11 +281,11 @@ internal fun DutyNoticeButton(n: DutyNotice) {
     }
     val name = card.name.ifEmpty { ctx.getString(R.string.duty_notice_cardFallback) }
     val using = card.itemId in st.usingCards
-    UmbraStripAction(
+    QuetailStripAction(
         if (using) ctx.getString(R.string.duty_notice_using) else ctx.getString(R.string.duty_notice_use, name), c.orangeText,
         {
-            if (card.itemId in DutyStore.state.value.usingCards) return@UmbraStripAction
-            AppGraph.router.confirm(UmbraAlert(
+            if (card.itemId in DutyStore.state.value.usingCards) return@QuetailStripAction
+            AppGraph.router.confirm(QuetailAlert(
                 title = ctx.getString(R.string.duty_notice_confirmTitle, name),
                 message = ctx.getString(R.string.duty_notice_confirmBody),
                 cancelLabel = ctx.getString(R.string.duty_cancel),

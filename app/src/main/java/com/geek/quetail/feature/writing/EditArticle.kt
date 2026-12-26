@@ -20,7 +20,7 @@ import com.geek.quetail.app.AppGraph
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.designsystem.*
 import com.geek.quetail.feature.chat.rememberLocalBitmap
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -111,7 +111,7 @@ internal fun EditArticle(edit: EditSession, finish: (Edition?) -> Unit) {
     fun back() {
         if (!enabled) return
         if (!edit.dirty) finish(null)
-        else WritingModule.confirm(UmbraAlert(
+        else WritingModule.confirm(QuetailAlert(
             uiStr(R.string.writing_discard), uiStr(R.string.writing_discard_message),
             confirmLabel = uiStr(R.string.writing_discard), destructive = true,
         ) { if (edit.api.current()) finish(null) })
@@ -138,51 +138,51 @@ internal fun EditArticle(edit: EditSession, finish: (Edition?) -> Unit) {
     }
     BackHandler { back() }
     val heading = uiStr(if (creating) R.string.writing_new_channel else R.string.writing_edit)
-    UmbraScreen(heading, onBack = ::back, actions = {
-        UmbraTopBarText(uiStr(R.string.writing_save), ::save,
+    QuetailScreen(heading, onBack = ::back, actions = {
+        QuetailTopBarText(uiStr(R.string.writing_save), ::save,
             enabled = enabled && edit.valid && (creating || edit.dirty), strong = true)
     }) {
         item {
             Note(channelName(edit.channel) + " · " + channelName(edit.source.channel) + " " + versionName(edit.source.revision))
         }
         if (problem != 0) item {
-            UmbraErrorCard(uiStr(problem))
+            QuetailErrorCard(uiStr(problem))
             if (problem == R.string.writing_save_conflict) {
                 CopyActions(edit.api, edit.source.copy(title = edit.title, summary = edit.summary, body = edit.body))
             }
         }
-        if (!edit.valid) item { Notice(uiStr(R.string.writing_limit), UmbraIconPaths.alertTriangle) }
+        if (!edit.valid) item { Notice(uiStr(R.string.writing_limit), QuetailIconPaths.alertTriangle) }
         if (saving) item { Notice(uiStr(R.string.writing_saving)) }
         item {
-            UmbraCard {
-                Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp2)) {
-                    UmbraFieldLabel(uiStr(R.string.writing_field_title))
-                    UmbraTextField(edit.title, { if (!saving) edit.title = it }, singleLine = false, maxLines = 4)
-                    UmbraFieldLabel(uiStr(R.string.writing_field_summary))
-                    UmbraTextField(edit.summary, { if (!saving) edit.summary = it }, singleLine = false, maxLines = 5)
-                    UmbraFieldLabel(uiStr(R.string.writing_field_body))
-                    UmbraTextField(edit.body, { if (!saving) edit.body = it }, singleLine = false, maxLines = 16,
-                        minHeight = UmbraDimens.rowMinHSub * 2)
+            QuetailCard {
+                Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp2)) {
+                    QuetailFieldLabel(uiStr(R.string.writing_field_title))
+                    QuetailTextField(edit.title, { if (!saving) edit.title = it }, singleLine = false, maxLines = 4)
+                    QuetailFieldLabel(uiStr(R.string.writing_field_summary))
+                    QuetailTextField(edit.summary, { if (!saving) edit.summary = it }, singleLine = false, maxLines = 5)
+                    QuetailFieldLabel(uiStr(R.string.writing_field_body))
+                    QuetailTextField(edit.body, { if (!saving) edit.body = it }, singleLine = false, maxLines = 16,
+                        minHeight = QuetailDimens.rowMinHSub * 2)
                 }
             }
         }
         item {
-            UmbraCard {
-                Column(verticalArrangement = Arrangement.spacedBy(UmbraDimens.sp3)) {
-                    Text(uiStr(R.string.writing_cover), style = UmbraType.rowTitle, color = UmbraTheme.colors.text)
+            QuetailCard {
+                Column(verticalArrangement = Arrangement.spacedBy(QuetailDimens.sp3)) {
+                    Text(uiStr(R.string.writing_cover), style = QuetailType.rowTitle, color = QuetailTheme.colors.text)
                     val data = edit.image
                     when {
                         decoding -> Loading()
                         data != null -> rememberLocalBitmap(data)?.let {
                             Image(it, uiStr(R.string.writing_cover),
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(UmbraDimens.radiusCard)),
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(QuetailDimens.radiusCard)),
                                 contentScale = ContentScale.Fit)
                         }
                         edit.source.cover_id.isNotEmpty() -> Picture(edit.api, edit.source.cover_id, "")
                     }
-                    UmbraButton(uiStr(R.string.writing_cover_pick), {
+                    QuetailButton(uiStr(R.string.writing_cover_pick), {
                         pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    }, Modifier.fillMaxWidth(), UmbraButtonKind.Secondary, enabled)
+                    }, Modifier.fillMaxWidth(), QuetailButtonKind.Secondary, enabled)
                     Note(uiStr(R.string.writing_cover_hint))
                 }
             }

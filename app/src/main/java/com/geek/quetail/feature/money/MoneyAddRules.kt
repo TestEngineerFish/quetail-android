@@ -24,7 +24,7 @@ object MoneySaveFail {
 }
 
 /**
- * PUT 一笔账没成的分档（umbra#102 / 服务端 323fdc0）。
+ * PUT 一笔账没成的分档（quetail-server#102 / 服务端 323fdc0）。
  * 这一笔被另一台挪去了另一个账本：服务端回 409 state_conflict + state:"other_ledger"（+ ledger）、不写。
  * 这一档重试永远没用，所以不能落进 MoneySaveFail 那三段（第三段是「重试保存」）。
  * ⚠️ 判据要求 409 + state_conflict + other_ledger 三样都对上。iOS: MoneyAddRules.swift:61
@@ -44,7 +44,7 @@ sealed interface MoneyPutFail {
         fun classify(status: Int, code: String?, state: String?, ledger: String?): MoneyPutFail {
             if (status != 409 || code != CONFLICT_CODE || state != OTHER_LEDGER_STATE) return Unreachable
             // ⚠️ 不能直接 Ledger.of(ledger)：它把认不出的名字兜底成 Personal，
-            // 而 iOS 是 UmbraLedger(rawValue:) 认不出回 nil —— 认不出的账本名不拿去冒充「生活账本」。
+            // 而 iOS 是 QuetailLedger(rawValue:) 认不出回 nil —— 认不出的账本名不拿去冒充「生活账本」。
             return OtherLedger(Ledger.entries.firstOrNull { it.wire == ledger })
         }
 

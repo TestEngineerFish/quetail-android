@@ -2,7 +2,7 @@ package com.geek.quetail.feature.task
 
 import com.geek.quetail.app.Brand
 import com.geek.quetail.model.TaskWaitingDevice
-import com.geek.quetail.net.UmbraJson
+import com.geek.quetail.net.QuetailJson
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -164,7 +164,7 @@ class TaskSuspendRulesTest {
         assertEquals("/tasks/a%2Fb%3Fc/resume", R.resumePath("a/b?c"))
     }
 
-    private fun obj(json: String) = UmbraJson.parseToJsonElement(json) as JsonObject
+    private fun obj(json: String) = QuetailJson.parseToJsonElement(json) as JsonObject
 
     @Test fun fromJson() {
         val i = TaskSuspendInfo.fromJson(obj("""{"suspend_reason":"device_offline","missing_capabilities":[],"missing_capability_labels":[],

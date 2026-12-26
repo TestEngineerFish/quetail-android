@@ -11,9 +11,9 @@ package com.geek.quetail.feature.money
 import com.geek.quetail.R
 import com.geek.quetail.app.UiLang
 import com.geek.quetail.app.uiStr
-import com.geek.quetail.designsystem.UmbraChoice
-import com.geek.quetail.designsystem.UmbraChoiceItem
-import com.geek.quetail.designsystem.UmbraPickers
+import com.geek.quetail.designsystem.QuetailChoice
+import com.geek.quetail.designsystem.QuetailChoiceItem
+import com.geek.quetail.designsystem.QuetailPickers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,29 +61,29 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraBottomBar
-import com.geek.quetail.designsystem.UmbraButton
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraFieldLabel
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraMenuItem
-import com.geek.quetail.designsystem.UmbraMoreMenu
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraSegment
-import com.geek.quetail.designsystem.UmbraSegmentedControl
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraTopBarText
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.umbraPhaseTop
-import com.geek.quetail.designsystem.umbraScreenPhase
+import com.geek.quetail.designsystem.QuetailBottomBar
+import com.geek.quetail.designsystem.QuetailButton
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailFieldLabel
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailMenuItem
+import com.geek.quetail.designsystem.QuetailMoreMenu
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailSegment
+import com.geek.quetail.designsystem.QuetailSegmentedControl
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailTopBarText
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.quetailPhaseTop
+import com.geek.quetail.designsystem.quetailScreenPhase
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -203,10 +203,10 @@ object MoneyRecurFmt {
 
 // MARK: - 规则列表（money.recur）
 
-/** 周期记账列表。iOS: MoneyRecurViews.swift:107 UmbraMoneyRecurListView */
+/** 周期记账列表。iOS: MoneyRecurViews.swift:107 QuetailMoneyRecurListView */
 @Composable
 fun MoneyRecurListView() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val rules by MoneyStore.recurRules.watch()
     val firstLoading by MoneyStore.recurFirstLoading.watch()
     val loadedOnce by MoneyStore.recurLoadedOnce.watch()
@@ -217,7 +217,7 @@ fun MoneyRecurListView() {
     val scope = rememberCoroutineScope()
 
     if (locked && !MoneyStore.isLocal(ledger)) {
-        UmbraScreen(uiStr(R.string.s_6bfdd1ac), onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
+        QuetailScreen(uiStr(R.string.s_6bfdd1ac), onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
         return
     }
 
@@ -249,7 +249,7 @@ fun MoneyRecurListView() {
             uiStr(R.string.mr_del_body2)
         }
         AppGraph.router.confirm(
-            UmbraAlert(title = uiStr(R.string.mr_del_q, r.name), message = body, confirmLabel = uiStr(R.string.mr_del_rule), destructive = true) {
+            QuetailAlert(title = uiStr(R.string.mr_del_q, r.name), message = body, confirmLabel = uiStr(R.string.mr_del_rule), destructive = true) {
                 MoneyStore.launch {
                     val ok = MoneyStore.deleteRecur(r.id)
                     AppGraph.router.showToast(if (ok) uiStr(R.string.mr_deleted) else uiStr(R.string.mr_del_fail))
@@ -258,15 +258,15 @@ fun MoneyRecurListView() {
         )
     }
 
-    UmbraScreen(
+    QuetailScreen(
         title = uiStr(R.string.s_6bfdd1ac),
         onBack = { AppGraph.router.back() },
-        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, uiStr(R.string.common_new), { AppGraph.router.go(Route.MoneyRecurEdit(null)) }, tint = c.orange) },
+        actions = { QuetailTopBarIcon(QuetailIconPaths.plus, uiStr(R.string.common_new), { AppGraph.router.go(Route.MoneyRecurEdit(null)) }, tint = c.orange) },
         refreshing = refreshing,
         onRefresh = { scope.launch { refreshing = true; MoneyStore.reloadRecur(); refreshing = false } },
-        topContent = umbraPhaseTop(phase, live = true) { MoneyStore.launch { MoneyStore.retryRecur() } },
+        topContent = quetailPhaseTop(phase, live = true) { MoneyStore.launch { MoneyStore.retryRecur() } },
     ) {
-        umbraScreenPhase(phase, { MoneyStore.launch { MoneyStore.retryRecur() } }, uiStr(R.string.mr_load_fail)) {
+        quetailScreenPhase(phase, { MoneyStore.launch { MoneyStore.retryRecur() } }, uiStr(R.string.mr_load_fail)) {
             if (rules.isEmpty()) {
                 item(key = "empty") {
                     Text(
@@ -277,19 +277,19 @@ fun MoneyRecurListView() {
                 }
             } else {
                 item(key = "rules") {
-                    UmbraGroupCard {
+                    QuetailGroupCard {
                         rules.forEachIndexed { i, r ->
                             key(r.id) {
-                                if (i > 0) UmbraRowDivider()
+                                if (i > 0) QuetailRowDivider()
                                 // iOS swipeActions 声明顺序是 删除、停止（最外侧在前），屏幕上左→右是 停止、删除。
-                                UmbraRevealSwipeRow(
+                                QuetailRevealSwipeRow(
                                     trailing = listOf(
-                                        UmbraSwipeAction(
+                                        QuetailSwipeAction(
                                             if (r.paused) uiStr(R.string.s_79cc871c) else uiStr(R.string.chat_stopReply),
-                                            if (r.paused) UmbraIconPaths.play else UmbraIconPaths.ban,
+                                            if (r.paused) QuetailIconPaths.play else QuetailIconPaths.ban,
                                             c.warning, c.onWarning,
                                         ) { toggle(r) },
-                                        UmbraSwipeAction(uiStr(R.string.chat_menu_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { confirmDelete(r) },
+                                        QuetailSwipeAction(uiStr(R.string.chat_menu_delete), QuetailIconPaths.trash, c.danger, c.onDanger) { confirmDelete(r) },
                                     ),
                                     openRow = openRow, rowKey = r.id,
                                 ) {
@@ -318,25 +318,25 @@ fun MoneyRecurListView() {
 /** 一条规则。分类名查不到时回退成 slug 本身（同 MoneyStore.catName），别让那行消失。iOS: MoneyRecurViews.swift:167 */
 @Composable
 private fun RuleRow(r: MoneyRecurDTO, catName: String, catArt: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
         Modifier.fillMaxWidth().background(c.card).clickable { AppGraph.router.go(Route.MoneyRecurEdit(r.id)) }
             // 带两行副文，走「独立卡带第二行 60 起」那一档（iosShell.list.row）。
-            .defaultMinSize(minHeight = UmbraDimens.rowMinHSub)
+            .defaultMinSize(minHeight = QuetailDimens.rowMinHSub)
             .padding(horizontal = 14.dp, vertical = 6.dp)
             .alpha(if (r.paused) 0.62f else 1f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // iOS 34 方块、圆角 10（MoneyRecurViews.swift:170）。
         Box(
-            Modifier.size(34.dp).clip(RoundedCornerShape(UmbraDimens.radiusControl)).background(if (r.paused) c.chip else c.orangeSoft),
+            Modifier.size(34.dp).clip(RoundedCornerShape(QuetailDimens.radiusControl)).background(if (r.paused) c.chip else c.orangeSoft),
             contentAlignment = Alignment.Center,
-        ) { UmbraIcon(catArt, if (r.paused) c.faint else c.orangeText, size = 17.dp) }
+        ) { QuetailIcon(catArt, if (r.paused) c.faint else c.orangeText, size = 17.dp) }
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    r.name, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560),
+                    r.name, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(Modifier.width(6.dp))
@@ -354,7 +354,7 @@ private fun RuleRow(r: MoneyRecurDTO, catName: String, catArt: String) {
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 MoneyFmt.yuan(r.cents), color = c.text,
-                style = TextStyle(fontSize = 14.5.sp, fontWeight = UmbraType.weight560, fontFamily = FontFamily.Monospace),
+                style = TextStyle(fontSize = 14.5.sp, fontWeight = QuetailType.weight560, fontFamily = FontFamily.Monospace),
             )
             // 停用时给一句完整的说明，别和名称旁的态重复（稿原话）。
             Text(
@@ -380,11 +380,11 @@ private fun nextText(r: MoneyRecurDTO): String = when {
 
 // MARK: - 新建 / 编辑规则（money.recur.edit）
 
-/** 新建 / 编辑一条周期规则。id == null = 新建。iOS: MoneyRecurViews.swift:266 UmbraMoneyRecurEditView */
+/** 新建 / 编辑一条周期规则。id == null = 新建。iOS: MoneyRecurViews.swift:266 QuetailMoneyRecurEditView */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoneyRecurEditView(id: String?) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val rules by MoneyStore.recurRules.watch()
     val cats by MoneyStore.cats.watch()
     val locked by AppGraph.guard.locked.watch()
@@ -392,7 +392,7 @@ fun MoneyRecurEditView(id: String?) {
     val title = if (id == null) uiStr(R.string.s_3d226f5b) else uiStr(R.string.s_30d3cf90)
 
     if (locked && !MoneyStore.isLocal(ledger)) {
-        UmbraScreen(title, onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
+        QuetailScreen(title, onBack = { AppGraph.router.back() }) { item(key = "login") { MoneyNeedLogin() } }
         return
     }
 
@@ -460,19 +460,19 @@ fun MoneyRecurEditView(id: String?) {
     val canSave = name.isNotBlank() && cents != null && endBadText == null && !busy
 
     fun pickWeek() {
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = uiStr(R.string.duty_edit_weekly),
-            items = MoneyRecurFmt.weekNames.mapIndexed { i, w -> UmbraChoiceItem(uiStr(R.string.mr_weekday, w), checked = weekDay == i) { weekDay = i } },
+            items = MoneyRecurFmt.weekNames.mapIndexed { i, w -> QuetailChoiceItem(uiStr(R.string.mr_weekday, w), checked = weekDay == i) { weekDay = i } },
             key = "money-recur-week",
         )
     }
 
     fun pickEnd() {
-        UmbraChoice.present(
+        QuetailChoice.present(
             title = uiStr(R.string.duty_card_end),
             items = listOf(
-                UmbraChoiceItem(uiStr(R.string.mr_no_end), checked = !endsOnDate) { endsOnDate = false },
-                UmbraChoiceItem(uiStr(R.string.mr_end_day), checked = endsOnDate) { endsOnDate = true },
+                QuetailChoiceItem(uiStr(R.string.mr_no_end), checked = !endsOnDate) { endsOnDate = false },
+                QuetailChoiceItem(uiStr(R.string.mr_end_day), checked = endsOnDate) { endsOnDate = true },
             ),
             key = "money-recur-end",
         )
@@ -540,7 +540,7 @@ fun MoneyRecurEditView(id: String?) {
             uiStr(R.string.mr_del_body4)
         }
         AppGraph.router.confirm(
-            UmbraAlert(title = uiStr(R.string.mr_del_q, r.name), message = body, confirmLabel = uiStr(R.string.mr_del_rule), destructive = true) {
+            QuetailAlert(title = uiStr(R.string.mr_del_q, r.name), message = body, confirmLabel = uiStr(R.string.mr_del_rule), destructive = true) {
                 MoneyStore.launch {
                     val ok = MoneyStore.deleteRecur(r.id)
                     AppGraph.router.showToast(if (ok) uiStr(R.string.mr_deleted) else uiStr(R.string.mr_del_fail))
@@ -550,21 +550,21 @@ fun MoneyRecurEditView(id: String?) {
         )
     }
 
-    UmbraScreen(
+    QuetailScreen(
         title = title,
         onBack = { AppGraph.router.back() },
-        leading = { UmbraTopBarText(uiStr(R.string.common_cancel), { AppGraph.router.back() }) },
+        leading = { QuetailTopBarText(uiStr(R.string.common_cancel), { AppGraph.router.back() }) },
         actions = {
             // ⋯ 只装破坏性动作（iosShell.toolbar）。新建态没有可删的东西，不出这颗。
-            if (editing != null) UmbraMoreMenu(listOf(UmbraMenuItem(uiStr(R.string.s_9d479661), danger = true) { askDelete() }))
+            if (editing != null) QuetailMoreMenu(listOf(QuetailMenuItem(uiStr(R.string.s_9d479661), danger = true) { askDelete() }))
         },
-        contentPadding = PaddingValues(start = UmbraDimens.pagePadX, end = UmbraDimens.pagePadX, top = UmbraDimens.sp2, bottom = 24.dp),
+        contentPadding = PaddingValues(start = QuetailDimens.pagePadX, end = QuetailDimens.pagePadX, top = QuetailDimens.sp2, bottom = 24.dp),
         spacing = 13.dp,
         bottomBar = {
             // 底部只留「保存」这一颗。「删除」被骨架 iosShell.toolbar.noDestructiveAtBottom 挪进了右上角 ⋯。
-            UmbraBottomBar {
+            QuetailBottomBar {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    UmbraButton(if (id == null) uiStr(R.string.mr_create_action) else uiStr(R.string.mr_save_action), { save() }, Modifier.fillMaxWidth(), enabled = canSave)
+                    QuetailButton(if (id == null) uiStr(R.string.mr_create_action) else uiStr(R.string.mr_save_action), { save() }, Modifier.fillMaxWidth(), enabled = canSave)
                     if (editing != null) {
                         Text(uiStr(R.string.s_ea28098e), color = c.muted, style = TextStyle(fontSize = 11.5.sp))
                     }
@@ -576,9 +576,9 @@ fun MoneyRecurEditView(id: String?) {
         item(key = "basic") {
             Column(Modifier.moneyCard()) {
                 // 「记在哪边」是词表定稿（记一笔、周期记账、新增分类三处同词）。
-                UmbraFieldLabel(uiStr(R.string.mr_side), Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp))
-                UmbraSegmentedControl(
-                    segments = listOf(UmbraSegment(uiStr(R.string.s_eb515982)), UmbraSegment(uiStr(R.string.s_aaaf7ca1))),
+                QuetailFieldLabel(uiStr(R.string.mr_side), Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp))
+                QuetailSegmentedControl(
+                    segments = listOf(QuetailSegment(uiStr(R.string.s_eb515982)), QuetailSegment(uiStr(R.string.s_aaaf7ca1))),
                     selected = if (dir == "income") 1 else 0,
                     onSelect = { i ->
                         val d = if (i == 1) "income" else "expense"
@@ -597,9 +597,9 @@ fun MoneyRecurEditView(id: String?) {
                         modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
                     )
                 }
-                UmbraRowDivider()
+                QuetailRowDivider()
                 FieldRow(uiStr(R.string.duty_edit_name)) { InlineField(name, { name = it }, uiStr(R.string.s_2f1330ef), Modifier.weight(1f)) }
-                UmbraRowDivider()
+                QuetailRowDivider()
                 FieldRow(uiStr(R.string.mr_amount)) {
                     Spacer(Modifier.weight(1f))
                     Text("¥", color = c.muted, style = TextStyle(fontSize = 14.sp))
@@ -608,9 +608,9 @@ fun MoneyRecurEditView(id: String?) {
                         mono = true, faint = cents == null, keyboard = KeyboardType.Decimal,
                     )
                 }
-                UmbraRowDivider()
+                QuetailRowDivider()
                 FieldRow(uiStr(R.string.s_e0361480)) { InlineField(merchant, { merchant = it }, uiStr(R.string.s_1fae0ef8), Modifier.weight(1f)) }
-                UmbraRowDivider()
+                QuetailRowDivider()
                 // 分类芯片跟着「记在哪边」整组换（批次 004）：数据驱动，含兜底分类 —— 记一笔的选择器就是这个口径。
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 7.dp),
@@ -619,15 +619,15 @@ fun MoneyRecurEditView(id: String?) {
                     cats.filter { it.direction == dir && it.enabled }.forEach { k ->
                         val on = cat == k.slug
                         val pill = RoundedCornerShape(50)
-                        Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button) { cat = k.slug }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button) { cat = k.slug }, contentAlignment = Alignment.Center) {
                             Row(
                                 Modifier.height(34.dp).clip(pill).background(if (on) c.orangeSoft else c.card)
-                                    .border(if (on) 1.5.dp else UmbraDimens.borderW, if (on) c.orange else c.border, pill).padding(horizontal = 12.dp),
+                                    .border(if (on) 1.5.dp else QuetailDimens.borderW, if (on) c.orange else c.border, pill).padding(horizontal = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
-                                UmbraIcon(MoneyCatArt.icon(k.slug, k.icon), if (on) c.orangeText else moneySlotColor(k.slot), size = 13.dp)
-                                Text(MoneySeedNames.catDisplay(k.slug, k.name), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 13.sp, fontWeight = UmbraType.weight560))
+                                QuetailIcon(MoneyCatArt.icon(k.slug, k.icon), if (on) c.orangeText else moneySlotColor(k.slot), size = 13.dp)
+                                Text(MoneySeedNames.catDisplay(k.slug, k.name), color = if (on) c.orangeText else c.muted, style = TextStyle(fontSize = 13.sp, fontWeight = QuetailType.weight560))
                             }
                         }
                     }
@@ -639,21 +639,21 @@ fun MoneyRecurEditView(id: String?) {
         item(key = "cycle") {
             val cycles = listOf("day" to uiStr(R.string.duty_days_everyday), "week" to uiStr(R.string.reminder_rule_weekly), "month" to uiStr(R.string.reminder_rule_monthly), "year" to uiStr(R.string.mr_yearly))
             Column(Modifier.moneyCard()) {
-                UmbraSegmentedControl(
-                    segments = cycles.map { UmbraSegment(it.second) },
+                QuetailSegmentedControl(
+                    segments = cycles.map { QuetailSegment(it.second) },
                     selected = cycles.indexOfFirst { it.first == cycle }.coerceAtLeast(0),
                     onSelect = { cycle = cycles[it].first },
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                 )
                 if (cycle == "week") {
-                    UmbraRowDivider()
+                    QuetailRowDivider()
                     ChipRow(uiStr(R.string.duty_edit_weekly)) { Chip(uiStr(R.string.mr_weekday2, MoneyRecurFmt.weekNames[weekDay.coerceIn(0, 6)])) { pickWeek() } }
                 }
                 if (cycle == "month" || cycle == "year") {
-                    UmbraRowDivider()
+                    QuetailRowDivider()
                     ChipRow(uiStr(R.string.mr_first_day)) { Chip(MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(firstDate))) { showFirstPick = true } }
                 }
-                UmbraRowDivider()
+                QuetailRowDivider()
                 // 首次日期 / 时间是两个值（改时间不动日期），各自单开（批次 007：一个值 = 一个字段）。
                 ChipRow(if (cycle == "day") uiStr(R.string.mr_time) else uiStr(R.string.duty_brief_time)) { Chip(MoneyRecurFmt.wireTime(time), mono = true) { showTimePick = true } }
                 // 只有落在 29/30/31 号才解释顺延，别在别的日期上唠叨（稿原话）。
@@ -672,11 +672,11 @@ fun MoneyRecurEditView(id: String?) {
             Column(Modifier.moneyCard()) {
                 ChipRow(uiStr(R.string.duty_card_end)) { Chip(if (endsOnDate) uiStr(R.string.mr_end_day) else uiStr(R.string.mr_no_end)) { pickEnd() } }
                 if (endsOnDate) {
-                    UmbraRowDivider()
+                    QuetailRowDivider()
                     ChipRow(uiStr(R.string.mr_end_date)) { Chip(MoneyRecurFmt.fullDate(MoneyRecurFmt.wireDate(endDate))) { showEndPick = true } }
                     if (endBadText != null) {
                         Text(
-                            endBadText, color = c.dangerText, style = TextStyle(fontSize = 11.5.sp, fontWeight = UmbraType.weight560),
+                            endBadText, color = c.dangerText, style = TextStyle(fontSize = 11.5.sp, fontWeight = QuetailType.weight560),
                             modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 11.dp),
                         )
                     } else {
@@ -692,7 +692,7 @@ fun MoneyRecurEditView(id: String?) {
         // MARK: 预览
         item(key = "preview") {
             Row(Modifier.padding(horizontal = 3.dp), verticalAlignment = Alignment.Top) {
-                MoneySrc.badge("recur")?.let { UmbraIcon(it.second, c.orangeText, size = 13.dp, modifier = Modifier.padding(top = 2.dp)) }
+                MoneySrc.badge("recur")?.let { QuetailIcon(it.second, c.orangeText, size = 13.dp, modifier = Modifier.padding(top = 2.dp)) }
                 Spacer(Modifier.width(8.dp))
                 Text(
                     previewText(cycle, weekDay, firstDate, time, endsOnDate, endDate), color = c.muted,
@@ -702,7 +702,7 @@ fun MoneyRecurEditView(id: String?) {
         }
     }
 
-    // 暂用 M3 DatePicker/TimePicker；提醒代理在另一分支做 UmbraDateTimePanel，合并后统一替换。
+    // 暂用 M3 DatePicker/TimePicker；提醒代理在另一分支做 QuetailDateTimePanel，合并后统一替换。
     if (showFirstPick) {
         RecurDatePickerDialog(initial = firstDate, min = null, minNote = null, onDismiss = { showFirstPick = false }) { firstDate = it }
     }
@@ -754,9 +754,9 @@ private fun previewText(cycle: String, weekDay: Int, firstDate: LocalDate, time:
 /** 表单行：左标签 15 + 右侧内容，行高 48（iOS `.padding(.horizontal, 14).frame(minHeight: 48)`）。 */
 @Composable
 private fun FieldRow(label: String, trailing: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -776,9 +776,9 @@ private fun InlineField(
     faint: Boolean = false,
     keyboard: KeyboardType = KeyboardType.Text,
 ) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val style = if (mono) {
-        TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560, fontFamily = FontFamily.Monospace, color = if (faint) c.faint else c.text, textAlign = TextAlign.End)
+        TextStyle(fontSize = 15.5.sp, fontWeight = QuetailType.weight560, fontFamily = FontFamily.Monospace, color = if (faint) c.faint else c.text, textAlign = TextAlign.End)
     } else {
         TextStyle(fontSize = 14.5.sp, color = c.text, textAlign = TextAlign.End)
     }
@@ -798,9 +798,9 @@ private fun InlineField(
 /** 「标签 … 芯片」一行，行高 48。 */
 @Composable
 private fun ChipRow(label: String, chips: @Composable () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, color = c.text, style = TextStyle(fontSize = 15.sp), modifier = Modifier.weight(1f))
@@ -811,30 +811,30 @@ private fun ChipRow(label: String, chips: @Composable () -> Unit) {
 /** 值芯片：36 高、圆角 10、chip 底；热区补到 44（同 MoneyAddView.timeChip）。 */
 @Composable
 private fun Chip(label: String, mono: Boolean = false, onClick: () -> Unit) {
-    val c = UmbraTheme.colors
-    val shape = RoundedCornerShape(UmbraDimens.radiusControl)
-    Box(Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+    val c = QuetailTheme.colors
+    val shape = RoundedCornerShape(QuetailDimens.radiusControl)
+    Box(Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.height(36.dp).clip(shape).background(c.chip).border(UmbraDimens.borderW, c.border, shape).padding(horizontal = 12.dp),
+            Modifier.height(36.dp).clip(shape).background(c.chip).border(QuetailDimens.borderW, c.border, shape).padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 label, color = c.text,
-                style = TextStyle(fontSize = 14.sp, fontWeight = UmbraType.weight560, fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default),
+                style = TextStyle(fontSize = 14.sp, fontWeight = QuetailType.weight560, fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default),
             )
         }
     }
 }
 
 /**
- * 日期选择 —— 走共用的 UmbraDateTimePanel（iOS umbraDatePicker）。弹层由 Router 托管，
+ * 日期选择 —— 走共用的 QuetailDateTimePanel（iOS quetailDatePicker）。弹层由 Router 托管，
  * 所以这里弹出去之后立刻 onDismiss 把「要弹」的旗子放下；取消就是什么都不回。
  */
 @Composable
 private fun RecurDatePickerDialog(initial: LocalDate, min: LocalDate?, minNote: String?, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
     LaunchedEffect(Unit) {
         val zone = ZoneId.systemDefault()
-        UmbraPickers.presentDate(
+        QuetailPickers.presentDate(
             uiStr(R.string.reminder_sub_date), initial.atStartOfDay(zone).toInstant().toEpochMilli(),
             minDayMs = min?.atStartOfDay(zone)?.toInstant()?.toEpochMilli(), minNote = minNote,
         ) { ms -> onPick(Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()) }
@@ -842,13 +842,13 @@ private fun RecurDatePickerDialog(initial: LocalDate, min: LocalDate?, minNote: 
     }
 }
 
-/** 时刻选择（24 小时制，线上 time_hhmm 也是 24 小时）—— 走共用的 UmbraDateTimePanel 时分滚轮。 */
+/** 时刻选择（24 小时制，线上 time_hhmm 也是 24 小时）—— 走共用的 QuetailDateTimePanel 时分滚轮。 */
 @Composable
 private fun RecurTimePickerDialog(initial: LocalTime, onDismiss: () -> Unit, onPick: (LocalTime) -> Unit) {
     LaunchedEffect(Unit) {
         val zone = ZoneId.systemDefault()
         val ms = LocalDate.now(zone).atTime(initial).atZone(zone).toInstant().toEpochMilli()
-        UmbraPickers.presentTime(uiStr(R.string.duty_brief_time), ms) { picked -> onPick(Instant.ofEpochMilli(picked).atZone(zone).toLocalTime().withSecond(0).withNano(0)) }
+        QuetailPickers.presentTime(uiStr(R.string.duty_brief_time), ms) { picked -> onPick(Instant.ofEpochMilli(picked).atZone(zone).toLocalTime().withSecond(0).withNano(0)) }
         onDismiss()
     }
 }

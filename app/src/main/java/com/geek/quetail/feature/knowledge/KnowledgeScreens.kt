@@ -40,32 +40,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
-import com.geek.quetail.designsystem.UmbraDimens
-import com.geek.quetail.designsystem.UmbraEmptyState
-import com.geek.quetail.designsystem.UmbraGroupCard
-import com.geek.quetail.designsystem.UmbraIcon
-import com.geek.quetail.designsystem.UmbraExtraIcons
-import com.geek.quetail.designsystem.UmbraIconPaths
-import com.geek.quetail.designsystem.UmbraPhaseFailedCard
-import com.geek.quetail.designsystem.UmbraProgressBar
-import com.geek.quetail.designsystem.UmbraPrompt
-import com.geek.quetail.designsystem.UmbraRevealSwipeRow
-import com.geek.quetail.designsystem.UmbraRowDivider
-import com.geek.quetail.designsystem.UmbraScreen
-import com.geek.quetail.designsystem.UmbraScreenPhase
-import com.geek.quetail.designsystem.UmbraSkeleton
-import com.geek.quetail.designsystem.UmbraSoftChip
-import com.geek.quetail.designsystem.UmbraSpinningIcon
-import com.geek.quetail.designsystem.UmbraStatusDot
-import com.geek.quetail.designsystem.UmbraStripAction
-import com.geek.quetail.designsystem.UmbraSwipeAction
-import com.geek.quetail.designsystem.UmbraTheme
-import com.geek.quetail.designsystem.UmbraTopBarIcon
-import com.geek.quetail.designsystem.UmbraType
-import com.geek.quetail.designsystem.umbraPhaseTop
+import com.geek.quetail.designsystem.QuetailDimens
+import com.geek.quetail.designsystem.QuetailEmptyState
+import com.geek.quetail.designsystem.QuetailGroupCard
+import com.geek.quetail.designsystem.QuetailIcon
+import com.geek.quetail.designsystem.QuetailExtraIcons
+import com.geek.quetail.designsystem.QuetailIconPaths
+import com.geek.quetail.designsystem.QuetailPhaseFailedCard
+import com.geek.quetail.designsystem.QuetailProgressBar
+import com.geek.quetail.designsystem.QuetailPrompt
+import com.geek.quetail.designsystem.QuetailRevealSwipeRow
+import com.geek.quetail.designsystem.QuetailRowDivider
+import com.geek.quetail.designsystem.QuetailScreen
+import com.geek.quetail.designsystem.QuetailScreenPhase
+import com.geek.quetail.designsystem.QuetailSkeleton
+import com.geek.quetail.designsystem.QuetailSoftChip
+import com.geek.quetail.designsystem.QuetailSpinningIcon
+import com.geek.quetail.designsystem.QuetailStatusDot
+import com.geek.quetail.designsystem.QuetailStripAction
+import com.geek.quetail.designsystem.QuetailSwipeAction
+import com.geek.quetail.designsystem.QuetailTheme
+import com.geek.quetail.designsystem.QuetailTopBarIcon
+import com.geek.quetail.designsystem.QuetailType
+import com.geek.quetail.designsystem.quetailPhaseTop
 import com.geek.quetail.feature.me.MeNote
 import com.geek.quetail.navigation.Route
-import com.geek.quetail.navigation.UmbraAlert
+import com.geek.quetail.navigation.QuetailAlert
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -75,7 +75,7 @@ private val router get() = AppGraph.router
 
 @Composable
 fun KbListScreen() {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val kbs by KbListStore.kbs.collectAsState()
     val loading by KbListStore.loading.collectAsState()
     val loadedOnce by KbListStore.loadedOnce.collectAsState()
@@ -84,34 +84,34 @@ fun KbListScreen() {
     val scope = rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { KbListStore.load() }
-    val phase = UmbraScreenPhase.resolve(kbs.isNotEmpty(), loading && !loadedOnce, loadedOnce, offline)
+    val phase = QuetailScreenPhase.resolve(kbs.isNotEmpty(), loading && !loadedOnce, loadedOnce, offline)
     val retry: () -> Unit = { scope.launch { KbListStore.load() } }
     val ctx = AppGraph.context
 
-    UmbraScreen(
+    QuetailScreen(
         title = stringResource(R.string.kb_title), onBack = { router.back() },
         refreshing = refreshing, onRefresh = { scope.launch { refreshing = true; KbListStore.load(); refreshing = false } },
-        actions = { UmbraTopBarIcon(UmbraIconPaths.plus, stringResource(R.string.kb_new), { askCreate() }, tint = c.orangeText) },
-        topContent = umbraPhaseTop(phase, live = true, retry),
+        actions = { QuetailTopBarIcon(QuetailIconPaths.plus, stringResource(R.string.kb_new), { askCreate() }, tint = c.orangeText) },
+        topContent = quetailPhaseTop(phase, live = true, retry),
     ) {
         when (phase) {
-            UmbraScreenPhase.Skeleton -> item("skel") { UmbraSkeleton() }
-            is UmbraScreenPhase.Failed -> item("fail") {
-                UmbraPhaseFailedCard(phase.offline, retry, title = ctx.getString(if (last == KbOutcome.Disabled) R.string.kb_fail_disabled else R.string.kb_list_failed))
+            QuetailScreenPhase.Skeleton -> item("skel") { QuetailSkeleton() }
+            is QuetailScreenPhase.Failed -> item("fail") {
+                QuetailPhaseFailedCard(phase.offline, retry, title = ctx.getString(if (last == KbOutcome.Disabled) R.string.kb_fail_disabled else R.string.kb_list_failed))
             }
-            is UmbraScreenPhase.Content -> {
+            is QuetailScreenPhase.Content -> {
                 val dim = if (phase.offline) 0.6f else 1f
                 if (kbs.isEmpty()) {
                     item("empty") {
-                        UmbraEmptyState(UmbraIconPaths.folder, ctx.getString(R.string.kb_empty), hint = ctx.getString(R.string.kb_emptyBody),
+                        QuetailEmptyState(QuetailIconPaths.folder, ctx.getString(R.string.kb_empty), hint = ctx.getString(R.string.kb_emptyBody),
                             action = ctx.getString(R.string.kb_new), onAction = { askCreate() })
                     }
                 } else {
                     item("list") {
                         Column(Modifier.alpha(dim)) {
-                            UmbraGroupCard {
+                            QuetailGroupCard {
                                 kbs.forEachIndexed { i, kb ->
-                                    if (i > 0) UmbraRowDivider()
+                                    if (i > 0) QuetailRowDivider()
                                     KbRow(kb)
                                 }
                             }
@@ -128,33 +128,33 @@ fun KbListScreen() {
 /** 一行：folder + 名称 15.5/560 +「N 份 · M 份处理中 · K 份失败」（有失败 dangerText）+ chevron，最小高 48。 */
 @Composable
 private fun KbRow(kb: KbDTO) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = AppGraph.context
     // 没有的那一截不写。
     val parts = mutableListOf(ctx.getString(R.string.kb_docCount, kb.docs))
     if (kb.processing > 0) parts += ctx.getString(R.string.kb_processingCount, kb.processing)
     if (kb.failed > 0) parts += ctx.getString(R.string.kb_failedCount, kb.failed)
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH)
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH)
             .clickable { router.go(Route.KbDocs(kb.kb_id, kb.displayName)) }
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        UmbraIcon(UmbraIconPaths.folder, c.muted, size = 18.dp)
-        Spacer(Modifier.width(UmbraDimens.sp3))
+        QuetailIcon(QuetailIconPaths.folder, c.muted, size = 18.dp)
+        Spacer(Modifier.width(QuetailDimens.sp3))
         Column(Modifier.weight(1f)) {
-            Text(kb.displayName, color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = UmbraType.weight560), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(kb.displayName, color = c.text, style = TextStyle(fontSize = 15.5.sp, fontWeight = QuetailType.weight560), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(3.dp))
             Text(parts.joinToString(" · "), color = if (kb.failed > 0) c.dangerText else c.muted, style = TextStyle(fontSize = 12.sp), maxLines = 1)
         }
-        UmbraIcon(UmbraIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2f)
+        QuetailIcon(QuetailIconPaths.chevronRight, c.faint, size = 14.dp, strokeWidth = 2f)
     }
 }
 
 /** 「+」新建库：起名弹层（iOS alert + TextField）。 */
 private fun askCreate() {
     val ctx = AppGraph.context
-    UmbraPrompt.present(
+    QuetailPrompt.present(
         title = ctx.getString(R.string.kb_new), message = ctx.getString(R.string.kb_newBody), initial = "",
         placeholder = ctx.getString(R.string.kb_namePlaceholder), confirmLabel = ctx.getString(R.string.kb_create), allowEmpty = false,
     ) { raw ->
@@ -182,7 +182,7 @@ private val pickTypes = arrayOf(
 
 @Composable
 fun KbDocsScreen(id: String, name: String) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = AppGraph.context
     val model = remember(id) { KbDocsModel.of(id) }
     val docs by model.docs.collectAsState()
@@ -206,26 +206,26 @@ fun KbDocsScreen(id: String, name: String) {
     LaunchedEffect(id) { while (true) { delay(3_000); model.pollOnce() } }
     DisposableEffect(id) { onDispose { model.leftPage() } }
 
-    val phase = UmbraScreenPhase.resolve(docs.isNotEmpty(), loading && !loadedOnce, loadedOnce, offline)
+    val phase = QuetailScreenPhase.resolve(docs.isNotEmpty(), loading && !loadedOnce, loadedOnce, offline)
     val retry: () -> Unit = { scope.launch { model.load() } }
 
-    UmbraScreen(
+    QuetailScreen(
         title = name, onBack = { router.back() },
         refreshing = refreshing, onRefresh = { scope.launch { refreshing = true; model.load(); refreshing = false } },
-        actions = { UmbraTopBarIcon(UmbraIconPaths.shareUp, stringResource(R.string.kb_upload), pick, tint = c.orangeText, enabled = uploading == null) },
-        topContent = umbraPhaseTop(phase, live = true, retry),
+        actions = { QuetailTopBarIcon(QuetailIconPaths.shareUp, stringResource(R.string.kb_upload), pick, tint = c.orangeText, enabled = uploading == null) },
+        topContent = quetailPhaseTop(phase, live = true, retry),
     ) {
         uploading?.let { up -> item("upload") { UploadRow(up) { model.cancelUpload() } } }
         when (phase) {
-            UmbraScreenPhase.Skeleton -> item("skel") { UmbraSkeleton() }
-            is UmbraScreenPhase.Failed -> item("fail") {
-                UmbraPhaseFailedCard(phase.offline, retry, title = ctx.getString(if (last == KbOutcome.Disabled) R.string.kb_fail_disabled else R.string.kb_docs_failed))
+            QuetailScreenPhase.Skeleton -> item("skel") { QuetailSkeleton() }
+            is QuetailScreenPhase.Failed -> item("fail") {
+                QuetailPhaseFailedCard(phase.offline, retry, title = ctx.getString(if (last == KbOutcome.Disabled) R.string.kb_fail_disabled else R.string.kb_docs_failed))
             }
-            is UmbraScreenPhase.Content -> {
+            is QuetailScreenPhase.Content -> {
                 if (docs.isEmpty()) {
                     item("empty") {
-                        UmbraEmptyState(
-                            UmbraIconPaths.file, ctx.getString(R.string.kb_docs_empty),
+                        QuetailEmptyState(
+                            QuetailIconPaths.file, ctx.getString(R.string.kb_docs_empty),
                             hint = ctx.getString(R.string.kb_docs_emptyBody, KnowledgeRules.UPLOAD_LIMIT_MB),
                             action = if (uploading == null) ctx.getString(R.string.kb_upload) else null, onAction = pick,
                         )
@@ -233,9 +233,9 @@ fun KbDocsScreen(id: String, name: String) {
                 } else {
                     item("docs") {
                         Column(Modifier.alpha(if (phase.offline) 0.6f else 1f)) {
-                            UmbraGroupCard {
+                            QuetailGroupCard {
                                 docs.forEachIndexed { i, d ->
-                                    if (i > 0) UmbraRowDivider()
+                                    if (i > 0) QuetailRowDivider()
                                     DocRow(model, d, busy = opening == KbPreviewer.key(id, d.path))
                                 }
                             }
@@ -261,22 +261,22 @@ private fun displayName(uri: Uri): String {
 /** 一行文档：左滑删除（失败的另有「重试」）；点一行看原文；失败行下面原因 +「重试」。 */
 @Composable
 private fun DocRow(model: KbDocsModel, d: KbDocDTO, busy: Boolean) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = AppGraph.context
     val st = d.docState
     val actions = buildList {
-        add(UmbraSwipeAction(ctx.getString(R.string.kb_delete), UmbraIconPaths.trash, c.danger, c.onDanger) { askDelete(model, d) })
-        if (st == KbDocState.Failed) add(UmbraSwipeAction(ctx.getString(R.string.kb_retry), UmbraExtraIcons.refreshCw, c.warning, c.onWarning) { retry(model, d) })
+        add(QuetailSwipeAction(ctx.getString(R.string.kb_delete), QuetailIconPaths.trash, c.danger, c.onDanger) { askDelete(model, d) })
+        if (st == KbDocState.Failed) add(QuetailSwipeAction(ctx.getString(R.string.kb_retry), QuetailExtraIcons.refreshCw, c.warning, c.onWarning) { retry(model, d) })
     }
-    UmbraRevealSwipeRow(trailing = actions) {
+    QuetailRevealSwipeRow(trailing = actions) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
             Row(
-                Modifier.fillMaxWidth().defaultMinSize(minHeight = UmbraDimens.rowMinH - 16.dp)
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = QuetailDimens.rowMinH - 16.dp)
                     .clickable(role = Role.Button) { KbPreviewer.open(model.kbId, d.path) },
                 verticalAlignment = Alignment.Top,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(d.displayTitle, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = UmbraType.weight560), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(d.displayTitle, color = c.text, style = TextStyle(fontSize = 15.sp, fontWeight = QuetailType.weight560), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val (dot, ink) = when (st.tone) {
@@ -284,20 +284,20 @@ private fun DocRow(model: KbDocsModel, d: KbDocDTO, busy: Boolean) {
                             KbTone.Danger -> c.danger to c.dangerText
                             KbTone.Working -> c.warning to c.warningText
                         }
-                        UmbraStatusDot(true, dot)
-                        Text(kbString(st.labelKey), color = ink, style = TextStyle(fontSize = 12.sp, fontWeight = UmbraType.weight560))
-                        if (d.stale == true) UmbraSoftChip(ctx.getString(R.string.kb_stale), c.warningText, c.warningSoft)
+                        QuetailStatusDot(true, dot)
+                        Text(kbString(st.labelKey), color = ink, style = TextStyle(fontSize = 12.sp, fontWeight = QuetailType.weight560))
+                        if (d.stale == true) QuetailSoftChip(ctx.getString(R.string.kb_stale), c.warningText, c.warningSoft)
                         Text(metaLine(d), color = c.faint, style = TextStyle(fontSize = 12.sp), maxLines = 1)
                     }
                 }
-                if (busy) { Spacer(Modifier.width(8.dp)); UmbraSpinningIcon(UmbraIconPaths.spinnerArc, c.muted, 16.dp) }
+                if (busy) { Spacer(Modifier.width(8.dp)); QuetailSpinningIcon(QuetailIconPaths.spinnerArc, c.muted, 16.dp) }
             }
             if (st == KbDocState.Failed) {
                 // 失败行：原因（服务端写的人话）+「重试」。
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(d.error?.takeIf { it.isNotEmpty() } ?: ctx.getString(R.string.kb_failNoReason), color = c.dangerText,
                         style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp), modifier = Modifier.weight(1f))
-                    UmbraStripAction(ctx.getString(R.string.kb_retry), c.orangeText, { retry(model, d) }, Modifier.widthIn(min = UmbraDimens.tapMin))
+                    QuetailStripAction(ctx.getString(R.string.kb_retry), c.orangeText, { retry(model, d) }, Modifier.widthIn(min = QuetailDimens.tapMin))
                 }
             }
         }
@@ -315,19 +315,19 @@ private fun metaLine(d: KbDocDTO): String {
 /** 正在上传的那一份：名字（中间省略）+「取消」+ 进度条 + 排队数 + 已传 / 总量（还在读文件时「准备中…」）。 */
 @Composable
 private fun UploadRow(up: KbUploading, onCancel: () -> Unit) {
-    val c = UmbraTheme.colors
+    val c = QuetailTheme.colors
     val ctx = AppGraph.context
-    UmbraGroupCard {
+    QuetailGroupCard {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(ctx.getString(R.string.kb_uploading, up.name), color = c.text, style = TextStyle(fontSize = 13.5.sp, fontWeight = UmbraType.weight560),
+                Text(ctx.getString(R.string.kb_uploading, up.name), color = c.text, style = TextStyle(fontSize = 13.5.sp, fontWeight = QuetailType.weight560),
                     maxLines = 1, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.weight(1f))
                 Text(
-                    ctx.getString(R.string.kb_uploadCancel), color = c.orangeText, style = TextStyle(fontSize = 13.5.sp, fontWeight = UmbraType.weight560),
-                    modifier = Modifier.heightIn(min = UmbraDimens.tapMin).clickable(role = Role.Button, onClick = onCancel).padding(horizontal = 6.dp, vertical = 12.dp),
+                    ctx.getString(R.string.kb_uploadCancel), color = c.orangeText, style = TextStyle(fontSize = 13.5.sp, fontWeight = QuetailType.weight560),
+                    modifier = Modifier.heightIn(min = QuetailDimens.tapMin).clickable(role = Role.Button, onClick = onCancel).padding(horizontal = 6.dp, vertical = 12.dp),
                 )
             }
-            UmbraProgressBar(up.progress, c.orange)
+            QuetailProgressBar(up.progress, c.orange)
             if (up.queued > 0) Text(ctx.getString(R.string.kb_uploadQueued, up.queued), color = c.faint, style = TextStyle(fontSize = 11.5.sp))
             Text(
                 if (up.total > 0) KnowledgeRules.humanBytes(up.sent) + " / " + KnowledgeRules.humanBytes(up.total) else ctx.getString(R.string.kb_uploadPreparing),
@@ -339,7 +339,7 @@ private fun UploadRow(up: KbUploading, onCancel: () -> Unit) {
 
 private fun askDelete(model: KbDocsModel, d: KbDocDTO) {
     val ctx = AppGraph.context
-    router.confirm(UmbraAlert(
+    router.confirm(QuetailAlert(
         title = ctx.getString(R.string.kb_deleteTitle, d.displayTitle),
         message = ctx.getString(R.string.kb_deleteBody),
         cancelLabel = ctx.getString(R.string.kb_cancel),

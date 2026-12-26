@@ -15,6 +15,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import com.geek.quetail.app.AppGraph
+import com.geek.quetail.app.Brand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -68,7 +69,7 @@ object ChatFiles {
         cm.setPrimaryClip(ClipData.newPlainText("text", text))
     }
 
-    /** 存一张图到相册（Pictures/Umbra）。返回成没成 —— 逐张记账，三张里成两张要说「已存 2 张」。 */
+    /** 存一张图到相册（Pictures/Quetail）。返回成没成 —— 逐张记账，三张里成两张要说「已存 2 张」。 */
     suspend fun saveToAlbum(bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -76,17 +77,17 @@ object ChatFiles {
             if (o.outWidth <= 0) return@runCatching false
             val mime = o.outMimeType ?: "image/jpeg"
             val ext = when (mime) { "image/png" -> "png"; "image/gif" -> "gif"; "image/webp" -> "webp"; else -> "jpg" }
-            val name = "umbra-${System.currentTimeMillis()}.$ext"
+            val name = "quetail-${System.currentTimeMillis()}.$ext"
             val resolver = AppGraph.context.contentResolver
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, name)
                 put(MediaStore.Images.Media.MIME_TYPE, mime)
                 if (Build.VERSION.SDK_INT >= 29) {
-                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Umbra")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + Brand.productNameEn)
                     put(MediaStore.Images.Media.IS_PENDING, 1)
                 } else {
                     @Suppress("DEPRECATION")
-                    val d = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Umbra").apply { mkdirs() }
+                    val d = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), Brand.productNameEn).apply { mkdirs() }
                     @Suppress("DEPRECATION")
                     put(MediaStore.Images.Media.DATA, File(d, name).absolutePath)
                 }
