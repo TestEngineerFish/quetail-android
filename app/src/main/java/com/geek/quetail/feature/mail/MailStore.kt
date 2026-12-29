@@ -119,7 +119,7 @@ internal object MailStore {
     private fun wire(id: String): MailWire {
         val a = account(id)
         val secret = catalog.secrets[id] ?: throw MailFailure(MailIssue.Credentials)
-        return MailWire(a, providers.first { it.id == a.provider }, secret)
+        return MailWire(a, providers.first { it.id == a.provider }, secret, consented = { AppGraph.prefs.privacyConsented })
     }
 
     /** 修改互斥按账号分离，读正文不必排在耗时的列表和附件之前。 */
@@ -132,7 +132,7 @@ internal object MailStore {
         if (a.provider != "custom" && (a.imap != p.imap || a.smtp != p.smtp)) throw MailFailure(MailIssue.Invalid)
         if (renew && a != account(a.id)) throw MailFailure(MailIssue.Changed)
         if (catalog.snapshot.accounts.any { it.id != a.id && it.email.equals(a.email, true) }) throw MailFailure(MailIssue.Duplicate)
-        MailWire(a, p, secret).verify()
+        MailWire(a, p, secret, consented = { AppGraph.prefs.privacyConsented }).verify()
         commit { old ->
             val items = old.snapshot.accounts
             if (!renew && items.any { it.email.equals(a.email, true) }) throw MailFailure(MailIssue.Duplicate)
@@ -163,6 +163,8 @@ internal object MailStore {
 
     /** 前台同步只取最近信头；UIDVALIDITY 改变后旧缓存无条件失效，首次同步不提醒。 */
     suspend fun sync(id: String) {
+        // #58：IMAP 不走统一 HTTP 出口，隐私同意前在同步入口直接返回；MailWire 建连接前还有兜底。
+        if (!AppGraph.prefs.privacyConsented) return
         synchronized(refreshing) {
             if (id in refreshing.value) return
             refreshing.value += id

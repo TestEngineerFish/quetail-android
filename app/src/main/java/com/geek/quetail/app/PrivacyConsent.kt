@@ -3,11 +3,12 @@ package com.geek.quetail.app
 // 首次启动的隐私政策同意（#34）。国内安卓市场审核与《个人信息保护法》的常见要求：
 // 首次启动先展示隐私政策并取得同意，同意前不收集个人信息、不联网上报设备信息。
 // 同意记录走 AppGraph.prefs（App 自己的数据目录）；卸载重装会重新问，符合「同意只在本机」的语义。
-// 挡住请求的方式是三层：
+// 挡住请求的方式是四层：
 //   1. QuetailApp 里 decideGate（会打 /auth/config）只在同意后跑；
-//   2. AppForeground.onStart 的长连接同意前不起（它装在 Application 上，不挡会先于同意页联网）；
-//   3. MainActivity 未同意不挂 AppShell，壳里的一切初始化（页面、轮询）都不会起。
-// 同意回调里（MainActivity）补跑被拦掉的登录门与长连接 —— 同意后 onStart 不会再触发，不补等于没网络功能。
+//   2. AppForeground.onStart 同意前不起长连接，也不向邮箱等 listeners 投「前台」；
+//   3. MainActivity / ShareActivity 未同意不挂会发起请求的界面，OIDC 回跳先攥着；
+//   4. QuetailHttp / ChatSocket / MailWire 的出口另有硬闸，入口漏判也不出站。
+// 同意当刻补跑被拦掉的登录门与前台周期 —— 同意后 onStart 不会再触发，不补等于没网络功能。
 
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
@@ -34,10 +35,17 @@ import com.geek.quetail.designsystem.QuetailButton
 import com.geek.quetail.designsystem.QuetailButtonKind
 import com.geek.quetail.designsystem.QuetailTheme
 import com.geek.quetail.designsystem.QuetailWordmark
+import kotlinx.coroutines.launch
 
-/** 首次启动的全屏同意页。同意 → 记时间、进壳；不同意 → 退出（不退出就没有任何可用功能，退出是最诚实的出口）。 */
+/** 同意落盘后补跑启动期被拦掉的一套。MainActivity 与 ShareActivity 共用，避免只在主入口补、分享入口没有。 */
+private fun completePrivacyConsent() {
+    AppGraph.scope.launch { AppGraph.auth.decideGate() }
+    AppForeground.notifyConsentGranted()
+}
+
+/** 首次启动的全屏同意页。同意 → 记时间、补跑启动，再进壳 / 分享面板；不同意 → 退出（不退出就没有任何可用功能，退出是最诚实的出口）。 */
 @Composable
-fun PrivacyConsentScreen(onAgree: () -> Unit) {
+fun PrivacyConsentScreen(onAgree: () -> Unit = {}) {
     val ctx = LocalContext.current
     val c = QuetailTheme.colors
     val scroll = rememberScrollState()
@@ -68,6 +76,7 @@ fun PrivacyConsentScreen(onAgree: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         QuetailButton(uiStr(R.string.privacy_consent_agree), onClick = {
             AppGraph.prefs.recordPrivacyConsent()
+            completePrivacyConsent()
             onAgree()
         })
         QuetailButton(uiStr(R.string.privacy_consent_disagree), onClick = {

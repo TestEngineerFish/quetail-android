@@ -139,6 +139,24 @@ class NetRulesTest {
         assertFalse(SessionRequestGate.blocks(false, "/tasks", ""))
     }
 
+    /** #58：隐私同意是统一出口最底层的硬闸，连匿名探活和登录接口也不能先出去。 */
+    @Test fun requestGatePrivacyConsent() {
+        assertTrue(SessionRequestGate.blocks(false, "/health", "", privacyConsented = false))
+        assertTrue(SessionRequestGate.blocks(false, "/auth/login", "", privacyConsented = false))
+        assertTrue(SessionRequestGate.blocks(false, "/tasks", "", privacyConsented = false))
+        assertFalse(SessionRequestGate.blocks(false, "/health", "", privacyConsented = true))
+        assertFalse(SessionRequestGate.blocks(false, "/auth/login", "", privacyConsented = true))
+        assertFalse(SessionRequestGate.blocks(false, "/tasks", "", privacyConsented = true))
+    }
+
+    /** 长连接同一道硬闸：未同意、没令牌、会话被吊销都不许打开 socket。 */
+    @Test fun socketConnectGate() {
+        assertFalse(ChatSocketRules.mayConnect(privacyConsented = false, hasToken = true, revoked = false))
+        assertFalse(ChatSocketRules.mayConnect(privacyConsented = true, hasToken = false, revoked = false))
+        assertFalse(ChatSocketRules.mayConnect(privacyConsented = true, hasToken = true, revoked = true))
+        assertTrue(ChatSocketRules.mayConnect(privacyConsented = true, hasToken = true, revoked = false))
+    }
+
     @Test fun guardSteps() {
         assertEquals(GuardStep.Unlock, SessionGuardRules.step(locked = false, settled = false, target = SessionLock.Open))
         assertEquals(GuardStep.None, SessionGuardRules.step(locked = false, settled = true, target = SessionLock.Open))

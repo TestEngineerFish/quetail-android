@@ -237,7 +237,7 @@ object SessionGuardRules {
     fun gateAfterSignOut(asked: Gate) = if (asked == Gate.Open) Gate.Login else asked
 }
 
-/** 请求闸：未登录时只放行 `/auth/` 前缀与 `/health`。 */
+/** 请求闸：未同意隐私政策时一律不放行；同意后，未登录时只放行 `/auth/` 前缀与 `/health`。 */
 object SessionRequestGate {
     fun relativePath(path: String, basePath: String): String? {
         val base = basePath.trimEnd('/')
@@ -254,7 +254,8 @@ object SessionRequestGate {
         return relative.startsWith("/auth/")
     }
 
-    fun blocks(signedOut: Boolean, path: String, basePath: String): Boolean {
+    fun blocks(signedOut: Boolean, path: String, basePath: String, privacyConsented: Boolean = true): Boolean {
+        if (!privacyConsented) return true
         if (!signedOut) return false
         val rel = relativePath(path, basePath) ?: return true
         return !isOpen(rel)
@@ -284,6 +285,10 @@ object InitiatorRules {
 /** 长连接关闭的判定。 */
 object ChatSocketRules {
     enum class Verdict { SessionInvalid, GateRejected, OfflineRetry }
+
+    /** 打开长连接前的本地许可：隐私同意是合规硬闸，令牌与未被吊销是原来的登录前提。 */
+    fun mayConnect(privacyConsented: Boolean, hasToken: Boolean, revoked: Boolean): Boolean =
+        privacyConsented && hasToken && !revoked
 
     fun verdict(code: Int, reason: String?): Verdict = when {
         SessionRevokeRules.wsClose(code, reason) -> Verdict.SessionInvalid

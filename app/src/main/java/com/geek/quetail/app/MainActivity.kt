@@ -24,6 +24,9 @@ import kotlinx.coroutines.launch
  * 在 Android 12 及以下要靠 AppCompat 落地）。
  */
 class MainActivity : AppCompatActivity() {
+    /** 同意前收到的 OIDC 回跳只攥在本进程里；同意后补消费一次。进程被杀则让用户重新登录，不把授权码落盘。 */
+    private var pendingOidcCallback: String? = null
+
     override fun onDestroy() {
         if (NotificationPermission.launcher != null && isFinishing) NotificationPermission.launcher = null
         super.onDestroy()
@@ -55,12 +58,7 @@ class MainActivity : AppCompatActivity() {
                 if (consented) {
                     AppShell()
                 } else {
-                    PrivacyConsentScreen(onAgree = {
-                        // 补跑首次启动被同意拦掉的两件事：登录门（_gate 停在 Checking 会永远卡启动页）
-                        // 和长连接（AppForeground.onStart 同意前不起，之后也不会再触发）。
-                        AppGraph.scope.launch { AppGraph.auth.decideGate() }
-                        if (!AppGraph.guard.locked.value) AppGraph.socket.start()
-                    })
+                    PrivacyConsentScreen(onAgree = { consumePendingOidc() })
                 }
             }
         }
@@ -76,12 +74,21 @@ class MainActivity : AppCompatActivity() {
         handle(intent)
     }
 
+    /** 同意落盘后的回调里补消费 OIDC 回跳；只取最新一条，旧的授权码本来也会过期。 */
+    private fun consumePendingOidc() {
+        val callback = pendingOidcCallback ?: return
+        pendingOidcCallback = null
+        AppGraph.scope.launch { AppGraph.auth.finishOidc(callback) }
+    }
+
     /** `quetail://auth/callback`交给 OIDC；其余深链交给 [DeepLinks]（门未定时先攥着）。 */
     private fun handle(intent: Intent?) {
         val data = intent?.dataString ?: return
         val u = runCatching { java.net.URI(data) }.getOrNull()
         if (OidcRules.isCallback(u)) {
-            AppGraph.scope.launch { AppGraph.auth.finishOidc(data) }
+            // #58：OIDC 令牌端点不走 QuetailHttp，必须在这个入口先挡住；同意前只暂存，绝不调令牌端点。
+            if (AppGraph.prefs.privacyConsented) AppGraph.scope.launch { AppGraph.auth.finishOidc(data) }
+            else pendingOidcCallback = data
         } else {
             val payload = if (u?.host.equals("mail", true))
                 runCatching { intent.getByteArrayExtra(MailNotices.EXTRA_TARGET) }.getOrNull() else null
