@@ -64,7 +64,10 @@ internal fun MailCompose(editor: MailEditor, accounts: List<MailAccount>, done: 
     val pending = draft.pending.isNotBlank()
     val account = accounts.find { it.id == draft.account }
     val enabled = !editor.busy && !pending
-    val persisted = MailStore.snapshot.value?.drafts?.find { it.id == draft.id }
+    // 草稿保存态要跟着快照走（`collectAsState` 订阅）：组合里直读 `.value` 不订阅，
+    // 存稿成功后「已存 / 未存」的判断还停在旧快照上（#57 同类坑）。
+    val mailSnapshot by MailStore.snapshot.collectAsState()
+    val persisted = mailSnapshot?.drafts?.find { it.id == draft.id }
     val remaining = MailRules.MAX_FILES - draft.files.sumOf { it.size }
     var more by remember { mutableStateOf(draft.cc.isNotEmpty() || draft.bcc.isNotEmpty()) }
     LaunchedEffect(editor.finished) { if (editor.finished) done() }

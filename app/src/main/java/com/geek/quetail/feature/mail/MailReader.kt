@@ -170,14 +170,16 @@ internal fun MailReader(
             return@QuetailScreen
         }
         item {
-            val self = MailStore.snapshot.value?.accounts?.find { it.id == target.ref.account }?.email.orEmpty()
+            // `self` 只在点回复 / 转发那一刻才用：回调里现取才是那一刻的真实账号，
+            // 组合期直读 `.value` 既不订阅也拿不到点击时的值（#57 同类坑；事件回调里读 `.value` 本来就是对的）。
+            fun selfEmail() = MailStore.snapshot.value?.accounts?.find { it.id == target.ref.account }?.email.orEmpty()
             QuetailFilterChips {
                 QuetailButton(uiStr(R.string.mail_reply),
-                    { compose(MailRules.reply(current, false, false, self), null) }, enabled = !busy)
+                    { compose(MailRules.reply(current, false, false, selfEmail()), null) }, enabled = !busy)
                 QuetailButton(uiStr(R.string.mail_reply_all),
-                    { compose(MailRules.reply(current, false, true, self), null) }, kind = QuetailButtonKind.Secondary, enabled = !busy)
+                    { compose(MailRules.reply(current, false, true, selfEmail()), null) }, kind = QuetailButtonKind.Secondary, enabled = !busy)
                 QuetailButton(uiStr(R.string.mail_forward),
-                    { compose(MailRules.reply(current, true, false, self), current) }, kind = QuetailButtonKind.Secondary, enabled = !busy)
+                    { compose(MailRules.reply(current, true, false, selfEmail()), current) }, kind = QuetailButtonKind.Secondary, enabled = !busy)
             }
         }
         if (busy) item { MailBusy(R.string.mail_busy) }
