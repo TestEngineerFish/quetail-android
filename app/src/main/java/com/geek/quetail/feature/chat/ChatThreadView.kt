@@ -730,7 +730,12 @@ private fun BlockRow(
                     // 看门狗提醒（卡不在会话里）：不放服务端原话，收成小卡（330 五.5）。任务名先用 meta.task_name，老消息按 task_id 查本机任务名，
                     // 再没有就不写名字那一行（同 PC）。
                     val dog = b.watchdog
-                    if (dog != null) WatchdogMiniCard(dog, dog.taskName ?: com.geek.quetail.feature.task.TasksStore.items.value.firstOrNull { it.id == dog.taskId }?.title)
+                    if (dog != null) {
+                        // 订阅而不是直读 `.value`：组合里读 `StateFlow.value` 不建立订阅，
+                        // 任务改名后这张卡不会跟着换（#57 同类坑，iOS 侧对照 MainActivity 同意页）。
+                        val taskItems by com.geek.quetail.feature.task.TasksStore.items.collectAsState()
+                        WatchdogMiniCard(dog, dog.taskName ?: taskItems.firstOrNull { it.id == dog.taskId }?.title)
+                    }
                     else if (b.text.isNotEmpty() || b.streaming) AiBubble(b, contentW, flash, if (b.text.isNotEmpty()) botMenu(b.text, b.serverId, "assistant") else emptyList())
                     b.vision?.let { VisionFootnote(it, conv, b.id) }
                     b.delegation?.let { d ->

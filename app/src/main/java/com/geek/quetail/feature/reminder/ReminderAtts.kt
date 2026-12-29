@@ -31,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -299,10 +300,12 @@ fun ReminderAttsSection(
         }
         // 满额常驻 strip（设计侧 220 §三2，与记一笔同形）：满 4 张出现、删到 3 张消失、不给钮。
         if (AttLimit.shown(count)) QuetailErrorStrip(AttLimit.REMINDER_TEXT, Modifier.clip(RoundedCornerShape(QuetailDimens.radiusControl)))
+        // 订阅而不是直读 `.value`（#57 同类坑）：档位图下发后这里的失败文案要跟着换。
+        val attTiers by ServerSettings.imageTiers.collectAsState()
         AttachFailCopy.worst(fails) { it.err }?.let { f ->
             QuetailErrorCard(
                 title = AttachFailCopy.title(subject, fails.size, f.err, f.mb),
-                body = AttachFailCopy.reason(subject, f.err, ServerSettings.imageTiers.value[ImageTier.Clear.wire]),
+                body = AttachFailCopy.reason(subject, f.err, attTiers[ImageTier.Clear.wire]),
                 tone = QuetailTone.Danger,
                 actions = listOf(AttachFailCopy.actionLabel(subject, f.err, savedOnce) to { act(f) }),
             )

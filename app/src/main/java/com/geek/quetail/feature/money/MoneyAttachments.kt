@@ -32,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -345,11 +346,13 @@ internal fun MoneyAttachmentsCard(form: MoneyAddForm, editing: MoneyEntryDTO?, i
         // at_limit（设计侧 219 §三4）：满 4 张时常驻一条 strip，不给钮，一直在到删掉一张为止。warning 档：什么都没坏，只是满了。
         if (AttLimit.shown(count)) QuetailErrorStrip(AttLimit.MONEY_TEXT, Modifier.clip(RoundedCornerShape(QuetailDimens.radiusControl)), tone = QuetailTone.Warning)
         // 三段式在附件区下面一条，不塞进 78 的瓦片里。多张同时失败只出一条，账号级那两档优先（AttachFailCopy.worst）。
+        // 订阅而不是直读 `.value`（#57 同类坑）：档位图下发后这里的失败文案要跟着换。
+        val attTiers by ServerSettings.imageTiers.collectAsState()
         AttachFailCopy.worst(form.attFails.toList()) { it.err }?.let { f ->
             val s = attSubject
             QuetailErrorCard(
                 title = AttachFailCopy.title(s, form.attFails.size, f.err, f.mb),
-                body = AttachFailCopy.reason(s, f.err, ServerSettings.imageTiers.value[ImageTier.Clear.wire]),
+                body = AttachFailCopy.reason(s, f.err, attTiers[ImageTier.Clear.wire]),
                 tone = QuetailTone.Danger,
                 actions = listOf(AttachFailCopy.actionLabel(s, f.err, form.canResend()) to form.failAction(f)),
             )

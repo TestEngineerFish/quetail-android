@@ -43,10 +43,16 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) handle(intent)
         setContent {
             val prefs by AppGraph.prefs.snapshot.collectAsState()
+            // ⚠️ 同意判断必须消费**已订阅的** `prefs`（#57）：直读 `AppGraph.prefs.privacyConsented`
+            // 读的是 `StateFlow.value`，不是 Compose 的订阅 —— 而这个 content lambda 不捕获任何
+            // 会变的局部量时，Compose 把它当稳定无参单例：外观没变，`QuetailTheme` 整棵跳过重组，
+            // 里头的条件永远不会重新求值，点「同意并继续」写完 DataStore 界面还卡在同意页。
+            // `consented` 由快照算出并被 lambda 捕获，快照一翻转它就是新值，重组跳不过去。
+            val consented = ConsentRules.consented(prefs[Prefs.K.privacyConsentedAt])
             QuetailTheme(Appearance.of(prefs[Prefs.K.appearance])) {
                 // #34：未同意先上全屏同意页，不挂壳 —— 壳里的一切初始化（页面、轮询）都不会起。
                 // 同意键写 DataStore 后 prefs 快照流翻转，这里自动换到壳，不用自己维护状态。
-                if (AppGraph.prefs.privacyConsented) {
+                if (consented) {
                     AppShell()
                 } else {
                     PrivacyConsentScreen(onAgree = {
