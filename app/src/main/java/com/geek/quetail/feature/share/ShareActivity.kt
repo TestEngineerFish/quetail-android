@@ -58,7 +58,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.geek.quetail.R
 import com.geek.quetail.app.AppGraph
+import com.geek.quetail.app.ConsentRules
 import com.geek.quetail.app.MainActivity
+import com.geek.quetail.app.PrivacyConsentScreen
 import com.geek.quetail.designsystem.Appearance
 import com.geek.quetail.designsystem.QuetailButton
 import com.geek.quetail.designsystem.QuetailButtonKind
@@ -88,11 +90,18 @@ class ShareActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // ViewModel 跨旋转活着；load 自己幂等，转屏不会再读一遍。
-        model.load(contentResolver, intent)
         setContent {
             val prefs by AppGraph.prefs.snapshot.collectAsState()
+            // #58：分享 Activity 是 exported 入口；未同意时不读分享内容、不展示保存 / 转换入口。
+            // 判断必须消费订阅出来的 prefs 快照，直读 StateFlow.value 不会触发重组（#57 同坑）。
+            val consented = ConsentRules.consented(prefs[Prefs.K.privacyConsentedAt])
             QuetailTheme(Appearance.of(prefs[Prefs.K.appearance])) {
+                if (!consented) {
+                    PrivacyConsentScreen()
+                    return@QuetailTheme
+                }
+                // ViewModel 跨旋转活着；load 自己幂等，转屏不会再读一遍。同意后再读分享进来的内容。
+                LaunchedEffect(Unit) { model.load(contentResolver, intent) }
                 LaunchedEffect(model.finished) {
                     if (model.finished) {
                         // 面板关了人就回到原来的 App：给一句系统吐司说「记下了」（App 内吐司在这里看不见）。

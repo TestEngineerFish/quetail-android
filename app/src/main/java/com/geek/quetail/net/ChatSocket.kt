@@ -63,6 +63,8 @@ class ChatSocket(
     private val serversSpeakingReady = mutableSetOf<String>()
 
     fun start() {
+        // #58：隐私同意前连握手都不能出去；外部入口漏判时，这里仍是最后一道闸。
+        if (!prefs.privacyConsented) { halted = true; _state.value = SocketState.Offline; return }
         halted = false
         if (ws == null) open()
     }
@@ -91,7 +93,9 @@ class ChatSocket(
     private fun open() {
         if (halted) return
         val token = session.token
-        if (token.isEmpty() || auth.revoked.value) { halted = true; _state.value = SocketState.Offline; return }
+        if (!ChatSocketRules.mayConnect(prefs.privacyConsented, token.isNotEmpty(), auth.revoked.value)) {
+            halted = true; _state.value = SocketState.Offline; return
+        }
         val my = ++epoch
         _state.value = SocketState.Connecting
         val url = QuetailUrl.chatSocket(prefs.serverUrl)

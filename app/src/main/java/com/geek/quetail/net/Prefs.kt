@@ -99,12 +99,18 @@ class Prefs(private val context: Context, private val scope: CoroutineScope) {
 
     val clientId: String get() = this[K.clientId] ?: "android-unknown"
 
+    /** 本进程已确认落盘的同意标记。snapshot 是异步流，刚写完立刻读可能还是旧值；同意不可撤销，所以内存里只许从 false 翻 true。 */
+    @Volatile private var privacyConsentRecorded = false
+
     /** 隐私政策同意过没有（#34）。同意时间只在本机：卸载重装会重新问，符合「同意记录只在本机」的语义。 */
-    val privacyConsented: Boolean get() = (this[K.privacyConsentedAt] ?: 0L) > 0L
+    val privacyConsented: Boolean get() = privacyConsentRecorded || (this[K.privacyConsentedAt] ?: 0L) > 0L
 
     /** 记下同意时间（只记一次）。同步写：写完 UI 立刻翻页、随即要跑登录门，且用户可能马上杀掉进程，必须落盘再继续。 */
     fun recordPrivacyConsent() {
-        if (!privacyConsented) setNow(K.privacyConsentedAt, System.currentTimeMillis() / 1000)
+        if (!privacyConsented) {
+            setNow(K.privacyConsentedAt, System.currentTimeMillis() / 1000)
+            privacyConsentRecorded = true
+        }
     }
 
     val deviceName: String

@@ -52,7 +52,7 @@ sealed interface HttpResult {
     data class Ok(val status: Int, val body: String, val headers: okhttp3.Headers) : HttpResult
     data class Fail(val status: Int, val code: String?, val detail: String?, val body: String = "", val headers: okhttp3.Headers? = null) : HttpResult
     data class Offline(val message: String) : HttpResult
-    /** 未登录时本地请求闸拦下：不记离线、不当 401（iOS SignedOutRequestBlocked）。 */
+    /** 未同意隐私政策或未登录时本地请求闸拦下：不记离线、不当 401（iOS SignedOutRequestBlocked）。 */
     data class Blocked(val path: String) : HttpResult
 }
 
@@ -80,7 +80,7 @@ val ApiResult<*>.isOk get() = this is ApiResult.Ok
 /**
  * 统一出口 —— 对应 iOS NetworkConfig 里那个「所有响应都经过一处」的出口。所有 HTTP 请求只走这里：
  *
- * 1. 请求闸：未登录只放行 `/auth/…` 与 `/health`；
+ * 1. 请求闸：未同意隐私政策一律不放行；同意后，未登录只放行 `/auth/…` 与 `/health`；
  * 2. `Authorization: Bearer`（每次真读令牌）；
  * 3. 3 秒内有真实输入且不在后台路径 → `X-Quetail-Initiator: user`；
  * 4. 记账路径自动追加 `ledger=`；
@@ -247,7 +247,7 @@ class QuetailHttp(
         val ours = ours ?: QuetailUrl.isServer(server, fullUrl.toString())
         if (ours) {
             val basePath = server.toHttpUrlOrNull()?.encodedPath ?: ""
-            if (SessionRequestGate.blocks(prefs.signedOut, fullUrl.encodedPath, basePath)) return Exchange.Gave(HttpResult.Blocked(path))
+            if (SessionRequestGate.blocks(prefs.signedOut, fullUrl.encodedPath, basePath, prefs.privacyConsented)) return Exchange.Gave(HttpResult.Blocked(path))
         }
 
         val token = if (authed && ours) session.token else ""

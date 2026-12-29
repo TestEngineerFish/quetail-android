@@ -15,12 +15,14 @@ import javax.mail.search.*
 import javax.mail.util.ByteArrayDataSource
 import javax.net.ssl.SSLSocketFactory
 
-/** 每个操作在 IO 线程建立独立连接。合成测试注入只信本次测试证书的工厂，生产走系统默认信任。 */
+/** 每个操作在 IO 线程建立独立连接。合成测试注入只信本次测试证书的工厂，生产走系统默认信任。
+ *  [consented] 是隐私政策同意硬闸的生产读取口；测试默认已同意，避免每个协议夹具都接 Android 单例。 */
 internal class MailWire(
     private val account: MailAccount,
     private val provider: MailProvider,
     private val password: String,
     private val tls: SSLSocketFactory? = null,
+    private val consented: () -> Boolean = { true },
 ) {
     /** IMAP、SMTP 两侧都强制验证主机名；关闭隐式 TLS 时必须先 STARTTLS，不能降级。 */
     private fun session(protocol: String, spec: MailHost): Session {
@@ -57,6 +59,8 @@ internal class MailWire(
 
     /** 断开连接时的错误不能将一次已成功的写入误判为可重试。 */
     private fun <T> imap(block: (IMAPStore) -> T): T = safe(MailIssue.Imap) {
+        // #58：入口漏判也不能建 IMAP TLS 连接；本地固定失败分类，不泄露是否配过邮箱。
+        if (!consented()) throw MailFailure(MailIssue.Network)
         val host = account.imap
         val store = session("imap", host).getStore("imap") as IMAPStore
         try {
@@ -69,6 +73,8 @@ internal class MailWire(
 
     /** 仅登录验证 SMTP，不发探测邮件。 */
     private fun <T> smtp(block: (Session, Transport) -> T): T = safe(MailIssue.Smtp) {
+        // 与 IMAP 同一道隐私硬闸：邮箱直出不经过 QuetailHttp。
+        if (!consented()) throw MailFailure(MailIssue.Network)
         val host = account.smtp
         val session = session("smtp", host)
         val transport = session.getTransport("smtp")

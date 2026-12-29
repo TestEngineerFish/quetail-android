@@ -82,6 +82,8 @@ class AuthService(
 
     /** 启动 / 回前台时问门。判据见 docs/reference/01 §2「登录门」。 */
     suspend fun decideGate() {
+        // #58：门本身会问 /auth/config；隐私同意前保持 Checking，等同意回调补跑。
+        if (!prefs.privacyConsented) return
         if (_revoked.value) { _gate.value = Gate.SessionInvalid; return }
         if (hasToken) {
             refresh()
@@ -204,6 +206,8 @@ class AuthService(
     }
 
     suspend fun finishOidc(callback: String): AuthFailure? {
+        // 令牌端点不走 QuetailHttp；这里必须自己兜底，且不能消费 pendingPkce（同意后还可补消费）。
+        if (!prefs.privacyConsented) return AuthFailure.Rejected(uiStr(R.string.auth_expired))
         val (p, client) = pendingPkce ?: return AuthFailure.Rejected(uiStr(R.string.auth_expired))
         val code = OidcRules.codeFrom(callback, p.state) ?: return AuthFailure.Rejected(uiStr(R.string.auth_callback))
         pendingPkce = null
@@ -248,6 +252,8 @@ class AuthService(
     }
 
     private suspend fun renewOnce(): RenewOutcome {
+        // 静默续期同样直打 OIDC 令牌端点；同意前按失败处理，但真正的入口在统一出口与深链闸之前就该挡住。
+        if (!prefs.privacyConsented) return RenewOutcome.Rejected
         // 锁里只做「取在途的 / 登记新的」，不在锁里 await —— 否则后面释放在途记录时要再拿这把锁，互相等死。
         val (existing, waiter) = renewMutex.withLock {
             val e = inflightRenew
