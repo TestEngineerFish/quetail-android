@@ -444,6 +444,7 @@
     <string name="vaulth_ungrouped">未分组</string>
     <string name="vaulth_new">新建</string>
     <string name="vaulth_more">更多</string>
+    <string name="engine_more_actions">更多操作</string>
     <string name="vaulth_search">搜名称、账号或网址</string>
     <string name="vaulth_all">全部</string>
     <string name="vaulth_no_match">没有匹配「%1$s」的记录</string>
