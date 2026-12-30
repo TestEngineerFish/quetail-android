@@ -2,7 +2,11 @@
 <!-- 桌面快捷方式（长按长尾雀图标）。对应 iOS 的 App Shortcuts（AppShortcuts.swift，Siri 短语「用长尾雀记个灵感」）
      与轻点背面记一笔 —— ⛔ Siri 短语与轻点背面 Android 没有对等物，改成静态快捷方式。
      点了就是带 quetail:// 深链打开 MainActivity（singleTask，onNewIntent → DeepLinks.receive）。
-     ⚠️ quetail://inspiration/new 需要 navigation/Route.kt 的 DeepLinkRules 加一条 → Route.InspEdit(null)，没加之前点了只是打开 App。 -->
+     ⚠️ quetail://inspiration/new 需要 navigation/Route.kt 的 DeepLinkRules 加一条 → Route.InspEdit(null)，没加之前点了只是打开 App。
+     ⚠️ quetail-android#60：targetPackage **不能**走字符串资源 —— 实测（API 34 模拟器 dumpsys shortcut）
+        shortcut 服务把它当字面量（cmp=@2131758417/…），解析不出包名。所以 debug 变体只能整份覆盖：
+        src/debug/res/xml/shortcuts.xml。改了这份文件（加 / 改快捷方式）必须同步那一份。 -->
+
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="money_add"
