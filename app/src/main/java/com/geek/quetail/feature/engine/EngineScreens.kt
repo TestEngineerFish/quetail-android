@@ -137,7 +137,7 @@ private fun ChainRowContent(index: Int, e: EngineSummary, menuOpen: Boolean, onM
             }
             Spacer(Modifier.width(8.dp)); EngineStatePill(e); Spacer(Modifier.width(4.dp))
             Box(Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
-                QuetailIcon(QuetailExtraIcons.more, c.muted, size = 18.dp)
+                QuetailIcon(QuetailExtraIcons.more, c.muted, size = 18.dp, contentDescription = uiStr(R.string.engine_more_actions))
             }
         }
         QuetailDropdown(menuOpen, onDismiss) {

@@ -446,6 +446,7 @@
     <string name="vaulth_ungrouped">Ungrouped</string>
     <string name="vaulth_new">New</string>
     <string name="vaulth_more">More</string>
+    <string name="engine_more_actions">More actions</string>
     <string name="vaulth_search">Search name, account, or URL</string>
     <string name="vaulth_all">All</string>
     <string name="vaulth_no_match">No records matching “%1$s”</string>
