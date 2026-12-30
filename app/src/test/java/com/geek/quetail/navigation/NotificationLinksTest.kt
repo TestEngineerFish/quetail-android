@@ -11,12 +11,23 @@ import com.geek.quetail.net.AccountSwitchRules
 import com.geek.quetail.net.SessionLock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.setMain
 import org.junit.Assert.*
 import org.junit.Test
 
 /** 直接驱动实际通知分发与导航栈，合成登录结果不连接 Android 设备或真实账号。 */
 class NotificationLinksTest {
+    companion object {
+        // kotlinx-coroutines-test 进了 testImplementation 之后（quetail-android#59 的协程时序用例引入），
+        // 它的 TestMainDispatcherFactory 接管 `Dispatchers.Main` 的解析：没 setMain 就访问当场抛。
+        // 而 `Router()` 在**构造期**（属性初始化）就碰 Main —— @Before 跑在构造之后，来不及；
+        // @BeforeClass 在任何实例创建之前，是唯一赶得上的钩子。Unconfined 与本测试「同步执行」的语义一致。
+        @OptIn(ExperimentalCoroutinesApi::class)
+        @JvmStatic @org.junit.BeforeClass fun setMainDispatcher() = Dispatchers.setMain(Dispatchers.Unconfined)
+    }
+
     /** 测试中同步执行，方便模拟登录回包与点击的先后顺序。 */
     private val router = Router()
     /** 模拟进程刚创建时登录结果未定。 */

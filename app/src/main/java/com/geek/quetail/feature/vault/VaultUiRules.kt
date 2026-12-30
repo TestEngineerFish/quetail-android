@@ -4,6 +4,11 @@
 // 纯 Kotlin，配 JUnit 用例（输入输出照抄 iOS Tools/swifttests 对应文件）。
 package com.geek.quetail.feature.vault
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 
@@ -186,11 +191,51 @@ object SensitiveClip {
     /** Android 上「别家标了敏感」的那一档：剪贴板描述里带 `EXTRA_IS_SENSITIVE` 的（API 33+ 约定）。 */
     fun sensitive(ownHeld: Boolean, foreignMarked: Boolean): Boolean = ownHeld || foreignMarked
 
+    /**
+     * 60 秒到点后清不清剪贴板（quetail-android#59）：
+     * - `placedStamp` 为 null：放的那一刻就没读到时间戳（复制瞬间窗口失焦）—— 那是**我们刚放进去的敏感值**，
+     *   读不到不等于没放上，永远不清等于把保险箱明文留在剪贴板上，所以到点必清；
+     * - `nowStamp` 为 null：在后台读不到 —— 宁可是误清也不留明文（issue #41 定过的取向）；
+     * - 时间戳相同 = 没人再写过 = 还是我们那份 → 清；不同 = 用户中途复制过别的 → **不动**（不能把用户的东西弄没）。
+     */
+    fun shouldClear(placedStamp: Long?, nowStamp: Long?): Boolean =
+        placedStamp == null || nowStamp == null || nowStamp == placedStamp
+
     /** 输入框长按菜单：拷贝 / 剪切只在改道时给；「共享」一律不给。 */
     fun menuActionAllowed(action: String, rerouted: Boolean): Boolean {
         if (action == "copy:" || action == "cut:") return rerouted
         if (action.lowercase().contains("share")) return false
         return true
+    }
+}
+
+// MARK: - 敏感剪贴板的清扫计时
+
+/**
+ * 敏感剪贴板的 60 秒清扫计时器（quetail-android#59）。**同一时刻只有一代**：
+ * 每次新复制先取消上一代再重新计时 —— 不取消的话，复制 A 起的那一代到点会在后台
+ * 把 10 秒前刚复制的 B 提前清掉（A 代的协程不知道世界已经变了）。
+ * 协程的 `delay` 响应取消：上一代被 cancel 后在 `delay` 处当场结束，清扫 lambda 永远不会跑。
+ *
+ * 纯 Kotlin + kotlinx.coroutines，不碰 android.* —— 单测用 TestScope 控制时钟。
+ * 生产上 `scope` 是 `AppGraph.scope`（Main.immediate），`rearm` 只在主线程被调，job 字段不需要同步。
+ */
+class SensitiveClipSweeper {
+    private var job: Job? = null
+
+    /** 取消上一代（如果有），重新计 `ttlMs` 后执行 `sweep`。 */
+    fun rearm(scope: CoroutineScope, ttlMs: Long, sweep: () -> Unit) {
+        job?.cancel()
+        job = scope.launch {
+            delay(ttlMs)
+            sweep()
+        }
+    }
+
+    /** 立即作废当前这一代（锁定保险箱等「现在就当没复制过」的时刻用）。 */
+    fun cancel() {
+        job?.cancel()
+        job = null
     }
 }
 

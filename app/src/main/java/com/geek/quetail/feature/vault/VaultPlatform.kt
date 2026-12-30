@@ -25,8 +25,6 @@ import androidx.fragment.app.FragmentActivity
 import com.geek.quetail.R
 import com.geek.quetail.app.uiStr
 import com.geek.quetail.app.AppGraph
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -290,6 +288,9 @@ object VaultClipboard {
 
     private val cm: ClipboardManager get() = AppGraph.context.getSystemService(ClipboardManager::class.java)
 
+    /** 60 秒清扫计时的唯一一代持有者（quetail-android#59）：每次新复制取消上一代重新计时。 */
+    private val sweeper = SensitiveClipSweeper()
+
     fun copySensitive(value: String) {
         val clip = ClipData.newPlainText(Brand.productNameEn, value)
         clip.description.extras = PersistableBundle().apply {
@@ -300,14 +301,12 @@ object VaultClipboard {
         // 记下「这一刻的剪贴板是保险箱的值」，给常用语的 {clipboard} 判断用（[holdsSensitive]）。存盘不存静态变量：
         // App 被划掉再打开，那份值可能还在剪贴板上。
         VaultPrefs.sp.edit().putLong(SensitiveClip.PREFS_KEY, stamp ?: -1L).apply()
-        AppGraph.scope.launch {
-            delay(TTL_MS)
-            // Android 10 起后台 App 读不到剪贴板描述，currentStamp() 返回 null ——
-            // 老写法「null == stamp 不清」让最常用的用法（复制完切去别处粘贴）下永远不清（issue #41）。
-            // 到点先尽力读一次：读得到且已经不是这份 → 用户换过内容，不动；读不到（在后台）→ 直接清。
-            // 宁可误清一次后来复制的东西，也不能把保险箱明文留在剪贴板上。
+        // quetail-android#59：60 秒内连复制两条时，上一代协程必须先取消 —— 不然它到点在后台
+        // （currentStamp() 读不到）把刚复制的新密码提前清掉。判据收进纯函数 [SensitiveClip.shouldClear]：
+        // 初始时间戳就没读到（复制瞬间失焦）的那次也要清 —— 永不清理等于把明文留在剪贴板上。
+        sweeper.rearm(AppGraph.scope, TTL_MS) {
             val now = currentStamp()
-            if (stamp != null && (now == null || now == stamp)) runCatching { cm.clearPrimaryClip() }
+            if (SensitiveClip.shouldClear(stamp, now)) runCatching { cm.clearPrimaryClip() }
         }
     }
 
