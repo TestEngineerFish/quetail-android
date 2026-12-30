@@ -40,9 +40,12 @@ internal data class MailHeader(
 internal data class MailNoticeText(val title: String, val subject: String?)
 
 /** 附件定位只在当前邮件的 MIME 树中有效，不把远端文件名当作本地路径。 */
+@Serializable
 internal data class MailPart(val path: List<Int>, val name: String, val size: Int)
 
-/** 阅读页保留纯文本和附件描述，不缓存附件字节或原始 HTML。 */
+/** 阅读页保留纯文本和附件描述，不缓存附件字节或原始 HTML。
+ *  quetail-android#54：这封信本身（不含附件字节）落盘缓存 —— 原来每次打开都重走 IMAP 整封下载。 */
+@Serializable
 internal data class MailLetter(
     val header: MailHeader, val replyTo: String, val to: String, val cc: String,
     val text: String, val files: List<MailPart>, val fromHtml: Boolean, val from: String = "",
@@ -245,5 +248,45 @@ internal object MailRules {
             result.write(buf, 0, n)
         }
         result.toByteArray()
+    }
+}
+
+// ── quetail-android#54：正文磁盘缓存的纯判据（iOS: MailCacheSweep.swift / pc#234 同形）──
+//
+// 三端同一份账：单封硬上限、总量 LRU、移动即失效、大件不预取。
+// 定数的对齐由跨仓注释互相指着，改一个端要去另两端看一眼。
+
+/** 正文缓存判据。文件名只是字符串 —— 判据不碰磁盘，磁盘的事在 MailLocal。 */
+internal object MailCacheRules {
+    /** 单封正文（序列化后）超过这个不缓存：缓存是为了秒开，不是给超大营销信做副本。 */
+    const val SINGLE_CAP_BYTES = 4 * 1024 * 1024L
+    /** 全部正文缓存的磁盘总量上限（与 iOS/pc 对齐）。 */
+    const val TOTAL_CAP_BYTES = 100 * 1024 * 1024L
+    /** 同步完成后预取最新几封（低优先级、失败静默）。 */
+    const val PREFETCH_AFTER_SYNC = 3
+    /** 打开一封后向两边各预取几封相邻的。 */
+    const val PREFETCH_NEIGHBORS = 2
+
+    /** 缓存文件名：`body` + 32 位小写 hex（去横线的 type-3 UUID —— 内容是 ref 四元组的哈希，
+     *  同 ref 同名、命中即缓存；世代变了哈希变，旧文件成孤儿等 LRU 清）。 */
+    fun fileName(ref: MailRef): String {
+        val key = "${ref.account}|${ref.folder}|${ref.validity}|${ref.uid}"
+        return "body" + java.util.UUID.nameUUIDFromBytes(key.toByteArray(Charsets.UTF_8)).toString().replace("-", "")
+    }
+
+    /** 这封值不值得进缓存。序列化后的字节数判 —— 写之前量一次，不超才写。 */
+    fun cacheable(bytes: Int): Boolean = bytes <= SINGLE_CAP_BYTES
+
+    /** LRU 裁剪裁决：按最后访问升序（最老在前）的 `(文件名, 字节数)`，回该删的名字清单 —
+     *  留到总量 ≤ cap 为止。纯函数：谁调磁盘谁自己排序好再进来。 */
+    fun lruVictims(oldestFirst: List<Pair<String, Long>>, cap: Long = TOTAL_CAP_BYTES): List<String> {
+        var total = oldestFirst.sumOf { it.second }
+        val out = mutableListOf<String>()
+        for ((name, size) in oldestFirst) {
+            if (total <= cap) break
+            out += name
+            total -= size
+        }
+        return out
     }
 }
