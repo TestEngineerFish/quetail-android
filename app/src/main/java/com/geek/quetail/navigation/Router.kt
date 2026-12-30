@@ -25,8 +25,11 @@ data class QuetailAlert(
     val onConfirm: () -> Unit,
 )
 
-/** 底部弹层：内容自己画，Router 只管叠放顺序。 */
-class QuetailSheet(val key: String, val content: @Composable (dismiss: () -> Unit) -> Unit)
+/** 底部弹层：内容自己画，Router 只管叠放顺序。
+ *  quetail-android#45：`isDirty` 报「表单里有没存的内容」—— 报了之后，返回 / 下滑 / 点遮罩
+ *  都不再直接关，先弹「放弃正在写的内容？」确认（iOS `.interactiveDismissDisabled` 同一条）。
+ *  输入型表单必须传；纯展示 / 选择型弹层默认 false（直接关，不多问一句）。 */
+class QuetailSheet(val key: String, val isDirty: () -> Boolean = { false }, val content: @Composable (dismiss: () -> Unit) -> Unit)
 
 data class QuetailToast(val text: String, val actionLabel: String? = null, val action: (() -> Unit)? = null, val id: Long = System.nanoTime())
 

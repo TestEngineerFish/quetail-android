@@ -272,6 +272,9 @@
     <string name="nav_discard_body">前往的页面在另一处正在编辑的内容后面，过去会丢掉没保存的改动。</string>
     <string name="nav_discard_confirm">放弃并前往</string>
     <string name="nav_discard_cancel">留在这里</string>
+    <string name="sheet_discard_body">关掉会丢掉还没保存的内容。</string>
+    <string name="sheet_discard_confirm">放弃并关掉</string>
+    <string name="sheet_discard_cancel">继续写</string>
     <string name="shell_login_required_title">这一页要登录后才能用</string>
     <string name="shell_login_required_body">它的数据在服务端。提醒、记账（生活账本）、灵感、常用语、保险箱不登录也能用。</string>
     <string name="shell_login_action">去登录</string>

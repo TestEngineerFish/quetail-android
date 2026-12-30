@@ -503,10 +503,12 @@ internal fun VaultSettingsContent() {
  * iOS 是页面上的浮层；Android 放进底部面板（Router 的确认弹窗里放不下输入框）。
  */
 private fun presentPasswordConfirm() {
-    AppGraph.router.present(QuetailSheet("vault-bio-confirm") { dismiss ->
+    // quetail-android#45：密码也是输入 —— 正在输被一把返回关掉照样恼火。
+    val hold = androidx.compose.runtime.mutableStateOf("")
+    AppGraph.router.present(QuetailSheet("vault-bio-confirm", isDirty = { hold.value.isNotEmpty() }) { dismiss ->
         val c = QuetailTheme.colors
         val name = VaultSession.biometryName
-        var pwd by remember { mutableStateOf("") }
+        var pwd by hold
         var err by remember { mutableStateOf("") }
         var busy by remember { mutableStateOf(false) }
         VaultFrame {
