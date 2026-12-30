@@ -28,6 +28,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -203,9 +204,35 @@ fun Overlays() {
 
     router.sheets.forEach { sheet ->
         key(sheet.key) {
-            val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            // quetail-android#45：有未保存内容时，返回 / 下滑 / 点遮罩都不直接关 —— 先问「放弃正在写的内容？」。
+            // 三条路两个闸：返回与点遮罩走 onDismissRequest，下滑走 sheetState 的 confirmValueChange（否决即拦住）。
+            fun askDiscard() {
+                router.confirm(
+                    QuetailAlert(
+                        title = uiStr(R.string.nav_discard_title),
+                        message = uiStr(R.string.sheet_discard_body),
+                        confirmLabel = uiStr(R.string.sheet_discard_confirm),
+                        cancelLabel = uiStr(R.string.sheet_discard_cancel),
+                        destructive = true,
+                        onConfirm = { router.sheets.remove(sheet) },
+                    ),
+                )
+            }
+            /** 脏表单先问，干净直接关。 */
+            fun dismissOrAsk() {
+                if (sheet.isDirty()) askDiscard() else router.sheets.remove(sheet)
+            }
+            val state = rememberModalBottomSheetState(
+                skipPartiallyExpanded = true,
+                confirmValueChange = { v ->
+                    if (v == SheetValue.Hidden && sheet.isDirty()) {
+                        askDiscard()
+                        false           // 否决这次下滑 —— 弹层留在原地等确认结果
+                    } else true
+                },
+            )
             ModalBottomSheet(
-                onDismissRequest = { router.sheets.remove(sheet) },
+                onDismissRequest = { dismissOrAsk() },
                 sheetState = state,
                 containerColor = c.bg,
                 shape = RoundedCornerShape(topStart = QuetailDimens.radiusSheet, topEnd = QuetailDimens.radiusSheet),

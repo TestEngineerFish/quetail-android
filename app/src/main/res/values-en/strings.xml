@@ -274,6 +274,9 @@
     <string name="nav_discard_body">The page you’re going to is behind content being edited elsewhere. Going there will discard unsaved changes.</string>
     <string name="nav_discard_confirm">Discard and go</string>
     <string name="nav_discard_cancel">Stay here</string>
+    <string name="sheet_discard_body">Closing this will discard what you haven’t saved.</string>
+    <string name="sheet_discard_confirm">Discard and close</string>
+    <string name="sheet_discard_cancel">Keep writing</string>
     <string name="shell_login_required_title">This page requires sign-in</string>
     <string name="shell_login_required_body">Its data lives on the server. Reminders, money (life ledger), inspiration, phrases, and Vault work without sign-in.</string>
     <string name="shell_login_action">Sign in</string>

@@ -65,9 +65,12 @@ object QuetailPrompt {
         cancelLabel: String? = null,
         onConfirm: (String) -> Unit,
     ) {
-        AppGraph.router.present(QuetailSheet("prompt-" + (key ?: System.nanoTime().toString())) { dismiss ->
+        // quetail-android#45：输入状态提到弹层外 —— `isDirty` 在关掉那一刻（组合外）也要读得到。
+        // 脏的判据是「和进来时不一样」：改了又改回去不算脏，不多问一句。
+        val hold = mutableStateOf(initial)
+        AppGraph.router.present(QuetailSheet("prompt-" + (key ?: System.nanoTime().toString()), isDirty = { hold.value != initial }) { dismiss ->
             val c = QuetailTheme.colors
-            var text by remember { mutableStateOf(initial) }
+            var text by hold
             val focus = remember { FocusRequester() }
             // 等弹层升起来再要焦点：动画中途 requestFocus 偶尔不弹键盘。
             LaunchedEffect(Unit) { delay(120); runCatching { focus.requestFocus() } }

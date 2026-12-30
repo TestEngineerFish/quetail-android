@@ -180,9 +180,11 @@ private fun askClearAll(count: Int) {
 
 /** 「告诉秘书」弹层：取消 / 发送，大输入框自动聚焦；发送后弹层立刻关，结果回列表等。 */
 private fun presentTell() {
-    router.present(QuetailSheet("memory-tell") { dismiss ->
+    // quetail-android#45：大输入框是最高危的丢内容路径 —— 150 高的多行，写一段话被返回收掉最疼。
+    val hold = mutableStateOf("")
+    router.present(QuetailSheet("memory-tell", isDirty = { hold.value.isNotBlank() }) { dismiss ->
         val c = QuetailTheme.colors
-        var text by remember { mutableStateOf("") }
+        var text by hold
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { delay(120); runCatching { focus.requestFocus() } }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
