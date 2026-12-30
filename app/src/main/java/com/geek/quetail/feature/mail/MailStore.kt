@@ -180,6 +180,8 @@ internal object MailStore {
                     commit { it.copy(snapshot = it.snapshot.copy(inbox = it.snapshot.inbox + (id to result))) }
                     failures.update { it - id }
                     if (a.notify && foreground.value) MailNotices.post(a, MailRules.arrived(old, result))
+                    // #54：同步完低优先级预取最新几封正文 —— 用户点开的大概率就是它们。
+                    prefetch(id, result.rows.take(MailCacheRules.PREFETCH_AFTER_SYNC))
                 }
             }
         } catch (e: MailFailure) {
@@ -209,16 +211,56 @@ internal object MailStore {
         catalog.snapshot.notice(ref)
     }
 
-    /** 只读请求完成后再次检查账号及世代，避免拉取途中移除邮箱或重建收件箱。 */
+    /** 只读请求完成后再次检查账号及世代，避免拉取途中移除邮箱或重建收件箱。
+     *  quetail-android#54：先查磁盘正文缓存（命中秒开）， miss 才走 IMAP 整封；
+     *  拉到即落缓存（单封超上限不写），并低优先级预取相邻几封。 */
     suspend fun read(target: MailOpen): MailLetter = io {
         val ref = target.ref
         if (target.viaNotice && !catalog.snapshot.acceptsNotice(ref)) throw MailFailure(MailIssue.Changed)
+        val name = MailCacheRules.fileName(ref)
+        MailLocal.readBody(name)?.let { bytes ->
+            runCatching { QuetailJson.decodeFromString<MailLetter>(String(bytes, Charsets.UTF_8)) }.getOrNull()
+                ?.takeIf { it.header.ref == ref }   // 哈希撞了或世代错位：宁可走网不可错给
+                ?.also { if (target.viaNotice && !catalog.snapshot.acceptsNotice(ref)) throw MailFailure(MailIssue.Changed) }
+                ?.let { return@io it }
+        }
         val client = wire(ref.account)
         val letter = target.row?.let(client::read) ?: client.readInbox(ref)
         account(ref.account)
         if (letter.header.ref != ref || (target.viaNotice && !catalog.snapshot.acceptsNotice(ref)))
             throw MailFailure(MailIssue.Changed)
+        val bytes = QuetailJson.encodeToString(MailLetter.serializer(), letter).toByteArray()
+        if (MailCacheRules.cacheable(bytes.size)) MailLocal.writeBody(name, bytes)
+        prefetchNeighbors(ref)
         letter
+    }
+
+    /** 打开一封后低优先级预取相邻几封（#54）：失败静默、不占阅读这条连接。 */
+    private fun prefetchNeighbors(ref: MailRef) {
+        val rows = catalog.snapshot.inbox[ref.account]?.rows ?: return
+        val at = rows.indexOfFirst { it.ref == ref }
+        if (at < 0) return
+        val want = rows.filterIndexed { i, _ -> i in (at - MailCacheRules.PREFETCH_NEIGHBORS)..(at + MailCacheRules.PREFETCH_NEIGHBORS) && i != at }
+        prefetch(ref.account, want)
+    }
+
+    /** 预取共用入口：跳过已有缓存的，逐封慢慢拉 —— 让行用户操作是第一原则（pc#214 同条）。 */
+    private fun prefetch(accountId: String, rows: List<MailHeader>) {
+        if (rows.isEmpty()) return
+        if (!AppGraph.prefs.privacyConsented) return   // #58 同一条闸：同意前一格都不放
+        AppGraph.scope.launch(Dispatchers.IO) {
+            for (row in rows) {
+                if (!isActive) return@launch
+                runCatching {
+                    val name = MailCacheRules.fileName(row.ref)
+                    if (MailLocal.readBody(name) != null) return@runCatching
+                    val letter = wire(accountId).read(row)
+                    account(accountId)   // 拉完账号还在才算数
+                    val bytes = QuetailJson.encodeToString(MailLetter.serializer(), letter).toByteArray()
+                    if (MailCacheRules.cacheable(bytes.size)) MailLocal.writeBody(name, bytes)
+                }
+            }
+        }
     }
 
     /** 索引只缓存摘要；不覆盖标志、位置或新一代目录中的同号邮件。 */
@@ -240,10 +282,12 @@ internal object MailStore {
         commit { data -> data.copy(snapshot = data.snapshot.patch(ref) { if (star) it.copy(star = value) else it.copy(read = value) }) }
     }
 
-    /** 移动与删除共用一条校验链，移入 INBOX 后另补拉信头。 */
+    /** 移动与删除共用一条校验链，移入 INBOX 后另补拉信头。
+     *  #54：移动即让正文缓存失效 —— 缓存宁可多丢不可错给（iOS#178 同一条）。 */
     suspend fun move(ref: MailRef, target: MailFolder?) = serial(ref.account) {
         wire(ref.account).move(ref, target)
         commit { data -> data.copy(snapshot = data.snapshot.patch(ref) { null }) }
+        MailLocal.dropBody(MailCacheRules.fileName(ref))
         if (target?.role == "inbox") AppGraph.scope.launch { sync(ref.account) }
     }
 

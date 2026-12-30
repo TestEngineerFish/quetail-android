@@ -132,13 +132,15 @@ internal object MailLocal {
     /** 未知链接没有加密定位信息，避免仅为打开列表初始化密钥。 */
     fun openNotice(tap: MailTap): MailRef? = if (tap.payload == null) null else tap.open(cipher)
 
-    /** 只接受内部生成的随机标识，拒绝把任何文件名或用户输入拼到磁盘路径中。 */
+    /** 只接受内部生成的随机标识，拒绝把任何文件名或用户输入拼到磁盘路径中。
+     *  `body…` 是 quetail-android#54 的正文缓存（ref 哈希命名，非随机 —— 但同样完全由本模块生成）。 */
     private fun file(id: String): AtomicFile {
-        require(id == "catalog" || id.matches(Regex("[a-f0-9-]{36}")))
+        require(id == "catalog" || id.matches(Regex("[a-f0-9-]{36}")) || id.matches(Regex("body[0-9a-f]{32}")))
         return AtomicFile(File(directory, id))
     }
 
-    /** 载入失败必须保留现有文件及凭据。启动时只清理未被保存草稿引用的临时附件。 */
+    /** 载入失败必须保留现有文件及凭据。启动时只清理未被保存草稿引用的临时附件。
+     *  正文缓存（`body…`）不匹配草稿附件的 UUID 形、不归这条清理管 —— 它有自己的 LRU（#54）。 */
     fun load(): MailCatalog {
         val target = file("catalog")
         val model = if (target.baseFile.exists() || File(directory, "catalog.bak").exists())
@@ -147,6 +149,7 @@ internal object MailLocal {
         val referenced = model.snapshot.drafts.flatMap { draft -> draft.files.map { it.id } }.toSet()
         directory.listFiles()?.filter { it.name.matches(Regex("[a-f0-9-]{36}")) && it.name !in referenced }
             ?.forEach { it.delete() }
+        sweepBodies()   // 启动顺手裁一轮：上一 session 写超了的不带到这次
         return model
     }
 
@@ -170,6 +173,42 @@ internal object MailLocal {
 
     /** 只在用户打开草稿附件或发信时解密需要的字节。 */
     fun read(id: String) = cipher.decrypt(id, file(id).readFully())
+
+    // ── quetail-android#54：正文缓存（iOS: MailPersistence 正文缓存同形）──
+    // 三不：不缓存附件字节、缓存缺失/损坏不算错误（回 null 让调用方走网）、不动草稿语义。
+    // 文件按最后访问做 LRU：读命中就摸一下 mtime，写新/启动时裁到总量上限。
+
+    /** 写一封正文缓存。单封超上限的不写（MailCacheRules.cacheable 已在调用方判过，这里再兜一道）。 */
+    fun writeBody(name: String, data: ByteArray) {
+        if (!MailCacheRules.cacheable(data.size)) return
+        runCatching { write(name, data) }
+        sweepBodies()
+    }
+
+    /** 读正文缓存：不存在、损坏、解不开都回 null —— 缓存是提速不是事实源，丢了就走网。 */
+    fun readBody(name: String): ByteArray? {
+        val f = file(name)
+        if (!f.baseFile.exists()) return null
+        val bytes = runCatching { read(name) }.getOrNull() ?: run {
+            // 密文损坏留着只会每次白解密一遍 —— 缓存的处置权在缓存自己手里，删。
+            runCatching { remove(name) }
+            return null
+        }
+        // LRU 时钟：命中即摸到最新。摸失败无所谓，反正下次裁剪最多早删一点。
+        runCatching { f.baseFile.setLastModified(System.currentTimeMillis()) }
+        return bytes
+    }
+
+    /** 移动/删除让缓存失效（#54 与 iOS#178 同一条：缓存宁可多丢不可错给）。 */
+    fun dropBody(name: String) = runCatching { remove(name) }
+
+    /** LRU 裁剪：按 mtime 升序删最老，留到总量 ≤ 上限。 */
+    fun sweepBodies() {
+        val files = directory.listFiles()?.filter { it.name.matches(Regex("body[0-9a-f]{32}")) } ?: return
+        val ordered = files.sortedBy { it.lastModified() }.map { it.name to it.length() }
+        val victims = MailCacheRules.lruVictims(ordered)
+        files.filter { it.name in victims }.forEach { runCatching { it.delete() } }
+    }
 
     /** 清理已经不再引用的附件，禁止通过本方法删除索引。 */
     fun remove(id: String) {
