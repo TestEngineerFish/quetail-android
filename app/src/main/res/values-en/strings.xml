@@ -175,7 +175,7 @@
     <string name="reminder_exact_alarm_action">Allow</string>
     <string name="reminder_empty_todo">No reminders yet</string>
     <string name="reminder_empty_done">No completed reminders yet</string>
-    <string name="reminder_empty_todo_hint">Tap the plus in the top right to add one. It will use a system notification when due. In this version, reminders are stored on this phone and aren’t synced to the server yet.</string>
+    <string name="reminder_empty_todo_hint">Tap the plus in the top right to add one. It will use a system notification when due.</string>
     <string name="reminder_empty_done_hint">Completed reminders are kept here.</string>
     <string name="reminder_empty_add">Add a reminder</string>
     <string name="reminder_moved_to_trash">Moved to trash · kept for 30 days</string>

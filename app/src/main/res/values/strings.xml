@@ -175,7 +175,7 @@
     <string name="reminder_exact_alarm_action">去授权</string>
     <string name="reminder_empty_todo">还没有提醒</string>
     <string name="reminder_empty_done">还没有完成过的提醒</string>
-    <string name="reminder_empty_todo_hint">点右上角加一条。到点会用系统通知叫你，这一版提醒存在这台手机上，还没有跟服务端同步。</string>
+    <string name="reminder_empty_todo_hint">点右上角加一条。到点会用系统通知叫你。</string>
     <string name="reminder_empty_done_hint">完成过的提醒会收在这里。</string>
     <string name="reminder_empty_add">加一条提醒</string>
     <string name="reminder_moved_to_trash">已移入回收站 · 保留 30 天</string>
